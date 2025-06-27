@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<Sdk Name="Aspire.AppHost.Sdk" Version="9.0.0" />
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<IsAspireHost>true</IsAspireHost>
+		<UserSecretsId>e9f06c57-07e9-4e50-9203-2260984b70c3</UserSecretsId>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Aspire.Hosting.AppHost" />
+		<PackageReference Include="Aspire.Hosting.PostgreSQL" />
+		<PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\StreamCircle.App.MigrationService\StreamCircle.App.MigrationService.csproj" />
+		<ProjectReference Include="..\StreamCircle.App.WebApi\StreamCircle.App.WebApi.csproj" />
+	</ItemGroup>
+</Project>

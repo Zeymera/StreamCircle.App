@@ -1,0 +1,6 @@
+@StreamCircle.App.WebApi_HostAddress = http://localhost:5090
+
+GET {{StreamCircle.App.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
