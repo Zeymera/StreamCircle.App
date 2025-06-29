@@ -17,8 +17,6 @@ public sealed class UserAuditConfiguration : IEntityTypeConfiguration<UserAudit>
 
         builder.Property(x => x.EntityName).HasMaxLength(50).IsRequired();
 
-        builder.Property(x => x.EntityKeyValue).IsRequired();
-
         builder.Property(x => x.Action)
                .IsRequired()
                .HasMaxLength(1);

@@ -11,7 +11,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasKey(u => u.Key).HasName("Id");
 
-        builder.Property(u => u.Key).UseIdentityByDefaultColumn();
+        builder.Property(u => u.Key).ValueGeneratedNever();
 
         builder.Property(u => u.EmailAddress)
                .IsRequired()

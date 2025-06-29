@@ -1,6 +1,5 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -19,8 +18,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 name: "Users",
                 columns: table => new
                 {
-                    Key = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Key = table.Column<Guid>(type: "uuid", nullable: false),
                     EmailAddress = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     FirstName = table.Column<string>(type: "character varying(55)", maxLength: 55, nullable: false),
                     LastName = table.Column<string>(type: "character varying(55)", maxLength: 55, nullable: false),
@@ -42,7 +40,6 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 {
                     Key = table.Column<Guid>(type: "uuid", nullable: false),
                     EntityName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    EntityKeyValue = table.Column<int>(type: "integer", nullable: false),
                     Action = table.Column<char>(type: "character(1)", maxLength: 1, nullable: false),
                     Timestamp = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UserId = table.Column<int>(type: "integer", nullable: false),

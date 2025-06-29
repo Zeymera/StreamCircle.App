@@ -4,7 +4,6 @@ using StreamCircle.App.Domain.Attributes;
 namespace StreamCircle.App.Domain;
 public abstract class EntityBase<T> : IEntity<T>
 {
-    [AuditIgnore]
     public abstract T Key { get; set; }
     [AuditIgnore]
     public DateTime CreatedAt { get; set; }

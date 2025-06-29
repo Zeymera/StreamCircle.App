@@ -12,9 +12,8 @@ public static class DependencyInjectionService
         services.AddDbContext<AppDbContext>((sp, optionsBuilder) =>
         {
             var currentUserService = sp.GetRequiredService<ICurrentUserService>();
-            Collection<EntityAuditMap> auditmap = sp.GetRequiredKeyedService<Collection<EntityAuditMap>>("Audit");
             optionsBuilder.UseNpgsql(connectionStr)
-            .AddInterceptors(new AuditInterceptor(currentUserService, auditmap));
+            .AddInterceptors(new AuditInterceptor(currentUserService));
         });
 
         return services;

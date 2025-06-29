@@ -12,7 +12,7 @@ using StreamCircle.App.Infrastructure;
 namespace StreamCircle.App.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250629114437_Auditchanged")]
+    [Migration("20250629133809_Auditchanged")]
     partial class Auditchanged
     {
         /// <inheritdoc />
@@ -27,11 +27,8 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
             modelBuilder.Entity("StreamCircle.App.Domain.User", b =>
                 {
-                    b.Property<int>("Key")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Key"));
+                    b.Property<Guid>("Key")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -78,9 +75,6 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Property<char>("Action")
                         .HasMaxLength(1)
                         .HasColumnType("character(1)");
-
-                    b.Property<int>("EntityKeyValue")
-                        .HasColumnType("integer");
 
                     b.Property<string>("EntityName")
                         .IsRequired()

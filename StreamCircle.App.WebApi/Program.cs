@@ -15,7 +15,6 @@ var dbProvider = builder.Configuration["DB:PROVIDER"]??throw new InvalidOperatio
 var dbName = builder.Configuration["DB:NAME"]??throw new InvalidOperationException("The environment variable 'DB__NAME' must be set.");
 var dbConnectionString = builder.Configuration[$"ConnectionStrings:{dbName}"] ??throw new InvalidOperationException("The environment variable 'CONNECTION__STRING' must be set.");
 builder.Services.AddInfrastructure(dbConnectionString);
-builder.Services.AddKeyedScoped<Collection<EntityAuditMap>>("Audit", (_, _) => []);
 var app = builder.Build();
 app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
