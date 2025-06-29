@@ -4,3 +4,21 @@ GET {{StreamCircle.App.WebApi_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+Post {{StreamCircle.App.WebApi_HostAddress}}/async-users/
+Accept: application/json
+Content-Type: application/json
+{
+  "Email": "jane.doe@example.com",
+  "FirstName": "Jane",
+  "LastName": "Doe"
+}
+###
+Post {{StreamCircle.App.WebApi_HostAddress}}/users/
+Accept: application/json
+Content-Type: application/json
+{
+  "Email": "jane.doe@example.com",
+  "FirstName": "Jane",
+  "LastName": "Doe"
+}

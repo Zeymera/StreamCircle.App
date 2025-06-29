@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using StreamCircle.App.Domain;
 using StreamCircle.App.Infrastructure;
 using System.Diagnostics;
 
@@ -20,14 +21,13 @@ public class MigrationWorker(IServiceProvider serviceProvider,
         {
             using var scope = serviceProvider.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
             await RunMigrationAsync(dbContext, stoppingToken);
+            await SeedDataAsync(dbContext, stoppingToken);
         }
         catch
         {
             throw;
         }
-
         hostApplicationLifetime.StopApplication();
     }
 
@@ -37,6 +37,19 @@ public class MigrationWorker(IServiceProvider serviceProvider,
         await strategy.ExecuteAsync(async () =>
         {
             await dbContext.Database.MigrateAsync(cancellationToken);
+        });
+    }
+    private static async Task SeedDataAsync(AppDbContext dbContext, CancellationToken cancellationToken)
+    {
+
+        User adminUser = new("admin@streamcircle.com", "System", "Admin");
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            await dbContext.UserSet.AddAsync(adminUser, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
         });
     }
 

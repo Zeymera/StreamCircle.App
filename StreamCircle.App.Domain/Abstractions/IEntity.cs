@@ -2,5 +2,5 @@
 
 public interface IEntity<T>
 {
-    T Id { get; }
+    T Key { get; set; }
 }

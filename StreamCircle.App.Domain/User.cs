@@ -1,33 +1,14 @@
 ﻿using StreamCircle.App.Domain.Abstractions;
+using StreamCircle.App.Domain.Attributes;
 
 namespace StreamCircle.App.Domain;
 
-public sealed class User : IEntity<int>, IAuditEntity
+[AuditEntityName("UserAudit")]
+public sealed class User(string emailAddress, string firstName, string lastName, string? phoneNumber = null) : EntityBase<int>, IAuditEntity
 {
-    public int Id { get; private set; }
-    public string EmailAddress { get; private set; } = string.Empty;
-    public string FirstName { get; private set; } = string.Empty;
-    public string LastName { get; private set; } = string.Empty;
-    public string? PhoneNumber { get; private set; }
-
-    public DateTime CreatedAt { get; set; }
-    public int CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public int? UpdatedBy { get; set; }
-
-    private User(string emailAddress, string firstName, string lastName, string? phoneNumber)
-    {
-        EmailAddress = emailAddress;
-        FirstName = firstName;
-        LastName = lastName;
-        PhoneNumber = phoneNumber;
-    }
-
-    public static User Create(string emailAddress, string firstName, string lastName, string? phoneNumber = null) =>
-        new(
-            emailAddress: emailAddress,
-            firstName: firstName,
-            lastName: lastName,
-            phoneNumber: phoneNumber
-        );
+    public override int Key { get; set; }
+    public string EmailAddress { get; private set; } = emailAddress;
+    public string FirstName { get; private set; } = firstName;
+    public string LastName { get; private set; } = lastName;
+    public string? PhoneNumber { get; private set; } = phoneNumber;
 }

@@ -1,18 +1,20 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using StreamCircle.App.Domain.AppSettings;
-using StreamCircle.App.Domain.DbConnectionString;
+using StreamCircle.App.Application;
+using StreamCircle.App.Infrastructure.Interceptors;
+using System.Collections.ObjectModel;
 
 namespace StreamCircle.App.Infrastructure;
 public static class DependencyInjectionService
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionStr)
     {
-        services.AddDbContext<AppDbContext>((sp, options) =>
+        services.AddDbContext<AppDbContext>((sp, optionsBuilder) =>
         {
-            var postgresSettings = sp.GetRequiredService<IOptions<DbSettings>>().Value;
-            options.UseNpgsql(ConnectionStringFactory.CreateConnectionString(postgresSettings));
+            var currentUserService = sp.GetRequiredService<ICurrentUserService>();
+            Collection<EntityAuditMap> auditmap = sp.GetRequiredKeyedService<Collection<EntityAuditMap>>("Audit");
+            optionsBuilder.UseNpgsql(connectionStr)
+            .AddInterceptors(new AuditInterceptor(currentUserService, auditmap));
         });
 
         return services;
