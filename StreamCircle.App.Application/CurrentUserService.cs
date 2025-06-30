@@ -1,4 +1,6 @@
-﻿namespace StreamCircle.App.Application;
+﻿using StreamCircle.App.Application.Abstractions;
+
+namespace StreamCircle.App.Application;
 
 public class CurrentUserService : ICurrentUserService
 {

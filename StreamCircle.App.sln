@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamCircle.App.WebApi", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamCircle.App.MigrationService", "StreamCircle.App.MigrationService\StreamCircle.App.MigrationService.csproj", "{3D1A796D-1D8B-24C9-51A0-1E607E90B455}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamCircle.App.Application.Test", "StreamCircle.App.Application.Test\StreamCircle.App.Application.Test.csproj", "{49F6DE30-E133-4B9D-B754-F60C55A4D45C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -119,6 +121,18 @@ Global
 		{3D1A796D-1D8B-24C9-51A0-1E607E90B455}.Release|x64.Build.0 = Release|Any CPU
 		{3D1A796D-1D8B-24C9-51A0-1E607E90B455}.Release|x86.ActiveCfg = Release|Any CPU
 		{3D1A796D-1D8B-24C9-51A0-1E607E90B455}.Release|x86.Build.0 = Release|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Debug|x64.Build.0 = Debug|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Debug|x86.Build.0 = Debug|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Release|x64.ActiveCfg = Release|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Release|x64.Build.0 = Release|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Release|x86.ActiveCfg = Release|Any CPU
+		{49F6DE30-E133-4B9D-B754-F60C55A4D45C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

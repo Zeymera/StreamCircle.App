@@ -8,6 +8,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> Options) : DbCon
 {
     public DbSet<User> UserSet => Set<User>();
     public DbSet<UserAudit> AuditSet => Set<UserAudit>();
+    public DbSet<GatheringAudit> GatheringAuditSet => Set<GatheringAudit>();
+    public DbSet<Gathering> GatheringSet => Set<Gathering>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => base.OnConfiguring(optionsBuilder);
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using StreamCircle.App.Application;
+using StreamCircle.App.Application.Abstractions;
 using StreamCircle.App.Domain;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.Infrastructure.Interceptors;

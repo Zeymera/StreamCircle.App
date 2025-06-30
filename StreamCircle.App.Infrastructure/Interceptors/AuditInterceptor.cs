@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using StreamCircle.App.Application;
+using StreamCircle.App.Application.Abstractions;
 using StreamCircle.App.Domain;
 using StreamCircle.App.Domain.Abstractions;
 using StreamCircle.App.Domain.Attributes;

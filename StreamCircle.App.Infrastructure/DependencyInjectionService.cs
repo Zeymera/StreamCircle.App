@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using StreamCircle.App.Application;
+using StreamCircle.App.Application.Abstractions;
 using StreamCircle.App.Infrastructure.Interceptors;
 using System.Collections.ObjectModel;
 
