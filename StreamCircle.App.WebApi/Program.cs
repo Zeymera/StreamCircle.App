@@ -1,43 +1,67 @@
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using StreamCircle.App.Application;
 using StreamCircle.App.Application.Abstractions;
-using StreamCircle.App.Domain;
+using StreamCircle.App.Configuration;
+using StreamCircle.App.Domain.Abstractions;
 using StreamCircle.App.Infrastructure;
-using StreamCircle.App.Infrastructure.Interceptors;
+using StreamCircle.App.Infrastructure.Repositories;
 using StreamCircle.App.ServiceDefaults;
-using StreamCircle.App.WebApi;
-using System.Collections.ObjectModel;
+using StreamCircle.App.WebApi.EndPoints.Auths;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.AddServiceDefaults();
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+builder.Services.Configure<JwtSetting>(builder.Configuration.GetSection("JwtSetting"));
 var dbProvider = builder.Configuration["DB:PROVIDER"]??throw new InvalidOperationException("The environment variable 'DB:PROVIDER' must be set.");
 var dbName = builder.Configuration["DB:NAME"]??throw new InvalidOperationException("The environment variable 'DB__NAME' must be set.");
 var dbConnectionString = builder.Configuration[$"ConnectionStrings:{dbName}"] ??throw new InvalidOperationException("The environment variable 'CONNECTION__STRING' must be set.");
-builder.Services.AddInfrastructure(dbConnectionString);
+
+builder.Services.AddInfrastructure(dbProvider, dbConnectionString);
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("Authenticated", policy => policy.RequireAuthenticatedUser());
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.SaveToken = true;
+    options.RequireHttpsMetadata = false;
+    options.TokenValidationParameters = new TokenValidationParameters()
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidAudience =  builder.Configuration["JwtSetting:Audience"],
+        ValidIssuer =  builder.Configuration["JwtSetting:Issuer"],
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtSetting:Secret"]!)),
+        ValidateIssuerSigningKey = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapDefaultEndpoints();
+app.MapAuthenticationEndPoints();
+app.MapUserEndPoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 app.UseHttpsRedirection();
-
-app.MapPost("/async-users", async ([FromServices] AppDbContext dbContext, [FromBody] CreateUserRequest r) =>
-{
-    User user = new(r.Email, r.FirstName, r.LastName);
-    dbContext.UserSet.Add(user);
-    await dbContext.SaveChangesAsync();
-    return Results.Created($"/users/{user.Key}", user);
-});
-app.MapPost("/users", ([FromServices] AppDbContext dbContext, [FromBody] CreateUserRequest r) =>
-{
-    User user = new(r.Email, r.FirstName, r.LastName);
-    dbContext.UserSet.Add(user);
-    dbContext.SaveChanges();
-    return Results.Created($"/users/{user.Key}", user);
-});
 
 app.Run();
 

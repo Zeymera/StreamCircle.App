@@ -2,5 +2,5 @@
 
 public interface IUrlShorterService
 {
-    public Uri ShortenUrl(Guid gatheringId);
+    public Uri ShortenUrl(Guid eventId);
 }

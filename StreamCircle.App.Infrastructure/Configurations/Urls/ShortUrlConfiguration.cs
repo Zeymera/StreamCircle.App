@@ -1,0 +1,29 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using StreamCircle.App.Domain.Urls;
+
+namespace StreamCircle.App.Infrastructure.Configurations.Urls;
+
+public sealed class ShortUrlConfiguration : BaseEntityTypeConfiguration<ShortUrl>
+{
+    public override void Configure(EntityTypeBuilder<ShortUrl> builder)
+    {
+        builder.ToTable("ShortUrls");
+
+        builder.HasKey(u => u.Key);
+        builder.Property(u => u.Key)
+                .HasColumnName("Id")
+                .ValueGeneratedNever()
+                .IsRequired();
+
+
+        builder.Property(u => u.Key).ValueGeneratedNever();
+        builder.Property(u => u.OriginalUrl)
+               .IsRequired()
+               .HasMaxLength(2048);
+
+        builder.Property(u => u.GeneratedUrl)
+               .IsRequired()
+               .HasMaxLength(128);
+    }
+}

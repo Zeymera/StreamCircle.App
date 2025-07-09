@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using StreamCircle.App.Domain;
+using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
 using System.Diagnostics;
 
@@ -43,6 +43,8 @@ public class MigrationWorker(IServiceProvider serviceProvider,
     {
 
         User adminUser = new("admin@streamcircle.com", "System", "Admin");
+        adminUser.SetPassword("Admin1234!");
+        adminUser.EmailConfirmedSet();
         var strategy = dbContext.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
         {

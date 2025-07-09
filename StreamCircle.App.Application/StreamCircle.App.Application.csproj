@@ -1,7 +1,15 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Options" />
 		<PackageReference Include="QRCoder" />
 		<PackageReference Include="System.Drawing.Common" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\StreamCircle.App.Configuration\StreamCircle.App.Configuration.csproj" />
+		<ProjectReference Include="..\StreamCircle.App.Contracts\StreamCircle.App.Contracts.csproj" />
+		<ProjectReference Include="..\StreamCircle.App.Domain\StreamCircle.App.Domain.csproj" />
+		<ProjectReference Include="..\StreamCircle.App.Shared\StreamCircle.App.SharedService.csproj" />
 	</ItemGroup>
 	<PropertyGroup />
 

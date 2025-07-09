@@ -272,3 +272,5 @@ dotnet_style_object_initializer = true:suggestion
 dotnet_style_collection_initializer = true:suggestion
 dotnet_style_prefer_simplified_boolean_expressions = true:suggestion
 dotnet_style_predefined_type_for_locals_parameters_members = true:silent
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1002.severity = none

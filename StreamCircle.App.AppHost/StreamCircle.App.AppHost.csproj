@@ -11,6 +11,7 @@
 		<PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" />
 	</ItemGroup>
 	<ItemGroup>
+		<ProjectReference Include="..\StreamCircle.App.Configuration\StreamCircle.App.Configuration.csproj" IsAspireProjectResource="false" />
 		<ProjectReference Include="..\StreamCircle.App.MigrationService\StreamCircle.App.MigrationService.csproj" />
 		<ProjectReference Include="..\StreamCircle.App.WebApi\StreamCircle.App.WebApi.csproj" />
 	</ItemGroup>

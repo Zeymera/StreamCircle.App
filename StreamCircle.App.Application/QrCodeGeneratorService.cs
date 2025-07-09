@@ -2,7 +2,7 @@
 using StreamCircle.App.Application.Abstractions;
 
 namespace StreamCircle.App.Application;
-public class QrCodeGeneratorService : IQrCodeGeneratorService
+public sealed class QrCodeGeneratorService : IQrCodeGeneratorService
 {
     public string GenerateQrCode(string content, int width = 300, int height = 300)
     {

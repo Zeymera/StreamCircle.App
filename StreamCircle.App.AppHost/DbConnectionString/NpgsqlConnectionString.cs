@@ -1,4 +1,5 @@
-﻿
+﻿using StreamCircle.App.Configuration;
+
 namespace StreamCircle.App.AppHost.DbConnectionString;
 
 internal sealed record NpgsqlConnectionString(

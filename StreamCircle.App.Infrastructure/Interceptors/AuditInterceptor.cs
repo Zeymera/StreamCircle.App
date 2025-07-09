@@ -48,7 +48,7 @@ public sealed class AuditInterceptor(ICurrentUserService CurrentUserService) : S
         await AddAuditEntriesToContext((AppDbContext)eventData.Context, auditWrapper);
         return await base.SavingChangesAsync(eventData, result, cancellationToken);
     }
-    private static List<AuditWrapper> GetAuditWrapper(AppDbContext context, int userId)
+    private static List<AuditWrapper> GetAuditWrapper(AppDbContext context, Guid userId)
     {
         var auditWrappers = new List<AuditWrapper>();
         foreach (var entityEntry in context.ChangeTracker.Entries()
@@ -57,7 +57,7 @@ public sealed class AuditInterceptor(ICurrentUserService CurrentUserService) : S
                                  e.State == EntityState.Deleted))
         {
             SetUpdateFields(entityEntry, userId);
-            if (entityEntry.Entity is not IAuditEntity)
+            if (entityEntry.Entity is not IAuditableEntity)
             {
                 continue;
             }
@@ -113,9 +113,9 @@ public sealed class AuditInterceptor(ICurrentUserService CurrentUserService) : S
         }
         return Task.CompletedTask;
     }
-    private static void SetUpdateFields(EntityEntry entry, int userId)
+    private static void SetUpdateFields(EntityEntry entry, Guid userId)
     {
-        if (entry.Entity is not IAuditEntity entity)
+        if (entry.Entity is not IAuditableEntity entity)
         {
             return;
         }

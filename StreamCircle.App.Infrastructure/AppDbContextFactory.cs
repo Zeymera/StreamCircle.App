@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using StreamCircle.App.Application;
 
 namespace StreamCircle.App.Infrastructure;
 
@@ -8,9 +7,10 @@ public sealed class AppDbContextFactory() : IDesignTimeDbContextFactory<AppDbCon
 {
     public AppDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionString")?? throw new InvalidOperationException("The environment variable 'ConnectionString' must be set.");
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionString");
+        connectionString ??= "Host=localhost;Port=5432;Database=streamcircle;Username=postgres;Password=postgres";
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseNpgsql(Environment.GetEnvironmentVariable("ConnectionString"));
+        optionsBuilder.UseNpgsql(connectionString);
         return new AppDbContext(optionsBuilder.Options);
     }
 }

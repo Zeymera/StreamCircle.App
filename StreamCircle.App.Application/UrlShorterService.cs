@@ -6,15 +6,15 @@ namespace StreamCircle.App.Application;
 public class UrlShorterService(ICurrentUserService currentUserService) : IUrlShorterService
 {
     private const string DefaultUrl = "https://streamcircle.app";
-    public Uri ShortenUrl(Guid gatheringId)
+    public Uri ShortenUrl(Guid eventId)
     {
         var userId = currentUserService.UserId;
-        var shortCode = GenerateShortCode(userId, gatheringId);
+        var shortCode = GenerateShortCode(userId, eventId);
         return new Uri($"{DefaultUrl}/s/{shortCode}");
     }
-    private static string GenerateShortCode(Guid userId, Guid gatheringId)
+    private static string GenerateShortCode(Guid userId, Guid eventId)
     {
-        var input = $"{userId:N}{gatheringId:N}";
+        var input = $"{userId:N}{eventId:N}";
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
         return Base62Encode(hash[..6]);
     }
@@ -25,8 +25,10 @@ public class UrlShorterService(ICurrentUserService currentUserService) : IUrlSho
         var value = 0UL;
         foreach (var b in bytes)
         {
-            value = (value << 8) | b;
+            //value = (value << 8) | b;
+            value = value * 256 + b;
         }
+        // base 62 only supports numerics and chars, so base 64 support spcial chars so it is not suitablefor this case.
         var result = new StringBuilder();
         do
         {

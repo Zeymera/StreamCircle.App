@@ -1,4 +1,6 @@
-﻿namespace StreamCircle.App.AppHost.DbConnectionString;
+﻿using StreamCircle.App.Configuration;
+
+namespace StreamCircle.App.AppHost.DbConnectionString;
 
 internal static class ConnectionStringFactory
 {
