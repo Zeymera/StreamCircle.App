@@ -13,11 +13,20 @@ public static class DependencyInjectionService
         services.AddDbContext<AppDbContext>((sp, optionsBuilder) =>
         {
             var currentUserService = sp.GetRequiredService<ICurrentUserService>();
-            if (dbProvider == "Postgres")
+            if (string.IsNullOrWhiteSpace(dbProvider))
             {
-                optionsBuilder.UseNpgsql(connectionStr)
-                .AddInterceptors(new AuditInterceptor(currentUserService));
+                throw new InvalidOperationException("The database provider must be specified.");
             }
+            if (string.IsNullOrWhiteSpace(connectionStr))
+            {
+                throw new InvalidOperationException("The database connection string must be specified.");
+            }
+            _=dbProvider switch
+            {
+                "Postgres" => optionsBuilder.UseNpgsql(connectionStr).AddInterceptors(new AuditInterceptor(currentUserService)),
+                "SqlServer" => optionsBuilder.UseSqlServer(connectionStr).AddInterceptors(new AuditInterceptor(currentUserService)),
+                _ => throw new NotSupportedException($"The database provider '{dbProvider}' is not supported.")
+            };
         });
         services.AddScoped(typeof(IRepository<,>), typeof(Repository<,>));
         return services;

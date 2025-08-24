@@ -10,7 +10,7 @@ internal static class AuthenticationEndpointBuilder
     {
         var routeGroup = endpoints.MapGroup("");
 
-        endpoints.MapPost("/auth/login", async ([FromBody] LoginRequest request, [FromServices] IAuthenticationService authenticationService) =>
+        endpoints.MapPost("/auth/signin", async ([FromBody] LoginRequest request, [FromServices] IAuthenticationService authenticationService) =>
         {
             return await authenticationService.LoginAsync(request);
         })
@@ -25,13 +25,21 @@ internal static class AuthenticationEndpointBuilder
         .WithName("Refresh")
         .WithTags("Authentication");
 
-        endpoints.MapPost("/auth/logout", async ([FromServices] IAuthenticationService authenticationService) =>
+        endpoints.MapPost("/auth/signout", async ([FromServices] IAuthenticationService authenticationService) =>
         {
             return await authenticationService.LogoutAsync();
         })
         .RequireAuthorization()
         .WithName("Logout")
         .WithTags("Authentication");
+
+        endpoints.MapPost("/auth/passwordchange", async ([FromBody] PasswordChangeRequest passwordChangeRequest, [FromServices] IAuthenticationService authenticationService) =>
+        {
+            return await authenticationService.PasswordChange(passwordChangeRequest);
+        })
+       .RequireAuthorization()
+       .WithName("PasswordChange")
+       .WithTags("Authentication");
     }
 
 }

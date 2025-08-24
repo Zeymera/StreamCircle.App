@@ -2,5 +2,5 @@
 
 public interface IUrlShorterService
 {
-    public Uri ShortenUrl(Guid eventId);
+    public Task<Uri> ShortenUrlAsync(Guid Id);
 }

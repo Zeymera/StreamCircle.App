@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using StreamCircle.App.Domain.Urls;
+using StreamCircle.App.Domain.Events;
 
-namespace StreamCircle.App.Infrastructure.Configurations.Urls;
+namespace StreamCircle.App.Infrastructure.Configurations.Events;
 
 public sealed class ShortUrlConfiguration : BaseEntityTypeConfiguration<ShortUrl>
 {
@@ -25,5 +25,9 @@ public sealed class ShortUrlConfiguration : BaseEntityTypeConfiguration<ShortUrl
         builder.Property(u => u.GeneratedUrl)
                .IsRequired()
                .HasMaxLength(128);
+
+        builder.Property(u => u.VisitedCount)
+            .IsRequired()
+            .HasDefaultValue(0);
     }
 }

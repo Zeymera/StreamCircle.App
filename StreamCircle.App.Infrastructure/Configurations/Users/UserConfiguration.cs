@@ -17,6 +17,9 @@ public sealed class UserConfiguration : BaseEntityTypeConfiguration<User>
                .IsRequired()
                .HasMaxLength(200);
 
+        builder.HasIndex(u => u.EmailAddress)
+            .IsUnique();
+
         builder.Property(u => u.FirstName)
                .IsRequired()
                .HasMaxLength(55);
@@ -51,6 +54,6 @@ public sealed class UserConfiguration : BaseEntityTypeConfiguration<User>
 
         //builder.HasMany(u => u.UserRoles)
         //    .WithOne(e => e.User)
-        //    .HasForeignKey(e => e.UserId);
+        //    .HasForeignKey(e => e.UserId);        
     }
 }

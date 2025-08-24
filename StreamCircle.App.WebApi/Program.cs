@@ -3,11 +3,9 @@ using Microsoft.IdentityModel.Tokens;
 using StreamCircle.App.Application;
 using StreamCircle.App.Application.Abstractions;
 using StreamCircle.App.Configuration;
-using StreamCircle.App.Domain.Abstractions;
 using StreamCircle.App.Infrastructure;
-using StreamCircle.App.Infrastructure.Repositories;
-using StreamCircle.App.ServiceDefaults;
 using StreamCircle.App.WebApi.EndPoints.Auths;
+using StreamCircle.App.WebApi.EndPoints.QrCodeGenerators;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +23,8 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUrlShorterService, UrlShorterService>();
+builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Authenticated", policy => policy.RequireAuthenticatedUser());
@@ -38,7 +38,10 @@ builder.Services.AddAuthentication(options =>
 .AddJwtBearer(options =>
 {
     options.SaveToken = true;
-    options.RequireHttpsMetadata = false;
+    if (builder.Environment.IsDevelopment())
+        options.RequireHttpsMetadata = false;
+    else
+        options.RequireHttpsMetadata = true;
     options.TokenValidationParameters = new TokenValidationParameters()
     {
         ValidateIssuer = true,
@@ -56,6 +59,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapDefaultEndpoints();
 app.MapAuthenticationEndPoints();
+app.MapQrCodeGeneratorEndPoints();
 app.MapUserEndPoints();
 if (app.Environment.IsDevelopment())
 {

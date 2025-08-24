@@ -33,6 +33,8 @@ public sealed class AuthenticationService(IUserService userService, IJwtTokenSer
     public Task<ApiResponse<LogoutResult>> LogoutAsync(CancellationToken cancellationToken = default) =>
         // Implementation for logout
         throw new NotImplementedException();
+    public Task<ApiResponse<PasswordChangeResult>> PasswordChange(PasswordChangeRequest passwordChangeRequest, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+
     public async Task<ApiResponse<RefreshResult>> RefreshTokenAsync(RefreshRequest refreshRequest, CancellationToken cancellationToken = default)
     {
         if (!StringService.IsBase64String(refreshRequest.RefreshToken))

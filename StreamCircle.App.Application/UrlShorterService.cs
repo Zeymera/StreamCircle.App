@@ -6,15 +6,15 @@ namespace StreamCircle.App.Application;
 public class UrlShorterService(ICurrentUserService currentUserService) : IUrlShorterService
 {
     private const string DefaultUrl = "https://streamcircle.app";
-    public Uri ShortenUrl(Guid eventId)
+    public Task<Uri> ShortenUrlAsync(Guid Id)
     {
         var userId = currentUserService.UserId;
-        var shortCode = GenerateShortCode(userId, eventId);
-        return new Uri($"{DefaultUrl}/s/{shortCode}");
+        var shortCode = GenerateShortCode(userId, Id);
+        return Task.FromResult(new Uri($"{DefaultUrl}/s/{shortCode}"));
     }
-    private static string GenerateShortCode(Guid userId, Guid eventId)
+    private static string GenerateShortCode(Guid userId, Guid Id)
     {
-        var input = $"{userId:N}{eventId:N}";
+        var input = $"{userId:N}{Id:N}";
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
         return Base62Encode(hash[..6]);
     }

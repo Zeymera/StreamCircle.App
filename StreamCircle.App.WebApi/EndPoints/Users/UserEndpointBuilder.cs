@@ -35,11 +35,12 @@ internal static class UserEndpointBuilder
                 return new ApiResponse<UserResponse>().Failure("The Requested user not found", 404, "NotFound");
             }
             return new ApiResponse<UserResponse>().SuccessResult(ConvertToUserResponse(user));
-        }).WithName("GetUserById")
+        })
+         .WithName("GetUserById")
         .WithTags("Users")
         .RequireAuthorization();
 
-        endpoints.MapGet(pattern: "/users/{emailAddress:string}", async ([FromRoute] string emailAddress, [FromServices] IUserService userService) =>
+        endpoints.MapGet(pattern: "/users/{emailAddress}", async ([FromRoute] string emailAddress, [FromServices] IUserService userService) =>
         {
             var user = await userService.GetUserByEmailAsync(emailAddress);
             if (user is null)
@@ -47,7 +48,8 @@ internal static class UserEndpointBuilder
                 return new ApiResponse<UserResponse>().Failure("The Requested user not found", 404, "NotFound");
             }
             return new ApiResponse<UserResponse>().SuccessResult(ConvertToUserResponse(user));
-        }).WithName("GetUserByEmail")
+        })
+        .WithName("GetUserByEmail")
         .WithTags("Users")
         .RequireAuthorization();
 
@@ -70,7 +72,8 @@ internal static class UserEndpointBuilder
             }
             return new ApiResponse<UserResponse>().SuccessResult(ConvertToUserResponse(newUser));
         }).WithName("CreateUser")
-        .WithTags("Users");
+        .WithTags("Users")
+        .RequireAuthorization();
 
         _=endpoints.MapDelete(pattern: "/users/{id:guid}", async ([FromRoute] Guid id,
             [FromServices] IUserService userService) =>
@@ -87,7 +90,8 @@ internal static class UserEndpointBuilder
             }
             return new ApiResponse<UserResponse>().SuccessResult(null, statusCode: 204);
         }).WithName("DeleteUser")
-        .WithTags("Users");
+        .WithTags("Users")
+        .RequireAuthorization();
 
         endpoints.MapPut(pattern: "/users/{id:guid}", async ([FromRoute] Guid id,
            [FromBody] UserUpdateRequest userRequest,
@@ -98,7 +102,7 @@ internal static class UserEndpointBuilder
             {
                 return new ApiResponse<UserResponse>().Failure("The Requested user not found", 404, "NotFound");
             }
-            user.UpdateUser(userRequest.FirstName, userRequest.LastName, userRequest.PhoneNumber, userRequest.LangCode);
+            user.UpdateUser(userRequest.FirstName, userRequest.LastName, userRequest.LangCode, userRequest.PhoneNumber);
             if (!await userService.UpdateAsync(user))
             {
                 return new ApiResponse<UserResponse>().Failure("Failed to update user", 500, "InternalServerError");
@@ -106,7 +110,8 @@ internal static class UserEndpointBuilder
             user = await userService.GetByKeyAsync(id);
             return new ApiResponse<UserResponse>().SuccessResult(ConvertToUserResponse(user!), statusCode: 204);
         }).WithName("UpdateUser")
-       .WithTags("Users");
+       .WithTags("Users")
+       .RequireAuthorization();
     }
 
     private static UserResponse ConvertToUserResponse(User user)
@@ -127,7 +132,9 @@ internal static class UserEndpointBuilder
         User user = new(
                 registerRequest.EmailAddress,
                 registerRequest.FirstName,
-                registerRequest.LastName
+                registerRequest.LastName,
+                registerRequest.LangCode,
+                registerRequest.PhoneNumber
             );
         user.SetPassword(registerRequest.Password);
         return user;

@@ -3,7 +3,7 @@ using StreamCircle.App.Domain.Roles;
 using StreamCircle.App.Domain.Users;
 
 namespace StreamCircle.App.Domain.UserRoles;
-[AuditEntityName("UserRoleAudit")]
+[AuditEntityName(nameof(UserRoleAudit))]
 public class UserRole(Guid userId, string roleName) : BaseEntity<Guid>
 {
     public override Guid Key { get; set; } = Guid.CreateVersion7();

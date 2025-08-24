@@ -18,20 +18,12 @@ public sealed class EventConfiguration : BaseEntityTypeConfiguration<Event>
         builder.Property(u => u.UserId).IsRequired();
         builder.Property(u => u.Header).IsRequired().HasMaxLength(200);
         builder.Property(u => u.Name).IsRequired().HasMaxLength(100);
-        builder.Property(u => u.Date).IsRequired();
-        builder.Property(u => u.Time).IsRequired();
+        builder.Property(u => u.Address).HasMaxLength(150);
+        builder.Property(u => u.DateTime).IsRequired();
+        builder.Property(u => u.Description).HasMaxLength(500);
 
-        //builder.HasOne(u => u.User)
-        //    .WithMany(u => u.Events)
-        //    .HasForeignKey(u => u.UserId)
-        //    .OnDelete(DeleteBehavior.NoAction);
-
-        builder.HasMany(builder => builder.Images)
+        builder.HasMany(builder => builder.Streams)
             .WithOne(image => image.Event)
             .HasForeignKey(image => image.EventId);
-
-        builder.HasMany(builder => builder.Videos)
-            .WithOne(video => video.Event)
-            .HasForeignKey(video => video.EventId);
     }
 }

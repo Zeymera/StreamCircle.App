@@ -8,4 +8,5 @@ public interface IAuthenticationService
     Task<ApiResponse<LoginResult>> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default);
     Task<ApiResponse<LogoutResult>> LogoutAsync(CancellationToken cancellationToken = default);
     Task<ApiResponse<RefreshResult>> RefreshTokenAsync(RefreshRequest refreshRequest, CancellationToken cancellationToken = default);
+    Task<ApiResponse<PasswordChangeResult>> PasswordChange(PasswordChangeRequest passwordChangeRequest, CancellationToken cancellationToken = default);
 }
