@@ -25,5 +25,10 @@ public sealed class EventConfiguration : BaseEntityTypeConfiguration<Event>
         builder.HasMany(builder => builder.Streams)
             .WithOne(image => image.Event)
             .HasForeignKey(image => image.EventId);
+
+
+        builder.HasOne(e => e.User);
+        builder.HasOne(e => e.QrCode);
+        builder.HasOne(e => e.ShortUrl);
     }
 }

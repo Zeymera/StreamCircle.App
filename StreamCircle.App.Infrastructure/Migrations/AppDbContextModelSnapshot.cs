@@ -126,6 +126,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
                     b.HasKey("Key");
 
+                    b.HasIndex("EventId")
+                        .IsUnique();
+
                     b.ToTable("QrCodes", (string)null);
                 });
 
@@ -167,7 +170,8 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
                     b.HasKey("Key");
 
-                    b.HasIndex("EventId");
+                    b.HasIndex("EventId")
+                        .IsUnique();
 
                     b.ToTable("ShortUrls", (string)null);
                 });
@@ -527,11 +531,22 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("StreamCircle.App.Domain.Events.QrCode", b =>
+                {
+                    b.HasOne("StreamCircle.App.Domain.Events.Event", "Event")
+                        .WithOne("QrCode")
+                        .HasForeignKey("StreamCircle.App.Domain.Events.QrCode", "EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+                });
+
             modelBuilder.Entity("StreamCircle.App.Domain.Events.ShortUrl", b =>
                 {
                     b.HasOne("StreamCircle.App.Domain.Events.Event", "Event")
-                        .WithMany()
-                        .HasForeignKey("EventId")
+                        .WithOne("ShortUrl")
+                        .HasForeignKey("StreamCircle.App.Domain.Events.ShortUrl", "EventId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -578,6 +593,10 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
             modelBuilder.Entity("StreamCircle.App.Domain.Events.Event", b =>
                 {
+                    b.Navigation("QrCode");
+
+                    b.Navigation("ShortUrl");
+
                     b.Navigation("Streams");
                 });
 

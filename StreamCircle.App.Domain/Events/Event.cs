@@ -21,6 +21,8 @@ public sealed class Event(
     // Navigation properties
     public ICollection<StreamCircleItem> Streams { get; private set; } = [];
     public User User { get; private set; } = default!;
+    public ShortUrl? ShortUrl { get; private set; }
+    public QrCode? QrCode { get; private set; }
     public void UpdateEvent(string name,
     string header,
     DateTime dateTime,

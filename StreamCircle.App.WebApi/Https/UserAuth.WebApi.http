@@ -1,36 +1,52 @@
 @StreamCircle.App.WebApi_HostAddress = http://localhost:5090
-
-Post {{StreamCircle.App.WebApi_HostAddress}}/auth/login/
-Accept: application/json
-Content-Type: application/json
+@AuthHeader= "Bearer eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiU3lzdGVtIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvc3VybmFtZSI6IkFkbWluIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiIwMTk3ZTkzYS0yZTU4LTc0NjMtYjE0OS05ZTZmM2ZlY2U2M2EiLCJMYW5nQ29kZSI6ImVuLVVzIiwiZXhwIjoxNzUxOTY1MjI3LCJpc3MiOiJTdHJlYW1DaXJjbGUiLCJhdWQiOiJTdHJlYW1DaXJjbGUifQ.T4Q7dYo_MylOWW7aVKTTuP7kRRxaa8xINQu6r_rDeuBHEAKTdzwxN7WD69_FfLjC8cUImrMITxccBr-vw8DBbA"
+@Accept = application/json
+@ContentType= application/json
+@AdminEmail = "admin@streamcircle.com"
+@AdminPassword = "Admin1234!"
+@InvalidEmail = "xxx@streamcircle.com"
+@ValidUserEmail ="jane.doe@example.com"
+Post {{StreamCircle.App.WebApi_HostAddress}}/auth/signin/
+# test for invalid user
+Accept: {{Accept}}
+Content-Type: {{ContentType}}
 {
-  "EmailAddress": "xxx@streamcircle.com",
+  "EmailAddress": {{InvalidEmail}},
   "Password": "ffdfd!"
 }
 ###
-Post {{StreamCircle.App.WebApi_HostAddress}}/auth/login/
-Accept: application/json
-Content-Type: application/json
+# test for valid user
+Post {{StreamCircle.App.WebApi_HostAddress}}/auth/signin/
+Accept: {{Accept}}
+Content-Type: {{ContentType}}
 {
-  "EmailAddress": "admin@streamcircle.com",
-  "Password": "Admin1234!"
+  "EmailAddress": {{AdminEmail}},
+  "Password": {{AdminPassword}}
 }
 ###
 
 Post {{StreamCircle.App.WebApi_HostAddress}}/auth/refresh
-Authorization: Bearer eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiU3lzdGVtIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvc3VybmFtZSI6IkFkbWluIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiIwMTk3ZTkzYS0yZTU4LTc0NjMtYjE0OS05ZTZmM2ZlY2U2M2EiLCJMYW5nQ29kZSI6ImVuLVVzIiwiZXhwIjoxNzUxOTY1MjI3LCJpc3MiOiJTdHJlYW1DaXJjbGUiLCJhdWQiOiJTdHJlYW1DaXJjbGUifQ.T4Q7dYo_MylOWW7aVKTTuP7kRRxaa8xINQu6r_rDeuBHEAKTdzwxN7WD69_FfLjC8cUImrMITxccBr-vw8DBbA
-Accept: application/json
-Content-Type: application/json
+Authorization: {{AuthHeader}} 
+Accept: {{Accept}}
+Content-Type: {{ContentType}}
 {
   "RefreshToken": "DrBDOD/dBGKawaQi8Z6B7g=="
   "UserId": "0197e93a-2e58-7463-b149-9e6f3fece63a"
 }
 ###
-Post {{StreamCircle.App.WebApi_HostAddress}}/auth/logout/
-Accept: application/json
-Content-Type: application/json
+Post {{StreamCircle.App.WebApi_HostAddress}}/auth/signout/
+Accept: {{Accept}}
+Content-Type: {{ContentType}}
 {
-  "Email": "jane.doe@example.com",
+  "Email": {{ValidUserEmail}},
   "FirstName": "Jane",
   "LastName": "Doe"
+}
+
+###
+Post {{StreamCircle.App.WebApi_HostAddress}}/auth/passwordchange/
+Accept: {{Accept}}
+Content-Type: {{ContentType}}
+{
+  "Email": {{ValidUserEmail}}
 }

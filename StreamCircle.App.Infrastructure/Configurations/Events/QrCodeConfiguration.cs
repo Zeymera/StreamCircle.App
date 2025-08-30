@@ -24,5 +24,9 @@ public sealed class QrCodeConfiguration : BaseEntityTypeConfiguration<QrCode>
 
         builder.Property(u => u.EventId)
                .IsRequired();
+
+        builder.HasOne(qr => qr.Event)
+               .WithOne(e => e.QrCode)
+               .HasForeignKey<QrCode>(qr => qr.EventId);
     }
 }

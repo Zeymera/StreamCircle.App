@@ -15,8 +15,8 @@ var username = builder.AddParameter("username", dbSetting.Value.UserName, secret
 var password = builder.AddParameter("password", dbSetting.Value.Password, secret: true);
 
 var postgres = builder.AddPostgres("postgres", username, password, dbSetting.Value.Port)
-.WithPgWeb()
-.WithDataBindMount(source: @"D:\PostgreSQL\Data", isReadOnly: false);
+.WithPgWeb();
+//.WithDataBindMount(source: @"D:\PostgreSQL\Data", isReadOnly: false);
 
 var streamCircleDatabase = postgres.AddDatabase(dbSetting.Value.Database);
 
@@ -37,5 +37,7 @@ builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("JwtSetting__Issuer", jwtSetting.Value.Issuer)
     .WithEnvironment("JwtSetting__Audience", jwtSetting.Value.Audience)
     .WaitForCompletion(migrations);
+
+builder.AddProject<Projects.StreamCircle_App_UI>("streamcircle-ui");
 
 builder.Build().Run();

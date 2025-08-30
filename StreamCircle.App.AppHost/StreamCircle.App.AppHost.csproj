@@ -17,6 +17,7 @@
 		<ProjectReference Include="..\StreamCircle.App.Configuration\StreamCircle.App.Configuration.csproj" IsAspireProjectResource="false" />
 		<ProjectReference Include="..\StreamCircle.App.MigrationService\StreamCircle.App.MigrationService.csproj" />
 		<ProjectReference Include="..\StreamCircle.App.WebApi\StreamCircle.App.WebApi.csproj" />
+		<ProjectReference Include="..\StreamCircle.App.UI\StreamCircle.App.UI.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<Folder Include="Properties\" />

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StreamCircle.App.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Initials : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -29,22 +29,6 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Events", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "QrCodes",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", maxLength: 2048, nullable: false),
-                    EventId = table.Column<Guid>(type: "uuid", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_QrCodes", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -213,13 +197,35 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "QrCodes",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", maxLength: 2048, nullable: false),
+                    EventId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_QrCodes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_QrCodes_Events_EventId",
+                        column: x => x.EventId,
+                        principalTable: "Events",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ShortUrls",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    EventId = table.Column<Guid>(type: "uuid", nullable: false),
                     OriginalUrl = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: false),
                     GeneratedUrl = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                    EventId = table.Column<Guid>(type: "uuid", nullable: false),
                     VisitedCount = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
@@ -293,6 +299,12 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_QrCodes_EventId",
+                table: "QrCodes",
+                column: "EventId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Roles_UserRoleKey",
                 table: "Roles",
                 column: "UserRoleKey");
@@ -300,7 +312,8 @@ namespace StreamCircle.App.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_ShortUrls_EventId",
                 table: "ShortUrls",
-                column: "EventId");
+                column: "EventId",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Streams_EventId",

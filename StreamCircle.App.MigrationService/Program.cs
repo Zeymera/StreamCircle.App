@@ -4,7 +4,6 @@ using StreamCircle.App.MigrationService;
 var builder = Host.CreateApplicationBuilder(args);
 var dbName = builder.Configuration["DB:NAME"]??throw new InvalidOperationException("The environment variable 'DB__NAME' must be set.");
 
-//builder.AddServiceDefaults();
 builder.Services.AddHostedService<MigrationWorker>();
 builder.Services.AddOpenTelemetry().WithTracing(tracing => tracing.AddSource(MigrationWorker.ActivitySourceName));
 builder.AddNpgsqlDbContext<AppDbContext>(dbName);

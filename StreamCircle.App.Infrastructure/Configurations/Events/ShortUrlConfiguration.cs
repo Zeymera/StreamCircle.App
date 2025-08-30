@@ -18,6 +18,9 @@ public sealed class ShortUrlConfiguration : BaseEntityTypeConfiguration<ShortUrl
 
 
         builder.Property(u => u.Key).ValueGeneratedNever();
+
+        builder.Property(u => u.EventId).IsRequired();
+
         builder.Property(u => u.OriginalUrl)
                .IsRequired()
                .HasMaxLength(2048);
@@ -29,5 +32,9 @@ public sealed class ShortUrlConfiguration : BaseEntityTypeConfiguration<ShortUrl
         builder.Property(u => u.VisitedCount)
             .IsRequired()
             .HasDefaultValue(0);
+
+        builder.HasOne(qr => qr.Event)
+               .WithOne(e => e.ShortUrl)
+               .HasForeignKey<ShortUrl>(qr => qr.EventId);
     }
 }
