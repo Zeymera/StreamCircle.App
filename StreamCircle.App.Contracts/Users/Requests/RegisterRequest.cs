@@ -1,6 +1,10 @@
 ﻿namespace StreamCircle.App.Contracts.Users.Requests;
-public sealed record RegisterRequest(string EmailAddress, string Password,
-    string FirstName,
-    string LastName,
-    string? PhoneNumber = null,
-    string LangCode = "en-Us");
+public sealed class RegisterRequest
+{
+    public string EmailAddress { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
+    public string LangCode { get; set; } = "en-Us";
+}

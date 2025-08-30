@@ -1,0 +1,32 @@
+﻿@page "/login"
+@using Microsoft.AspNetCore.Authorization
+@using StreamCircle.App.Contracts.Auths.Requests.Auths
+@using StreamCircle.App.Web.Services
+@using StreamCircle.App.Web.Shared
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider Auth
+@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Components
+<div class="page">
+    <LoginComponent
+        Title="Welcome Back"
+        SubmitText="Sign In"
+        OnSubmit="HandleLogin" />
+</div>
+
+@code {
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+    // Handle the form submit from the component
+    private async Task HandleLogin(LoginRequest req)
+    {
+          await((CustomAuthStateProvider)Auth).SignInAsync(
+            email: req.EmailAddress ?? string.Empty,
+            roles: new[] { "User" } // gerekirse "Admin"
+        );
+        Console.WriteLine($"Login: {req.EmailAddress}");
+        var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/dashboard" : ReturnUrl;
+        Nav.NavigateTo(target, true);
+    }
+}

@@ -38,6 +38,6 @@ builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("JwtSetting__Audience", jwtSetting.Value.Audience)
     .WaitForCompletion(migrations);
 
-builder.AddProject<Projects.StreamCircle_App_UI>("streamcircle-ui");
+builder.AddProject<Projects.StreamCircle_App_Web>("streamcircle-web");
 
 builder.Build().Run();

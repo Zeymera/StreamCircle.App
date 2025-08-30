@@ -1,0 +1,21 @@
+﻿@page "/not-found"
+@page "/404"
+@attribute [AllowAnonymous]
+@inject NavigationManager Nav
+
+<div class="page" style="min-height:100vh;display:grid;place-items:center;background:#fff;padding:24px;">
+    <div style="max-width:560px;text-align:center;">
+        <h1 style="margin:0 0 12px 0;">404</h1>
+        <p>We couldn't find: <strong>@CurrentPath</strong></p>
+        <a href="/login">Go to Login</a> · <a href="/home">Go to Home</a>
+    </div>
+</div>
+
+@code {
+    private string CurrentPath = "";
+
+    protected override void OnInitialized()
+    {
+        CurrentPath = Nav.ToBaseRelativePath(Nav.Uri);
+    }
+}

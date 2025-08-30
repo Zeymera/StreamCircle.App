@@ -1,0 +1,27 @@
+﻿@page "/register"
+@using StreamCircle.App.Contracts.Users.Requests
+@using StreamCircle.App.Web.Shared
+@using static StreamCircle.App.Web.Shared.RegisterComponent
+@* (Optional) also make it the root:
+@page "/"
+*@
+@inject NavigationManager Nav
+
+<div class="page">
+    <RegisterComponent
+        Title="Sign in"
+        SubmitText="Sign In"
+        OnSubmit="HandleLogin" />
+</div>
+
+@code {
+    // Handle the form submit from the component
+    private Task HandleLogin(RegisterRequest req)
+    {
+        // TODO: authenticate with your backend
+        // On success, navigate where you want:
+        // Nav.NavigateTo("/home");
+        Console.WriteLine($"Login: {req.EmailAddress}");
+        return Task.CompletedTask;
+    }
+}
