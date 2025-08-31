@@ -12,17 +12,16 @@ internal sealed class CustomAuthStateProvider : AuthenticationStateProvider
     public override Task<AuthenticationState> GetAuthenticationStateAsync() =>
         Task.FromResult(new AuthenticationState(_current));
 
-    public Task SignInAsync(string email, string[]? roles = null)
+    public Task SignInAsync(string emailAddress, string firstName, string lastName)
     {
         var claims = new List<Claim>
         {
-            new(ClaimTypes.Name, email),
-            new(ClaimTypes.Email, email)
+            new(ClaimTypes.Email, emailAddress),
+            new(ClaimTypes.Name, firstName),
+            new(ClaimTypes.Surname, lastName)
         };
-        if (roles != null)
-            claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
 
-        _current = new ClaimsPrincipal(new ClaimsIdentity(claims, "FakeAuth"));
+        _current = new ClaimsPrincipal(new ClaimsIdentity(claims, "Auth"));
         NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
         return Task.CompletedTask;
     }

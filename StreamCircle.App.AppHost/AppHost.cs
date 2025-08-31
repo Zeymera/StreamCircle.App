@@ -29,7 +29,7 @@ var migrations = builder.AddProject<Projects.StreamCircle_App_MigrationService>(
 
 var jwtSetting = builder.Services.BuildServiceProvider().GetRequiredService<IOptions<JwtSetting>>();
 
-builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
+var webApi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithReference(streamCircleDatabase)
     .WithEnvironment("DB__PROVIDER", dbSetting.Value.Provider)
     .WithEnvironment("DB__NAME", dbSetting.Value.Database)
@@ -38,6 +38,6 @@ builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("JwtSetting__Audience", jwtSetting.Value.Audience)
     .WaitForCompletion(migrations);
 
-builder.AddProject<Projects.StreamCircle_App_Web>("streamcircle-web");
+builder.AddProject<Projects.StreamCircle_App_Web>("webapp");
 
 builder.Build().Run();

@@ -48,11 +48,11 @@ public sealed class User(
         );
         return CryptographicOperations.FixedTimeEquals(PasswordHash.ToArray(), computedHash);
     }
-    public void UpdateUser(string firstName, string lastName, string langCode = "en-Us", string? phoneNumber = null)
+    public void UpdateUser(string? firstName, string? lastName, string? langCode, string? phoneNumber = null)
     {
-        FirstName = firstName;
-        LastName = lastName;
-        LangCode = langCode;
-        PhoneNumber = phoneNumber;
+        FirstName = firstName ?? FirstName;
+        LastName = lastName ?? LastName;
+        LangCode = langCode ?? LangCode;
+        PhoneNumber = phoneNumber ?? PhoneNumber;
     }
 }

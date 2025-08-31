@@ -11,24 +11,15 @@ public sealed class AuthenticationService(IUserService userService, IJwtTokenSer
     public async Task<ApiResponse<LoginResult>> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
         var user = await userService.GetUserByEmailAsync(request.EmailAddress, cancellationToken);
-        if (user is null)
-            return new ApiResponse<LoginResult>().Failure("User could not be found", 404, "NotFound");
-        if (!user.EmailConfirmed)
-        {
-            return new ApiResponse<LoginResult>().Failure("Email not confirmed", 403, "Forbidden");
-        }
-        if (user.LockoutEnabled)
-        {
-            return new ApiResponse<LoginResult>().Failure("User is lockout", 403, "Forbidden");
-        }
-        if (!user.VerifyPassword(request.Password))
-        {
-            return new ApiResponse<LoginResult>().Failure("Invalid password or email address", 401, "Unauthorized");
-        }
+        if (user is null) return new ApiResponse<LoginResult>().Failure("User could not be found", 404, "NotFound");
+        if (!user.EmailConfirmed) return new ApiResponse<LoginResult>().Failure("Email not confirmed", 403, "Forbidden");
+        if (user.LockoutEnabled) return new ApiResponse<LoginResult>().Failure("User is lockout", 403, "Forbidden");
+        if (!user.VerifyPassword(request.Password)) return new ApiResponse<LoginResult>().Failure("Invalid password or email address", 401, "Unauthorized");
         var accessToken = tokenService.CreateToken(user);
         var refreshToken = tokenService.GetRefreshToken();
         await userService.SaveUserTokenAsync(user.Key, accessToken, [.. refreshToken], cancellationToken);
-        return new ApiResponse<LoginResult>().SuccessResult(new LoginResult(accessToken, Convert.ToBase64String(refreshToken)));
+        //return new ApiResponse<LoginResult>().SuccessResult(new LoginResult(accessToken, Convert.ToBase64String(refreshToken)));
+        return new ApiResponse<LoginResult>().SuccessResult(new LoginResult("FirstName", "LastName", "en-Us", "AccessToken", "RefreshToken"));
     }
     public Task<ApiResponse<LogoutResult>> LogoutAsync(CancellationToken cancellationToken = default) =>
         // Implementation for logout

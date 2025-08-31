@@ -1,3 +1,7 @@
 ﻿namespace StreamCircle.App.Contracts.Users.Requests;
 
-public sealed record ResetPasswordRequest(string Email);
+public sealed class ResetPasswordRequest
+{
+    public required string EmailAddress { get; set; }
+
+}

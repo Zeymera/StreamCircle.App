@@ -2,7 +2,8 @@
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Forms
 @using StreamCircle.App.Contracts.Auths.Requests.Auths
-
+@using StreamCircle.App.Web.Services
+@inject AuthService AuthService
 <div class="card">
     <h1 class="title">@Title</h1>
 
@@ -40,17 +41,17 @@
     [Parameter] public string Title { get; set; } = string.Empty;
     [Parameter] public string SubmitText { get; set; } = string.Empty;
 
-    // Parent page can bind its own model; if not provided, we create one.
-    [Parameter] public LoginRequest LoginRequest { get; set; } = new();
+    private LoginRequest LoginRequest { get; set; } = new();
 
     // Bubbles the filled model to the parent on valid submit.
-    [Parameter] public EventCallback<LoginRequest> OnSubmit { get; set; }
+    [Parameter] public EventCallback<(bool loginSuccess, string EmailAddress, string FirstName, string LastName)> OnSubmit { get; set; }
 
     private async Task HandleValidSubmit()
-    {
-        if (OnSubmit.HasDelegate)
-            await OnSubmit.InvokeAsync(LoginRequest);
-        else
-            Console.WriteLine($"Login: {LoginRequest.EmailAddress}"); // fallback demo
+    {        
+        var loginResult =  await AuthService.LoginAsync(LoginRequest.EmailAddress, LoginRequest.Password);
+        if (OnSubmit.HasDelegate && loginResult.Succcess)
+        {
+                await OnSubmit.InvokeAsync(new(true, LoginRequest.EmailAddress, loginResult.FirstName!, loginResult.LastName!));
+        }       
     }
 }

@@ -1,5 +1,7 @@
 ﻿@page "/dashboard"
 @using StreamCircle.App.Web.Services
+@inject NavigationManager NaviManager
+@inject AuthenticationStateProvider Auth
 @attribute [Authorize]   
 <h1>Dashboard</h1>
 <p>Only authenticated users can see this page.</p>
@@ -7,12 +9,9 @@
 <button @onclick="SignOut">Sign out</button>
 
 @code {
-    [Inject] AuthenticationStateProvider Auth { get; set; } = default!;
-    [Inject] NavigationManager Nav { get; set; } = default!;
-
     private async Task SignOut()
     {
         await ((CustomAuthStateProvider)Auth).SignOutAsync();
-        Nav.NavigateTo("/login", true);
+        NaviManager.NavigateTo("/login", true);
     }
 }

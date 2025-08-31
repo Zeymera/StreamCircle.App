@@ -1,11 +1,11 @@
-﻿@inject NavigationManager Nav
+﻿@inject NavigationManager NaviManager
 
 @code {
     protected override void OnInitialized()
     {
-        var returnUrl = Nav.ToBaseRelativePath(Nav.Uri);
+        var returnUrl = NaviManager.ToBaseRelativePath(NaviManager.Uri);
         if (string.IsNullOrWhiteSpace(returnUrl))
             returnUrl = "dashboard";
-        Nav.NavigateTo($"/login?returnUrl={Uri.EscapeDataString(returnUrl)}", true);
+        NaviManager.NavigateTo($"/login?returnUrl={Uri.EscapeDataString(returnUrl)}", true);
     }
 }

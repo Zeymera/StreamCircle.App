@@ -1,5 +1,8 @@
 ﻿namespace StreamCircle.App.Contracts.Users.Requests;
-public sealed record UserUpdateRequest(string FirstName,
-    string LastName,
-    string LangCode,
-    string? PhoneNumber = null);
+public sealed class UserUpdateRequest
+{
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
+    public string? LangCode { get; set; }
+    public string? PhoneNumber { get; set; }
+}

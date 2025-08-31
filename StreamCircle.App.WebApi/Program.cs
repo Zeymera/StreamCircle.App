@@ -25,10 +25,8 @@ builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUrlShorterService, UrlShorterService>();
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
-
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("Authenticated", policy => policy.RequireAuthenticatedUser());
-
+builder.Services.AddCors();
+builder.Services.AddAuthorization();
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -57,14 +55,19 @@ builder.Services.AddAuthentication(options =>
 var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseCors(policy => policy
+       .AllowAnyOrigin()
+       .AllowAnyHeader()
+       .AllowAnyMethod());
+}
 app.MapDefaultEndpoints();
 app.MapAuthenticationEndPoints();
 app.MapQrCodeGeneratorEndPoints();
 app.MapUserEndPoints();
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+
 app.UseHttpsRedirection();
 
 app.Run();

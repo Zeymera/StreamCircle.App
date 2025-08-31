@@ -18,15 +18,17 @@
 
     [SupplyParameterFromQuery(Name = "returnUrl")]
     public string? ReturnUrl { get; set; }
-    // Handle the form submit from the component
-    private async Task HandleLogin(LoginRequest req)
+
+    private async Task HandleLogin((bool loginSuccess,string EmailAddress, string FirstName, string LastName) req)
     {
-          await((CustomAuthStateProvider)Auth).SignInAsync(
-            email: req.EmailAddress ?? string.Empty,
-            roles: new[] { "User" } // gerekirse "Admin"
-        );
-        Console.WriteLine($"Login: {req.EmailAddress}");
-        var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/dashboard" : ReturnUrl;
-        Nav.NavigateTo(target, true);
+        if (req.loginSuccess){
+        await ((CustomAuthStateProvider)Auth).SignInAsync(
+                req.EmailAddress, req.FirstName, req.LastName
+            );
+            Console.WriteLine($"Login: {req.EmailAddress}");
+            var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/dashboard" : ReturnUrl;
+            Nav.NavigateTo(target, true);
+        }
     }
 }
+
