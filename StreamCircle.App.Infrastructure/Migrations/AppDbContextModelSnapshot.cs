@@ -17,16 +17,15 @@ namespace StreamCircle.App.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0-preview.7.25380.108")
+                .HasAnnotation("ProductVersion", "10.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("StreamCircle.App.Domain.Events.Event", b =>
                 {
-                    b.Property<Guid>("Key")
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Address")
                         .HasMaxLength(150)
@@ -35,8 +34,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("timestamp with time zone");
@@ -45,7 +45,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<string>("Header")
+                    b.Property<string>("EventHeader")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -55,16 +55,22 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<DateTime?>("UpdatedAt")
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uuid");
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
-                    b.HasKey("Key");
+                    b.HasKey("Id");
 
                     b.HasIndex("UserId");
 
@@ -73,75 +79,43 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
             modelBuilder.Entity("StreamCircle.App.Domain.Events.EventAudit", b =>
                 {
-                    b.Property<Guid>("Key")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                        .HasColumnType("bigint");
 
-                    b.Property<char>("Action")
-                        .HasMaxLength(1)
-                        .HasColumnType("character(1)");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("EntityName")
+                    b.Property<string>("Action")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("PrimaryKey")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.HasKey("Id");
 
-                    b.Property<string>("Values")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
+                    b.HasIndex("Action", "Timestamp");
 
-                    b.HasKey("Key");
-
-                    b.ToTable("Events", "Audit");
-                });
-
-            modelBuilder.Entity("StreamCircle.App.Domain.Events.QrCode", b =>
-                {
-                    b.Property<Guid>("Key")
-                        .HasMaxLength(2048)
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("EventId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Key");
-
-                    b.HasIndex("EventId")
-                        .IsUnique();
-
-                    b.ToTable("QrCodes", (string)null);
+                    b.ToTable("EventAudit", "audits");
                 });
 
             modelBuilder.Entity("StreamCircle.App.Domain.Events.ShortUrl", b =>
                 {
-                    b.Property<Guid>("Key")
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedBy")
+                    b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("EventId")
@@ -157,18 +131,12 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasMaxLength(2048)
                         .HasColumnType("character varying(2048)");
 
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uuid");
-
                     b.Property<int>("VisitedCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
-                    b.HasKey("Key");
+                    b.HasKey("Id");
 
                     b.HasIndex("EventId")
                         .IsUnique();
@@ -178,7 +146,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
             modelBuilder.Entity("StreamCircle.App.Domain.Events.StreamCircleItem", b =>
                 {
-                    b.Property<Guid>("Key")
+                    b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("Id");
 
@@ -186,12 +154,6 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
 
                     b.Property<int>("DownloadCount")
                         .ValueGeneratedOnAdd()
@@ -215,193 +177,85 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Property<int>("StreamType")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uuid");
-
                     b.Property<int>("UploadCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
-                    b.HasKey("Key");
+                    b.HasKey("Id");
 
                     b.HasIndex("EventId");
 
                     b.ToTable("Streams", (string)null);
                 });
 
-            modelBuilder.Entity("StreamCircle.App.Domain.Roles.Role", b =>
+            modelBuilder.Entity("StreamCircle.App.Domain.Users.RefreshToken", b =>
                 {
-                    b.Property<string>("Key")
-                        .HasMaxLength(25)
-                        .HasColumnType("character varying(25)")
-                        .HasColumnName("Name");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("UserRoleKey")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Key");
-
-                    b.HasIndex("UserRoleKey");
-
-                    b.ToTable("Roles", (string)null);
-                });
-
-            modelBuilder.Entity("StreamCircle.App.Domain.Roles.RoleAudit", b =>
-                {
-                    b.Property<Guid>("Key")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                        .HasColumnType("bigint");
 
-                    b.Property<char>("Action")
-                        .HasMaxLength(1)
-                        .HasColumnType("character(1)");
-
-                    b.Property<string>("EntityName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTime>("Timestamp")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Values")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("Roles", "Audit");
-                });
-
-            modelBuilder.Entity("StreamCircle.App.Domain.UserRoles.UserRole", b =>
-                {
-                    b.Property<Guid>("Key")
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("RoleName")
-                        .IsRequired()
-                        .HasMaxLength(25)
-                        .HasColumnType("character varying(25)");
-
-                    b.Property<DateTime?>("UpdatedAt")
+                    b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("UpdatedBy")
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SessionId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
-                    b.HasKey("Key");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserRoles", (string)null);
-                });
+                    b.HasIndex("SessionId", "RevokedAt", "ExpiresAt")
+                        .IsUnique();
 
-            modelBuilder.Entity("StreamCircle.App.Domain.UserRoles.UserRoleAudit", b =>
-                {
-                    b.Property<Guid>("Key")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                    NpgsqlIndexBuilderExtensions.IncludeProperties(b.HasIndex("SessionId", "RevokedAt", "ExpiresAt"), new[] { "UserId" });
 
-                    b.Property<char>("Action")
-                        .HasMaxLength(1)
-                        .HasColumnType("character(1)");
-
-                    b.Property<string>("EntityName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTime>("Timestamp")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Values")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("UserRoles", "Audit");
-                });
-
-            modelBuilder.Entity("StreamCircle.App.Domain.UserTokens.UserToken", b =>
-                {
-                    b.Property<Guid>("Key")
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
-
-                    b.PrimitiveCollection<byte[]>("RefreshToken")
-                        .IsRequired()
-                        .HasColumnType("smallint[]");
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("UserTokens", (string)null);
+                    b.ToTable("RefreshTokens", (string)null);
                 });
 
             modelBuilder.Entity("StreamCircle.App.Domain.Users.User", b =>
                 {
-                    b.Property<Guid>("Key")
-                        .HasColumnType("uuid")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
                         .HasColumnName("Id");
 
-                    b.Property<int?>("AccessFailedCount")
-                        .HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AvatarContentType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<byte[]>("AvatarData")
+                        .HasColumnType("bytea");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("EmailAddress")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
-
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("boolean");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -409,43 +263,36 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasColumnType("character varying(55)");
 
                     b.Property<string>("LangCode")
+                        .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(5)
                         .HasColumnType("character varying(5)")
-                        .HasDefaultValue("en-Us");
+                        .HasDefaultValue("en");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(55)
                         .HasColumnType("character varying(55)");
 
-                    b.Property<bool>("LockoutEnabled")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
-
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.PrimitiveCollection<byte[]>("PasswordHash")
+                    b.Property<string>("PasswordHash")
                         .IsRequired()
-                        .HasColumnType("smallint[]");
-
-                    b.PrimitiveCollection<byte[]>("PasswordSalt")
-                        .IsRequired()
-                        .HasColumnType("smallint[]");
+                        .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
-                    b.Property<DateTime?>("UpdatedAt")
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uuid");
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                    b.HasKey("Key");
+                    b.HasKey("Id");
 
                     b.HasIndex("EmailAddress")
                         .IsUnique();
@@ -455,69 +302,80 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
             modelBuilder.Entity("StreamCircle.App.Domain.Users.UserAudit", b =>
                 {
-                    b.Property<Guid>("Key")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                        .HasColumnType("bigint");
 
-                    b.Property<char>("Action")
-                        .HasMaxLength(1)
-                        .HasColumnType("character(1)");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("EntityName")
+                    b.Property<string>("Action")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("PrimaryKey")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.HasKey("Id");
 
-                    b.Property<string>("Values")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
+                    b.HasIndex("Action", "Timestamp");
 
-                    b.HasKey("Key");
-
-                    b.ToTable("Users", "Audit");
+                    b.ToTable("UserAudit", "audits");
                 });
 
-            modelBuilder.Entity("StreamCircle.App.Domain.Users.UserCompany", b =>
+            modelBuilder.Entity("StreamCircle.App.Domain.Users.UserStats", b =>
                 {
-                    b.Property<Guid>("Key")
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<DateTime>("CreatedAt")
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("LastUpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
+                    b.Property<long>("TotalDownloadCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L);
 
-                    b.PrimitiveCollection<byte[]>("Image")
-                        .HasColumnType("smallint[]");
+                    b.Property<int>("TotalEvents")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                    b.Property<int>("TotalFiles")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<long>("TotalUploadCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L);
 
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uuid");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.HasKey("Id");
 
-                    b.HasKey("Key");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
-                    b.HasIndex("UserId");
-
-                    b.ToTable("UserCompanies", (string)null);
+                    b.ToTable("UserStats", (string)null);
                 });
 
             modelBuilder.Entity("StreamCircle.App.Domain.Events.Event", b =>
@@ -529,17 +387,6 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("StreamCircle.App.Domain.Events.QrCode", b =>
-                {
-                    b.HasOne("StreamCircle.App.Domain.Events.Event", "Event")
-                        .WithOne("QrCode")
-                        .HasForeignKey("StreamCircle.App.Domain.Events.QrCode", "EventId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Event");
                 });
 
             modelBuilder.Entity("StreamCircle.App.Domain.Events.ShortUrl", b =>
@@ -564,50 +411,36 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Navigation("Event");
                 });
 
-            modelBuilder.Entity("StreamCircle.App.Domain.Roles.Role", b =>
+            modelBuilder.Entity("StreamCircle.App.Domain.Users.RefreshToken", b =>
                 {
-                    b.HasOne("StreamCircle.App.Domain.UserRoles.UserRole", null)
-                        .WithMany("Roles")
-                        .HasForeignKey("UserRoleKey");
+                    b.HasOne("StreamCircle.App.Domain.Users.User", null)
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
-            modelBuilder.Entity("StreamCircle.App.Domain.UserRoles.UserRole", b =>
+            modelBuilder.Entity("StreamCircle.App.Domain.Users.UserStats", b =>
                 {
                     b.HasOne("StreamCircle.App.Domain.Users.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
+                        .WithOne()
+                        .HasForeignKey("StreamCircle.App.Domain.Users.UserStats", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("StreamCircle.App.Domain.Users.UserCompany", b =>
-                {
-                    b.HasOne("StreamCircle.App.Domain.Users.User", null)
-                        .WithMany("UserCompanies")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("StreamCircle.App.Domain.Events.Event", b =>
                 {
-                    b.Navigation("QrCode");
-
                     b.Navigation("ShortUrl");
 
                     b.Navigation("Streams");
                 });
 
-            modelBuilder.Entity("StreamCircle.App.Domain.UserRoles.UserRole", b =>
-                {
-                    b.Navigation("Roles");
-                });
-
             modelBuilder.Entity("StreamCircle.App.Domain.Users.User", b =>
                 {
-                    b.Navigation("UserCompanies");
+                    b.Navigation("RefreshTokens");
                 });
 #pragma warning restore 612, 618
         }

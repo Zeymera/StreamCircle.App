@@ -1,0 +1,26 @@
+@inject IStringLocalizer<SharedResource> L
+
+<footer class="bg-surface-container-highest w-full border-t border-outline-variant/50">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-desktop px-margin-mobile md:px-margin-desktop py-12 max-w-container-max mx-auto">
+        <div class="md:col-span-1 flex flex-col gap-4">
+            <span class="font-headline-md text-headline-md font-bold text-on-surface">Stream Circle</span>
+            <p class="font-caption text-caption text-on-surface-variant max-w-xs">@L["Footer_Tagline"]</p>
+        </div>
+        <div class="flex flex-col gap-3">
+            <h4 class="font-label-md text-label-md text-on-surface mb-2">@L["Footer_Product"]</h4>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/#features">@L["Nav_Features"]</a>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/pricing">@L["Nav_Pricing"]</a>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/#showcase">@L["Nav_Showcase"]</a>
+        </div>
+        <div class="flex flex-col gap-3">
+            <h4 class="font-label-md text-label-md text-on-surface mb-2">@L["Footer_Legal"]</h4>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">@L["Footer_PrivacyPolicy"]</a>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">@L["Footer_TermsOfService"]</a>
+        </div>
+        <div class="flex flex-col gap-3">
+            <h4 class="font-label-md text-label-md text-on-surface mb-2">@L["Footer_Support"]</h4>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/support">@L["Footer_HelpCenter"]</a>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/contact">@L["Footer_ContactUs"]</a>
+        </div>
+    </div>
+</footer>

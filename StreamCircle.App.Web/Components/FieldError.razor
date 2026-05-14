@@ -1,0 +1,9 @@
+@using System.Linq.Expressions
+@typeparam TValue
+
+<ValidationMessage For="For" class="block font-caption text-caption text-error mt-1" />
+
+@code {
+    [Parameter, EditorRequired]
+    public Expression<Func<TValue>> For { get; set; } = default!;
+}

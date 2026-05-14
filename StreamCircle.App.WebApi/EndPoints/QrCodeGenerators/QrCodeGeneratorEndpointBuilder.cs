@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using StreamCircle.App.Application.Abstractions;
-using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.QrGenerators;
+using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.QrCodeGenerators;
 
@@ -15,7 +14,7 @@ internal static class QrCodeGeneratorEndpointBuilder
         {
             var shortUrl = await urlShorterService.ShortenUrlAsync(qrCodeRequest.Id);
             var qrResult = qrCodeGeneratorService.GenerateQrCode(shortUrl.OriginalString);
-            return new ApiResponse<string>().SuccessResult(qrResult);
+            return TypedResults.Created(shortUrl, qrResult);
         })
        .WithName("qr")
        .WithTags("QrCodegenerator")

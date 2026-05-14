@@ -6,4 +6,7 @@
 		</PackageReference>
 		<PackageReference Include="Microsoft.EntityFrameworkCore" />
 	</ItemGroup>
+	<PropertyGroup>
+		<LangVersion>13</LangVersion>
+	</PropertyGroup>
 </Project>

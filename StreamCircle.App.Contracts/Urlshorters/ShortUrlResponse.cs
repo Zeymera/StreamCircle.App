@@ -1,2 +1,2 @@
 ﻿namespace StreamCircle.App.Contracts.ShortUrls;
-public sealed record class ShortUrlResponse(Uri ShortUrl);
+public sealed record ShortUrlResponse(Uri ShortUrl);

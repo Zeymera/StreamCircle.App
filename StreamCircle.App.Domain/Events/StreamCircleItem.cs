@@ -1,4 +1,5 @@
-﻿using StreamCircle.App.Domain.Enums;
+﻿using StreamCircle.App.Domain.Common;
+using StreamCircle.App.Domain.Enums;
 
 namespace StreamCircle.App.Domain.Events;
 
@@ -10,9 +11,8 @@ public sealed class StreamCircleItem(Guid eventId,
     ImageSubType imageSubType = ImageSubType.None,
     int downloadCount = 0,
     int uploadCount = 0)
-    : BaseEntity<Guid>()
+    : Entity<Guid>()
 {
-    public override Guid Key { get; set; } = Guid.CreateVersion7();
     public Guid EventId { get; init; } = eventId;
     public string Name { get; init; } = name;
     public string Container { get; init; } = container;

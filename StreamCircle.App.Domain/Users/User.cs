@@ -1,58 +1,61 @@
-﻿using StreamCircle.App.Domain.Attributes;
-using System.Security.Cryptography;
+﻿using StreamCircle.App.Domain.Common;
 
 namespace StreamCircle.App.Domain.Users;
 
-[AuditEntityName(nameof(UserAudit))]
-public sealed class User(
-    string emailAddress,
-    string firstName,
-    string lastName,
-    string langCode = "en-Us",
-    string? phoneNumber = null)
-    : BaseEntity<Guid>
+public sealed class User : AuditableEntity<int>
 {
-    public override Guid Key { get; set; } = Guid.CreateVersion7();
-    public string EmailAddress { get; private set; } = emailAddress;
-    public string FirstName { get; private set; } = firstName;
-    public string LastName { get; private set; } = lastName;
-    public string LangCode { get; private set; } = langCode;
-    public string? PhoneNumber { get; private set; } = phoneNumber;
-    public bool EmailConfirmed { get; private set; }
-    public DateTimeOffset? LockoutEnd { get; private set; }
-    public bool LockoutEnabled { get; private set; }
-    public int? AccessFailedCount { get; private set; }
-    public IReadOnlyList<byte> PasswordHash { get; private set; } = [];
-    public IReadOnlyList<byte> PasswordSalt { get; private set; } = [];
-    public ICollection<UserCompany> UserCompanies { get; private set; } = [];
-    public void EmailConfirmedSet() => EmailConfirmed = true;
-    public void SetPassword(string plainTextPassword)
+    public string EmailAddress { get; private set; } = string.Empty;
+    public string FirstName { get; private set; } = string.Empty;
+    public string LastName { get; private set; } = string.Empty;
+    public string DisplayName => $"{FirstName} {LastName}";
+    public string PasswordHash { get; private set; } = string.Empty;
+    public bool HasPassword => !string.IsNullOrEmpty(PasswordHash);
+    public DateTime? LastLoginAt { get; private set; }
+    public string? PhoneNumber { get; private set; }
+    public string LangCode { get; private set; } = "en";
+#pragma warning disable CA1819  // EF Core needs a direct byte[] for bytea columns
+    public byte[]? AvatarData { get; private set; }
+#pragma warning restore CA1819
+    public string? AvatarContentType { get; private set; }
+
+    private readonly List<RefreshToken> _refreshTokens = [];
+    public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
+
+    public void RecordLogin() => LastLoginAt = DateTime.UtcNow;
+    public void UpdatePassword(string newPasswordHash) => PasswordHash = newPasswordHash;
+    public void SetPassword(string passwordHash) => PasswordHash = passwordHash;
+
+    public void UpdateDetails(string? firstName, string? lastName, string? phoneNumber, string? langCode)
     {
-        PasswordSalt = RandomNumberGenerator.GetBytes(16); // Generate a 16-byte salt
-        PasswordHash = Rfc2898DeriveBytes.Pbkdf2(
-            plainTextPassword.ToArray(),
-            PasswordSalt.ToArray(),
-            100_000,
-            HashAlgorithmName.SHA512,
-            64
-        );
+        if (!string.IsNullOrWhiteSpace(firstName))  FirstName   = firstName.Trim();
+        if (!string.IsNullOrWhiteSpace(lastName))   LastName    = lastName.Trim();
+        if (phoneNumber is not null)                PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim();
+#pragma warning disable CA1308  // language codes are conventionally lowercase (en, tr, nl)
+        if (!string.IsNullOrWhiteSpace(langCode))   LangCode    = langCode.Trim().ToLowerInvariant();
+#pragma warning restore CA1308
     }
-    public bool VerifyPassword(string passwordToCheck)
+
+    public void SetAvatar(byte[] data, string contentType)
     {
-        var computedHash = Rfc2898DeriveBytes.Pbkdf2(
-            passwordToCheck,
-            PasswordSalt.ToArray(),
-            100_000,
-            HashAlgorithmName.SHA512,
-            64
-        );
-        return CryptographicOperations.FixedTimeEquals(PasswordHash.ToArray(), computedHash);
+        AvatarData        = data;
+        AvatarContentType = contentType;
     }
-    public void UpdateUser(string? firstName, string? lastName, string? langCode, string? phoneNumber = null)
+
+    public void RemoveAvatar()
     {
-        FirstName = firstName ?? FirstName;
-        LastName = lastName ?? LastName;
-        LangCode = langCode ?? LangCode;
-        PhoneNumber = phoneNumber ?? PhoneNumber;
+        AvatarData        = null;
+        AvatarContentType = null;
     }
+
+    public static User Create(string emailAddress, string firstName, string lastName,
+        string? phoneNumber = null, string langCode = "en") => new()
+    {
+        EmailAddress = emailAddress,
+        FirstName    = firstName.Trim(),
+        LastName     = lastName.Trim(),
+        PhoneNumber  = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim(),
+#pragma warning disable CA1308
+        LangCode     = langCode.Trim().ToLowerInvariant(),
+#pragma warning restore CA1308
+    };
 }

@@ -1,0 +1,589 @@
+@page "/events"
+@page "/events/new"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject IStringLocalizer<SharedResource> L
+@inject EventApiClient EventApi
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>@L["Nav_Events"] – Stream Circle</PageTitle>
+
+<div class="flex flex-1 w-full max-w-container-max mx-auto overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 border-r border-outline-variant/30 bg-surface-container-lowest p-6 flex-shrink-0 min-h-[calc(100vh-4rem)]">
+        <nav class="flex flex-col gap-2 flex-1">
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/dashboard">
+                <span class="material-symbols-outlined">dashboard</span> @L["Nav_Dashboard"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/10 text-primary font-label-md text-label-md transition-colors" href="/events">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event</span> @L["Nav_Events"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/media">
+                <span class="material-symbols-outlined">photo_library</span> @L["Nav_MediaLibrary"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="/settings">
+                <span class="material-symbols-outlined">settings</span> @L["Nav_Settings"]
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 overflow-y-auto bg-surface p-margin-mobile md:p-margin-desktop space-y-6">
+
+        <!-- Header row -->
+        <div class="flex items-center justify-between">
+            <h1 class="font-headline-lg text-headline-lg text-on-surface">@L["Nav_Events"]</h1>
+            <button @onclick="OpenCreate"
+                    class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary/90 transition-colors shadow-sm">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                @L["Event_NewEvent"]
+            </button>
+        </div>
+
+        <!-- Loading skeletons -->
+        @if (_loading)
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop">
+                @for (var i = 0; i < 6; i++)
+                {
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 animate-pulse h-52"></div>
+                }
+            </div>
+        }
+        else if (_events.Count == 0)
+        {
+            <!-- Empty state -->
+            <div class="flex flex-col items-center justify-center py-24 gap-5 text-center">
+                <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-4xl text-primary">event_busy</span>
+                </div>
+                <div>
+                    <p class="font-headline-sm text-headline-sm text-on-surface">@L["Event_NoEventsTitle"]</p>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">@L["Event_NoEventsDesc"]</p>
+                </div>
+                <button @onclick="OpenCreate"
+                        class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                    @L["Event_NewEvent"]
+                </button>
+            </div>
+        }
+        else
+        {
+            <!-- Events grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop">
+                @foreach (var ev in _events)
+                {
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_25px_rgba(37,99,235,0.08)] transition-shadow flex flex-col overflow-hidden">
+
+                        <!-- Card header colour bar based on status -->
+                        <div class="h-1.5 w-full @StatusBarClass(ev.Status)"></div>
+
+                        <div class="p-5 flex-1 space-y-3">
+                            <!-- Status + date row -->
+                            <div class="flex items-center justify-between">
+                                <span class="@StatusBadgeClass(ev.Status) font-caption text-caption px-2.5 py-1 rounded-full">
+                                    @L[$"Event_Status_{ev.Status}"]
+                                </span>
+                                <span class="font-caption text-caption text-on-surface-variant">
+                                    @ev.DateTime.ToString("dd MMM yyyy · HH:mm")
+                                </span>
+                            </div>
+
+                            <!-- Event name -->
+                            <h2 class="font-title-md text-title-md text-on-surface leading-snug line-clamp-2">@ev.Name</h2>
+
+                            <!-- Header subtitle -->
+                            @if (!string.IsNullOrEmpty(ev.EventHeader))
+                            {
+                                <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">@ev.EventHeader</p>
+                            }
+
+                            <!-- Address -->
+                            @if (!string.IsNullOrEmpty(ev.Address))
+                            {
+                                <div class="flex items-center gap-1.5 text-on-surface-variant">
+                                    <span class="material-symbols-outlined text-[16px]">location_on</span>
+                                    <span class="font-caption text-caption line-clamp-1">@ev.Address</span>
+                                </div>
+                            }
+
+                            <!-- File count -->
+                            <div class="flex items-center gap-1.5 text-on-surface-variant">
+                                <span class="material-symbols-outlined text-[16px]">image</span>
+                                <span class="font-caption text-caption">@ev.FileCount @L["Event_Files"]</span>
+                            </div>
+                        </div>
+
+                        <!-- Card footer actions -->
+                        <div class="border-t border-outline-variant/20 px-4 py-3 flex items-center gap-2 flex-wrap">
+                            @if (ev.CanBeEdited)
+                            {
+                                <button @onclick="() => OpenEdit(ev)"
+                                        class="flex items-center gap-1 font-caption text-caption text-primary hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">edit</span> @L["Event_Edit"]
+                                </button>
+                            }
+
+                            <button @onclick="() => OpenQrModal(ev)"
+                                    class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">qr_code_2</span> @L["Event_ViewQr"]
+                            </button>
+
+                            <div class="flex-1"></div>
+
+                            @if (ev.CanBeCancelled)
+                            {
+                                <button @onclick="() => ConfirmCancel(ev)"
+                                        class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">cancel</span>
+                                </button>
+                            }
+
+                            @if (ev.CanBeDeleted)
+                            {
+                                <button @onclick="() => ConfirmDelete(ev)"
+                                        class="flex items-center gap-1 font-caption text-caption text-error hover:bg-error/10 px-3 py-1.5 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     CREATE / EDIT DRAWER
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_drawerOpen)
+{
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-on-surface/30 z-40" @onclick="CloseDrawer"></div>
+
+    <!-- Panel -->
+    <aside class="fixed top-0 right-0 h-full w-full max-w-md bg-surface shadow-2xl z-50 flex flex-col overflow-hidden">
+        <!-- Drawer header -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-outline-variant/30">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">
+                @(_editingId.HasValue ? L["Event_EditEvent"] : L["Event_NewEvent"])
+            </h2>
+            <button @onclick="CloseDrawer"
+                    class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-variant/60 transition-colors text-on-surface-variant">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <!-- Drawer body -->
+        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+
+            @if (!string.IsNullOrEmpty(_formError))
+            {
+                <div class="bg-error/10 text-error rounded-lg px-4 py-3 font-body-sm text-body-sm">@_formError</div>
+            }
+
+            <div class="space-y-1">
+                <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_Name"] *</label>
+                <input @bind="_formName"
+                       class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow"
+                       placeholder="@L["Event_NamePlaceholder"]" />
+            </div>
+
+            <div class="space-y-1">
+                <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_Header"] *</label>
+                <input @bind="_formHeader"
+                       class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow"
+                       placeholder="@L["Event_HeaderPlaceholder"]" />
+            </div>
+
+            <div class="space-y-1">
+                <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_DateTime"] *</label>
+                <input type="datetime-local" @bind="_formDateTime" @bind:format="yyyy-MM-ddTHH:mm"
+                       class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow" />
+            </div>
+
+            <div class="space-y-1">
+                <label class="font-label-md text-label-md text-on-surface-variant">
+                    @L["Event_Address"] <span class="font-caption text-caption text-on-surface-variant/60">(@L["Common_Optional"])</span>
+                </label>
+                <input @bind="_formAddress"
+                       class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow"
+                       placeholder="@L["Event_AddressPlaceholder"]" />
+            </div>
+
+            <div class="space-y-1">
+                <label class="font-label-md text-label-md text-on-surface-variant">
+                    @L["Event_Description"] <span class="font-caption text-caption text-on-surface-variant/60">(@L["Common_Optional"])</span>
+                </label>
+                <textarea @bind="_formDescription" rows="3"
+                          class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow resize-none"
+                          placeholder="@L["Event_DescriptionPlaceholder"]"></textarea>
+            </div>
+        </div>
+
+        <!-- Drawer footer -->
+        <div class="px-6 py-4 border-t border-outline-variant/30 flex items-center justify-end gap-3">
+            <button @onclick="CloseDrawer"
+                    class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                @L["Event_Cancel"]
+            </button>
+            <button @onclick="SaveEventAsync" disabled="@_saving"
+                    class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-6 py-2.5 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                @(_editingId.HasValue ? L["Event_SaveChanges"] : L["Event_Create"])
+            </button>
+        </div>
+    </aside>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     DELETE CONFIRM DIALOG
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_deleteTarget is not null)
+{
+    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4">
+        <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-error/10 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-error">delete_forever</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface">@L["Event_DeleteConfirmTitle"]</h3>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                @string.Format(L["Event_DeleteConfirmBody"], _deleteTarget.Name)
+            </p>
+            <div class="flex gap-3 justify-end pt-2">
+                <button @onclick="() => _deleteTarget = null"
+                        class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                    @L["Event_Cancel"]
+                </button>
+                <button @onclick="ExecuteDeleteAsync" disabled="@_saving"
+                        class="flex items-center gap-2 bg-error text-on-error font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-error/90 disabled:opacity-50 transition-colors">
+                    @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                    @L["Event_Delete"]
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     CANCEL CONFIRM DIALOG
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_cancelTarget is not null)
+{
+    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4">
+        <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-tertiary/10 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-tertiary">cancel</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface">@L["Event_CancelConfirmTitle"]</h3>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                @string.Format(L["Event_CancelConfirmBody"], _cancelTarget.Name)
+            </p>
+            <div class="flex gap-3 justify-end pt-2">
+                <button @onclick="() => _cancelTarget = null"
+                        class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                    @L["Event_Back"]
+                </button>
+                <button @onclick="ExecuteCancelAsync" disabled="@_saving"
+                        class="flex items-center gap-2 bg-tertiary text-on-tertiary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-tertiary/90 disabled:opacity-50 transition-colors">
+                    @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                    @L["Event_ConfirmCancel"]
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     QR CODE MODAL
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_qrModal is not null)
+{
+    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4" @onclick="() => _qrModal = null">
+        <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden" @onclick:stopPropagation>
+
+            <!-- QR modal header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-outline-variant/30">
+                <div>
+                    <h3 class="font-title-md text-title-md text-on-surface">@_qrModal.Name</h3>
+                    <p class="font-caption text-caption text-on-surface-variant">@_qrModal.EventHeader</p>
+                </div>
+                <button @onclick="() => _qrModal = null"
+                        class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-variant/60 transition-colors text-on-surface-variant">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- QR code image -->
+            <div class="p-6 flex flex-col items-center gap-4">
+                @if (_qrLoading)
+                {
+                    <div class="w-56 h-56 bg-surface-container-lowest rounded-xl animate-pulse"></div>
+                }
+                else if (!string.IsNullOrEmpty(_qrBase64))
+                {
+                    <img src="@_qrBase64" alt="QR Code" class="w-56 h-56 rounded-xl border border-outline-variant/30 shadow-sm" />
+                }
+                else
+                {
+                    <div class="w-56 h-56 bg-surface-container-lowest rounded-xl flex items-center justify-center text-on-surface-variant/40">
+                        <span class="material-symbols-outlined text-5xl">qr_code</span>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(_qrModal.Address))
+                {
+                    <div class="flex items-center gap-1.5 text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[16px]">location_on</span>
+                        <span class="font-caption text-caption">@_qrModal.Address</span>
+                    </div>
+                }
+                <p class="font-caption text-caption text-on-surface-variant">
+                    @_qrModal.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm")
+                </p>
+
+                @if (!string.IsNullOrEmpty(_contentUrl))
+                {
+                    <div class="flex flex-col items-center gap-1 w-full px-2">
+                        <p class="font-caption text-caption text-on-surface-variant">@L["Event_QrUrl"]</p>
+                        <a href="@_contentUrl" target="_blank"
+                           class="font-caption text-caption text-primary hover:text-primary/80 break-all text-center transition-colors">
+                            @_contentUrl
+                        </a>
+                    </div>
+                }
+            </div>
+
+            <!-- QR modal actions -->
+            <div class="flex gap-3 px-5 pb-5">
+                <button @onclick="PrintQrAsync"
+                        class="flex-1 flex items-center justify-center gap-2 border border-outline-variant text-on-surface font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-surface-variant/40 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">print</span>
+                    @L["Event_Print"]
+                </button>
+                <a href="/api/events/@_qrModal.Id/qr.png" download="qr-event.png"
+                   class="flex-1 flex items-center justify-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-primary/90 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">download</span>
+                    @L["Event_Download"]
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PRINT TEMPLATE (hidden, shown only during print)
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_qrModal is not null && !string.IsNullOrEmpty(_qrBase64))
+{
+    <div id="print-area" class="hidden print:block print:fixed print:inset-0 print:bg-white print:z-[9999]">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;gap:16px;padding:32px">
+            <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#888;">Stream Circle</div>
+            <h1 style="font-size:28px;font-weight:700;color:#111;text-align:center;margin:0">@_qrModal.EventHeader</h1>
+            <h2 style="font-size:18px;font-weight:400;color:#444;text-align:center;margin:0">@_qrModal.Name</h2>
+            @if (!string.IsNullOrEmpty(_qrModal.Address))
+            {
+                <p style="font-size:14px;color:#666;margin:0">📍 @_qrModal.Address</p>
+            }
+            <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm")</p>
+            <img src="@_qrBase64" style="width:240px;height:240px;margin-top:16px;" alt="QR Code" />
+            <p style="font-size:12px;color:#aaa;margin:8px 0 0;text-align:center">Scan to upload your photos &amp; videos</p>
+            @if (!string.IsNullOrEmpty(_contentUrl))
+            {
+                <p style="font-size:12px;color:#2563eb;margin:4px 0 0;text-align:center;word-break:break-all">@_contentUrl</p>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<EventListItem> _events = [];
+    private bool _loading = true;
+
+    // ── Drawer state ──────────────────────────────────────────────────────────
+    private bool   _drawerOpen;
+    private Guid?  _editingId;
+    private string _formName        = "";
+    private string _formHeader      = "";
+    private DateTime _formDateTime  = DateTime.Now.AddDays(7);
+    private string _formAddress     = "";
+    private string _formDescription = "";
+    private string _formError       = "";
+    private bool   _saving;
+
+    // ── Delete / Cancel confirm ───────────────────────────────────────────────
+    private EventListItem? _deleteTarget;
+    private EventListItem? _cancelTarget;
+
+    // ── QR modal ──────────────────────────────────────────────────────────────
+    private EventListItem? _qrModal;
+    private string  _qrBase64    = "";
+    private string  _contentUrl  = "";
+    private bool    _qrLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _events  = await EventApi.GetAllAsync();
+        _loading = false;
+
+        // Auto-open create drawer when navigated from /events/new
+        if (Nav.Uri.TrimEnd('/').EndsWith("/events/new", StringComparison.OrdinalIgnoreCase))
+            OpenCreate();
+    }
+
+    // ── Drawer ────────────────────────────────────────────────────────────────
+    private void OpenCreate()
+    {
+        _editingId       = null;
+        _formName        = "";
+        _formHeader      = "";
+        _formDateTime    = DateTime.Now.AddDays(7);
+        _formAddress     = "";
+        _formDescription = "";
+        _formError       = "";
+        _drawerOpen      = true;
+    }
+
+    private void OpenEdit(EventListItem ev)
+    {
+        _editingId       = ev.Id;
+        _formName        = ev.Name;
+        _formHeader      = ev.EventHeader;
+        _formDateTime    = ev.DateTime.ToLocalTime();
+        _formAddress     = ev.Address ?? "";
+        _formDescription = "";
+        _formError       = "";
+        _drawerOpen      = true;
+    }
+
+    private void CloseDrawer() => _drawerOpen = false;
+
+    private async Task SaveEventAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_formName) || string.IsNullOrWhiteSpace(_formHeader))
+        {
+            _formError = L["Event_ValidationNameHeader"];
+            return;
+        }
+
+        _saving    = true;
+        _formError = "";
+
+        if (_editingId.HasValue)
+        {
+            var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
+                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+
+            if (updated is not null)
+            {
+                var idx = _events.ToList().FindIndex(e => e.Id == _editingId.Value);
+                var list = _events.ToList();
+                if (idx >= 0) list[idx] = updated;
+                _events     = list;
+                _drawerOpen = false;
+            }
+            else
+            {
+                _formError = L["Event_SaveFailed"];
+            }
+        }
+        else
+        {
+            var created = await EventApi.CreateAsync(new CreateEventRequest(
+                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+
+            if (created is not null)
+            {
+                _events     = [created, .. _events];
+                _drawerOpen = false;
+            }
+            else
+            {
+                _formError = L["Event_SaveFailed"];
+            }
+        }
+
+        _saving = false;
+    }
+
+    // ── Delete ────────────────────────────────────────────────────────────────
+    private void ConfirmDelete(EventListItem ev) => _deleteTarget = ev;
+
+    private async Task ExecuteDeleteAsync()
+    {
+        if (_deleteTarget is null) return;
+        _saving = true;
+        var ok = await EventApi.DeleteAsync(_deleteTarget.Id);
+        if (ok)
+        {
+            _events        = _events.Where(e => e.Id != _deleteTarget.Id).ToList();
+            _deleteTarget  = null;
+        }
+        _saving = false;
+    }
+
+    // ── Cancel ────────────────────────────────────────────────────────────────
+    private void ConfirmCancel(EventListItem ev) => _cancelTarget = ev;
+
+    private async Task ExecuteCancelAsync()
+    {
+        if (_cancelTarget is null) return;
+        _saving = true;
+        var updated = await EventApi.CancelAsync(_cancelTarget.Id);
+        if (updated is not null)
+        {
+            var list = _events.ToList();
+            var idx  = list.FindIndex(e => e.Id == _cancelTarget.Id);
+            if (idx >= 0) list[idx] = updated;
+            _events        = list;
+            _cancelTarget  = null;
+        }
+        _saving = false;
+    }
+
+    // ── QR Modal ──────────────────────────────────────────────────────────────
+    private async Task OpenQrModal(EventListItem ev)
+    {
+        _qrModal   = ev;
+        _qrBase64  = "";
+        _qrLoading = true;
+
+        var detail   = await EventApi.GetByIdAsync(ev.Id);
+        _qrBase64    = detail?.QrCodeBase64 ?? "";
+        _contentUrl  = detail?.ContentUrl   ?? "";
+        _qrLoading   = false;
+    }
+
+    private async Task PrintQrAsync()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+    private static string? NullIfEmpty(string s) =>
+        string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    private static string StatusBadgeClass(string status) => status switch
+    {
+        "Active"    => "bg-primary/10 text-primary",
+        "Completed" => "bg-secondary/10 text-secondary",
+        "Cancelled" => "bg-surface-variant text-on-surface-variant",
+        _           => "bg-tertiary/10 text-tertiary",   // Waiting
+    };
+
+    private static string StatusBarClass(string status) => status switch
+    {
+        "Active"    => "bg-primary",
+        "Completed" => "bg-secondary",
+        "Cancelled" => "bg-outline-variant",
+        _           => "bg-tertiary",   // Waiting
+    };
+}

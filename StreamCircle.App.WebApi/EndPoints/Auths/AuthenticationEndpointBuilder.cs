@@ -1,45 +1,349 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using StreamCircle.App.Application.Abstractions;
-using StreamCircle.App.Contracts.Auths.Requests.Auths;
+using Microsoft.AspNetCore.Http.HttpResults;
+using StreamCircle.App.Contracts.Auths.Requests;
+using StreamCircle.App.Contracts.Auths.Responses;
+using StreamCircle.App.Contracts.Users.Requests;
+using StreamCircle.App.Domain.Users;
+using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Filters;
+using StreamCircle.App.WebApi.Services;
+using StreamCircle.App.WebApi.Services.Abstractions;
+using Microsoft.EntityFrameworkCore;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
 internal static class AuthenticationEndpointBuilder
 {
-    public static void MapAuthenticationEndPoints(this IEndpointRouteBuilder endpoints)
+    private const int RefreshTokenMinutes = 60;
+
+    public static IEndpointRouteBuilder MapAuthenticationEndPoints(this IEndpointRouteBuilder app)
     {
-        var routeGroup = endpoints.MapGroup("");
+        var auth = app.MapGroup("/api/auth");
 
-        endpoints.MapPost("/auth/signin", async ([FromBody] LoginRequest request, [FromServices] IAuthenticationService authenticationService) =>
-        {
-            return await authenticationService.LoginAsync(request);
-        })
-        .WithName("Login")
-        .WithTags("Authentication");
+        auth.MapPost("/login", Login)
+            .WithName("Login")
+            .AllowAnonymous()
+            .AddEndpointFilter<ValidationFilter<LoginRequest>>()
+            .Produces<LoginResponse>()
+            .ProducesProblem(401);
 
-        endpoints.MapPost("/auth/refresh", async ([FromBody] RefreshRequest refreshRequest, [FromServices] IAuthenticationService authenticationService) =>
-        {
-            return await authenticationService.RefreshTokenAsync(refreshRequest);
-        })
-        .RequireAuthorization()
-        .WithName("Refresh")
-        .WithTags("Authentication");
+        auth.MapPost("/refresh", Refresh)
+            .WithName("RefreshToken")
+            .AllowAnonymous()
+            .AddEndpointFilter<ValidationFilter<RefreshRequest>>()
+            .Produces<LoginResponse>()
+            .ProducesProblem(401);
 
-        endpoints.MapPost("/auth/signout", async ([FromServices] IAuthenticationService authenticationService) =>
-        {
-            return await authenticationService.LogoutAsync();
-        })
-        .RequireAuthorization()
-        .WithName("Logout")
-        .WithTags("Authentication");
+        auth.MapPost("/password-change", PasswordChange)
+            .WithName("PasswordChange")
+            .RequireAuthorization()
+            .AddEndpointFilter<ValidationFilter<PasswordChangeRequest>>()
+            .Produces(204)
+            .ProducesProblem(400)
+            .ProducesProblem(401);
 
-        endpoints.MapPost("/auth/passwordchange", async ([FromBody] PasswordChangeRequest passwordChangeRequest, [FromServices] IAuthenticationService authenticationService) =>
-        {
-            return await authenticationService.PasswordChange(passwordChangeRequest);
-        })
-       .RequireAuthorization()
-       .WithName("PasswordChange")
-       .WithTags("Authentication");
+        auth.MapPost("/logout", Logout)
+            .WithName("Logout")
+            .AllowAnonymous()
+            .Produces(204);
+
+        auth.MapPost("/external-login", ExternalLogin)
+            .WithName("ExternalLogin")
+            .AllowAnonymous()
+            .Produces<LoginResponse>()
+            .ProducesProblem(401);
+
+        auth.MapPost("/forgot-password", ForgotPassword)
+            .WithName("ForgotPassword")
+            .AllowAnonymous()
+            .AddEndpointFilter<ValidationFilter<ForgotPasswordRequest>>()
+            .Produces(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
+        auth.MapPost("/reset-password", ResetPassword)
+            .WithName("ResetPassword")
+            .AllowAnonymous()
+            .AddEndpointFilter<ValidationFilter<ResetPasswordRequest>>()
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
+        return app;
     }
 
+    // ── POST /api/auth/login ──────────────────────────────────────────────────
+    private static async Task<Results<Ok<LoginResponse>, UnauthorizedHttpResult>> Login(
+        LoginRequest request,
+        AppDbContext db,
+        JwtTokenService tokenService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailAddress == request.EmailAddress, ct);
+
+        if (user is null || !user.HasPassword || !PasswordHasher.Verify(request.Password, user.PasswordHash))
+        {
+            logger.LogWarning("Login failed — invalid credentials for email {Email}.", MaskEmail(request.EmailAddress));
+            return TypedResults.Unauthorized();
+        }
+
+        user.RecordLogin();
+
+        await db.RefreshTokenSet
+            .Where(t => t.UserId == user.Id && t.RevokedAt == null)
+            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+
+        var rawRefreshToken = JwtTokenService.GenerateRefreshToken();
+        var newSession = RefreshToken.Create(
+            user.Id,
+            JwtTokenService.HashRefreshToken(rawRefreshToken),
+            DateTime.UtcNow.AddDays(RefreshTokenMinutes));
+        db.RefreshTokenSet.Add(newSession);
+
+        var (token, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("User {UserId} logged in successfully. Session {SessionId}.",
+            user.Id, newSession.SessionId);
+
+        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user));
+    }
+
+    // ── POST /api/auth/refresh ────────────────────────────────────────────────
+    private static async Task<Results<Ok<LoginResponse>, UnauthorizedHttpResult>> Refresh(
+        RefreshRequest request,
+        AppDbContext db,
+        JwtTokenService tokenService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger    = loggerFactory.CreateLogger("Auth");
+        var tokenHash = JwtTokenService.HashRefreshToken(request.RefreshToken);
+
+        var existing = await db.RefreshTokenSet
+            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
+
+        if (existing is null || !existing.IsActive)
+        {
+            logger.LogWarning("Token refresh failed — token not found or already revoked.");
+            return TypedResults.Unauthorized();
+        }
+
+        existing.Revoke();
+        var user = await db.UserSet.FindAsync([existing.UserId], ct);
+        if (user is null)
+        {
+            logger.LogWarning("Token refresh failed — user {UserId} not found.", existing.UserId);
+            return TypedResults.Unauthorized();
+        }
+
+        var rawRefreshToken = JwtTokenService.GenerateRefreshToken();
+        var newSession = RefreshToken.Create(
+            existing.UserId,
+            JwtTokenService.HashRefreshToken(rawRefreshToken),
+            DateTime.UtcNow.AddDays(RefreshTokenMinutes));
+        db.RefreshTokenSet.Add(newSession);
+
+        var (newToken, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("Token refreshed for user {UserId}. New session {SessionId}.",
+            user.Id, newSession.SessionId);
+
+        return TypedResults.Ok(BuildResponse(newToken, rawRefreshToken, expiresAt, user));
+    }
+
+    // ── POST /api/auth/password-change ────────────────────────────────────────
+    private static async Task<Results<NoContent, BadRequest<string>, UnauthorizedHttpResult>> PasswordChange(
+        PasswordChangeRequest request,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        var ctx = await currentUser.ResolveAsync(ct);
+        if (!ctx.IsAuthenticated)
+        {
+            logger.LogWarning("Password change rejected — unauthenticated request.");
+            return TypedResults.Unauthorized();
+        }
+
+        var user = await db.UserSet.FindAsync([ctx.Id.Value], ct);
+        if (user is null)
+        {
+            logger.LogWarning("Password change rejected — user {UserId} not found.", ctx.Id.Value);
+            return TypedResults.Unauthorized();
+        }
+
+        if (!PasswordHasher.Verify(request.CurrentPassword, user.PasswordHash))
+        {
+            logger.LogWarning("Password change failed for user {UserId} — incorrect current password.", user.Id);
+            return TypedResults.BadRequest("Current password is incorrect.");
+        }
+
+        user.UpdatePassword(PasswordHasher.Hash(request.NewPassword));
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("Password changed for user {UserId}.", user.Id);
+        return TypedResults.NoContent();
+    }
+
+    // ── POST /api/auth/logout ─────────────────────────────────────────────────
+    private static async Task<NoContent> Logout(
+        LogoutRequest? request,
+        AppDbContext db,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        if (!string.IsNullOrWhiteSpace(request?.RefreshToken))
+        {
+            var tokenHash = JwtTokenService.HashRefreshToken(request.RefreshToken);
+            var affected = await db.RefreshTokenSet
+                .Where(t => t.TokenHash == tokenHash && t.RevokedAt == null)
+                .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+
+            logger.LogInformation("Logout: {Count} refresh token(s) revoked.", affected);
+        }
+        else
+        {
+            logger.LogDebug("Logout called with no refresh token.");
+        }
+
+        return TypedResults.NoContent();
+    }
+
+    // ── POST /api/auth/external-login ─────────────────────────────────────────
+    private static async Task<Results<Ok<LoginResponse>, UnauthorizedHttpResult>> ExternalLogin(
+        ExternalLoginRequest request,
+        AppDbContext db,
+        JwtTokenService tokenService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        if (string.IsNullOrWhiteSpace(request.Email))
+        {
+            logger.LogWarning("External login rejected — email missing.");
+            return TypedResults.Unauthorized();
+        }
+
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailAddress == request.Email, ct);
+
+        if (user is null)
+        {
+            var parts = (request.DisplayName ?? request.Email).Split(' ', 2);
+            user = User.Create(request.Email, parts[0], parts.Length > 1 ? parts[1] : "");
+            db.UserSet.Add(user);
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("External login: new user auto-created for provider {Provider}. UserId={UserId}.",
+                request.Provider, user.Id);
+        }
+
+        user.RecordLogin();
+
+        await db.RefreshTokenSet
+            .Where(t => t.UserId == user.Id && t.RevokedAt == null)
+            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+
+        var rawRefreshToken = JwtTokenService.GenerateRefreshToken();
+        var newSession = RefreshToken.Create(
+            user.Id,
+            JwtTokenService.HashRefreshToken(rawRefreshToken),
+            DateTime.UtcNow.AddDays(RefreshTokenMinutes));
+        db.RefreshTokenSet.Add(newSession);
+
+        var (token, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("External login ({Provider}) succeeded for user {UserId}.", request.Provider, user.Id);
+        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user));
+    }
+
+    // ── POST /api/auth/forgot-password ────────────────────────────────────────
+    private static async Task<Ok<string>> ForgotPassword(
+        ForgotPasswordRequest request,
+        AppDbContext db,
+        JwtTokenService tokenService,
+        ILoggerFactory loggerFactory,
+        HttpContext httpContext,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        var user = await db.UserSet.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.EmailAddress == request.EmailAddress, ct);
+
+        if (user is not null && user.HasPassword)
+        {
+            var token     = tokenService.GeneratePasswordResetToken(user.EmailAddress);
+            var req       = httpContext.Request;
+            var resetLink = $"{req.Scheme}://{req.Host}/reset-password?token={Uri.EscapeDataString(token)}";
+
+            // No email service yet — log reset link so it can be used during development
+            logger.LogWarning("Password reset requested for user {UserId} ({MaskedEmail}). Reset link (dev only): {Link}",
+                user.Id, MaskEmail(user.EmailAddress), resetLink);
+        }
+        else
+        {
+            logger.LogDebug("Forgot-password request for unknown or password-less account: {MaskedEmail}.",
+                MaskEmail(request.EmailAddress));
+        }
+
+        return TypedResults.Ok("If that email address is registered, a reset link has been sent.");
+    }
+
+    // ── POST /api/auth/reset-password ─────────────────────────────────────────
+    private static async Task<Results<NoContent, BadRequest<string>>> ResetPassword(
+        ResetPasswordRequest request,
+        AppDbContext db,
+        JwtTokenService tokenService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        var email = tokenService.ValidatePasswordResetToken(request.Token);
+        if (email is null)
+        {
+            logger.LogWarning("Password reset rejected — invalid or expired token.");
+            return TypedResults.BadRequest("The reset link is invalid or has expired.");
+        }
+
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailAddress == email, ct);
+        if (user is null)
+        {
+            logger.LogWarning("Password reset rejected — no user found for token email {MaskedEmail}.",
+                MaskEmail(email));
+            return TypedResults.BadRequest("The reset link is invalid or has expired.");
+        }
+
+        user.UpdatePassword(PasswordHasher.Hash(request.NewPassword));
+
+        await db.RefreshTokenSet
+            .Where(t => t.UserId == user.Id && t.RevokedAt == null)
+            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("Password reset completed for user {UserId}. All sessions revoked.", user.Id);
+        return TypedResults.NoContent();
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+    private static LoginResponse BuildResponse(string token, string refreshToken, DateTime expiresAt, User user) =>
+        new(Token: token, RefreshToken: refreshToken,
+            EmailAddress: user.EmailAddress, DisplayName: user.DisplayName, ExpiresAt: expiresAt);
+
+    // Mask email to avoid storing PII in logs: j***@example.com
+    private static string MaskEmail(string email)
+    {
+        var at = email.IndexOf('@', StringComparison.Ordinal);
+        if (at <= 1) return "***";
+        return $"{email[0]}***{email[at..]}";
+    }
 }

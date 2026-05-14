@@ -1,0 +1,327 @@
+﻿<!DOCTYPE html>
+
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Admin Dashboard - SnapSync</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet" />
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Tailwind Configuration -->
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-variant": "#e1e2e4",
+                    "primary-container": "#2563eb",
+                    "on-surface-variant": "#434655",
+                    "on-tertiary": "#ffffff",
+                    "tertiary": "#4d556b",
+                    "inverse-primary": "#b4c5ff",
+                    "tertiary-fixed": "#dae2fd",
+                    "secondary-fixed": "#eaddff",
+                    "on-tertiary-fixed": "#131b2e",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "tertiary-container": "#656d84",
+                    "secondary-container": "#8a4cfc",
+                    "tertiary-fixed-dim": "#bec6e0",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-bright": "#f8f9fb",
+                    "on-secondary-fixed-variant": "#5a00c6",
+                    "on-tertiary-container": "#eef0ff",
+                    "surface-tint": "#0053db",
+                    "primary": "#004ac6",
+                    "on-primary": "#ffffff",
+                    "secondary-fixed-dim": "#d2bbff",
+                    "on-primary-fixed": "#00174b",
+                    "surface-container-low": "#f3f4f6",
+                    "surface-container-high": "#e7e8ea",
+                    "surface-dim": "#d9dadc",
+                    "secondary": "#712ae2",
+                    "inverse-surface": "#2e3132",
+                    "on-background": "#191c1e",
+                    "on-error": "#ffffff",
+                    "on-secondary-container": "#fffbff",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "primary-fixed": "#dbe1ff",
+                    "outline": "#737686",
+                    "surface-container": "#edeef0",
+                    "background": "#f8f9fb",
+                    "error-container": "#ffdad6",
+                    "error": "#ba1a1a",
+                    "surface-container-highest": "#e1e2e4",
+                    "on-secondary-fixed": "#25005a",
+                    "surface": "#f8f9fb",
+                    "on-surface": "#191c1e",
+                    "on-tertiary-fixed-variant": "#3f465c",
+                    "on-primary-container": "#eeefff",
+                    "outline-variant": "#c3c6d7",
+                    "inverse-on-surface": "#f0f1f3",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-max": "1280px",
+                    "gutter-mobile": "16px",
+                    "margin-desktop": "40px",
+                    "gutter-desktop": "24px",
+                    "margin-mobile": "20px",
+                    "unit": "4px"
+            },
+            "fontFamily": {
+                    "caption": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Plus Jakarta Sans"],
+                    "headline-lg-mobile": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "display-lg": ["Plus Jakarta Sans"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "caption": ["12px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col">
+    <!-- TopNavBar (Shared Component) -->
+    <header class="bg-surface/90 dark:bg-surface-dim/90 backdrop-blur-md full-width top-0 sticky z-50 border-b border-outline-variant/30 dark:border-outline/20 shadow-sm dark:shadow-none">
+        <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+            <div class="font-headline-md text-headline-md font-extrabold text-primary dark:text-inverse-primary tracking-tight">
+                SnapSync
+            </div>
+            <nav class="hidden md:flex items-center gap-8">
+                <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors font-label-md text-label-md" href="#">Features</a>
+                <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors font-label-md text-label-md" href="#">Pricing</a>
+                <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors font-label-md text-label-md" href="#">Showcase</a>
+                <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors font-label-md text-label-md" href="#">Support</a>
+            </nav>
+            <div class="flex items-center gap-4">
+                <button class="hidden md:block font-label-md text-label-md text-primary dark:text-inverse-primary hover:bg-primary/5 dark:hover:bg-primary-container/10 transition-all duration-200 px-4 py-2 rounded-lg">Login</button>
+                <button class="font-label-md text-label-md bg-primary text-on-primary px-4 py-2 rounded-lg hover:opacity-90 active:scale-95 transition-all shadow-[0_4px_12px_rgba(37,99,235,0.1)]">Get Started</button>
+            </div>
+        </div>
+    </header>
+    <!-- Main Application Area -->
+    <div class="flex flex-1 w-full max-w-container-max mx-auto overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="hidden lg:flex flex-col w-64 border-r border-outline-variant/30 bg-surface-container-lowest p-6 flex-shrink-0">
+            <nav class="flex flex-col gap-2">
+                <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/10 text-primary font-label-md text-label-md transition-colors" href="#">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                    Dashboard
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="#">
+                    <span class="material-symbols-outlined">event</span>
+                    Events
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="#">
+                    <span class="material-symbols-outlined">photo_library</span>
+                    Media Library
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="#">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                    Analytics
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="#">
+                    <span class="material-symbols-outlined">settings</span>
+                    Settings
+                </a>
+            </nav>
+        </aside>
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto bg-surface p-margin-mobile md:p-margin-desktop space-y-8">
+            <!-- Dashboard Header & Stats -->
+            <section class="space-y-6">
+                <h1 class="font-headline-lg text-headline-lg text-on-surface">Overview</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop">
+                    <!-- Stat Card 1 -->
+                    <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-body-md text-body-md text-on-surface-variant">Total Photos</h3>
+                            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined">image</span>
+                            </div>
+                        </div>
+                        <div class="font-display-lg text-display-lg text-on-surface">24,592</div>
+                        <div class="font-caption text-caption text-secondary mt-2 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">trending_up</span>
+                            +12% this month
+                        </div>
+                    </div>
+                    <!-- Stat Card 2 -->
+                    <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-body-md text-body-md text-on-surface-variant">Active Events</h3>
+                            <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+                                <span class="material-symbols-outlined">event_available</span>
+                            </div>
+                        </div>
+                        <div class="font-display-lg text-display-lg text-on-surface">12</div>
+                        <div class="font-caption text-caption text-on-surface-variant mt-2 flex items-center gap-1">
+                            <span>Currently live across 3 cities</span>
+                        </div>
+                    </div>
+                    <!-- Stat Card 3 -->
+                    <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-body-md text-body-md text-on-surface-variant">Storage Used</h3>
+                            <div class="w-10 h-10 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary">
+                                <span class="material-symbols-outlined">cloud</span>
+                            </div>
+                        </div>
+                        <div class="font-display-lg text-display-lg text-on-surface">845<span class="font-headline-md text-headline-md text-on-surface-variant ml-1">GB</span></div>
+                        <div class="w-full bg-surface-variant rounded-full h-2 mt-4 overflow-hidden">
+                            <div class="bg-primary h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Gallery Toolbar -->
+            <section class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
+                <div class="flex items-center gap-4 w-full sm:w-auto">
+                    <h2 class="font-headline-md text-headline-md text-on-surface hidden sm:block">Recent Uploads</h2>
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                        <input class="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none" placeholder="Search photos..." type="text" />
+                    </div>
+                    <button class="flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-variant/50 transition-colors">
+                        <span class="material-symbols-outlined">filter_list</span>
+                        Filter
+                    </button>
+                </div>
+            </section>
+            <!-- Media Gallery Grid -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                <!-- Photo Item 1 -->
+                <div class="group relative rounded-xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.05)] bg-surface-container-lowest border border-outline-variant/30 aspect-[4/3]">
+                    <img alt="Corporate Event" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A professional corporate event photograph showing a dynamic keynote speaker on stage addressing a large crowd. The stage is bathed in modern, high-contrast cool blue and energetic purple lighting, aligning perfectly with a premium tech-forward aesthetic. The audience is slightly out of focus in the foreground, creating depth, while the speaker remains crisp and vibrant." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAenYCI5zmmbTZ5tHYwmMwJrS7QpHI8Az2LOWupIrBhrKbZJ4hl07nr_YOprrsqu_5qyLxUM_rmQl5Y35iOkUo2-EYQjKa-tWcTHWS9lF0DIrU45o98EU28TV0EhlSzDvCc_keSa3LrA3KFmOuoc6lJBLKfxvlmnzYEpEGN0PsGNX10_48gGJLXEvZUDGpik-oZknBwjIqXleQaqkX26NbrL8J_aoo0TD9q1wyGcWjn65Oywjkm5qc4ID8C2zFvnPRzr3_mSyzwJL8" />
+                    <!-- Hover Actions -->
+                    <div class="absolute inset-0 bg-on-surface/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-4">
+                        <div class="flex justify-between items-start">
+                            <span class="bg-secondary/90 text-on-primary px-2 py-1 rounded font-caption text-caption tracking-wider uppercase">Tech Summit</span>
+                        </div>
+                        <div class="flex justify-center gap-2">
+                            <button class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary/90 transition-colors shadow-lg" title="Approve">
+                                <span class="material-symbols-outlined">check</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors shadow-lg" title="Share">
+                                <span class="material-symbols-outlined">share</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-error text-on-error flex items-center justify-center hover:bg-error/90 transition-colors shadow-lg" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Photo Item 2 -->
+                <div class="group relative rounded-xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.05)] bg-surface-container-lowest border border-outline-variant/30 aspect-[4/3]">
+                    <img alt="Gaming Tournament" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A vibrant, high-energy photograph capturing a live gaming tournament arena. The scene is illuminated by dramatic, high-contrast neon lights in deep action blues and energetic purples, highlighting the intensity of the competitors. The composition is sleek and modern, perfectly reflecting a high-performance digital environment. The lighting creates a deep, engaging atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCP_8oJeL1DZey_h-OWP2wXQGFfLqcIrd-mRE15XuCKDnT2hYzoLebcbstH-gGm1fmhegpUaBmP8vp25RikK1azlMdlU4Z33hYpcdjBCYIhzlh8jSlcKozpSjUpvfSkQjV0BTc2N7ercpYffijyhDpsv1cSYTkWbrgMD28viipLpB5U76YYvnV2QDqd_bMvaz2KLzQS8a2qh-bw2sTXvEzxeHyKnFZTFkarst2Fg7AvjK7LHBZhiygBPZg6uPhbEOexycjxiiAyUWQ" />
+                    <div class="absolute inset-0 bg-on-surface/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-4">
+                        <div class="flex justify-between items-start">
+                            <span class="bg-secondary/90 text-on-primary px-2 py-1 rounded font-caption text-caption tracking-wider uppercase">Esports Finals</span>
+                        </div>
+                        <div class="flex justify-center gap-2">
+                            <button class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary/90 transition-colors shadow-lg" title="Approve">
+                                <span class="material-symbols-outlined">check</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors shadow-lg" title="Share">
+                                <span class="material-symbols-outlined">share</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-error text-on-error flex items-center justify-center hover:bg-error/90 transition-colors shadow-lg" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Photo Item 3 -->
+                <div class="group relative rounded-xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.05)] bg-surface-container-lowest border border-outline-variant/30 aspect-[4/3]">
+                    <img alt="Product Launch" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A clean, minimalist photograph of a high-end product launch event in a modern, bright architectural space. The room features vast white walls and structural geometric elements, lit by soft, bright natural light. A subtle pop of action blue from a display screen creates a focal point. The image conveys professional reliability and sophisticated, modern corporate design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqjy8Eg-FlU5yXEkPs0ylYGU0V6odCGl6NIKPIGY1RRyWn3GzcVelTEd6w5EG6-UiUYDqBv7qs-I1vwy8xX8giGVbCFAsbBbjsg9u4obDXtMe8doq8FXtaIxwhXtk2TuNSgzyYCGqXuKhBsg29IrxnLN2yDt579nm89YzFPJFrpzdWaye1VET-BCKsmiczCDvX2caWeDG_ml6LkJ7_W-5a1RkzVBRc5eqpUOkjUQB61fQYS9t6inkJ80v4aSMnD1bH5oFW3uT1xUk" />
+                    <div class="absolute inset-0 bg-on-surface/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-4">
+                        <div class="flex justify-between items-start">
+                            <span class="bg-secondary/90 text-on-primary px-2 py-1 rounded font-caption text-caption tracking-wider uppercase">Product Launch</span>
+                        </div>
+                        <div class="flex justify-center gap-2">
+                            <button class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary/90 transition-colors shadow-lg" title="Approve">
+                                <span class="material-symbols-outlined">check</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors shadow-lg" title="Share">
+                                <span class="material-symbols-outlined">share</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-error text-on-error flex items-center justify-center hover:bg-error/90 transition-colors shadow-lg" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Photo Item 4 -->
+                <div class="group relative rounded-xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.05)] bg-surface-container-lowest border border-outline-variant/30 aspect-[4/3]">
+                    <img alt="Music Festival" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="An expansive, energetic photograph of a live music festival crowd at dusk. The scene is illuminated by dramatic stage lights featuring intense action blues and deep purples, cutting through light atmospheric smoke. The composition captures a sea of raised hands in silhouette against the vibrant, high-contrast background, evoking a sense of powerful, collective celebration." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCveM7S_lZRViEouX_kavKSxUNXIL0OUTXjZGew0rm2Lu1vOas9KTymic_cOXDcB8L3k7mKDW7JWrbehSgc1c2YGtfHmEAvjV3TNswKALvlN9CgT7O9O2v_4h-SBS7gs9XXrs0VMxaezf5tzPgtaIJZU27-frHU7URRPJ_1RSNcOHODFzOfHVPMBcFVkKlyRLLAUPiyfJ6FqFv0uKXqqWf5RGtmT0wMzAMkLydUVgjmdusUE9H9ikO12XonRpEEHc7SmGHyxEa0Aqk" />
+                    <div class="absolute inset-0 bg-on-surface/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-4">
+                        <div class="flex justify-between items-start">
+                            <span class="bg-secondary/90 text-on-primary px-2 py-1 rounded font-caption text-caption tracking-wider uppercase">Summer Fest</span>
+                        </div>
+                        <div class="flex justify-center gap-2">
+                            <button class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary/90 transition-colors shadow-lg" title="Approve">
+                                <span class="material-symbols-outlined">check</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors shadow-lg" title="Share">
+                                <span class="material-symbols-outlined">share</span>
+                            </button>
+                            <button class="w-10 h-10 rounded-full bg-error text-on-error flex items-center justify-center hover:bg-error/90 transition-colors shadow-lg" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- Footer (Shared Component) -->
+    <footer class="bg-surface-container-highest dark:bg-inverse-surface border-t border-outline-variant/50 w-full mt-auto">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-desktop px-margin-mobile md:px-margin-desktop py-12 max-w-container-max mx-auto">
+            <div class="md:col-span-1 flex flex-col gap-4">
+                <span class="font-headline-md text-headline-md font-bold text-on-surface dark:text-inverse-on-surface">SnapSync</span>
+                <p class="font-caption text-caption text-on-surface-variant dark:text-surface-variant">
+                    © 2024 SnapSync. Capturing moments with professional reliability.
+                </p>
+            </div>
+            <div class="md:col-span-3 flex flex-wrap gap-x-8 gap-y-4 justify-start md:justify-end">
+                <a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors focus-within:ring-2 focus-within:ring-primary hover:opacity-80" href="#">Product</a>
+                <a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors focus-within:ring-2 focus-within:ring-primary hover:opacity-80" href="#">Features</a>
+                <a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors focus-within:ring-2 focus-within:ring-primary hover:opacity-80" href="#">Pricing</a>
+                <a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors focus-within:ring-2 focus-within:ring-primary hover:opacity-80" href="#">Privacy Policy</a>
+                <a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors focus-within:ring-2 focus-within:ring-primary hover:opacity-80" href="#">Terms of Service</a>
+                <a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors focus-within:ring-2 focus-within:ring-primary hover:opacity-80" href="#">Contact</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

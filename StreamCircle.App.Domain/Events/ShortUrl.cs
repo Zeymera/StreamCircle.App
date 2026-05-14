@@ -1,16 +1,29 @@
-﻿namespace StreamCircle.App.Domain.Events;
+using StreamCircle.App.Domain.Common;
 
-public sealed class ShortUrl(Uri originalUrl, Uri generatedUrl, int VisitedCount = 0) : BaseEntity<Guid>
+namespace StreamCircle.App.Domain.Events;
+
+public sealed class ShortUrl : Entity<Guid>
 {
-    public override Guid Key { get; set; } = Guid.CreateVersion7();
-    public Guid EventId { get; private set; }
-    public Uri OriginalUrl { get; private set; } = originalUrl;
-    public Uri GeneratedUrl { get; private set; } = generatedUrl;
-    public int VisitedCount { get; private set; } = VisitedCount;
+    private ShortUrl() { }
 
+    private ShortUrl(Guid id, Guid eventId, Uri originalUrl, Uri generatedUrl)
+    {
+        Id           = id;
+        EventId      = eventId;
+        OriginalUrl  = originalUrl;
+        GeneratedUrl = generatedUrl;
+        VisitedCount = 0;
+    }
+
+    public Guid EventId      { get; private set; }
+    public Uri  OriginalUrl  { get; private set; } = default!;
+    public Uri  GeneratedUrl { get; private set; } = default!;
+    public int  VisitedCount { get; private set; }
+
+    public Event? Event { get; private set; }
 
     public void IncrementVisitedCount() => VisitedCount++;
-    // navigation Properties
-    public Event? Event { get; private set; }
-}
 
+    public static ShortUrl Create(Guid eventId, Uri originalUrl, Uri generatedUrl)
+        => new(Guid.CreateVersion7(), eventId, originalUrl, generatedUrl);
+}

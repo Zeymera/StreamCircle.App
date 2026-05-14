@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "StreamCircle.App.AppHost/StreamCircle.App.AppHost.csproj"
+  }
+}

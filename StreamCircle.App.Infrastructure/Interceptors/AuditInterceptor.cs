@@ -1,132 +1,256 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using StreamCircle.App.Application.Abstractions;
-using StreamCircle.App.Domain;
-using StreamCircle.App.Domain.Abstractions;
-using StreamCircle.App.Domain.Attributes;
-using System.Reflection;
+using StreamCircle.App.Domain.Common;
+using System.Linq.Expressions;
+using System.Security.Claims;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace StreamCircle.App.Infrastructure.Interceptors;
-public sealed class AuditInterceptor(ICurrentUserService CurrentUserService) : SaveChangesInterceptor
+
+public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor) : SaveChangesInterceptor
 {
-    private static readonly List<Type> _auditTypes = GetAuditEntities();
+    private bool _writingAudit;
+    private readonly List<PendingAudit> _pending = [];
 
-    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+    private static readonly Lazy<Dictionary<Type, Func<AuditLogBase>>> _auditFactoriesLazy =
+        new(BuildFactories, LazyThreadSafetyMode.ExecutionAndPublication);
+
+    private static Dictionary<Type, Func<AuditLogBase>> BuildFactories() =>
+        AuditLogTypeRegistry.All
+            .ToDictionary(
+                kv => kv.Key,
+                kv => Expression.Lambda<Func<AuditLogBase>>(Expression.New(kv.Value)).Compile());
+
+    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(eventData);
+        if (_writingAudit || eventData.Context is null)
+            return base.SavingChangesAsync(eventData, result, cancellationToken);
 
-        if (eventData.Context is null)
-        {
-            return base.SavingChanges(eventData, result);
-        }
-        if (eventData.Context is not AppDbContext context)
-        {
-            return base.SavingChanges(eventData, result);
-        }
-        var auditWrapper = GetAuditWrapper(context, CurrentUserService.UserId);
-        AddAuditEntriesToContext((AppDbContext)eventData.Context, auditWrapper);
-        return base.SavingChanges(eventData, result);
-    }
-    public async override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
-    InterceptionResult<int> result,
-    CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(eventData);
+        _pending.Clear();
 
-        if (eventData.Context is null)
-        {
-            return await base.SavingChangesAsync(eventData, result, cancellationToken);
-        }
+        var now = DateTime.UtcNow;
+        var changedBy = ResolveUser();
 
-        if (eventData.Context is not AppDbContext context)
+        foreach (var entry in eventData.Context.ChangeTracker.Entries())
         {
-            return await base.SavingChangesAsync(eventData, result, cancellationToken);
-        }
-        var auditWrapper = GetAuditWrapper(context, CurrentUserService.UserId);
-        await AddAuditEntriesToContext((AppDbContext)eventData.Context, auditWrapper);
-        return await base.SavingChangesAsync(eventData, result, cancellationToken);
-    }
-    private static List<AuditWrapper> GetAuditWrapper(AppDbContext context, Guid userId)
-    {
-        var auditWrappers = new List<AuditWrapper>();
-        foreach (var entityEntry in context.ChangeTracker.Entries()
-                     .Where(e => e.State == EntityState.Added ||
-                                 e.State == EntityState.Modified ||
-                                 e.State == EntityState.Deleted))
-        {
-            SetUpdateFields(entityEntry, userId);
-            if (entityEntry.Entity is not IAuditableEntity)
+            var type = entry.Entity.GetType();
+
+            if (IsAuditableEntity(type))
             {
-                continue;
+                if (entry.State == EntityState.Added)
+                {
+                    entry.CurrentValues[nameof(AuditableEntity<>.CreatedAt)] = now;
+                    entry.CurrentValues[nameof(AuditableEntity<>.CreatedBy)] = changedBy;
+                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedAt)] = now;
+                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedBy)] = changedBy;
+                }
+                else if (entry.State == EntityState.Modified)
+                {
+                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedAt)] = now;
+                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedBy)] = changedBy;
+                }
             }
-            var auditEntityInfo = entityEntry.Entity.GetType().GetCustomAttribute<AuditEntityNameAttribute>();
-            if (auditEntityInfo is null) continue;
-            var auditEntity = _auditTypes.FirstOrDefault(t => t.Name == auditEntityInfo.Name)??throw new InvalidOperationException($"Audit entity type '{auditEntityInfo.Name}' not found.");
-            auditWrappers.Add(new(entityEntry, auditEntity));
+
+            if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+            if (!_auditFactoriesLazy.Value.ContainsKey(type)) continue;
+
+            _pending.Add(new PendingAudit(entry));
         }
-        return auditWrappers;
+
+        return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
-    private static char GetAction(EntityState state) => state switch
+    public override async ValueTask<int> SavedChangesAsync(
+        SaveChangesCompletedEventData eventData,
+        int result,
+        CancellationToken cancellationToken = default)
     {
-        EntityState.Added => 'I',
-        EntityState.Modified => 'M',
-        EntityState.Deleted => 'D',
-        _ => throw new ArgumentOutOfRangeException(nameof(state), state, null),
-    };
-#pragma warning disable IDE0305 // Simplify collection initialization
-    private static List<Type> GetAuditEntities() => AppDomain.CurrentDomain.GetAssemblies().SelectMany(a => a.GetTypes())
-            .Where(t => t.IsClass && !t.IsAbstract && t.BaseType is not null && t.BaseType == typeof(Audit))
-            .ToList();
-#pragma warning restore IDE0305 // Simplify collection initialization
-    private static string AuditString(EntityState state, object? oldValue, object? newValue) =>
-     state switch
-     {
-         EntityState.Added => $"{newValue}",
-         EntityState.Modified => $"{(oldValue is null ? "" : oldValue)} => {newValue}",
-         EntityState.Deleted => $"{oldValue}",
-         _ => throw new ArgumentOutOfRangeException(nameof(state), state, null),
-     };
-    private Task AddAuditEntriesToContext(AppDbContext context, List<AuditWrapper> auditWrappers)
-    {
-        foreach (var auditWrapper in auditWrappers)
+        if (_writingAudit || _pending.Count == 0 || eventData.Context is null)
+            return await base.SavedChangesAsync(eventData, result, cancellationToken);
+
+        var changedBy = ResolveUser();
+
+        var auditLogs = BuildAuditLogs(_pending, changedBy, eventData.Context);
+
+        _writingAudit = true;
+        try
         {
-            var action = GetAction(auditWrapper.Entry.State);
-            var properties = auditWrapper.Entry.Entity.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => !Attribute.IsDefined(p, typeof(AuditIgnoreAttribute)))
-                 .ToArray();
-            List<PropertyMap> propertyChanges = [];
-            foreach (var property in properties)
+            foreach (var log in auditLogs)
+                eventData.Context.Add(log);
+
+            // Use CancellationToken.None: audit logs must persist even if the
+            // HTTP request is aborted. Passing the request token causes Npgsql
+            // to cancel the query and dispose the NetworkStream, which then
+            // throws ObjectDisposedException on any subsequent use of that connection.
+            await eventData.Context.SaveChangesAsync(CancellationToken.None);
+        }
+        finally
+        {
+            _writingAudit = false;
+            _pending.Clear();
+        }
+
+        return await base.SavedChangesAsync(eventData, result, cancellationToken);
+    }
+
+    private static List<AuditLogBase> BuildAuditLogs(List<PendingAudit> pending, string changedBy, DbContext context)
+    {
+        var now = DateTime.UtcNow;
+        var logs = new List<AuditLogBase>(pending.Count * 2);
+
+        foreach (var p in pending)
+        {
+            // ── Primary entity audit ──────────────────────────────────────
+            if (_auditFactoriesLazy.Value.TryGetValue(p.EntityType, out var factory))
             {
-                var oldValue = auditWrapper.Entry.OriginalValues[property.Name];
-                var newValue = auditWrapper.Entry.CurrentValues[property.Name];
-                var auditStr = AuditString(auditWrapper.Entry.State, oldValue, newValue);
-                propertyChanges.Add(new(property.Name, auditStr));
+                var log = factory();
+                log.Action    = p.State.ToString();
+                log.Timestamp = now;
+                log.CreatedBy = changedBy;
+
+                var keyValues = p.State == EntityState.Added
+                    ? ResolveCurrentKey(context, p.EntityRef)
+                    : p.KeyValues;
+
+                log.PrimaryKey = JsonSerializer.Serialize(keyValues);
+                log.Snapshot   = BuildSnapshot(p, context);
+
+                logs.Add(log);
             }
-            var jsonValue = JsonSerializer.Serialize(propertyChanges);
-            var audit = Activator.CreateInstance(auditWrapper.Audit, [action, CurrentUserService.UserId, jsonValue]);
-            if (audit is not null)
+
+            // ── Cross-entity audit (e.g. Container → DepartureFlightLog) ─
+            if (CrossAuditRegistry.TryGet(p.EntityType, out var rule))
             {
-                context.Add(audit);
+                var crossAction = p.State switch
+                {
+                    EntityState.Added => rule.ActionPrefix + "Added",
+                    EntityState.Modified => rule.ActionPrefix + "Modified",
+                    EntityState.Deleted => rule.ActionPrefix + "Removed",
+                    _ => null
+                };
+                if (crossAction is null) continue;
+
+                var crossLog = (AuditLogBase)Activator.CreateInstance(rule.TargetLogType)!;
+                crossLog.Action     = crossAction;
+                crossLog.Timestamp  = now;
+                crossLog.CreatedBy  = changedBy;
+                crossLog.PrimaryKey = rule.ExtractTargetKey(p.EntityRef);
+                crossLog.Snapshot   = BuildSnapshot(p, context);
+
+                logs.Add(crossLog);
             }
         }
-        return Task.CompletedTask;
+
+        return logs;
     }
-    private static void SetUpdateFields(EntityEntry entry, Guid userId)
+
+    private static string BuildSnapshot(PendingAudit p, DbContext context) =>
+        p.State switch
+        {
+            EntityState.Added => JsonSerializer.Serialize(ResolveCurrentValues(context, p.EntityRef)),
+            EntityState.Deleted => JsonSerializer.Serialize(
+                p.OriginalValues
+                    .Where(kv => AuditDisplayNameRegistry.ResolveIgnore(p.EntityType, kv.Key) == false)
+                    .ToDictionary(
+                        kv => AuditDisplayNameRegistry.Resolve(p.EntityType, kv.Key),
+                        kv => kv.Value)),
+            EntityState.Modified => BuildModifiedSnapshot(p),
+            _ => "{}"
+        };
+
+    private static string BuildModifiedSnapshot(PendingAudit p)
     {
-        if (entry.Entity is not IAuditableEntity entity)
+        var changes = new Dictionary<string, object?>();
+
+        foreach (var prop in p.CurrentValues.Keys)
         {
-            return;
+            if (!p.OriginalValues.TryGetValue(prop, out var oldVal)) continue;
+
+            var newVal = p.CurrentValues[prop];
+            if (Equals(oldVal, newVal)) continue;
+
+            var displayKey = AuditDisplayNameRegistry.Resolve(p.EntityType, prop);
+            changes[displayKey] = new { old = oldVal, @new = newVal };
         }
-        if (entry.State == EntityState.Added)
-        {
-            entity.CreatedBy = userId;
-            entity.CreatedAt = DateTime.UtcNow;
-        }
-        entity.UpdatedBy = userId;
-        entity.UpdatedAt = DateTime.UtcNow;
+
+        return JsonSerializer.Serialize(changes);
     }
-    private sealed record PropertyMap(string Name, string Value);
-    private sealed record AuditWrapper(EntityEntry Entry, Type Audit);
+
+    // ── Helpers ───────────────────────────────────────────────────────────
+    private static Dictionary<string, object?> ResolveCurrentKey(DbContext context, object entity)
+    {
+        var entry = context.Entry(entity);
+        return entry.Metadata.FindPrimaryKey()?.Properties
+            .ToDictionary(p => p.Name, p => (object?)entry.CurrentValues[p])
+            ?? [];
+    }
+
+    private static Dictionary<string, object?> ResolveCurrentValues(DbContext context, object entity)
+    {
+        var entry = context.Entry(entity);
+        var entityType = entity.GetType();
+        return entry.CurrentValues.Properties
+                 .Where(kv => AuditDisplayNameRegistry.ResolveIgnore(entityType, kv.Name) == false)
+            .ToDictionary(
+                p => AuditDisplayNameRegistry.Resolve(entityType, p.Name),
+                p => entry.CurrentValues[p]);
+    }
+
+    private string ResolveUser() =>
+        httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Name)?.Value
+        ?? httpContextAccessor.HttpContext?.User.FindFirst("unique_name")?.Value
+        ?? "system";
+
+    private static bool IsAuditableEntity(Type type)
+    {
+        var t = type.BaseType;
+        while (t is not null && t != typeof(object))
+        {
+            if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(AuditableEntity<>)) return true;
+            if (t == typeof(AuditableEntity)) return true;
+            t = t.BaseType;
+        }
+        return false;
+    }
+
+    private sealed class PendingAudit
+    {
+        public Type EntityType { get; }
+        public EntityState State { get; }
+        public object EntityRef { get; }
+        public Dictionary<string, object?> KeyValues { get; }
+        public Dictionary<string, object?> OriginalValues { get; }
+        public Dictionary<string, object?> CurrentValues { get; }
+
+        public PendingAudit(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry)
+        {
+            EntityType = entry.Entity.GetType();
+            State      = entry.State;
+            EntityRef  = entry.Entity;
+
+
+            KeyValues = entry.Metadata.FindPrimaryKey()?.Properties
+                .ToDictionary(
+                    p => p.Name,
+                    p => entry.CurrentValues[p])
+                ?? [];
+
+            OriginalValues = entry.OriginalValues.Properties
+                .Where(p => AuditDisplayNameRegistry.ResolveIgnore(EntityType, p.Name) == false)
+                .ToDictionary(
+                    p => p.Name,
+                    p => entry.OriginalValues[p]);
+
+            CurrentValues = entry.State == EntityState.Deleted
+                ? OriginalValues
+                : entry.CurrentValues.Properties
+                    .Where(p => AuditDisplayNameRegistry.ResolveIgnore(EntityType, p.Name) == false)
+                    .ToDictionary(
+                        p => p.Name,
+                        p => entry.CurrentValues[p]);
+        }
+    }
 }

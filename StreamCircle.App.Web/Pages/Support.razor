@@ -1,0 +1,179 @@
+@page "/support"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Nav_Support"] – Stream Circle</PageTitle>
+
+<LandingHeader ActivePage="support" />
+
+<main class="bg-background">
+    <!-- Hero -->
+    <section class="bg-primary text-on-primary py-20 px-margin-mobile md:px-margin-desktop text-center">
+        <div class="max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-on-primary/10 text-on-primary mb-6 border border-on-primary/20">
+                <span class="material-symbols-outlined text-[16px]">support_agent</span>
+                <span class="font-label-md text-caption font-semibold">@L["Support_We_Help"]</span>
+            </div>
+            <h1 class="font-display-lg text-display-lg mb-4">@L["Support_Hero_Title"]</h1>
+            <p class="font-body-lg text-body-lg text-primary-fixed mb-10">@L["Support_Hero_Subtitle"]</p>
+            <div class="relative max-w-xl mx-auto">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                <input type="text" placeholder="@L["Support_Hero_SearchPlaceholder"]"
+                       class="w-full pl-12 pr-4 py-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-fixed shadow-sm" />
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop">
+        <div class="max-w-container-max mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-2">@L["Support_Categories_Title"]</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant">@L["Support_Categories_Subtitle"]</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var cat in _categories)
+                {
+                    <a href="@cat.Href" class="group bg-surface rounded-xl p-8 border border-outline-variant/30 shadow-sm hover:shadow-md hover:border-primary/30 transition-all flex flex-col gap-4">
+                        <div class="w-12 h-12 @cat.BgClass rounded-xl flex items-center justify-center @cat.TextClass group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">@cat.Icon</span>
+                        </div>
+                        <div>
+                            <h3 class="font-headline-md text-headline-md text-on-surface mb-1">@L[cat.NameKey]</h3>
+                            <p class="font-body-md text-body-md text-on-surface-variant">@L[cat.DescKey]</p>
+                        </div>
+                        <span class="font-label-md text-label-md text-primary flex items-center gap-1 mt-auto">
+                            @L[cat.CountKey] <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Articles -->
+    <section class="py-16 px-margin-mobile md:px-margin-desktop bg-surface-container-low border-y border-outline-variant/20">
+        <div class="max-w-container-max mx-auto">
+            <h2 class="font-headline-lg text-headline-lg text-on-surface mb-8">@L["Support_Popular_Title"]</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach (var article in _articles)
+                {
+                    <a href="#" class="group flex items-start gap-4 bg-surface rounded-xl p-5 border border-outline-variant/30 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+                        <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">@article.Icon</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors">@L[article.TitleKey]</p>
+                            <p class="font-caption text-caption text-on-surface-variant mt-0.5">@L[article.CatKey]</p>
+                        </div>
+                        <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-all shrink-0 mt-0.5">arrow_forward</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="getting-started" class="py-24 px-margin-mobile md:px-margin-desktop">
+        <div class="max-w-container-max mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">@L["Support_FAQ_Title"]</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant">
+                    @L["Support_FAQ_More"] <a class="text-primary hover:underline" href="/contact">@L["Support_FAQ_ContactLink"]</a>.
+                </p>
+            </div>
+            <div class="max-w-3xl mx-auto flex flex-col gap-4">
+                @foreach (var faq in _faqs)
+                {
+                    <div class="bg-surface rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden">
+                        <button class="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-surface-container-low transition-colors"
+                                @onclick="() => faq.Open = !faq.Open">
+                            <span class="font-headline-md text-headline-md text-on-surface">@L[faq.QuestionKey]</span>
+                            <span class="material-symbols-outlined text-primary shrink-0 transition-transform @(faq.Open ? "rotate-180" : "")">expand_more</span>
+                        </button>
+                        @if (faq.Open)
+                        {
+                            <div class="px-6 pb-6">
+                                <p class="font-body-md text-body-md text-on-surface-variant">@L[faq.AnswerKey]</p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop bg-primary text-on-primary text-center">
+        <div class="max-w-2xl mx-auto">
+            <span class="material-symbols-outlined text-[48px] mb-4 block opacity-80" style="font-variation-settings: 'FILL' 1;">support_agent</span>
+            <h2 class="font-display-lg text-display-lg mb-4">@L["Support_CTA_Title"]</h2>
+            <p class="font-body-lg text-body-lg text-primary-fixed mb-8">@L["Support_CTA_Subtitle"]</p>
+            <a href="/contact" class="inline-flex items-center gap-2 bg-surface text-primary font-label-md text-label-md px-10 py-4 rounded-lg hover:bg-surface-container-low transition-colors shadow-lg">
+                @L["Support_CTA_Button"] <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </a>
+        </div>
+    </section>
+</main>
+
+<LandingFooter />
+
+@code {
+    private sealed class CategoryItem(string nameKey, string descKey, string countKey, string href, string icon, string bgClass, string textClass)
+    {
+        public string NameKey   { get; } = nameKey;
+        public string DescKey   { get; } = descKey;
+        public string CountKey  { get; } = countKey;
+        public string Href      { get; } = href;
+        public string Icon      { get; } = icon;
+        public string BgClass   { get; } = bgClass;
+        public string TextClass { get; } = textClass;
+    }
+
+    private sealed class ArticleItem(string titleKey, string catKey, string icon)
+    {
+        public string TitleKey { get; } = titleKey;
+        public string CatKey   { get; } = catKey;
+        public string Icon     { get; } = icon;
+    }
+
+    private sealed class FaqItem(string questionKey, string answerKey)
+    {
+        public string QuestionKey { get; } = questionKey;
+        public string AnswerKey   { get; } = answerKey;
+        public bool   Open        { get; set; }
+    }
+
+    private readonly List<CategoryItem> _categories =
+    [
+        new("Support_Cat_GettingStarted","Support_Cat_GettingStarted_Desc","Support_Cat_GettingStarted_Count","#getting-started","rocket_launch","bg-primary/10","text-primary"),
+        new("Support_Cat_ManagingEvents","Support_Cat_ManagingEvents_Desc","Support_Cat_ManagingEvents_Count","#managing-events","event","bg-secondary/10","text-secondary"),
+        new("Support_Cat_GuestUploads","Support_Cat_GuestUploads_Desc","Support_Cat_GuestUploads_Count","#guest-uploads","cloud_upload","bg-primary/10","text-primary"),
+        new("Support_Cat_Billing","Support_Cat_Billing_Desc","Support_Cat_Billing_Count","/pricing","payments","bg-secondary/10","text-secondary"),
+        new("Support_Cat_Privacy","Support_Cat_Privacy_Desc","Support_Cat_Privacy_Count","#privacy","shield","bg-primary/10","text-primary"),
+        new("Support_Cat_API","Support_Cat_API_Desc","Support_Cat_API_Count","#api","code","bg-secondary/10","text-secondary"),
+    ];
+
+    private readonly List<ArticleItem> _articles =
+    [
+        new("Support_Article1","Support_Article1_Cat","rocket_launch"),
+        new("Support_Article2","Support_Article2_Cat","palette"),
+        new("Support_Article3","Support_Article3_Cat","qr_code_scanner"),
+        new("Support_Article4","Support_Article4_Cat","admin_panel_settings"),
+        new("Support_Article5","Support_Article5_Cat","download"),
+        new("Support_Article6","Support_Article6_Cat","lock"),
+        new("Support_Article7","Support_Article7_Cat","code"),
+        new("Support_Article8","Support_Article8_Cat","upgrade"),
+    ];
+
+    private readonly List<FaqItem> _faqs =
+    [
+        new("Support_FAQ1_Q","Support_FAQ1_A"),
+        new("Support_FAQ2_Q","Support_FAQ2_A"),
+        new("Support_FAQ3_Q","Support_FAQ3_A"),
+        new("Support_FAQ4_Q","Support_FAQ4_A"),
+        new("Support_FAQ5_Q","Support_FAQ5_A"),
+        new("Support_FAQ6_Q","Support_FAQ6_A"),
+    ];
+}

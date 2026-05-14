@@ -3,23 +3,21 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using StreamCircle.App.Domain.Users;
 
 namespace StreamCircle.App.Infrastructure.Configurations.Users;
-public sealed class UserConfiguration : BaseEntityTypeConfiguration<User>
+public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
-    public override void Configure(EntityTypeBuilder<User> builder)
+    public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("Users");
 
-        builder.HasKey(u => u.Key);
+        builder.HasKey(u => u.Id);
 
-        builder.Property(u => u.Key).HasColumnName("Id").ValueGeneratedNever();
+        builder.Property(u => u.Id).HasColumnName("Id").UseIdentityColumn();
 
         builder.Property(u => u.EmailAddress)
                .IsRequired()
                .HasMaxLength(200);
 
-        builder.HasIndex(u => u.EmailAddress)
-            .IsUnique();
-
+      
         builder.Property(u => u.FirstName)
                .IsRequired()
                .HasMaxLength(55);
@@ -28,32 +26,26 @@ public sealed class UserConfiguration : BaseEntityTypeConfiguration<User>
                .IsRequired()
                .HasMaxLength(55);
 
-        builder.Property(u => u.LangCode)
-                .HasMaxLength(5)
-                .IsRequired(false)
-                .HasDefaultValue("en-Us");
-
-        builder.Property(u => u.EmailConfirmed)
-                .IsRequired();
-
-        builder.Property(u => u.LockoutEnd)
-                .IsRequired(false);
-
-        builder.Property(u => u.LockoutEnabled).IsRequired().
-            HasDefaultValue(true);
-
-        builder.Property(u => u.AccessFailedCount)
-            .IsRequired(false);
-
         builder.Property(u => u.PhoneNumber)
-                   .HasMaxLength(20);
+               .HasMaxLength(30);
 
-        //builder.HasMany(u => u.Events)
-        //    .WithOne(e => e.User)
-        //    .HasForeignKey(e => e.UserId);
+        builder.Property(u => u.LangCode)
+               .IsRequired()
+               .HasMaxLength(5)
+               .HasDefaultValue("en");
 
-        //builder.HasMany(u => u.UserRoles)
-        //    .WithOne(e => e.User)
-        //    .HasForeignKey(e => e.UserId);        
+        builder.Property(u => u.AvatarData);
+        builder.Property(u => u.AvatarContentType).HasMaxLength(50);
+
+        builder.HasIndex(u => u.EmailAddress)
+              .IsUnique();
+
+
+        builder.Ignore(f => f.DisplayName);
+
+
+        builder.HasAuditType<User, UserAudit>();
+        builder.IgnoreAudit(e => e.PasswordHash);
+        builder.IgnoreAudit(e => e.EmailAddress);
     }
 }

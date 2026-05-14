@@ -1,2 +1,2 @@
 ﻿namespace StreamCircle.App.Contracts.ShortUrls;
-public sealed record class ShortUrlRequest(Guid Id, string Name);
+public sealed record ShortUrlRequest(Guid Id, string Name);

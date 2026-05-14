@@ -1,0 +1,57 @@
+@inject NavigationManager Nav
+@inject IHttpContextAccessor HttpCtx
+
+<div class="relative">
+    <button @onclick="ToggleOpen"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-outline-variant/40 bg-surface hover:bg-surface-container-low transition-colors font-label-md text-label-md text-on-surface-variant select-none">
+        <span class="hidden sm:inline font-medium">@_current.Name</span>
+        <span class="material-symbols-outlined text-[16px] transition-transform duration-200 @(_open ? "rotate-180" : "")">expand_more</span>
+    </button>
+
+    @if (_open)
+    {
+        <div class="absolute right-0 top-full mt-1.5 w-40 bg-surface border border-outline-variant/30 rounded-xl shadow-lg overflow-hidden z-50">
+            @foreach (var lang in _languages)
+            {
+                var isActive = _current.Code == lang.Code;
+                <a href="/culture/set?culture=@lang.Code&returnUrl=@Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))"
+                   class="flex items-center gap-3 px-3 py-2.5 font-label-md text-label-md transition-colors @(isActive ? "bg-primary/10 text-primary font-semibold" : "text-on-surface-variant hover:bg-surface-container-low")">
+                    <span>@lang.Name</span>
+                    @if (isActive)
+                    {
+                        <span class="material-symbols-outlined text-[14px] ml-auto">check</span>
+                    }
+                </a>
+            }
+        </div>
+        <div class="fixed inset-0 z-40" @onclick="Close"></div>
+    }
+</div>
+
+@code {
+    private bool _open;
+    private (string Code, string Name) _current = ("en", "English");
+
+    private static readonly (string Code, string Name)[] _languages =
+    [
+        ("en", "English"),
+        ("tr", "Türkçe"),
+        ("nl", "Dutch"),
+    ];
+
+    protected override void OnInitialized()
+    {
+        var cultureCookie = HttpCtx.HttpContext?.Request.Cookies["StreamCircle.Culture"];
+
+        if (!string.IsNullOrEmpty(cultureCookie))
+        {
+            var provider = Microsoft.AspNetCore.Localization.CookieRequestCultureProvider
+                .ParseCookieValue(cultureCookie);
+            var code = provider?.Cultures.FirstOrDefault().Value ?? "en";
+            _current = _languages.FirstOrDefault(l => l.Code == code, _languages[0]);
+        }
+    }
+
+    private void ToggleOpen() => _open = !_open;
+    private void Close() => _open = false;
+}

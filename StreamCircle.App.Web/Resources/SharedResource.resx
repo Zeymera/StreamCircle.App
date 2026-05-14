@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!-- Nav -->
+  <data name="Nav_Features"     xml:space="preserve"><value>Features</value></data>
+  <data name="Nav_Pricing"      xml:space="preserve"><value>Pricing</value></data>
+  <data name="Nav_Showcase"     xml:space="preserve"><value>Showcase</value></data>
+  <data name="Nav_Support"      xml:space="preserve"><value>Support</value></data>
+  <data name="Nav_Login"        xml:space="preserve"><value>Login</value></data>
+  <data name="Nav_GetStarted"   xml:space="preserve"><value>Get Started</value></data>
+  <data name="Nav_Dashboard"    xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Nav_Events"       xml:space="preserve"><value>Events</value></data>
+  <data name="Nav_MediaLibrary" xml:space="preserve"><value>Media Library</value></data>
+  <data name="Nav_Analytics"    xml:space="preserve"><value>Analytics</value></data>
+  <data name="Nav_Settings"     xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_SignOut"      xml:space="preserve"><value>Sign Out</value></data>
+
+  <!-- Footer -->
+  <data name="Footer_Product"         xml:space="preserve"><value>Product</value></data>
+  <data name="Footer_Legal"           xml:space="preserve"><value>Legal</value></data>
+  <data name="Footer_Support"         xml:space="preserve"><value>Support</value></data>
+  <data name="Footer_PrivacyPolicy"   xml:space="preserve"><value>Privacy Policy</value></data>
+  <data name="Footer_TermsOfService"  xml:space="preserve"><value>Terms of Service</value></data>
+  <data name="Footer_HelpCenter"      xml:space="preserve"><value>Help Center</value></data>
+  <data name="Footer_ContactUs"       xml:space="preserve"><value>Contact Us</value></data>
+  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 StreamCircle. Capturing moments with professional reliability.</value></data>
+
+  <!-- Common -->
+  <data name="Common_Or"          xml:space="preserve"><value>or</value></data>
+  <data name="Common_BackToHome"  xml:space="preserve"><value>Back to home</value></data>
+  <data name="Common_Reload"      xml:space="preserve"><value>Reload</value></data>
+  <data name="Common_Optional"    xml:space="preserve"><value>optional</value></data>
+  <data name="Common_Search"      xml:space="preserve"><value>Search</value></data>
+  <data name="Common_Filter"      xml:space="preserve"><value>Filter</value></data>
+  <data name="Common_Approve"     xml:space="preserve"><value>Approve</value></data>
+  <data name="Common_Share"       xml:space="preserve"><value>Share</value></data>
+  <data name="Common_Delete"      xml:space="preserve"><value>Delete</value></data>
+  <data name="Common_PoweredBy"   xml:space="preserve"><value>Powered by</value></data>
+
+  <!-- Home -->
+  <data name="Home_Badge"                   xml:space="preserve"><value>The modern way to gather event photos</value></data>
+  <data name="Home_Hero_Title1"             xml:space="preserve"><value>Capture every moment</value></data>
+  <data name="Home_Hero_Title2"             xml:space="preserve"><value>together</value></data>
+  <data name="Home_Hero_Subtitle"           xml:space="preserve"><value>Empower your guests to be the photographers. Seamlessly collect, moderate, and showcase high-resolution memories in real-time with zero friction.</value></data>
+  <data name="Home_GetStarted"              xml:space="preserve"><value>Get Started</value></data>
+  <data name="Home_ViewDemo"                xml:space="preserve"><value>View Demo</value></data>
+  <data name="Home_Gallery_Active"          xml:space="preserve"><value>Gallery Active</value></data>
+  <data name="Home_Gallery_PhotoCount"      xml:space="preserve"><value>243 photos uploaded by guests</value></data>
+  <data name="Home_TrustedBy"               xml:space="preserve"><value>Trusted by 500+ event planners</value></data>
+  <data name="Home_HowItWorks_Title"        xml:space="preserve"><value>Effortless memory collection</value></data>
+  <data name="Home_HowItWorks_Subtitle"     xml:space="preserve"><value>Set up in seconds. Let your guests handle the rest. Our streamlined platform ensures every angle is captured without lifting a finger.</value></data>
+  <data name="Home_Step1_Title"             xml:space="preserve"><value>1. Create Event</value></data>
+  <data name="Home_Step1_Desc"              xml:space="preserve"><value>Generate a unique digital space for your event in seconds. Customize branding, set moderation rules, and define gallery access instantly.</value></data>
+  <data name="Home_Step2_Title"             xml:space="preserve"><value>2. Share QR</value></data>
+  <data name="Home_Step2_Desc"              xml:space="preserve"><value>Display your custom QR code on tables, screens, or printed materials. Guests scan to upload directly—no app download required.</value></data>
+  <data name="Home_Step3_Title"             xml:space="preserve"><value>3. Collect Memories</value></data>
+  <data name="Home_Step3_Desc"              xml:space="preserve"><value>Watch as your gallery populates in real-time. Approve photos on the fly and project a live slideshow to keep the energy high.</value></data>
+  <data name="Home_Features_Title"          xml:space="preserve"><value>Professional power. Intuitive design.</value></data>
+  <data name="Home_Features_Subtitle"       xml:space="preserve"><value>Everything you need to manage event photography, engineered for speed and reliability.</value></data>
+  <data name="Home_RealTime_Badge"          xml:space="preserve"><value>Live Sync</value></data>
+  <data name="Home_RealTime_Title"          xml:space="preserve"><value>Real-time guest uploads</value></data>
+  <data name="Home_RealTime_Desc"           xml:space="preserve"><value>Experience the event through the eyes of your guests as photos hit the dashboard instantly. Power live projection screens with a constantly updating feed.</value></data>
+  <data name="Home_GalleryFeature_Title"    xml:space="preserve"><value>Instant galleries</value></data>
+  <data name="Home_GalleryFeature_Desc"     xml:space="preserve"><value>Beautifully structured masonry grids generate automatically, ready to share with attendees the moment the event ends.</value></data>
+  <data name="Home_Moderation_Title"        xml:space="preserve"><value>Admin moderation</value></data>
+  <data name="Home_Moderation_Desc"         xml:space="preserve"><value>Maintain complete control. Review and approve submissions with a single tap before they hit the public feed.</value></data>
+  <data name="Home_HighRes_Title"           xml:space="preserve"><value>High-res downloads</value></data>
+  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Never compromise on quality. StreamCircle preserves the original resolution of uploaded files for professional print and marketing.</value></data>
+  <data name="Home_Showcase_Title"          xml:space="preserve"><value>The StreamCircle Showcase</value></data>
+  <data name="Home_Showcase_Subtitle"       xml:space="preserve"><value>A glimpse into moments captured perfectly.</value></data>
+  <data name="Home_Showcase_ViewAll"        xml:space="preserve"><value>View Full Gallery</value></data>
+  <data name="Home_CTA_Title"               xml:space="preserve"><value>Ready to upgrade your event?</value></data>
+  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Join thousands of planners who trust StreamCircle to capture the moments that matter.</value></data>
+  <data name="Home_CTA_Button"              xml:space="preserve"><value>Get Started for Free</value></data>
+
+  <!-- Login -->
+  <data name="Login_Title"              xml:space="preserve"><value>Welcome back</value></data>
+  <data name="Login_Subtitle"           xml:space="preserve"><value>Sign in to your StreamCircle account</value></data>
+  <data name="Login_Email"              xml:space="preserve"><value>Email address</value></data>
+  <data name="Login_Password"           xml:space="preserve"><value>Password</value></data>
+  <data name="Login_ForgotPassword"     xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="Login_Button"             xml:space="preserve"><value>Sign In</value></data>
+  <data name="Login_NoAccount"          xml:space="preserve"><value>Don't have an account?</value></data>
+  <data name="Login_CreateFree"         xml:space="preserve"><value>Create one for free</value></data>
+  <data name="Login_DontHaveAccount"    xml:space="preserve"><value>Don't have an account?</value></data>
+  <data name="Login_GetStarted"         xml:space="preserve"><value>Get Started</value></data>
+  <data name="Login_RegistrationSuccess" xml:space="preserve"><value>Account created successfully! You can now sign in.</value></data>
+  <data name="Login_Error_Missing"      xml:space="preserve"><value>Please enter both email and password.</value></data>
+  <data name="Login_Error_Invalid"      xml:space="preserve"><value>Invalid email or password. Please try again.</value></data>
+  <data name="Login_Error_Server"       xml:space="preserve"><value>A server error occurred. Please try again later.</value></data>
+  <data name="Login_Error_Default"      xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="Login_Error_External"     xml:space="preserve"><value>External sign-in failed. Please try again.</value></data>
+  <data name="Login_SocialSignIn"       xml:space="preserve"><value>Or continue with</value></data>
+  <data name="Login_Google"             xml:space="preserve"><value>Google</value></data>
+  <data name="Login_Facebook"           xml:space="preserve"><value>Facebook</value></data>
+
+  <!-- Register -->
+  <data name="Register_Title"             xml:space="preserve"><value>Create your account</value></data>
+  <data name="Register_Subtitle"          xml:space="preserve"><value>Start capturing memories together</value></data>
+  <data name="Register_FirstName"         xml:space="preserve"><value>First name</value></data>
+  <data name="Register_LastName"          xml:space="preserve"><value>Last name</value></data>
+  <data name="Register_Email"             xml:space="preserve"><value>Email address</value></data>
+  <data name="Register_Password"          xml:space="preserve"><value>Password</value></data>
+  <data name="Register_Password_Hint"     xml:space="preserve"><value>Min. 8 characters</value></data>
+  <data name="Register_Phone"             xml:space="preserve"><value>Phone number</value></data>
+  <data name="Register_Language"          xml:space="preserve"><value>Language</value></data>
+  <data name="Register_Terms"             xml:space="preserve"><value>By creating an account you agree to our</value></data>
+  <data name="Register_And"               xml:space="preserve"><value>and</value></data>
+  <data name="Register_TermsOfService"    xml:space="preserve"><value>Terms of Service</value></data>
+  <data name="Register_PrivacyPolicy"     xml:space="preserve"><value>Privacy Policy</value></data>
+  <data name="Register_Button"            xml:space="preserve"><value>Create Account</value></data>
+  <data name="Register_AlreadyHave"       xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="Register_SignIn"            xml:space="preserve"><value>Sign in</value></data>
+  <data name="Register_Error_Missing"     xml:space="preserve"><value>Please fill in all required fields.</value></data>
+  <data name="Register_Error_Exists"      xml:space="preserve"><value>An account with this email already exists.</value></data>
+  <data name="Register_Error_Server"      xml:space="preserve"><value>A server error occurred. Please try again later.</value></data>
+
+  <!-- Pricing -->
+  <data name="Pricing_Title"                      xml:space="preserve"><value>Simple, Transparent Pricing for Every Event</value></data>
+  <data name="Pricing_Subtitle"                   xml:space="preserve"><value>Whether it's an intimate gathering or a massive corporate gala, StreamCircle scales with your needs.</value></data>
+  <data name="Pricing_Starter_Name"               xml:space="preserve"><value>Starter</value></data>
+  <data name="Pricing_Starter_Price"              xml:space="preserve"><value>Free</value></data>
+  <data name="Pricing_Starter_Desc"               xml:space="preserve"><value>Perfect for trying out StreamCircle on a small personal event.</value></data>
+  <data name="Pricing_Starter_Feature1"           xml:space="preserve"><value>1 Event</value></data>
+  <data name="Pricing_Starter_Feature2"           xml:space="preserve"><value>100 Photos</value></data>
+  <data name="Pricing_Starter_Feature3"           xml:space="preserve"><value>Standard Gallery</value></data>
+  <data name="Pricing_Starter_NoFeature"          xml:space="preserve"><value>Custom Branding</value></data>
+  <data name="Pricing_Starter_Button"             xml:space="preserve"><value>Choose Starter</value></data>
+  <data name="Pricing_Pro_Name"                   xml:space="preserve"><value>Professional</value></data>
+  <data name="Pricing_Pro_Price"                  xml:space="preserve"><value>$49</value></data>
+  <data name="Pricing_Pro_Period"                 xml:space="preserve"><value>/event</value></data>
+  <data name="Pricing_Pro_Desc"                   xml:space="preserve"><value>The standard for professional photographers and event planners.</value></data>
+  <data name="Pricing_Pro_Feature1"               xml:space="preserve"><value>Unlimited Events</value></data>
+  <data name="Pricing_Pro_Feature2"               xml:space="preserve"><value>5,000 Photos per event</value></data>
+  <data name="Pricing_Pro_Feature3"               xml:space="preserve"><value>Custom Branding</value></data>
+  <data name="Pricing_Pro_Feature4"               xml:space="preserve"><value>High-Res Downloads</value></data>
+  <data name="Pricing_Pro_Feature5"               xml:space="preserve"><value>Email Support</value></data>
+  <data name="Pricing_Pro_Button"                 xml:space="preserve"><value>Choose Professional</value></data>
+  <data name="Pricing_Pro_Badge"                  xml:space="preserve"><value>Most Popular</value></data>
+  <data name="Pricing_Enterprise_Name"            xml:space="preserve"><value>Enterprise</value></data>
+  <data name="Pricing_Enterprise_Price"           xml:space="preserve"><value>Custom</value></data>
+  <data name="Pricing_Enterprise_Desc"            xml:space="preserve"><value>Tailored solutions for massive festivals and permanent installations.</value></data>
+  <data name="Pricing_Enterprise_Feature1"        xml:space="preserve"><value>Unlimited Everything</value></data>
+  <data name="Pricing_Enterprise_Feature2"        xml:space="preserve"><value>White-label Solution</value></data>
+  <data name="Pricing_Enterprise_Feature3"        xml:space="preserve"><value>API Access</value></data>
+  <data name="Pricing_Enterprise_Feature4"        xml:space="preserve"><value>Dedicated Account Manager</value></data>
+  <data name="Pricing_Enterprise_Feature5"        xml:space="preserve"><value>24/7 Priority Phone Support</value></data>
+  <data name="Pricing_Enterprise_Button"          xml:space="preserve"><value>Contact Sales</value></data>
+  <data name="Pricing_Compare_Title"              xml:space="preserve"><value>Compare Plans</value></data>
+  <data name="Pricing_Compare_Features"           xml:space="preserve"><value>Features</value></data>
+  <data name="Pricing_Compare_Events"             xml:space="preserve"><value>Events Included</value></data>
+  <data name="Pricing_Compare_Photos"             xml:space="preserve"><value>Photo Storage</value></data>
+  <data name="Pricing_Compare_Branding"           xml:space="preserve"><value>Custom Branding</value></data>
+  <data name="Pricing_Compare_Support"            xml:space="preserve"><value>Support Level</value></data>
+  <data name="Pricing_Compare_Starter_Events"     xml:space="preserve"><value>1</value></data>
+  <data name="Pricing_Compare_Starter_Photos"     xml:space="preserve"><value>100 total</value></data>
+  <data name="Pricing_Compare_Starter_Support"    xml:space="preserve"><value>Community</value></data>
+  <data name="Pricing_Compare_Pro_Events"         xml:space="preserve"><value>Unlimited</value></data>
+  <data name="Pricing_Compare_Pro_Photos"         xml:space="preserve"><value>5,000 per event</value></data>
+  <data name="Pricing_Compare_Pro_Support"        xml:space="preserve"><value>Email</value></data>
+  <data name="Pricing_Compare_Enterprise_Events"  xml:space="preserve"><value>Unlimited</value></data>
+  <data name="Pricing_Compare_Enterprise_Photos"  xml:space="preserve"><value>Unlimited</value></data>
+  <data name="Pricing_Compare_Enterprise_Support" xml:space="preserve"><value>24/7 Priority Phone</value></data>
+  <data name="Pricing_FAQ_Title"                  xml:space="preserve"><value>Frequently Asked Questions</value></data>
+  <data name="Pricing_FAQ1_Q"                     xml:space="preserve"><value>How is attendee privacy handled?</value></data>
+  <data name="Pricing_FAQ1_A"                     xml:space="preserve"><value>Event galleries can be password protected, and attendees must opt-in before their photos are visible to the public. Organizers have full moderation controls.</value></data>
+  <data name="Pricing_FAQ2_Q"                     xml:space="preserve"><value>How long are photos stored?</value></data>
+  <data name="Pricing_FAQ2_A"                     xml:space="preserve"><value>Starter galleries are archived after 30 days. Professional and Enterprise plans include permanent cloud storage for as long as your account is active.</value></data>
+  <data name="Pricing_FAQ3_Q"                     xml:space="preserve"><value>Do the QR codes expire?</value></data>
+  <data name="Pricing_FAQ3_A"                     xml:space="preserve"><value>QR codes are permanent links. Even after plan upgrades or branding changes, printed QR codes will continue to route attendees to the correct gallery.</value></data>
+  <data name="Pricing_FAQ4_Q"                     xml:space="preserve"><value>Can I upgrade later?</value></data>
+  <data name="Pricing_FAQ4_A"                     xml:space="preserve"><value>Absolutely. Start with the Free tier and seamlessly upgrade to Professional when you're ready, without losing any uploaded content.</value></data>
+
+  <!-- Support -->
+  <data name="Support_We_Help"                      xml:space="preserve"><value>We're here to help</value></data>
+  <data name="Support_Hero_Title"                   xml:space="preserve"><value>How can we help you?</value></data>
+  <data name="Support_Hero_Subtitle"                xml:space="preserve"><value>Browse our help categories or search for a topic below.</value></data>
+  <data name="Support_Hero_SearchPlaceholder"       xml:space="preserve"><value>Search articles, topics, FAQs…</value></data>
+  <data name="Support_Categories_Title"             xml:space="preserve"><value>Browse by category</value></data>
+  <data name="Support_Categories_Subtitle"          xml:space="preserve"><value>Find answers organised by topic.</value></data>
+  <data name="Support_Cat_GettingStarted"           xml:space="preserve"><value>Getting Started</value></data>
+  <data name="Support_Cat_GettingStarted_Desc"      xml:space="preserve"><value>Set up your first event and invite guests in minutes.</value></data>
+  <data name="Support_Cat_GettingStarted_Count"     xml:space="preserve"><value>8 articles</value></data>
+  <data name="Support_Cat_ManagingEvents"           xml:space="preserve"><value>Managing Events</value></data>
+  <data name="Support_Cat_ManagingEvents_Desc"      xml:space="preserve"><value>Edit settings, moderate content, and manage access.</value></data>
+  <data name="Support_Cat_ManagingEvents_Count"     xml:space="preserve"><value>12 articles</value></data>
+  <data name="Support_Cat_GuestUploads"             xml:space="preserve"><value>Guest Uploads</value></data>
+  <data name="Support_Cat_GuestUploads_Desc"        xml:space="preserve"><value>How guests share photos via QR code — no app needed.</value></data>
+  <data name="Support_Cat_GuestUploads_Count"       xml:space="preserve"><value>6 articles</value></data>
+  <data name="Support_Cat_Billing"                  xml:space="preserve"><value>Billing &amp; Plans</value></data>
+  <data name="Support_Cat_Billing_Desc"             xml:space="preserve"><value>Understand pricing, upgrades, and invoices.</value></data>
+  <data name="Support_Cat_Billing_Count"            xml:space="preserve"><value>5 articles</value></data>
+  <data name="Support_Cat_Privacy"                  xml:space="preserve"><value>Privacy &amp; Security</value></data>
+  <data name="Support_Cat_Privacy_Desc"             xml:space="preserve"><value>Gallery access controls, data retention, and GDPR.</value></data>
+  <data name="Support_Cat_Privacy_Count"            xml:space="preserve"><value>7 articles</value></data>
+  <data name="Support_Cat_API"                      xml:space="preserve"><value>API &amp; Integrations</value></data>
+  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Connect StreamCircle to your existing tools and workflows.</value></data>
+  <data name="Support_Cat_API_Count"                xml:space="preserve"><value>10 articles</value></data>
+  <data name="Support_Popular_Title"                xml:space="preserve"><value>Popular articles</value></data>
+  <data name="Support_FAQ_Title"                    xml:space="preserve"><value>Frequently asked questions</value></data>
+  <data name="Support_FAQ_ContactLink"              xml:space="preserve"><value>Contact our team</value></data>
+  <data name="Support_FAQ_More"                     xml:space="preserve"><value>Can't find what you need?</value></data>
+  <data name="Support_FAQ1_Q"                       xml:space="preserve"><value>How do I create my first event?</value></data>
+  <data name="Support_FAQ1_A"                       xml:space="preserve"><value>After signing up, click 'New Event' from your dashboard. Give it a name, set the date, and your unique QR code is generated instantly.</value></data>
+  <data name="Support_FAQ2_Q"                       xml:space="preserve"><value>Do guests need to create an account to upload?</value></data>
+  <data name="Support_FAQ2_A"                       xml:space="preserve"><value>No. Guests simply scan the QR code and are taken directly to the upload page in their browser. No account, no app download, no friction.</value></data>
+  <data name="Support_FAQ3_Q"                       xml:space="preserve"><value>Can I moderate photos before they appear publicly?</value></data>
+  <data name="Support_FAQ3_A"                       xml:space="preserve"><value>Yes. Enable 'Moderation Mode' in your event settings. Every upload lands in a pending queue for you to approve or reject.</value></data>
+  <data name="Support_FAQ4_Q"                       xml:space="preserve"><value>How do guests receive their photos after the event?</value></data>
+  <data name="Support_FAQ4_A"                       xml:space="preserve"><value>Share a gallery link with all attendees once the event concludes. Pro and Enterprise plans allow generating a downloadable ZIP of all full-resolution images.</value></data>
+  <data name="Support_FAQ5_Q"                       xml:space="preserve"><value>What image formats and sizes are supported?</value></data>
+  <data name="Support_FAQ5_A"                       xml:space="preserve"><value>We accept JPEG, PNG, HEIC, and WebP up to 50 MB per file. Videos up to 500 MB (MP4, MOV) on Professional and Enterprise plans.</value></data>
+  <data name="Support_FAQ6_Q"                       xml:space="preserve"><value>How do I cancel or change my plan?</value></data>
+  <data name="Support_FAQ6_A"                       xml:space="preserve"><value>Manage your subscription at any time from Account Settings → Billing. Downgrades take effect at the end of the billing cycle; upgrades are instant.</value></data>
+  <data name="Support_CTA_Title"                    xml:space="preserve"><value>Still need help?</value></data>
+  <data name="Support_CTA_Subtitle"                 xml:space="preserve"><value>Our support team typically responds within 2 business hours.</value></data>
+  <data name="Support_CTA_Button"                   xml:space="preserve"><value>Contact Support</value></data>
+  <data name="Support_Article1"                     xml:space="preserve"><value>Setting up your first event in under 5 minutes</value></data>
+  <data name="Support_Article1_Cat"                 xml:space="preserve"><value>Getting Started</value></data>
+  <data name="Support_Article2"                     xml:space="preserve"><value>Customising your event gallery branding</value></data>
+  <data name="Support_Article2_Cat"                 xml:space="preserve"><value>Managing Events</value></data>
+  <data name="Support_Article3"                     xml:space="preserve"><value>How guest QR-code uploads work</value></data>
+  <data name="Support_Article3_Cat"                 xml:space="preserve"><value>Guest Uploads</value></data>
+  <data name="Support_Article4"                     xml:space="preserve"><value>Enabling and using moderation mode</value></data>
+  <data name="Support_Article4_Cat"                 xml:space="preserve"><value>Managing Events</value></data>
+  <data name="Support_Article5"                     xml:space="preserve"><value>Downloading high-resolution photo bundles</value></data>
+  <data name="Support_Article5_Cat"                 xml:space="preserve"><value>Media</value></data>
+  <data name="Support_Article6"                     xml:space="preserve"><value>Setting a gallery password for private events</value></data>
+  <data name="Support_Article6_Cat"                 xml:space="preserve"><value>Privacy &amp; Security</value></data>
+  <data name="Support_Article7"                     xml:space="preserve"><value>Connecting via the StreamCircle REST API</value></data>
+  <data name="Support_Article7_Cat"                 xml:space="preserve"><value>API &amp; Integrations</value></data>
+  <data name="Support_Article8"                     xml:space="preserve"><value>Upgrading from Starter to Professional</value></data>
+  <data name="Support_Article8_Cat"                 xml:space="preserve"><value>Billing &amp; Plans</value></data>
+
+  <!-- Contact -->
+  <data name="Contact_Badge"                        xml:space="preserve"><value>Get in touch</value></data>
+  <data name="Contact_Hero_Title"                   xml:space="preserve"><value>We'd love to hear from you</value></data>
+  <data name="Contact_Hero_Subtitle"                xml:space="preserve"><value>Have a question, feedback, or a partnership inquiry? Fill out the form and we'll get back to you within 2 business hours.</value></data>
+  <data name="Contact_Info_Title"                   xml:space="preserve"><value>Contact information</value></data>
+  <data name="Contact_Info_Email_Label"             xml:space="preserve"><value>Email</value></data>
+  <data name="Contact_Info_Response_Label"          xml:space="preserve"><value>Response time</value></data>
+  <data name="Contact_Info_Response_Value"          xml:space="preserve"><value>Within 2 business hours</value></data>
+  <data name="Contact_Info_Response_Hours"          xml:space="preserve"><value>Mon–Fri, 09:00–18:00 UTC</value></data>
+  <data name="Contact_Info_Help_Label"              xml:space="preserve"><value>Help Center</value></data>
+  <data name="Contact_Info_Help_Link"               xml:space="preserve"><value>Browse articles &amp; FAQs</value></data>
+  <data name="Contact_AvgResponse_Title"            xml:space="preserve"><value>Average response times</value></data>
+  <data name="Contact_AvgResponse_General"          xml:space="preserve"><value>General enquiries</value></data>
+  <data name="Contact_AvgResponse_General_Time"     xml:space="preserve"><value>&lt; 2 hrs</value></data>
+  <data name="Contact_AvgResponse_Technical"        xml:space="preserve"><value>Technical support</value></data>
+  <data name="Contact_AvgResponse_Technical_Time"   xml:space="preserve"><value>&lt; 4 hrs</value></data>
+  <data name="Contact_AvgResponse_Enterprise"       xml:space="preserve"><value>Enterprise &amp; sales</value></data>
+  <data name="Contact_AvgResponse_Enterprise_Time"  xml:space="preserve"><value>Same day</value></data>
+  <data name="Contact_Form_Title"                   xml:space="preserve"><value>Send a message</value></data>
+  <data name="Contact_Form_Subtitle"                xml:space="preserve"><value>All fields marked * are required.</value></data>
+  <data name="Contact_FirstName"                    xml:space="preserve"><value>First name</value></data>
+  <data name="Contact_LastName"                     xml:space="preserve"><value>Last name</value></data>
+  <data name="Contact_Email"                        xml:space="preserve"><value>Email address</value></data>
+  <data name="Contact_Topic"                        xml:space="preserve"><value>Topic</value></data>
+  <data name="Contact_Message"                      xml:space="preserve"><value>Message</value></data>
+  <data name="Contact_Topic_Placeholder"            xml:space="preserve"><value>Select a topic…</value></data>
+  <data name="Contact_Topic_General"                xml:space="preserve"><value>General enquiry</value></data>
+  <data name="Contact_Topic_Technical"              xml:space="preserve"><value>Technical support</value></data>
+  <data name="Contact_Topic_Billing"                xml:space="preserve"><value>Billing &amp; plans</value></data>
+  <data name="Contact_Topic_Enterprise"             xml:space="preserve"><value>Enterprise &amp; sales</value></data>
+  <data name="Contact_Topic_Partnership"            xml:space="preserve"><value>Partnership</value></data>
+  <data name="Contact_Topic_Other"                  xml:space="preserve"><value>Other</value></data>
+  <data name="Contact_Submit"                       xml:space="preserve"><value>Send Message</value></data>
+  <data name="Contact_Success_Title"                xml:space="preserve"><value>Message sent!</value></data>
+  <data name="Contact_Success_Message"              xml:space="preserve"><value>Thanks for reaching out. We'll get back to you within 2 business hours.</value></data>
+  <data name="Contact_Success_BackToHome"           xml:space="preserve"><value>Back to home</value></data>
+  <data name="Contact_Error_Missing"                xml:space="preserve"><value>Please fill in all required fields.</value></data>
+  <data name="Contact_Error_Server"                 xml:space="preserve"><value>A server error occurred. Please try again later.</value></data>
+  <data name="Contact_Error_Default"                xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+
+  <!-- Forgot Password -->
+  <data name="ForgotPwd_Title"              xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="ForgotPwd_Subtitle"           xml:space="preserve"><value>Enter your email and we'll send you a reset link.</value></data>
+  <data name="ForgotPwd_Email"              xml:space="preserve"><value>Email address</value></data>
+  <data name="ForgotPwd_Button"             xml:space="preserve"><value>Send Reset Link</value></data>
+  <data name="ForgotPwd_BackToLogin"        xml:space="preserve"><value>Back to login</value></data>
+  <data name="ForgotPwd_SentTitle"          xml:space="preserve"><value>Check your email</value></data>
+  <data name="ForgotPwd_SentDesc"           xml:space="preserve"><value>If that address is registered, a reset link is on its way. Check your inbox — it may take a minute.</value></data>
+  <data name="ForgotPwd_Error_EmailRequired" xml:space="preserve"><value>Please enter your email address.</value></data>
+  <data name="ForgotPwd_Error_Server"       xml:space="preserve"><value>Something went wrong. Please try again later.</value></data>
+
+  <!-- Reset Password -->
+  <data name="ResetPwd_Title"              xml:space="preserve"><value>Set a new password</value></data>
+  <data name="ResetPwd_Subtitle"           xml:space="preserve"><value>Your new password must be at least 8 characters.</value></data>
+  <data name="ResetPwd_NewPassword"        xml:space="preserve"><value>New password</value></data>
+  <data name="ResetPwd_ConfirmPassword"    xml:space="preserve"><value>Confirm new password</value></data>
+  <data name="ResetPwd_Button"             xml:space="preserve"><value>Reset Password</value></data>
+  <data name="ResetPwd_InvalidTitle"       xml:space="preserve"><value>Invalid reset link</value></data>
+  <data name="ResetPwd_InvalidDesc"        xml:space="preserve"><value>This reset link is missing, invalid, or has expired. Please request a new one.</value></data>
+  <data name="ResetPwd_RequestNew"         xml:space="preserve"><value>Request a new link</value></data>
+  <data name="ResetPwd_DoneTitle"          xml:space="preserve"><value>Password updated!</value></data>
+  <data name="ResetPwd_DoneDesc"           xml:space="preserve"><value>Your password has been changed. You can now sign in with your new password.</value></data>
+  <data name="ResetPwd_GoToLogin"          xml:space="preserve"><value>Go to login</value></data>
+  <data name="ResetPwd_Error_Required"     xml:space="preserve"><value>Please fill in both password fields.</value></data>
+  <data name="ResetPwd_Error_Mismatch"     xml:space="preserve"><value>Passwords do not match.</value></data>
+  <data name="ResetPwd_Error_TooShort"     xml:space="preserve"><value>Password must be at least 8 characters.</value></data>
+  <data name="ResetPwd_Error_Invalid"      xml:space="preserve"><value>The reset link is invalid or has expired. Please request a new one.</value></data>
+
+  <!-- Dashboard -->
+  <data name="Dashboard_Overview"            xml:space="preserve"><value>Overview</value></data>
+  <data name="Dashboard_TotalPhotos"         xml:space="preserve"><value>Total Photos</value></data>
+  <data name="Dashboard_ActiveEvents"        xml:space="preserve"><value>Active Events</value></data>
+  <data name="Dashboard_StorageUsed"         xml:space="preserve"><value>Storage Used</value></data>
+  <data name="Dashboard_ActiveEvents_Desc"   xml:space="preserve"><value>Currently live across 3 cities</value></data>
+  <data name="Dashboard_TrendingUp"          xml:space="preserve"><value>+12% this month</value></data>
+  <data name="Dashboard_RecentUploads"       xml:space="preserve"><value>Recent Uploads</value></data>
+  <data name="Dashboard_Search_Placeholder"  xml:space="preserve"><value>Search photos...</value></data>
+  <data name="Dashboard_Filter"              xml:space="preserve"><value>Filter</value></data>
+  <data name="Dashboard_Approve"             xml:space="preserve"><value>Approve</value></data>
+  <data name="Dashboard_Share"               xml:space="preserve"><value>Share</value></data>
+  <data name="Dashboard_Delete"              xml:space="preserve"><value>Delete</value></data>
+  <data name="Dashboard_TotalEvents"        xml:space="preserve"><value>Total Events</value></data>
+  <data name="Dashboard_ViewAll"            xml:space="preserve"><value>View All</value></data>
+  <data name="Dashboard_RecentEvents"       xml:space="preserve"><value>Recent Events</value></data>
+  <data name="Dashboard_NoEvents"           xml:space="preserve"><value>No events yet. Create your first event to get started.</value></data>
+  <data name="Dashboard_CreateEvent"        xml:space="preserve"><value>Create Event</value></data>
+
+  <!-- Events -->
+  <data name="Event_NewEvent"             xml:space="preserve"><value>New Event</value></data>
+  <data name="Event_EditEvent"            xml:space="preserve"><value>Edit Event</value></data>
+  <data name="Event_NoEventsTitle"        xml:space="preserve"><value>No events yet</value></data>
+  <data name="Event_NoEventsDesc"         xml:space="preserve"><value>Create your first event and start collecting memories.</value></data>
+  <data name="Event_Name"                 xml:space="preserve"><value>Event Name</value></data>
+  <data name="Event_NamePlaceholder"      xml:space="preserve"><value>e.g. Annual Company Gala</value></data>
+  <data name="Event_Header"               xml:space="preserve"><value>Event Header</value></data>
+  <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>e.g. Celebrating 10 Years Together</value></data>
+  <data name="Event_DateTime"             xml:space="preserve"><value>Date &amp; Time</value></data>
+  <data name="Event_Address"              xml:space="preserve"><value>Location</value></data>
+  <data name="Event_AddressPlaceholder"   xml:space="preserve"><value>e.g. Grand Ballroom, New York</value></data>
+  <data name="Event_Description"          xml:space="preserve"><value>Description</value></data>
+  <data name="Event_DescriptionPlaceholder" xml:space="preserve"><value>Tell guests what to expect…</value></data>
+  <data name="Event_Files"                xml:space="preserve"><value>files</value></data>
+  <data name="Event_Edit"                 xml:space="preserve"><value>Edit</value></data>
+  <data name="Event_ViewQr"               xml:space="preserve"><value>View QR</value></data>
+  <data name="Event_QrUrl"               xml:space="preserve"><value>Short URL</value></data>
+  <data name="Event_Print"                xml:space="preserve"><value>Print</value></data>
+  <data name="Event_Download"             xml:space="preserve"><value>Download</value></data>
+  <data name="Event_Delete"               xml:space="preserve"><value>Delete</value></data>
+  <data name="Event_Cancel"               xml:space="preserve"><value>Cancel</value></data>
+  <data name="Event_Back"                 xml:space="preserve"><value>Back</value></data>
+  <data name="Event_ConfirmCancel"        xml:space="preserve"><value>Cancel Event</value></data>
+  <data name="Event_Create"               xml:space="preserve"><value>Create</value></data>
+  <data name="Event_SaveChanges"          xml:space="preserve"><value>Save Changes</value></data>
+  <data name="Event_DeleteConfirmTitle"   xml:space="preserve"><value>Delete Event</value></data>
+  <data name="Event_DeleteConfirmBody"    xml:space="preserve"><value>Are you sure you want to permanently delete "{0}"? This action cannot be undone.</value></data>
+  <data name="Event_CancelConfirmTitle"   xml:space="preserve"><value>Cancel Event</value></data>
+  <data name="Event_CancelConfirmBody"    xml:space="preserve"><value>Are you sure you want to cancel "{0}"? Guests will no longer be able to upload photos.</value></data>
+  <data name="Event_ValidationNameHeader" xml:space="preserve"><value>Event name and header are required.</value></data>
+  <data name="Event_SaveFailed"           xml:space="preserve"><value>Could not save the event. Please try again.</value></data>
+  <data name="Event_Status_Waiting"       xml:space="preserve"><value>Waiting</value></data>
+  <data name="Event_Status_Active"        xml:space="preserve"><value>Active</value></data>
+  <data name="Event_Status_Completed"     xml:space="preserve"><value>Completed</value></data>
+  <data name="Event_Status_Cancelled"     xml:space="preserve"><value>Cancelled</value></data>
+
+  <!-- Guest Upload -->
+  <data name="Upload_LiveEvent"         xml:space="preserve"><value>Live Event</value></data>
+  <data name="Upload_Title"             xml:space="preserve"><value>Welcome to the Event!</value></data>
+  <data name="Upload_Subtitle"          xml:space="preserve"><value>Help us capture the magic. Snap a photo or video and share it directly to the live gallery.</value></data>
+  <data name="Upload_Button_Title"      xml:space="preserve"><value>Upload Photos &amp; Videos</value></data>
+  <data name="Upload_Button_Subtitle"   xml:space="preserve"><value>Tap to choose from your library</value></data>
+  <data name="Upload_Camera_Title"      xml:space="preserve"><value>Open Camera</value></data>
+  <data name="Upload_Camera_Subtitle"   xml:space="preserve"><value>Take a new photo right now</value></data>
+  <data name="Upload_LiveFeed"          xml:space="preserve"><value>Live Feed</value></data>
+  <data name="Upload_UpdatingLive"      xml:space="preserve"><value>Updating live</value></data>
+  <data name="Upload_JustNow"           xml:space="preserve"><value>Just now</value></data>
+  <data name="Upload_PoweredBy"         xml:space="preserve"><value>Powered by</value></data>
+</root>

@@ -1,6 +1,59 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+@inject AuthenticationStateProvider AuthStateProvider
+@inject UserStateService UserState
 
-    <main class="viewport">
-            @Body
-     </main> 
+<header class="bg-surface/90 backdrop-blur-md w-full sticky top-0 z-50 border-b border-outline-variant/30 shadow-sm">
+    <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+        <a class="font-headline-md text-headline-md font-extrabold text-primary tracking-tight" href="/">Stream Circle</a>
+        <nav class="flex items-center gap-4 md:gap-8">
+            <a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/dashboard">@L["Nav_Dashboard"]</a>
+            <a class="hidden md:inline font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/events">@L["Nav_Events"]</a>
+        </nav>
+        <div class="flex items-center gap-3">
+            <LanguageSwitcher />
+            <a class="inline-flex items-center gap-2 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/auth/signout">
+                <span class="material-symbols-outlined text-[18px]">logout</span>
+                <span class="hidden md:inline">@L["Nav_SignOut"]</span>
+            </a>
+            <a href="/profile"
+               title="@_displayName"
+               class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary/90 transition-colors select-none"
+               aria-label="Profile">
+                @_initials
+            </a>
+        </div>
+    </div>
+</header>
 
+<div class="min-h-screen bg-background flex flex-col">
+    @Body
+</div>
+
+@code {
+    private string _displayName = "";
+    private string _initials    = "?";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+
+        // Populate UserStateService so ApiTokenHandler can read tokens without calling
+        // GetAuthenticationStateAsync itself (per Microsoft's recommended pattern).
+        UserState.Initialize(auth.User);
+
+        _displayName = auth.User.FindFirst("display_name")?.Value
+                    ?? auth.User.Identity?.Name
+                    ?? "";
+        _initials = BuildInitials(_displayName);
+    }
+
+    private static string BuildInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant()
+            : name[0].ToString().ToUpperInvariant();
+    }
+}

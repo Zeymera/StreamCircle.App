@@ -52,7 +52,6 @@ dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity
 dotnet_style_require_accessibility_modifiers = for_non_interface_members
 
 # Expression-level preferences
-dotnet_prefer_system_hash_code = true
 dotnet_style_coalesce_expression = true
 dotnet_style_collection_initializer = true
 dotnet_style_explicit_tuple_names = true
@@ -249,6 +248,12 @@ dotnet_naming_style.начинается_с_i.capitalization = pascal_case
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CA1812.severity = silent
 
+# IDE0058: Expression value is never used
+dotnet_diagnostic.IDE0058.severity = none
+
+# IDE0300: Simplify collection initialization
+dotnet_diagnostic.IDE0300.severity = none
+
 [*.{cs,vb}]
 dotnet_style_operator_placement_when_wrapping = beginning_of_line
 tab_width = 4
@@ -275,3 +280,6 @@ dotnet_style_predefined_type_for_locals_parameters_members = true:silent
 dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1002.severity = none
 dotnet_diagnostic.CA1724.severity = none
+dotnet_diagnostic.CA1031.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1861.severity = none

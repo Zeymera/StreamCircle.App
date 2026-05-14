@@ -1,0 +1,65 @@
+using StreamCircle.App.Contracts.Auths.Requests;
+using StreamCircle.App.Contracts.Auths.Responses;
+using StreamCircle.App.Contracts.Users.Requests;
+
+namespace StreamCircle.App.Web.Services;
+
+internal sealed class AuthApiClient(HttpClient client)
+{
+    public async Task<LoginResponse?> LoginAsync(string username, string password, CancellationToken ct = default)
+    {
+        var response = await client.PostAsJsonAsync("/api/auth/login",
+            new LoginRequest(username, password), ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<LoginResponse>(ct);
+    }
+
+    public async Task<bool> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
+    {
+        var response = await client.PostAsJsonAsync("/api/users/register", request, ct);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<LoginResponse?> ExternalLoginAsync(
+        string provider, string email, string? displayName, CancellationToken ct = default)
+    {
+        var response = await client.PostAsJsonAsync("/api/auth/external-login",
+            new ExternalLoginRequest(provider, email, displayName), ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<LoginResponse>(ct);
+    }
+
+    public async Task<bool> ChangePasswordAsync(
+        string currentPassword, string newPassword, CancellationToken ct = default)
+    {
+        // ApiTokenHandler on this client's pipeline adds the Bearer token automatically.
+        var response = await client.PostAsJsonAsync("/api/auth/password-change",
+            new PasswordChangeRequest(currentPassword, newPassword), ct);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> ForgotPasswordAsync(string email, CancellationToken ct = default)
+    {
+        try
+        {
+            var response = await client.PostAsJsonAsync("/api/auth/forgot-password",
+                new ForgotPasswordRequest(email), ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch { return false; }
+    }
+
+    public async Task<(bool Success, string? Error)> ResetPasswordAsync(
+        string token, string newPassword, CancellationToken ct = default)
+    {
+        try
+        {
+            var response = await client.PostAsJsonAsync("/api/auth/reset-password",
+                new ResetPasswordRequest(token, newPassword), ct);
+            if (response.IsSuccessStatusCode) return (true, null);
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return (false, body);
+        }
+        catch { return (false, null); }
+    }
+}

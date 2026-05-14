@@ -6,13 +6,13 @@ using StreamCircle.App.Domain.Events;
 
 namespace StreamCircle.App.Infrastructure.Configurations.Events;
 
-public sealed class StreamCircleConfiguration : BaseEntityTypeConfiguration<StreamCircleItem>
+public sealed class StreamCircleConfiguration : IEntityTypeConfiguration<StreamCircleItem>
 {
-    public override void Configure(EntityTypeBuilder<StreamCircleItem> builder)
+    public void Configure(EntityTypeBuilder<StreamCircleItem> builder)
     {
         builder.ToTable("Streams");
-        builder.HasKey(u => u.Key);
-        builder.Property(u => u.Key)
+        builder.HasKey(u => u.Id);
+        builder.Property(u => u.Id)
                 .HasColumnName("Id")
                 .ValueGeneratedNever()
                 .IsRequired();

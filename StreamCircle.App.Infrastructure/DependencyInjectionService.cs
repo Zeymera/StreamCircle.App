@@ -1,34 +1,38 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using StreamCircle.App.Application.Abstractions;
-using StreamCircle.App.Domain.Abstractions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Infrastructure.Interceptors;
-using StreamCircle.App.Infrastructure.Repositories;
 
 namespace StreamCircle.App.Infrastructure;
-public static class DependencyInjectionService
+public static partial class DependencyInjectionService
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string dbProvider, string connectionStr)
+    public static IServiceCollection InstallInfrastructure(this IServiceCollection services)
     {
+
         services.AddDbContext<AppDbContext>((sp, optionsBuilder) =>
         {
-            var currentUserService = sp.GetRequiredService<ICurrentUserService>();
-            if (string.IsNullOrWhiteSpace(dbProvider))
+            var options = sp.GetRequiredService<IOptions<DatabaseConnectionStringOption>>();
+            var httpContextAccessor = sp.GetRequiredService<IHttpContextAccessor>();
+            optionsBuilder.UseNpgsql(options.Value.ConnectionString, npgsqlOptions =>
             {
-                throw new InvalidOperationException("The database provider must be specified.");
-            }
-            if (string.IsNullOrWhiteSpace(connectionStr))
-            {
-                throw new InvalidOperationException("The database connection string must be specified.");
-            }
-            _=dbProvider switch
-            {
-                "Postgres" => optionsBuilder.UseNpgsql(connectionStr).AddInterceptors(new AuditInterceptor(currentUserService)),
-                "SqlServer" => optionsBuilder.UseSqlServer(connectionStr).AddInterceptors(new AuditInterceptor(currentUserService)),
-                _ => throw new NotSupportedException($"The database provider '{dbProvider}' is not supported.")
-            };
+                npgsqlOptions.MigrationsHistoryTable("Migratons");
+                npgsqlOptions.ExecutionStrategy(dependencies => new PostgresRetryStrategy(
+                    dependencies,
+                    sp.GetRequiredService<ILogger<PostgresRetryStrategy>>(),
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(10)));
+
+            })
+            .AddInterceptors(new AuditInterceptor(httpContextAccessor));
+#if DEBUG
+            optionsBuilder.EnableDetailedErrors(true);
+            optionsBuilder.EnableSensitiveDataLogging(true);
+#endif
+
         });
-        services.AddScoped(typeof(IRepository<,>), typeof(Repository<,>));
         return services;
-    }
+    }   
 }

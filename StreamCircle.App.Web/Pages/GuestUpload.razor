@@ -1,0 +1,167 @@
+@page "/upload/{EventCode}"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Upload_Title"] – Stream Circle</PageTitle>
+
+<style>
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    .upload-label { -webkit-tap-highlight-color: transparent; }
+    @@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .float-icon { animation: float 3s ease-in-out infinite; }
+</style>
+
+<div class="min-h-screen bg-surface flex flex-col">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-outline-variant/30 shadow-sm">
+        <div class="flex items-center justify-between px-4 py-3 max-w-container-max mx-auto">
+            <div class="flex items-center gap-2 bg-error/10 text-error px-3 py-1.5 rounded-full">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span>
+                </span>
+                <span class="font-label-md text-caption font-semibold">@L["Upload_LiveEvent"]</span>
+            </div>
+            <span class="font-label-md text-label-md text-on-surface truncate mx-3 flex-1 text-center">@EventCode</span>
+            <div class="flex items-center gap-2 shrink-0">
+                <LanguageSwitcher />
+                <div class="flex items-center gap-1 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[16px]">photo_library</span>
+                    <span class="font-caption text-caption">243</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="flex flex-col items-center px-4 pt-8 pb-6 text-center">
+        <div class="inline-flex items-center gap-2 bg-secondary-fixed text-on-secondary-fixed px-4 py-1.5 rounded-full font-label-md text-caption font-semibold mb-5 shadow-sm">
+            <span class="material-symbols-outlined text-[15px]">celebration</span>
+            @L["Upload_LiveEvent"]
+        </div>
+        <h1 class="font-headline-lg-mobile md:font-display-lg text-headline-lg-mobile md:text-display-lg text-on-surface mb-3 leading-tight">@L["Upload_Title"]</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-sm mb-8">@L["Upload_Subtitle"]</p>
+
+        <!-- Upload zone -->
+        <div class="w-full max-w-md">
+            <label class="upload-label w-full relative flex flex-col items-center justify-center gap-5
+                          bg-surface-container-lowest rounded-2xl border-2 border-dashed border-primary/60
+                          active:border-primary active:bg-primary/5 p-10 cursor-pointer select-none
+                          transition-all duration-150 shadow-[0_4px_20px_rgba(0,74,198,0.08)]
+                          active:shadow-[0_2px_8px_rgba(0,74,198,0.12)] active:scale-[0.98]">
+                <input type="file" accept="image/*,video/*" multiple class="sr-only" />
+                <div class="float-icon w-20 h-20 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-lg">
+                    <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: 'FILL' 1;">cloud_upload</span>
+                </div>
+                <div class="text-center">
+                    <p class="font-headline-md text-headline-md text-primary mb-1">@L["Upload_Button_Title"]</p>
+                    <p class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Button_Subtitle"]</p>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                    @foreach (var fmt in new[]{"JPG","PNG","MP4","MOV"})
+                    {<span class="bg-surface-container text-on-surface-variant font-caption text-caption px-3 py-1 rounded-full">@fmt</span>}
+                </div>
+            </label>
+
+            <!-- Camera (mobile only) -->
+            <label class="upload-label mt-3 w-full flex items-center justify-center gap-3
+                          bg-surface border border-outline-variant rounded-xl
+                          active:bg-surface-container-low active:scale-[0.98]
+                          py-4 cursor-pointer select-none transition-all duration-150 md:hidden">
+                <input type="file" accept="image/*" capture="environment" class="sr-only" />
+                <div class="w-8 h-8 bg-secondary/10 rounded-lg flex items-center justify-center text-secondary">
+                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+                </div>
+                <div class="text-left">
+                    <p class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</p>
+                    <p class="font-caption text-caption text-on-surface-variant">@L["Upload_Camera_Subtitle"]</p>
+                </div>
+                <span class="material-symbols-outlined text-on-surface-variant ml-auto">chevron_right</span>
+            </label>
+        </div>
+    </section>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-3 px-4 max-w-container-max mx-auto w-full mb-6">
+        <div class="flex-1 h-px bg-outline-variant/40"></div>
+        <div class="flex items-center gap-1.5 text-primary font-label-md text-label-md">
+            <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+            </span>
+            @L["Upload_LiveFeed"]
+        </div>
+        <div class="flex-1 h-px bg-outline-variant/40"></div>
+    </div>
+
+    <!-- Gallery (mobile: uniform grid; desktop: masonry) -->
+    <section class="flex-1 px-3 pb-28 md:pb-12 max-w-container-max mx-auto w-full">
+        <div class="grid grid-cols-2 gap-2 md:hidden">
+            @foreach (var (alt, src, span) in _mobilePhotos)
+            {
+                <div class="@span relative rounded-xl overflow-hidden bg-surface-container-high aspect-square shadow-sm">
+                    <img alt="@alt" class="absolute inset-0 w-full h-full object-cover" src="@src" />
+                </div>
+            }
+        </div>
+        <div class="hidden md:grid grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[200px]">
+            @foreach (var (alt, src, cls) in _desktopPhotos)
+            {
+                <div class="@cls relative rounded-xl overflow-hidden shadow-sm group bg-surface-container-high">
+                    <img alt="@alt" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="@src" />
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Sticky bottom bar (mobile) -->
+    <div class="fixed bottom-0 left-0 right-0 md:hidden z-50 bg-surface/95 backdrop-blur-md border-t border-outline-variant/30 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] pb-safe">
+        <div class="flex gap-3 px-4 pt-3 pb-3">
+            <label class="upload-label flex-1 flex items-center justify-center gap-2
+                          bg-surface border border-outline-variant rounded-xl
+                          active:bg-surface-container-low active:scale-[0.97]
+                          py-3.5 cursor-pointer select-none transition-all duration-150">
+                <input type="file" accept="image/*" capture="environment" class="sr-only" />
+                <span class="material-symbols-outlined text-secondary text-[22px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+                <span class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</span>
+            </label>
+            <label class="upload-label flex-[2] flex items-center justify-center gap-2
+                          bg-primary text-on-primary rounded-xl
+                          active:bg-primary/90 active:scale-[0.97]
+                          py-3.5 cursor-pointer select-none transition-all duration-150 shadow-md">
+                <input type="file" accept="image/*,video/*" multiple class="sr-only" />
+                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">upload</span>
+                <span class="font-label-md text-label-md">@L["Upload_Button_Title"]</span>
+            </label>
+        </div>
+    </div>
+</div>
+
+<footer class="w-full bg-surface-container-lowest border-t border-outline-variant/30 py-5 flex justify-center items-center">
+    <p class="font-caption text-caption text-on-surface-variant flex items-center gap-1.5">
+        @L["Upload_PoweredBy"] <a class="font-label-md text-label-md font-bold text-primary" href="/">Stream Circle</a>
+    </p>
+</footer>
+
+@code {
+    [Parameter] public string EventCode { get; set; } = string.Empty;
+
+    private static readonly (string Alt, string Src, string Span)[] _mobilePhotos =
+    [
+        ("Wedding celebration", "https://lh3.googleusercontent.com/aida-public/AB6AXuA-yHXHzwa7-7FdpJenRiKI8j4kmJhva8AhTJxcavRg196pwWuhds4u_ZIBSbLymjaJHodhG5CCjtMqhdDsi6vuufO4JTZ0e-5TltV8bZIQciB5QRzgEjKSbEOFIKitpc6jcOR1A4BWeoai5PIaxUbez70cNQBRoXwNRlpD1wEp3QgLm69Ztz-xvoEzgR3wg-oOS2OHOCDUvvsBmE3kLuFfZvvWp3Vz4VqphxWaETm5JzZheP5sTsgCwgLLXARGGnjmT7t1GxHMatQ", ""),
+        ("Wedding cake",         "https://lh3.googleusercontent.com/aida-public/AB6AXuCRxv6sHq1JtaCFXK8XF1wtovORI4p1a1cKg_JR5IAECepIT8F3ZYsrLlk7QhCMhtb1gSpyvyKzzDlFgJBz4gbVM9FpaUmVXnW8tdylddiqzKije-M0sKRzP2f_nMtjI7ugj_rRECLP77D8e53by16i3uI6O9HU18oaoijDR2ZUsSrfJT9eGQq0yoD0rn9vx0MBDBHFWrhTzXCq-McFKrFplYamATXbGZmOGrdpPLJLVH6PkltVidFJT1uy9IZkRRcTRgIo0XAIwx4", ""),
+        ("Group of friends",     "https://lh3.googleusercontent.com/aida-public/AB6AXuBl6jgLWQ7HwXwsXY7wAYOCNyGRswH_JG_9EvgtevmdWNLjbbY_BmSMBTlbGWfpctPfS4_9M8zXhQ7ztrK4RFUyb6uhJL54Ykd9mpzy_TniWXmSWkqvJelobTK95mU87j4RyPlY1Qh6rh8m_vKwJrRwR5lnQAKcoErHFWH4jKw5S0rJ8h4dJDeGM6dhS1ECi78XCZe_kZc7W90xAB_CRKdETyAm9pBWbx40DKNPvk7VYqwB5A8AD8s3z4Rz7GaaT_qMR8ZechhfCms", ""),
+        ("Toast",                "https://lh3.googleusercontent.com/aida-public/AB6AXuA4ejf12papbaiVEv-s4-hwoVtIRUnIFAv97-a2OL-pt9o-wMHkrnamuYDZf2diWyfGuJW7kQubSd3Qmctckr0VPSR3W5b7xluQDM1ZXipiSLx4OvmunxfI54bEsNMmO_RPpUtlCICaZeJ6ku7q34TRChSgD--XaH8YZRvlzlM8Wf8pUnqBlk__9NYjmDAW-MqoWak320byR2CXgCQxdMsxvYGrn3DFr9VQpg3VxiowYf4blWMkJVBEx2jWkqIyEwEGmhhqXvs2lQ0", ""),
+        ("Venue",                "https://lh3.googleusercontent.com/aida-public/AB6AXuANqMjtMHvwu6qKvJARGGb3-g36RvsWcDqVxOz3gsE2kISh03E77SEYOAxo4hAvNwhKYwnWwK8jJ9JkDePEflwXlSnKk_1c8VYJYRlD2opT52V2pwZdcMaiR7Am2kUNVW9TVw8Dg5UeMEMS-mvru_rFWK_WH6cg4mdowAzPviAGZVHNRJf3X00Up0Wroe4v_PK6i41ZZDy4h00U6ObPQhzMydt60anAXmLAWWO3j6SnRfSzqSsB8BZ5bu_KM8BE_DSvBmZ7_qhI0gI", "col-span-2 aspect-video"),
+    ];
+
+    private static readonly (string Alt, string Src, string Cls)[] _desktopPhotos =
+    [
+        ("Wedding celebration", "https://lh3.googleusercontent.com/aida-public/AB6AXuA-yHXHzwa7-7FdpJenRiKI8j4kmJhva8AhTJxcavRg196pwWuhds4u_ZIBSbLymjaJHodhG5CCjtMqhdDsi6vuufO4JTZ0e-5TltV8bZIQciB5QRzgEjKSbEOFIKitpc6jcOR1A4BWeoai5PIaxUbez70cNQBRoXwNRlpD1wEp3QgLm69Ztz-xvoEzgR3wg-oOS2OHOCDUvvsBmE3kLuFfZvvWp3Vz4VqphxWaETm5JzZheP5sTsgCwgLLXARGGnjmT7t1GxHMatQ", "col-span-2 row-span-2"),
+        ("Wedding cake",         "https://lh3.googleusercontent.com/aida-public/AB6AXuCRxv6sHq1JtaCFXK8XF1wtovORI4p1a1cKg_JR5IAECepIT8F3ZYsrLlk7QhCMhtb1gSpyvyKzzDlFgJBz4gbVM9FpaUmVXnW8tdylddiqzKije-M0sKRzP2f_nMtjI7ugj_rRECLP77D8e53by16i3uI6O9HU18oaoijDR2ZUsSrfJT9eGQq0yoD0rn9vx0MBDBHFWrhTzXCq-McFKrFplYamATXbGZmOGrdpPLJLVH6PkltVidFJT1uy9IZkRRcTRgIo0XAIwx4", ""),
+        ("Group of friends",     "https://lh3.googleusercontent.com/aida-public/AB6AXuBl6jgLWQ7HwXwsXY7wAYOCNyGRswH_JG_9EvgtevmdWNLjbbY_BmSMBTlbGWfpctPfS4_9M8zXhQ7ztrK4RFUyb6uhJL54Ykd9mpzy_TniWXmSWkqvJelobTK95mU87j4RyPlY1Qh6rh8m_vKwJrRwR5lnQAKcoErHFWH4jKw5S0rJ8h4dJDeGM6dhS1ECi78XCZe_kZc7W90xAB_CRKdETyAm9pBWbx40DKNPvk7VYqwB5A8AD8s3z4Rz7GaaT_qMR8ZechhfCms", "row-span-2"),
+        ("Toast",                "https://lh3.googleusercontent.com/aida-public/AB6AXuA4ejf12papbaiVEv-s4-hwoVtIRUnIFAv97-a2OL-pt9o-wMHkrnamuYDZf2diWyfGuJW7kQubSd3Qmctckr0VPSR3W5b7xluQDM1ZXipiSLx4OvmunxfI54bEsNMmO_RPpUtlCICaZeJ6ku7q34TRChSgD--XaH8YZRvlzlM8Wf8pUnqBlk__9NYjmDAW-MqoWak320byR2CXgCQxdMsxvYGrn3DFr9VQpg3VxiowYf4blWMkJVBEx2jWkqIyEwEGmhhqXvs2lQ0", ""),
+        ("Venue",                "https://lh3.googleusercontent.com/aida-public/AB6AXuANqMjtMHvwu6qKvJARGGb3-g36RvsWcDqVxOz3gsE2kISh03E77SEYOAxo4hAvNwhKYwnWwK8jJ9JkDePEflwXlSnKk_1c8VYJYRlD2opT52V2pwZdcMaiR7Am2kUNVW9TVw8Dg5UeMEMS-mvru_rFWK_WH6cg4mdowAzPviAGZVHNRJf3X00Up0Wroe4v_PK6i41ZZDy4h00U6ObPQhzMydt60anAXmLAWWO3j6SnRfSzqSsB8BZ5bu_KM8BE_DSvBmZ7_qhI0gI", ""),
+    ];
+}

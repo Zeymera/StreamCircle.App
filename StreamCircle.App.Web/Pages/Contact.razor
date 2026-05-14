@@ -1,0 +1,181 @@
+@page "/contact"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Footer_ContactUs"] – Stream Circle</PageTitle>
+
+<LandingHeader ActivePage="contact" />
+
+<main class="bg-background">
+    <!-- Hero -->
+    <section class="pt-20 pb-12 px-margin-mobile md:px-margin-desktop text-center bg-surface-container-low border-b border-outline-variant/20">
+        <div class="max-w-2xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed mb-6 border border-secondary-fixed-dim">
+                <span class="material-symbols-outlined text-[16px]">mail</span>
+                <span class="font-label-md text-caption font-semibold">@L["Contact_Badge"]</span>
+            </div>
+            <h1 class="font-display-lg text-display-lg text-on-surface mb-4">@L["Contact_Hero_Title"]</h1>
+            <p class="font-body-lg text-body-lg text-on-surface-variant">@L["Contact_Hero_Subtitle"]</p>
+        </div>
+    </section>
+
+    <!-- Content -->
+    <section class="py-20 px-margin-mobile md:px-margin-desktop">
+        <div class="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16">
+            <!-- Info -->
+            <div class="lg:col-span-2 flex flex-col gap-8">
+                <div>
+                    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-6">@L["Contact_Info_Title"]</h2>
+                    <div class="flex flex-col gap-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">mail</span>
+                            </div>
+                            <div>
+                                <p class="font-label-md text-label-md text-on-surface">@L["Contact_Info_Email_Label"]</p>
+                                <a class="font-body-md text-body-md text-primary hover:underline" href="mailto:hello@streamcircle.app">@L["Contact_Info_Email_Label"] hello@streamcircle.app</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary shrink-0">
+                                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">schedule</span>
+                            </div>
+                            <div>
+                                <p class="font-label-md text-label-md text-on-surface">@L["Contact_Info_Response_Label"]</p>
+                                <p class="font-body-md text-body-md text-on-surface-variant">@L["Contact_Info_Response_Value"]</p>
+                                <p class="font-caption text-caption text-on-surface-variant">@L["Contact_Info_Response_Hours"]</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">help</span>
+                            </div>
+                            <div>
+                                <p class="font-label-md text-label-md text-on-surface">@L["Contact_Info_Help_Label"]</p>
+                                <a class="font-body-md text-body-md text-primary hover:underline" href="/support">@L["Contact_Info_Help_Link"]</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-surface rounded-xl border border-outline-variant/30 p-6 shadow-sm">
+                    <h3 class="font-headline-md text-headline-md text-on-surface mb-4">@L["Contact_AvgResponse_Title"]</h3>
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span> @L["Contact_AvgResponse_General"]
+                            </span>
+                            <span class="font-label-md text-label-md text-on-surface">@L["Contact_AvgResponse_General_Time"]</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-primary"></span> @L["Contact_AvgResponse_Technical"]
+                            </span>
+                            <span class="font-label-md text-label-md text-on-surface">@L["Contact_AvgResponse_Technical_Time"]</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-secondary"></span> @L["Contact_AvgResponse_Enterprise"]
+                            </span>
+                            <span class="font-label-md text-label-md text-on-surface">@L["Contact_AvgResponse_Enterprise_Time"]</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="lg:col-span-3">
+                <div class="bg-surface rounded-xl border border-outline-variant/30 shadow-sm p-8 md:p-10">
+                    @if (Success == "true")
+                    {
+                        <div class="flex flex-col items-center text-center gap-4 py-8">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            </div>
+                            <h2 class="font-headline-lg text-headline-lg text-on-surface">@L["Contact_Success_Title"]</h2>
+                            <p class="font-body-lg text-body-lg text-on-surface-variant max-w-sm">@L["Contact_Success_Message"]</p>
+                            <a href="/" class="mt-4 inline-flex items-center gap-2 font-label-md text-label-md text-primary hover:text-primary/80 transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">arrow_back</span> @L["Common_BackToHome"]
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-8">
+                            <h2 class="font-headline-lg text-headline-lg text-on-surface">@L["Contact_Form_Title"]</h2>
+                            <p class="font-body-md text-body-md text-on-surface-variant mt-1">@L["Contact_Form_Subtitle"]</p>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Error))
+                        {
+                            <div class="flex items-center gap-3 p-4 rounded-lg bg-error-container text-on-error-container mb-6 border border-error/20">
+                                <span class="material-symbols-outlined text-[20px] shrink-0">error</span>
+                                <p class="font-body-md text-body-md">@ErrorMessage</p>
+                            </div>
+                        }
+
+                        <form method="post" action="/contact/submit">
+                            <div class="flex flex-col gap-5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block font-label-md text-label-md text-on-surface mb-2" for="firstName">@L["Contact_FirstName"] *</label>
+                                        <input id="firstName" name="firstName" type="text" required placeholder="John"
+                                               class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow" />
+                                    </div>
+                                    <div>
+                                        <label class="block font-label-md text-label-md text-on-surface mb-2" for="lastName">@L["Contact_LastName"] *</label>
+                                        <input id="lastName" name="lastName" type="text" required placeholder="Doe"
+                                               class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block font-label-md text-label-md text-on-surface mb-2" for="email">@L["Contact_Email"] *</label>
+                                    <input id="email" name="email" type="email" required placeholder="you@example.com"
+                                           class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow" />
+                                </div>
+                                <div>
+                                    <label class="block font-label-md text-label-md text-on-surface mb-2" for="topic">@L["Contact_Topic"] *</label>
+                                    <select id="topic" name="topic" required
+                                            class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow">
+                                        <option value="">@L["Contact_Topic_Placeholder"]</option>
+                                        <option value="general">@L["Contact_Topic_General"]</option>
+                                        <option value="technical">@L["Contact_Topic_Technical"]</option>
+                                        <option value="billing">@L["Contact_Topic_Billing"]</option>
+                                        <option value="enterprise">@L["Contact_Topic_Enterprise"]</option>
+                                        <option value="partnership">@L["Contact_Topic_Partnership"]</option>
+                                        <option value="other">@L["Contact_Topic_Other"]</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-label-md text-label-md text-on-surface mb-2" for="message">@L["Contact_Message"] *</label>
+                                    <textarea id="message" name="message" required rows="5"
+                                              placeholder="@L["Contact_Form_Title"]…"
+                                              class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow resize-none"></textarea>
+                                </div>
+                                <button type="submit"
+                                        class="w-full bg-primary text-on-primary font-label-md text-label-md py-3.5 rounded-lg hover:bg-primary/90 transition-colors shadow-sm flex items-center justify-center gap-2 mt-2">
+                                    @L["Contact_Submit"] <span class="material-symbols-outlined text-[20px]">send</span>
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<LandingFooter />
+
+@code {
+    [SupplyParameterFromQuery] public string? Error   { get; set; }
+    [SupplyParameterFromQuery] public string? Success { get; set; }
+
+    private string ErrorMessage => Error switch
+    {
+        "missing" => L["Contact_Error_Missing"],
+        "server"  => L["Contact_Error_Server"],
+        _         => L["Contact_Error_Default"]
+    };
+}

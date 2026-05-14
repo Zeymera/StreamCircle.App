@@ -1,6 +1,6 @@
 ﻿
+using StreamCircle.App.Domain.Common;
+
 namespace StreamCircle.App.Domain.Events;
 
-public sealed class EventAudit(char action, Guid userId, string values) : Audit(nameof(Event), action, userId, values)
-{
-}
+public sealed class EventAudit : AuditLogBase { }

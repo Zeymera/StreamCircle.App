@@ -1,0 +1,94 @@
+﻿using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using StreamCircle.App.Domain.AppSettings;
+using StreamCircle.App.Domain.Users;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace StreamCircle.App.WebApi.Services;
+internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options)
+{
+    private const int _expiryMinutes = 15;
+    public (string Token, DateTime ExpiresAt) GenerateToken(Guid sessionId, User user)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var expiresAt = DateTime.UtcNow.AddMinutes(_expiryMinutes);
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub,        sessionId.ToString("D")),
+            new(JwtRegisteredClaimNames.UniqueName, user.EmailAddress),
+            new(JwtRegisteredClaimNames.Jti,        Guid.NewGuid().ToString("D")),
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: options.Value.Issuer,
+            audience: options.Value.Audience,
+            claims: claims,
+            notBefore: DateTime.UtcNow,
+            expires: expiresAt,
+            signingCredentials: credentials);
+
+        return (new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
+    }
+
+    public static string GenerateRefreshToken()
+    {
+        var bytes = new byte[64];
+        RandomNumberGenerator.Fill(bytes);
+        return Convert.ToBase64String(bytes);
+    }
+
+    public static string HashRefreshToken(string token) =>
+        Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+    public string GeneratePasswordResetToken(string email)
+    {
+        var key         = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, email),
+            new Claim("purpose", "password-reset"),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("D")),
+        };
+        var token = new JwtSecurityToken(
+            issuer:            options.Value.Issuer,
+            audience:          options.Value.Audience,
+            claims:            claims,
+            notBefore:         DateTime.UtcNow,
+            expires:           DateTime.UtcNow.AddHours(2),
+            signingCredentials: credentials);
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    public string? ValidatePasswordResetToken(string token)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
+        try
+        {
+            var principal = new JwtSecurityTokenHandler().ValidateToken(token,
+                new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey         = key,
+                    ValidateIssuer           = true,
+                    ValidIssuer              = options.Value.Issuer,
+                    ValidateAudience         = true,
+                    ValidAudience            = options.Value.Audience,
+                    ValidateLifetime         = true,
+                    ClockSkew                = TimeSpan.Zero,
+                }, out _);
+
+            if (principal.FindFirstValue("purpose") != "password-reset") return null;
+            return principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}

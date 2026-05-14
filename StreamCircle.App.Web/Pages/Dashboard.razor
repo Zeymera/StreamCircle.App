@@ -1,17 +1,171 @@
-﻿@page "/dashboard"
-@using StreamCircle.App.Web.Services
-@inject NavigationManager NaviManager
-@inject AuthenticationStateProvider Auth
-@attribute [Authorize]   
-<h1>Dashboard</h1>
-<p>Only authenticated users can see this page.</p>
+@page "/dashboard"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject IStringLocalizer<SharedResource> L
+@inject DashboardApiClient DashApi
+@inject AuthenticationStateProvider AuthState
 
-<button @onclick="SignOut">Sign out</button>
+<PageTitle>@L["Nav_Dashboard"] – Stream Circle</PageTitle>
+
+<div class="flex flex-1 w-full max-w-container-max mx-auto overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 border-r border-outline-variant/30 bg-surface-container-lowest p-6 flex-shrink-0 min-h-[calc(100vh-4rem)]">
+        <nav class="flex flex-col gap-2 flex-1">
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/10 text-primary font-label-md text-label-md transition-colors" href="/dashboard">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span> @L["Nav_Dashboard"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/events">
+                <span class="material-symbols-outlined">event</span> @L["Nav_Events"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/media">
+                <span class="material-symbols-outlined">photo_library</span> @L["Nav_MediaLibrary"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/analytics">
+                <span class="material-symbols-outlined">bar_chart</span> @L["Nav_Analytics"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="/settings">
+                <span class="material-symbols-outlined">settings</span> @L["Nav_Settings"]
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 overflow-y-auto bg-surface p-margin-mobile md:p-margin-desktop space-y-8">
+
+        <!-- Greeting -->
+        <div class="flex items-center justify-between">
+            <h1 class="font-headline-lg text-headline-lg text-on-surface">
+                @L["Dashboard_Overview"]@if (!string.IsNullOrEmpty(_displayName)){<span class="text-primary">, @_displayName</span>}
+            </h1>
+        </div>
+
+        <!-- Stats -->
+        @if (_loading)
+        {
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop">
+                @for (var i = 0; i < 3; i++)
+                {
+                    <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 animate-pulse h-36"></div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop">
+                <!-- Total Files -->
+                <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-body-md text-body-md text-on-surface-variant">@L["Dashboard_TotalPhotos"]</h3>
+                        <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined">image</span>
+                        </div>
+                    </div>
+                    <div class="font-display-lg text-display-lg text-on-surface">@(_stats?.TotalFiles.ToString("N0") ?? "0")</div>
+                    <div class="font-caption text-caption text-on-surface-variant mt-2">
+                        ↑ @(_stats?.TotalUploads.ToString("N0") ?? "0") uploads · ↓ @(_stats?.TotalDownloads.ToString("N0") ?? "0") downloads
+                    </div>
+                </div>
+
+                <!-- Active Events -->
+                <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-body-md text-body-md text-on-surface-variant">@L["Dashboard_ActiveEvents"]</h3>
+                        <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+                            <span class="material-symbols-outlined">event_available</span>
+                        </div>
+                    </div>
+                    <div class="font-display-lg text-display-lg text-on-surface">@(_stats?.ActiveEvents ?? 0)</div>
+                    <div class="font-caption text-caption text-on-surface-variant mt-2">@L["Dashboard_ActiveEvents_Desc"]</div>
+                </div>
+
+                <!-- Total Events -->
+                <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-body-md text-body-md text-on-surface-variant">@L["Dashboard_TotalEvents"]</h3>
+                        <div class="w-10 h-10 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary">
+                            <span class="material-symbols-outlined">event_note</span>
+                        </div>
+                    </div>
+                    <div class="font-display-lg text-display-lg text-on-surface">@(_stats?.TotalEvents ?? 0)</div>
+                    <div class="font-caption text-caption text-on-surface-variant mt-2">
+                        <a href="/events" class="hover:text-primary transition-colors">@L["Dashboard_ViewAll"] →</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Recent Events -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-headline-md text-headline-md text-on-surface">@L["Dashboard_RecentEvents"]</h2>
+                <a href="/events" class="font-label-md text-label-md text-primary hover:text-primary/80 transition-colors">@L["Dashboard_ViewAll"]</a>
+            </div>
+
+            @if (_loading)
+            {
+                <div class="space-y-3">
+                    @for (var i = 0; i < 3; i++)
+                    {
+                        <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 animate-pulse h-16"></div>
+                    }
+                </div>
+            }
+            else if (_recentEvents.Count == 0)
+            {
+                <div class="bg-surface-container-lowest rounded-xl p-10 border border-outline-variant/30 text-center space-y-3">
+                    <span class="material-symbols-outlined text-4xl text-on-surface-variant/50">event_busy</span>
+                    <p class="font-body-lg text-body-lg text-on-surface-variant">@L["Dashboard_NoEvents"]</p>
+                    <a href="/events/new" class="inline-flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded hover:bg-primary/90 transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">add</span> @L["Dashboard_CreateEvent"]
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
+                    @foreach (var (ev, idx) in _recentEvents.Select((e, i) => (e, i)))
+                    {
+                        <div class="flex items-center justify-between px-5 py-4 @(idx < _recentEvents.Count - 1 ? "border-b border-outline-variant/20" : "") hover:bg-surface-variant/30 transition-colors">
+                            <div class="flex items-center gap-4 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+                                    <span class="material-symbols-outlined text-[18px]">event</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-body-md text-body-md text-on-surface truncate">@ev.Name</p>
+                                    <p class="font-caption text-caption text-on-surface-variant">@ev.DateTime.ToString("dd MMM yyyy")</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 flex-shrink-0">
+                                <span class="flex items-center gap-1 font-caption text-caption text-on-surface-variant">
+                                    <span class="material-symbols-outlined text-[14px]">image</span> @ev.FileCount
+                                </span>
+                                <span class="@(ev.DateTime.Date >= DateTime.Today ? "bg-primary/10 text-primary" : "bg-surface-variant text-on-surface-variant") font-caption text-caption px-2 py-0.5 rounded-full">
+                                    @(ev.DateTime.Date >= DateTime.Today ? "Active" : "Past")
+                                </span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </main>
+</div>
 
 @code {
-    private async Task SignOut()
+    private DashboardStatsResponse? _stats;
+    private IReadOnlyList<DashboardEventItem> _recentEvents = [];
+    private bool _loading = true;
+    private string _displayName = "";
+
+    protected override async Task OnInitializedAsync()
     {
-        await ((CustomAuthStateProvider)Auth).SignOutAsync();
-        NaviManager.NavigateTo("/login", true);
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        _displayName = auth.User.FindFirst("display_name")?.Value ?? "";
+
+        var statsTask  = DashApi.GetStatsAsync();
+        var eventsTask = DashApi.GetRecentEventsAsync();
+        await Task.WhenAll(statsTask, eventsTask);
+        _stats        = statsTask.Result;
+        _recentEvents = eventsTask.Result;
+        _loading = false;
     }
 }

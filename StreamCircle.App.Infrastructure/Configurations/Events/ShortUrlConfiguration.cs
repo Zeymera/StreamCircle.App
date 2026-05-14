@@ -4,20 +4,18 @@ using StreamCircle.App.Domain.Events;
 
 namespace StreamCircle.App.Infrastructure.Configurations.Events;
 
-public sealed class ShortUrlConfiguration : BaseEntityTypeConfiguration<ShortUrl>
+public sealed class ShortUrlConfiguration : IEntityTypeConfiguration<ShortUrl>
 {
-    public override void Configure(EntityTypeBuilder<ShortUrl> builder)
+    public void Configure(EntityTypeBuilder<ShortUrl> builder)
     {
         builder.ToTable("ShortUrls");
 
-        builder.HasKey(u => u.Key);
-        builder.Property(u => u.Key)
-                .HasColumnName("Id")
+        builder.HasKey(u => u.Id);
+
+        builder.Property(u => u.Id)
                 .ValueGeneratedNever()
                 .IsRequired();
 
-
-        builder.Property(u => u.Key).ValueGeneratedNever();
 
         builder.Property(u => u.EventId).IsRequired();
 

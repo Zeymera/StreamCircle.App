@@ -1,34 +1,146 @@
-﻿@page "/login"
-@using Microsoft.AspNetCore.Authorization
-@using StreamCircle.App.Contracts.Auths.Requests.Auths
-@using StreamCircle.App.Web.Services
-@using StreamCircle.App.Web.Shared
-@inject NavigationManager Nav
-@inject AuthenticationStateProvider Auth
-@attribute [AllowAnonymous]
-@using Microsoft.AspNetCore.Components
-<div class="page">
-    <LoginComponent
-        Title="Welcome Back"
-        SubmitText="Sign In"
-        OnSubmit="HandleLogin" />
+@page "/login"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@inject IStringLocalizer<SharedResource> L
+@inject Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider Schemes
+
+<PageTitle>@L["Login_Title"] – Stream Circle</PageTitle>
+
+<div class="min-h-screen bg-background flex flex-col">
+    <header class="bg-surface/90 backdrop-blur-md w-full border-b border-outline-variant/30 shadow-sm">
+        <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+            <a class="font-headline-md text-headline-md font-extrabold text-primary tracking-tight" href="/">Stream Circle</a>
+            <div class="flex items-center gap-3">
+                <LanguageSwitcher />
+                <span class="hidden md:inline font-label-md text-label-md text-on-surface-variant">@L["Login_DontHaveAccount"]</span>
+                <a class="bg-primary text-on-primary font-label-md text-label-md px-6 py-2.5 rounded hover:bg-primary/90 transition-colors shadow-sm" href="/register">@L["Login_GetStarted"]</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-1 flex items-center justify-center px-margin-mobile py-12">
+        <div class="w-full max-w-md">
+            <div class="bg-surface rounded-xl border border-outline-variant/30 shadow-sm p-8 md:p-10">
+                <div class="mb-8">
+                    <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-[28px] text-primary" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+                    </div>
+                    <h1 class="font-headline-lg text-headline-lg text-on-surface">@L["Login_Title"]</h1>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">@L["Login_Subtitle"]</p>
+                </div>
+
+                @if (Registered == "true")
+                {
+                    <div class="flex items-center gap-3 p-4 rounded-lg bg-primary/10 text-primary mb-6 border border-primary/20">
+                        <span class="material-symbols-outlined text-[20px] shrink-0">check_circle</span>
+                        <p class="font-body-md text-body-md">@L["Login_RegistrationSuccess"]</p>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Error))
+                {
+                    <div class="flex items-center gap-3 p-4 rounded-lg bg-error-container text-on-error-container mb-6 border border-error/20">
+                        <span class="material-symbols-outlined text-[20px] shrink-0">error</span>
+                        <p class="font-body-md text-body-md">@ErrorMessage</p>
+                    </div>
+                }
+
+                <form method="post" action="/auth/signin@(ReturnUrl != null ? $"?returnUrl={Uri.EscapeDataString(ReturnUrl)}" : "")">
+                    <div class="flex flex-col gap-5">
+                        <div>
+                            <label class="block font-label-md text-label-md text-on-surface mb-2" for="username">@L["Login_Email"]</label>
+                            <input id="username" name="username" type="email" autocomplete="email" required placeholder="you@example.com"
+                                   class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="font-label-md text-label-md text-on-surface" for="password">@L["Login_Password"]</label>
+                                <a class="font-label-md text-caption text-primary hover:text-primary/80 transition-colors" href="/forgot-password">@L["Login_ForgotPassword"]</a>
+                            </div>
+                            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••"
+                                   class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow" />
+                        </div>
+                        <button type="submit"
+                                class="w-full bg-primary text-on-primary font-label-md text-label-md py-3.5 rounded-lg hover:bg-primary/90 transition-colors shadow-sm flex items-center justify-center gap-2 mt-2">
+                            @L["Login_Button"] <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                        </button>
+                    </div>
+                </form>
+
+                @if (_googleEnabled || _facebookEnabled)
+                {
+                    <div class="flex items-center gap-4 my-6">
+                        <div class="flex-1 h-px bg-outline-variant/40"></div>
+                        <span class="font-caption text-caption text-on-surface-variant">@L["Login_SocialSignIn"]</span>
+                        <div class="flex-1 h-px bg-outline-variant/40"></div>
+                    </div>
+                }
+
+                @if (_googleEnabled || _facebookEnabled)
+                {
+                    <div class="flex flex-col gap-3">
+                        @if (_googleEnabled)
+                        {
+                            <a href="/auth/external/Google@(ReturnUrl != null ? $"?returnUrl={Uri.EscapeDataString(ReturnUrl)}" : "")"
+                               class="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-low transition-colors font-label-md text-label-md text-on-surface shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-5 h-5 shrink-0">
+                                    <path fill="#4285F4" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                    <path fill="#34A853" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                    <path fill="#EA4335" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                                </svg>
+                                @L["Login_Google"]
+                            </a>
+                        }
+                        @if (_facebookEnabled)
+                        {
+                            <a href="/auth/external/Facebook@(ReturnUrl != null ? $"?returnUrl={Uri.EscapeDataString(ReturnUrl)}" : "")"
+                               class="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-low transition-colors font-label-md text-label-md text-on-surface shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="#1877F2">
+                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                                </svg>
+                                @L["Login_Facebook"]
+                            </a>
+                        }
+                    </div>
+                }
+
+                <p class="text-center font-body-md text-body-md text-on-surface-variant mt-6">
+                    @L["Login_NoAccount"]
+                    <a class="text-primary hover:text-primary/80 font-semibold transition-colors" href="/register">@L["Login_CreateFree"]</a>
+                </p>
+            </div>
+
+            <p class="text-center mt-6">
+                <a class="inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                    @L["Common_BackToHome"]
+                </a>
+            </p>
+        </div>
+    </div>
 </div>
 
 @code {
+    [SupplyParameterFromQuery] public string? Error      { get; set; }
+    [SupplyParameterFromQuery] public string? ReturnUrl  { get; set; }
+    [SupplyParameterFromQuery] public string? Registered { get; set; }
 
-    [SupplyParameterFromQuery(Name = "returnUrl")]
-    public string? ReturnUrl { get; set; }
+    private bool _googleEnabled;
+    private bool _facebookEnabled;
 
-    private async Task HandleLogin((bool loginSuccess,string EmailAddress, string FirstName, string LastName) req)
+    protected override async Task OnInitializedAsync()
     {
-        if (req.loginSuccess){
-        await ((CustomAuthStateProvider)Auth).SignInAsync(
-                req.EmailAddress, req.FirstName, req.LastName
-            );
-            Console.WriteLine($"Login: {req.EmailAddress}");
-            var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/dashboard" : ReturnUrl;
-            Nav.NavigateTo(target, true);
-        }
+        _googleEnabled   = await Schemes.GetSchemeAsync("Google")   is not null;
+        _facebookEnabled = await Schemes.GetSchemeAsync("Facebook")  is not null;
     }
-}
 
+    private string ErrorMessage => Error switch
+    {
+        "missing"  => L["Login_Error_Missing"],
+        "invalid"  => L["Login_Error_Invalid"],
+        "server"   => L["Login_Error_Server"],
+        "external" => L["Login_Error_External"],
+        _          => L["Login_Error_Default"]
+    };
+}

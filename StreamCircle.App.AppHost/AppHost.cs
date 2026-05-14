@@ -1,43 +1,20 @@
-using Aspire.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using StreamCircle.App.Configuration;
-
 var builder = DistributedApplication.CreateBuilder(args);
 
+var postgres = builder.AddPostgres("postgres")
+    .WithPgAdmin()
+    .AddDatabase("StreamCircle");
 
-builder.Services.Configure<DbSetting>(options => builder.Configuration.GetSection("DbSetting").Bind(options));
-builder.Services.Configure<JwtSetting>(options => builder.Configuration.GetSection("JwtSetting").Bind(options));
-var dbSetting = builder.Services.BuildServiceProvider().GetRequiredService<IOptions<DbSetting>>();
+// Sensitive — value comes from AppHost user secrets in dev, env var / Key Vault in prod.
+// dotnet user-secrets set "Parameters:jwt-signing-key" "your-32-char-secret" --project AppHost
+var jwtSigningKey = builder.AddParameter("jwt-signing-key", secret: true);
 
-var username = builder.AddParameter("username", dbSetting.Value.UserName, secret: true);
-var password = builder.AddParameter("password", dbSetting.Value.Password, secret: true);
-
-var postgres = builder.AddPostgres("postgres", username, password, dbSetting.Value.Port)
-.WithPgWeb();
-//.WithDataBindMount(source: @"D:\PostgreSQL\Data", isReadOnly: false);
-
-var streamCircleDatabase = postgres.AddDatabase(dbSetting.Value.Database);
-
-var migrations = builder.AddProject<Projects.StreamCircle_App_MigrationService>("migrations")
+var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithReference(postgres)
-    .WithReference(streamCircleDatabase)
-    .WithEnvironment("DB__PROVIDER", dbSetting.Value.Provider)
-    .WithEnvironment("DB__NAME", dbSetting.Value.Database)
-    .WaitFor(streamCircleDatabase);
+    .WaitFor(postgres)
+    .WithEnvironment("JwtSetting__SigningKey", jwtSigningKey);
 
-var jwtSetting = builder.Services.BuildServiceProvider().GetRequiredService<IOptions<JwtSetting>>();
-
-var webApi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
-    .WithReference(streamCircleDatabase)
-    .WithEnvironment("DB__PROVIDER", dbSetting.Value.Provider)
-    .WithEnvironment("DB__NAME", dbSetting.Value.Database)
-    .WithEnvironment("JwtSetting__Secret", jwtSetting.Value.Secret)
-    .WithEnvironment("JwtSetting__Issuer", jwtSetting.Value.Issuer)
-    .WithEnvironment("JwtSetting__Audience", jwtSetting.Value.Audience)
-    .WaitForCompletion(migrations);
-
-builder.AddProject<Projects.StreamCircle_App_Web>("webapp");
+builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
+    .WithReference(webapi)
+    .WaitFor(webapi);
 
 builder.Build().Run();

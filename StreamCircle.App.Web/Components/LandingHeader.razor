@@ -1,0 +1,71 @@
+@inject IStringLocalizer<SharedResource> L
+@inject AuthenticationStateProvider AuthStateProvider
+
+<header class="bg-surface/90 backdrop-blur-md w-full sticky top-0 z-50 border-b border-outline-variant/30 shadow-sm">
+    <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+        <AuthorizeView>
+            <Authorized>
+                <a class="font-headline-md text-headline-md font-extrabold text-primary tracking-tight" href="/dashboard">Stream Circle</a>
+            </Authorized>
+            <NotAuthorized>
+                <a class="font-headline-md text-headline-md font-extrabold text-primary tracking-tight" href="/">Stream Circle</a>
+            </NotAuthorized>
+        </AuthorizeView>
+        <nav class="hidden md:flex items-center gap-6">
+            <AuthorizeView>
+                <Authorized>
+                    <a class="@NavClass("dashboard") font-label-md text-label-md hover:bg-primary/5 px-3 py-2 rounded-lg transition-colors" href="/dashboard">@L["Nav_Dashboard"]</a>
+                </Authorized>
+            </AuthorizeView>
+            <a class="@NavClass("features") font-label-md text-label-md hover:bg-primary/5 px-3 py-2 rounded-lg transition-colors" href="/#features">@L["Nav_Features"]</a>
+            <a class="@NavClass("pricing") font-label-md text-label-md hover:bg-primary/5 px-3 py-2 rounded-lg transition-colors" href="/pricing">@L["Nav_Pricing"]</a>
+            <a class="@NavClass("showcase") font-label-md text-label-md hover:bg-primary/5 px-3 py-2 rounded-lg transition-colors" href="/#showcase">@L["Nav_Showcase"]</a>
+            <a class="@NavClass("support") font-label-md text-label-md hover:bg-primary/5 px-3 py-2 rounded-lg transition-colors" href="/support">@L["Nav_Support"]</a>
+        </nav>
+        <div class="flex items-center gap-3">
+            <LanguageSwitcher />
+            <AuthorizeView>
+                <Authorized>
+                    <a href="/dashboard"
+                       title="@_displayName"
+                       class="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary/90 transition-colors select-none">
+                        @_initials
+                    </a>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="hidden md:inline-block font-label-md text-label-md text-on-surface hover:text-primary transition-colors px-3 py-2" href="/login">@L["Nav_Login"]</a>
+                    <a class="bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded hover:bg-primary/90 transition-colors shadow-sm" href="/register">@L["Nav_GetStarted"]</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+</header>
+
+@code {
+    [Parameter] public string ActivePage { get; set; } = "";
+
+    private string _displayName = "";
+    private string _initials    = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        _displayName = auth.User.FindFirst("display_name")?.Value
+                    ?? auth.User.Identity?.Name
+                    ?? "";
+        _initials = BuildInitials(_displayName);
+    }
+
+    private static string BuildInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant()
+            : name[0].ToString().ToUpperInvariant();
+    }
+
+    private string NavClass(string page) => ActivePage == page
+        ? "text-primary font-bold border-b-2 border-primary pb-1"
+        : "text-on-surface-variant hover:text-primary";
+}
