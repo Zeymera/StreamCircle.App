@@ -28,6 +28,14 @@ mkdir -p "$DEPLOY_DIR/nginx"
 touch "$DEPLOY_DIR/.env"
 chmod 600 "$DEPLOY_DIR/.env"
 
+echo "=== Setting up nginx snippets and site ==="
+mkdir -p /etc/nginx/snippets
+ln -sf "$DEPLOY_DIR/nginx/sc-ssl.conf"         /etc/nginx/snippets/sc-ssl.conf
+ln -sf "$DEPLOY_DIR/nginx/blazor-proxy.conf"   /etc/nginx/snippets/blazor-proxy.conf
+ln -sf "$DEPLOY_DIR/nginx/streamcircle.conf"   /etc/nginx/sites-available/streamcircle
+ln -sf /etc/nginx/sites-available/streamcircle /etc/nginx/sites-enabled/streamcircle
+rm -f /etc/nginx/sites-enabled/default
+
 echo "=== Obtaining SSL certificate ==="
 # Temporarily allow port 80 before nginx starts
 certbot certonly --standalone \
