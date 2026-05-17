@@ -1,3 +1,13 @@
+/* ── Guest Upload page ───────────────────────────────────────────────────── */
+.pb-safe        { padding-bottom: env(safe-area-inset-bottom, 16px); }
+.upload-label   { -webkit-tap-highlight-color: transparent; }
+.float-icon     { animation: float 3s ease-in-out infinite; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
 /* ── Blazor Reconnect Modal ──────────────────────────────────────────────── */
 /*
     Blazor adds one of these classes to #components-reconnect-modal

@@ -26,13 +26,15 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
                .IsRequired()
                .HasMaxLength(55);
 
-        builder.Property(u => u.PhoneNumber)
-               .HasMaxLength(30);
-
         builder.Property(u => u.LangCode)
                .IsRequired()
                .HasMaxLength(5)
                .HasDefaultValue("en");
+
+        builder.Property(u => u.AuthProvider)
+               .IsRequired()
+               .HasMaxLength(30)
+               .HasDefaultValue("Local");
 
         builder.Property(u => u.AvatarData);
         builder.Property(u => u.AvatarContentType).HasMaxLength(50);

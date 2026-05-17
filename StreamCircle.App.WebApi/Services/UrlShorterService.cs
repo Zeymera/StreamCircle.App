@@ -3,14 +3,13 @@ using System.Security.Cryptography;
 using System.Text;
 
 namespace StreamCircle.App.WebApi.Services;
-internal sealed class UrlShorterService(ICurrentUserService currentUserService) : IUrlShorterService
+internal sealed class UrlShorterService(ICurrentUserService currentUserService, string defaultUrl) : IUrlShorterService
 {
-    private const string DefaultUrl = "https://streamcircle.app";
     public async Task<Uri> ShortenUrlAsync(Guid Id)
     {
         var currentUser = await currentUserService.ResolveAsync();
         var shortCode = GenerateShortCode(currentUser.Id.Value, Id);
-        return new Uri($"{DefaultUrl}/{shortCode}");
+        return new Uri($"{defaultUrl}/{shortCode}");
     }
     private static string GenerateShortCode(int userId, Guid Id)
     {

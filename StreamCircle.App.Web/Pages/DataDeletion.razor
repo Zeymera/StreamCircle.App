@@ -1,0 +1,194 @@
+@page "/data-deletion"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using System.Globalization
+
+<PageTitle>
+    @(Lang == "tr" ? "Veri Silme Talebi – Stream Circle"
+    : Lang == "nl" ? "Gegevensverwijdering – Stream Circle"
+    :                "Data Deletion – Stream Circle")
+</PageTitle>
+
+<main class="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop py-16 space-y-10 text-on-surface">
+
+    @if (Lang == "tr")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Veri Silme Talebi</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Son güncelleme: Mayıs 2025</p>
+        </div>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Verileriniz Hakkında</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle, Facebook ile giriş yaptığınızda yalnızca hesabınızı oluşturmak için gerekli
+                bilgileri (ad, e-posta adresi ve profil fotoğrafı) saklar. Bu bilgilerin tamamı hesabınızı
+                sildiğinizde kalıcı olarak kaldırılır.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Verilerinizi Nasıl Silebilirsiniz?</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Verilerinizi silmek için aşağıdaki yöntemlerden birini kullanabilirsiniz:
+            </p>
+            <ol class="list-decimal list-inside space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li>
+                    <strong class="text-on-surface">Hesabınızı silin:</strong> Giriş yapın, <strong>Profil</strong>
+                    sayfasına gidin ve hesabınızı kapatmak için bize
+                    <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+                    adresinden e-posta gönderin. Talebiniz 30 gün içinde işleme alınır.
+                </li>
+                <li>
+                    <strong class="text-on-surface">Doğrudan talep gönderin:</strong>
+                    <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+                    adresine "Veri Silme Talebi" başlığıyla e-posta gönderin. Hesabınıza kayıtlı e-posta adresini
+                    belirtmeniz yeterlidir. Talebinizi en geç 30 gün içinde doğrular ve yerine getiririz.
+                </li>
+            </ol>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Silinen Veriler</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Hesap silme talebiniz işleme alındığında aşağıdaki veriler kalıcı olarak kaldırılır:
+            </p>
+            <ul class="list-disc list-inside space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li>Adınız, e-posta adresiniz ve profil fotoğrafınız</li>
+                <li>Oluşturduğunuz tüm etkinlikler ve bu etkinliklere yüklenen dosyalar</li>
+                <li>Oluşturduğunuz kısa URL'ler (QR kodları)</li>
+                <li>Ödeme geçmişiniz (Stripe üzerindeki veriler Stripe'ın politikasına tabidir)</li>
+            </ul>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">İletişim</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Sorularınız için:
+                <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+            </p>
+        </section>
+    }
+    else if (Lang == "nl")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Verwijdering van Gegevens</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Laatste update: mei 2025</p>
+        </div>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Over Uw Gegevens</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Wanneer u zich aanmeldt via Facebook, slaat Stream Circle alleen de informatie op die nodig is
+                om uw account aan te maken: uw naam, e-mailadres en profielfoto. Al deze gegevens worden
+                permanent verwijderd wanneer u uw account verwijdert.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Hoe Kunt U Uw Gegevens Verwijderen?</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                U kunt uw gegevens verwijderen via een van de volgende methoden:
+            </p>
+            <ol class="list-decimal list-inside space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li>
+                    <strong class="text-on-surface">Verwijder uw account:</strong> Log in, ga naar de pagina
+                    <strong>Profiel</strong> en stuur ons een e-mail op
+                    <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+                    om uw account te sluiten. Uw verzoek wordt binnen 30 dagen verwerkt.
+                </li>
+                <li>
+                    <strong class="text-on-surface">Stuur een direct verzoek:</strong>
+                    Stuur een e-mail naar
+                    <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+                    met als onderwerp "Verzoek gegevensverwijdering". Vermeld het e-mailadres dat aan uw account
+                    is gekoppeld. We bevestigen uw verzoek en voeren het uit binnen 30 dagen.
+                </li>
+            </ol>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Welke Gegevens Worden Verwijderd?</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Wanneer uw verzoek tot accountverwijdering is verwerkt, worden de volgende gegevens permanent verwijderd:
+            </p>
+            <ul class="list-disc list-inside space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li>Uw naam, e-mailadres en profielfoto</li>
+                <li>Alle evenementen die u heeft aangemaakt en de daarin geüploade bestanden</li>
+                <li>Korte URL's (QR-codes) die u heeft aangemaakt</li>
+                <li>Uw aankoopgeschiedenis (gegevens bij Stripe zijn onderworpen aan het beleid van Stripe)</li>
+            </ul>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Contact</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Voor vragen:
+                <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+            </p>
+        </section>
+    }
+    else
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Data Deletion Instructions</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Last updated: May 2025</p>
+        </div>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">About Your Data</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                When you sign in with Facebook, Stream Circle stores only the information needed to create
+                your account: your name, email address, and profile photo. All of this data is permanently
+                removed when you delete your account.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">How to Delete Your Data</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                You can delete your data using either of the following methods:
+            </p>
+            <ol class="list-decimal list-inside space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li>
+                    <strong class="text-on-surface">Delete your account:</strong> Sign in, go to your
+                    <strong>Profile</strong> page, and email us at
+                    <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+                    to close your account. Your request will be processed within 30 days.
+                </li>
+                <li>
+                    <strong class="text-on-surface">Send a direct request:</strong>
+                    Email <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+                    with the subject "Data Deletion Request". Include the email address associated with your account.
+                    We will confirm and fulfil your request within 30 days.
+                </li>
+            </ol>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">What Gets Deleted</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Once your account deletion request is processed, the following data is permanently removed:
+            </p>
+            <ul class="list-disc list-inside space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li>Your name, email address, and profile photo</li>
+                <li>All events you created and the files uploaded to them</li>
+                <li>Short URLs (QR codes) you created</li>
+                <li>Your purchase history (data held by Stripe is subject to Stripe's own policy)</li>
+            </ul>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">Contact</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                For any questions:
+                <a href="mailto:privacy@streamcircle.app" class="text-primary hover:underline">privacy@streamcircle.app</a>
+            </p>
+        </section>
+    }
+
+</main>
+
+@code {
+    private string Lang => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}

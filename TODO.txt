@@ -1,4 +1,32 @@
 # AI ile birlikte smart tagging.
 # yüklenen resimler ve video lar için thumbnail oluşturulması
 # AI ile instragram ve linked post ları oluşturulması ve günlük email ile yetkiliye gönderilip otomatik paylaşılması
-# 
+# Duplicate image ları bulma
+
+
+# streamcircle.app adresini aldıktan sonra
+### R2 için public url yapılması
+
+### Google Seo için yapılması gerekenler, 
+
+Bundan sonra yapmanız gerekenler:
+
+  1. Google Search Console bağlantısı (SEO için şart)
+  - search.google.com/search-console adresine gidin
+  - "Add Property" → URL prefix → https://streamcircle.app (veya kullandığınız domain)
+  - Doğrulama için: GA4 zaten bağlı olduğundan "Google Analytics" metodunu seçin → otomatik doğrulanır
+
+  2. GA4 → Search Console bağla
+  - GA4 Admin → Property → Search Console Links → Link → Search Console property seçin
+  - Böylece GA'da "Organic Search" kanalından hangi keyword'lar trafik getiriyor görürsünüz
+
+  3. Sitemap gönder (crawling için)
+  - https://streamcircle.app/sitemap.xml oluşturmamız gerekiyor
+  - Search Console → Sitemaps → URL girin
+
+  4. İlk hafta bekleyin
+  - GA4 gerçek zamanlı gösterge paneli hemen çalışır (Real-time → Overview)
+  - Search Console verileri 2-3 gün sonra gelmeye başlar
+  - Keyword verileri 1-2 hafta sonra anlamlı hale gelir
+
+  İsterseniz sitemap.xml endpoint'ini şimdi ekleyelim — landing sayfanızın public URL'lerini (/, /pricing, /support, /cookie-policy, /privacy-policy, /data-deletion) otomatik listeleyecek.

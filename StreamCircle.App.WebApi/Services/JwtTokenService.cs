@@ -8,14 +8,15 @@ using System.Security.Cryptography;
 using System.Text;
 
 namespace StreamCircle.App.WebApi.Services;
-internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options)
+internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, TimeProvider time)
 {
     private const int _expiryMinutes = 15;
     public (string Token, DateTime ExpiresAt) GenerateToken(Guid sessionId, User user)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expiresAt = DateTime.UtcNow.AddMinutes(_expiryMinutes);
+        var now       = time.GetUtcNow().UtcDateTime;
+        var expiresAt = now.AddMinutes(_expiryMinutes);
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub,        sessionId.ToString("D")),
@@ -27,7 +28,7 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options)
             issuer: options.Value.Issuer,
             audience: options.Value.Audience,
             claims: claims,
-            notBefore: DateTime.UtcNow,
+            notBefore: now,
             expires: expiresAt,
             signingCredentials: credentials);
 
@@ -54,12 +55,13 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options)
             new Claim("purpose", "password-reset"),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("D")),
         };
+        var resetNow = time.GetUtcNow().UtcDateTime;
         var token = new JwtSecurityToken(
             issuer:            options.Value.Issuer,
             audience:          options.Value.Audience,
             claims:            claims,
-            notBefore:         DateTime.UtcNow,
-            expires:           DateTime.UtcNow.AddHours(2),
+            notBefore:         resetNow,
+            expires:           resetNow.AddHours(2),
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);

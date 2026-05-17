@@ -1,0 +1,294 @@
+@page "/cookie-policy"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using System.Globalization
+
+<PageTitle>
+    @(Lang == "tr" ? "Çerez Politikası – Stream Circle"
+    : Lang == "nl" ? "Cookiebeleid – Stream Circle"
+    :                "Cookie Policy – Stream Circle")
+</PageTitle>
+
+<main class="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop py-16 space-y-10 text-on-surface">
+
+    @if (Lang == "tr")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Çerez Politikası</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Son güncelleme: Mayıs 2025</p>
+        </div>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">1. Çerezler Nedir?</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Çerezler, ziyaret ettiğiniz web siteleri tarafından tarayıcınıza yerleştirilen küçük metin dosyalarıdır.
+                Oturum bilgilerinizi hatırlamak, tercihlerinizi saklamak ve uygulamanın güvenli çalışmasını sağlamak
+                amacıyla kullanılırlar.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Kullandığımız Çerezler</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Stream Circle yalnızca uygulamanın çalışması için <strong>zorunlu çerezler</strong> kullanmaktadır.
+                Reklam, izleme veya analitik amaçlı üçüncü taraf çerezleri kullanılmamaktadır.
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr>
+                            <th class="px-4 py-3">Çerez Adı</th>
+                            <th class="px-4 py-3">Amaç</th>
+                            <th class="px-4 py-3">Süre</th>
+                            <th class="px-4 py-3">Tür</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Session</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Oturum kimlik doğrulaması. Giriş yaptıktan sonra sizi tanımlamak için kullanılır.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">7 gün</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Zorunlu</span></td>
+                        </tr>
+                        <tr class="bg-surface-container-lowest">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Antiforgery</td>
+                            <td class="px-4 py-3 text-on-surface-variant">CSRF saldırılarına karşı koruma sağlar. Form güvenliği için gereklidir.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Oturum</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Zorunlu</span></td>
+                        </tr>
+                        <tr class="bg-surface">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Culture</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Dil tercihinizi (Türkçe, İngilizce, Hollandaca) kaydeder.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">1 yıl</td>
+                            <td class="px-4 py-3"><span class="bg-secondary/10 text-secondary font-caption text-caption px-2 py-0.5 rounded-full">Tercih</span></td>
+                        </tr>
+                        <tr class="bg-surface-container-lowest">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.External</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Google veya Facebook ile sosyal giriş sırasında geçici kimlik bilgilerini taşır.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">10 dakika</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Zorunlu</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">3. Üçüncü Taraf Çerezler</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Google veya Facebook ile sosyal giriş kullanıyorsanız bu sağlayıcılar kendi çerezlerini
+                yerleştirebilir. Bu çerezler Stream Circle'ın kontrolü dışındadır. Daha fazla bilgi için
+                <a href="https://policies.google.com/privacy" target="_blank" class="text-primary hover:underline">Google Gizlilik Politikası</a>'nı
+                ve <a href="https://www.facebook.com/privacy/policy" target="_blank" class="text-primary hover:underline">Meta Gizlilik Politikası</a>'nı inceleyebilirsiniz.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">4. Çerezleri Yönetmek</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Tarayıcı ayarlarınızdan çerezleri engelleyebilir veya silebilirsiniz. Ancak zorunlu çerezleri
+                devre dışı bırakmanız durumunda oturum açma gibi temel işlevler çalışmayabilir.
+                Yalnızca dil tercihini sıfırlamak istiyorsanız tarayıcınızdan
+                <code class="bg-surface-container px-1.5 py-0.5 rounded text-sm font-mono">StreamCircle.Culture</code>
+                çerezini silebilirsiniz.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">5. İletişim</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Bu çerez politikasına ilişkin sorularınız için
+                <a href="/contact" class="text-primary hover:underline">iletişim formumuzdan</a> bize ulaşabilirsiniz.
+            </p>
+        </section>
+    }
+    else if (Lang == "nl")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Cookiebeleid</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Laatste update: mei 2025</p>
+        </div>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">1. Wat zijn cookies?</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Cookies zijn kleine tekstbestanden die door websites in uw browser worden geplaatst.
+                Ze worden gebruikt om sessie-informatie te onthouden, voorkeuren op te slaan en de
+                veilige werking van de applicatie te garanderen.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Cookies die wij gebruiken</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Stream Circle gebruikt uitsluitend <strong>functionele cookies</strong> die noodzakelijk zijn
+                voor de werking van de applicatie. Er worden geen advertentie-, tracking- of
+                analytische cookies van derden gebruikt.
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr>
+                            <th class="px-4 py-3">Cookienaam</th>
+                            <th class="px-4 py-3">Doel</th>
+                            <th class="px-4 py-3">Duur</th>
+                            <th class="px-4 py-3">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Session</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Sessieverificatie. Wordt gebruikt om u te herkennen nadat u bent ingelogd.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">7 dagen</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Noodzakelijk</span></td>
+                        </tr>
+                        <tr class="bg-surface-container-lowest">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Antiforgery</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Beschermt tegen CSRF-aanvallen. Vereist voor de beveiliging van formulieren.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Sessie</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Noodzakelijk</span></td>
+                        </tr>
+                        <tr class="bg-surface">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Culture</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Slaat uw taalvoorkeur op (Nederlands, Engels, Turks).</td>
+                            <td class="px-4 py-3 text-on-surface-variant">1 jaar</td>
+                            <td class="px-4 py-3"><span class="bg-secondary/10 text-secondary font-caption text-caption px-2 py-0.5 rounded-full">Voorkeur</span></td>
+                        </tr>
+                        <tr class="bg-surface-container-lowest">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.External</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Draagt tijdelijk inloggegevens over bij aanmelden via Google of Facebook.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">10 minuten</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Noodzakelijk</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">3. Cookies van derden</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Als u inlogt via Google of Facebook, kunnen deze aanbieders hun eigen cookies plaatsen.
+                Deze vallen buiten de controle van Stream Circle. Raadpleeg het
+                <a href="https://policies.google.com/privacy" target="_blank" class="text-primary hover:underline">privacybeleid van Google</a>
+                en het <a href="https://www.facebook.com/privacy/policy" target="_blank" class="text-primary hover:underline">privacybeleid van Meta</a>
+                voor meer informatie.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">4. Cookies beheren</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                U kunt cookies blokkeren of verwijderen via uw browserinstellingen. Als u functionele
+                cookies uitschakelt, werken basisfuncties zoals inloggen mogelijk niet meer.
+                Om alleen de taalvoorkeur te resetten, verwijdert u de cookie
+                <code class="bg-surface-container px-1.5 py-0.5 rounded text-sm font-mono">StreamCircle.Culture</code>
+                in uw browser.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">5. Contact</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Voor vragen over dit cookiebeleid kunt u ons bereiken via ons
+                <a href="/contact" class="text-primary hover:underline">contactformulier</a>.
+            </p>
+        </section>
+    }
+    else
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Cookie Policy</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Last updated: May 2025</p>
+        </div>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">1. What Are Cookies?</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Cookies are small text files placed in your browser by websites you visit. They are used
+                to remember your session, store your preferences, and ensure the application operates securely.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Cookies We Use</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Stream Circle uses only <strong>strictly necessary cookies</strong> required for the
+                application to function. No advertising, tracking, or third-party analytics cookies are used.
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr>
+                            <th class="px-4 py-3">Cookie Name</th>
+                            <th class="px-4 py-3">Purpose</th>
+                            <th class="px-4 py-3">Duration</th>
+                            <th class="px-4 py-3">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Session</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Authentication session. Identifies you after signing in so you stay logged in.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">7 days</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Necessary</span></td>
+                        </tr>
+                        <tr class="bg-surface-container-lowest">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Antiforgery</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Protects against cross-site request forgery (CSRF) attacks. Required for form security.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Session</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Necessary</span></td>
+                        </tr>
+                        <tr class="bg-surface">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.Culture</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Stores your language preference (English, Turkish, Dutch) across visits.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">1 year</td>
+                            <td class="px-4 py-3"><span class="bg-secondary/10 text-secondary font-caption text-caption px-2 py-0.5 rounded-full">Preference</span></td>
+                        </tr>
+                        <tr class="bg-surface-container-lowest">
+                            <td class="px-4 py-3 font-mono text-sm">StreamCircle.External</td>
+                            <td class="px-4 py-3 text-on-surface-variant">Temporarily holds identity claims during social sign-in (Google / Facebook). Discarded immediately after.</td>
+                            <td class="px-4 py-3 text-on-surface-variant">10 minutes</td>
+                            <td class="px-4 py-3"><span class="bg-primary/10 text-primary font-caption text-caption px-2 py-0.5 rounded-full">Necessary</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">3. Third-Party Cookies</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                If you sign in using Google or Facebook, those providers may set their own cookies in your browser.
+                These are outside Stream Circle's control. We recommend reviewing the
+                <a href="https://policies.google.com/privacy" target="_blank" class="text-primary hover:underline">Google Privacy Policy</a>
+                and <a href="https://www.facebook.com/privacy/policy" target="_blank" class="text-primary hover:underline">Meta Privacy Policy</a>
+                for details.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">4. Managing Cookies</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                You can block or delete cookies through your browser settings. Disabling necessary cookies
+                may prevent core functionality such as signing in from working. To reset only your language
+                preference, delete the
+                <code class="bg-surface-container px-1.5 py-0.5 rounded text-sm font-mono">StreamCircle.Culture</code>
+                cookie from your browser.
+            </p>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-headline-md text-headline-md">5. Contact</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                For questions about this cookie policy, please reach us via our
+                <a href="/contact" class="text-primary hover:underline">contact form</a>.
+            </p>
+        </section>
+    }
+
+</main>
+
+@code {
+    private string Lang => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+}

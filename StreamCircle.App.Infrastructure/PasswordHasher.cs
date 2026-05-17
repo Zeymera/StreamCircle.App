@@ -21,7 +21,6 @@ public static class PasswordHasher
         var parts = hashedPassword.Split('.');
         if (parts.Length != 2) return false;
 
-#pragma warning disable CA1031 // Do not catch general exception types
         try
         {
             var salt = Convert.FromBase64String(parts[0]);
@@ -33,6 +32,5 @@ public static class PasswordHasher
         {
             return false;
         }
-#pragma warning restore CA1031 // Do not catch general exception types
     }
 }

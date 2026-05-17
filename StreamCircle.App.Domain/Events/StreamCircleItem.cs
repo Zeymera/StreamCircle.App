@@ -1,25 +1,57 @@
-﻿using StreamCircle.App.Domain.Common;
+using StreamCircle.App.Domain.Common;
 using StreamCircle.App.Domain.Enums;
 
 namespace StreamCircle.App.Domain.Events;
 
-public sealed class StreamCircleItem(Guid eventId,
-    string name,
-    string container,
-    StreamType streamType = StreamType.Image,
-    ImageType imageType = ImageType.None,
-    ImageSubType imageSubType = ImageSubType.None,
-    int downloadCount = 0,
-    int uploadCount = 0)
-    : Entity<Guid>()
+public sealed class StreamCircleItem : Entity<Guid>
 {
-    public Guid EventId { get; init; } = eventId;
-    public string Name { get; init; } = name;
-    public string Container { get; init; } = container;
-    public int DownloadCount { get; init; } = downloadCount;
-    public int UploadCount { get; init; } = uploadCount;
-    public Event Event { get; private set; } = default!;
-    public StreamType StreamType { get; init; } = streamType;
-    public ImageType ImageType { get; init; } = imageType;
-    public ImageSubType ImageSubType { get; init; } = imageSubType;
+    private StreamCircleItem() { }
+
+    private StreamCircleItem(Guid id, Guid eventId, string name, string storedExtension,
+        string container, long fileSizeBytes, StreamType streamType,
+        ImageType imageType, ImageSubType imageSubType, DateTimeOffset now)
+    {
+        Id              = id;
+        EventId         = eventId;
+        Name            = name;
+        StoredExtension = storedExtension;
+        Container       = container;
+        FileSizeBytes   = fileSizeBytes;
+        CreatedAt       = now.UtcDateTime;
+        StreamType      = streamType;
+        ImageType       = imageType;
+        ImageSubType    = imageSubType;
+    }
+
+    public Guid         EventId         { get; private set; }
+    public string       Name            { get; private set; } = string.Empty;
+    public string       StoredExtension { get; private set; } = string.Empty;
+    public string       Container       { get; private set; } = string.Empty;
+    public long         FileSizeBytes   { get; private set; }
+    public DateTime     CreatedAt       { get; private set; }
+    public int          DownloadCount   { get; private set; }
+    public int          UploadCount     { get; private set; }
+    public Event        Event           { get; private set; } = default!;
+    public StreamType   StreamType      { get; private set; }
+    public ImageType    ImageType       { get; private set; }
+    public ImageSubType ImageSubType    { get; private set; }
+
+    public void IncrementDownloadCount() => DownloadCount++;
+
+    public static StreamCircleItem Create(Guid eventId, string name, string storedExtension,
+        string container, long fileSizeBytes, TimeProvider time,
+        StreamType streamType = StreamType.Image,
+        ImageType imageType = ImageType.None,
+        ImageSubType imageSubType = ImageSubType.Other)
+        => new(Guid.CreateVersion7(), eventId, name, storedExtension,
+               container, fileSizeBytes, streamType, imageType, imageSubType, time.GetUtcNow());
+
+    /// <summary>Creates with a pre-determined ID — used when the ID was issued during presign.</summary>
+    public static StreamCircleItem CreateWithId(Guid id, Guid eventId, string name, string storedExtension,
+        string container, long fileSizeBytes, TimeProvider time,
+        StreamType streamType = StreamType.Image,
+        ImageType imageType = ImageType.None,
+        ImageSubType imageSubType = ImageSubType.Other)
+        => new(id, eventId, name, storedExtension,
+               container, fileSizeBytes, streamType, imageType, imageSubType, time.GetUtcNow());
 }

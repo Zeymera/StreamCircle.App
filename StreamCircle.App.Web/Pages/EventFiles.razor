@@ -1,0 +1,627 @@
+@page "/events/{EventId:guid}/files"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits AuthenticatedPageBase
+@using StreamCircle.App.Contracts.Events.Responses
+@using StreamCircle.App.Contracts.Files
+@inject IStringLocalizer<SharedResource> L
+@inject EventApiClient EventApi
+@inject GalleryApiClient GalleryApi
+@inject IJSRuntime JS
+
+<PageTitle>@(_event?.Name ?? L["Event_Files"]) – Stream Circle</PageTitle>
+
+<div class="flex flex-1 w-full max-w-container-max mx-auto overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 border-r border-outline-variant/30 bg-surface-container-lowest p-6 flex-shrink-0 min-h-[calc(100vh-4rem)]">
+        <nav class="flex flex-col gap-2 flex-1">
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/dashboard">
+                <span class="material-symbols-outlined">dashboard</span> @L["Nav_Dashboard"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/10 text-primary font-label-md text-label-md transition-colors" href="/events">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event</span> @L["Nav_Events"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="/settings">
+                <span class="material-symbols-outlined">settings</span> @L["Nav_Settings"]
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 overflow-y-auto bg-surface p-margin-mobile md:p-margin-desktop space-y-6">
+
+        <!-- Back + title -->
+        <div class="flex items-center gap-3">
+            <a href="/events" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-variant/60 transition-colors text-on-surface-variant">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <div class="min-w-0 flex-1">
+                <h1 class="font-headline-md text-headline-md text-on-surface truncate">@(_event?.Name ?? L["Event_Files"])</h1>
+                @if (_event is not null)
+                {
+                    <p class="font-caption text-caption text-on-surface-variant">@_event.EventHeader · @_event.DateTime.ToString("dd MMM yyyy")</p>
+                }
+            </div>
+            <!-- Share gallery button -->
+            <button @onclick="OpenShareModal"
+                    class="flex items-center gap-2 bg-secondary text-on-secondary font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-secondary/90 transition-colors flex-shrink-0">
+                <span class="material-symbols-outlined text-[18px]">share</span>
+                <span class="hidden sm:inline">Share Gallery</span>
+            </button>
+        </div>
+
+        <!-- ── Share Modal ──────────────────────────────────────────────────── -->
+        @if (_showShareModal)
+        {
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm"
+                 @onclick="CloseShareModal">
+                <div class="bg-surface rounded-2xl border border-outline-variant/30 shadow-xl w-full max-w-md p-6 space-y-5"
+                     @onclick:stopPropagation="true">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-headline-md text-headline-md text-on-surface">Share Gallery</h2>
+                        <button @onclick="CloseShareModal" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-variant/50 transition-colors text-on-surface-variant">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+
+                    @if (_shareLoading)
+                    {
+                        <div class="flex items-center justify-center py-8">
+                            <span class="material-symbols-outlined animate-spin text-primary text-[32px]">progress_activity</span>
+                        </div>
+                    }
+                    else if (_newShare is not null)
+                    {
+                        <!-- ── One-time token display ──────────────────── -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 flex items-start gap-2">
+                            <span class="material-symbols-outlined text-amber-600 text-[18px] flex-shrink-0 mt-0.5">warning</span>
+                            <p class="font-caption text-caption text-amber-800">
+                                Save this link now — it won't be shown again. If you lose it, generate a new one (the old link stops working).
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 bg-surface-container-low rounded-lg px-4 py-3 border border-primary/40">
+                            <span class="font-body-md text-body-md text-on-surface truncate flex-1 select-all text-sm">@_newShare.GalleryUrl</span>
+                            <button @onclick="CopyNewShareLink" class="flex-shrink-0 text-primary hover:text-primary/80 transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">@(_shareCopied ? "check" : "content_copy")</span>
+                            </button>
+                        </div>
+
+                        <p class="font-caption text-caption text-on-surface-variant">
+                            Expires: <strong>@_newShare.ExpiresAt.ToString("dd MMM yyyy")</strong>
+                        </p>
+
+                        <div class="flex gap-3">
+                            <a href="@NewShareWhatsAppUrl" target="_blank" rel="noopener"
+                               class="flex-1 flex items-center justify-center gap-2 bg-[#25D366] text-white font-label-md text-label-md px-4 py-3 rounded-lg hover:bg-[#1ebe5d] transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">chat</span> WhatsApp
+                            </a>
+                            <a href="@NewShareEmailUrl"
+                               class="flex-1 flex items-center justify-center gap-2 bg-surface-container border border-outline-variant/30 text-on-surface font-label-md text-label-md px-4 py-3 rounded-lg hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">mail</span> Email
+                            </a>
+                        </div>
+                    }
+                    else if (_shareStatus?.HasActiveShare == true)
+                    {
+                        <!-- ── Active share (token not visible — already distributed) ── -->
+                        <div class="bg-primary/5 border border-primary/20 rounded-lg px-4 py-3 flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">link</span>
+                            <div>
+                                <p class="font-label-md text-label-md text-on-surface">Active share link</p>
+                                <p class="font-caption text-caption text-on-surface-variant">
+                                    Expires <strong>@_shareStatus.ExpiresAt?.ToString("dd MMM yyyy")</strong>
+                                    &nbsp;·&nbsp; Created @_shareStatus.CreatedAt?.ToString("dd MMM yyyy")
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="font-caption text-caption text-on-surface-variant">
+                            The share URL was shown once when created. To get a new shareable URL, regenerate — the old link will stop working.
+                        </p>
+
+                        <!-- Expiry picker for regeneration -->
+                        <div class="flex items-center gap-3">
+                            <label class="font-label-md text-label-md text-on-surface-variant whitespace-nowrap">New expiry:</label>
+                            <select @bind="_selectedExpiryDays"
+                                    class="flex-1 px-3 py-2 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none">
+                                <option value="7">7 days</option>
+                                <option value="30">30 days</option>
+                                <option value="90" selected>90 days (default)</option>
+                                <option value="180">180 days</option>
+                                <option value="365">1 year</option>
+                            </select>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button @onclick="RegenerateShare" disabled="@_generating"
+                                    class="flex-1 flex items-center justify-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-4 py-3 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                                @if (_generating) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                                <span class="material-symbols-outlined text-[18px]">refresh</span>
+                                Regenerate Link
+                            </button>
+                            <button @onclick="RevokeShare" disabled="@_revoking"
+                                    class="flex items-center justify-center gap-2 bg-surface border border-error/30 text-error font-label-md text-label-md px-4 py-3 rounded-lg hover:bg-error/5 disabled:opacity-50 transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">link_off</span>
+                                @(_revoking ? "…" : "Revoke")
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- ── No active share ─────────────────────────── -->
+                        <p class="font-body-md text-body-md text-on-surface-variant">
+                            Generate a private gallery link. Anyone with the link can view and download photos.
+                        </p>
+
+                        <div class="flex items-center gap-3">
+                            <label class="font-label-md text-label-md text-on-surface-variant whitespace-nowrap">Valid for:</label>
+                            <select @bind="_selectedExpiryDays"
+                                    class="flex-1 px-3 py-2 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none">
+                                <option value="7">7 days</option>
+                                <option value="30">30 days</option>
+                                <option value="90" selected>90 days (default)</option>
+                                <option value="180">180 days</option>
+                                <option value="365">1 year</option>
+                            </select>
+                        </div>
+
+                        <button @onclick="GenerateShare" disabled="@_generating"
+                                class="w-full flex items-center justify-center gap-2 bg-secondary text-on-secondary font-label-md text-label-md px-4 py-3 rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors">
+                            @if (_generating) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                            <span class="material-symbols-outlined text-[18px]">share</span>
+                            Create Share Link
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (_loading)
+        {
+            <!-- Skeleton stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                @for (var i = 0; i < 4; i++) { <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 animate-pulse h-20"></div> }
+            </div>
+            <!-- Skeleton grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                @for (var i = 0; i < 20; i++) { <div class="aspect-square bg-surface-container-lowest rounded-xl animate-pulse"></div> }
+            </div>
+        }
+        else
+        {
+            <!-- ── Analytics strip ──────────────────────────────────────────── -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">folder</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-on-surface leading-none">@(_stats?.TotalFiles ?? 0)</p>
+                        <p class="font-caption text-caption text-on-surface-variant mt-0.5">@L["Stats_TotalFiles"]</p>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-secondary/10 flex items-center justify-center text-secondary flex-shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">image</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-on-surface leading-none">@(_stats?.TotalImages ?? 0)</p>
+                        <p class="font-caption text-caption text-on-surface-variant mt-0.5">@L["Stats_Images"]</p>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary flex-shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">videocam</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-on-surface leading-none">@(_stats?.TotalVideos ?? 0)</p>
+                        <p class="font-caption text-caption text-on-surface-variant mt-0.5">@L["Stats_Videos"]</p>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-outline-variant/40 flex items-center justify-center text-on-surface-variant flex-shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">storage</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-on-surface leading-none">@FormatSize(_stats?.TotalSizeBytes ?? 0)</p>
+                        <p class="font-caption text-caption text-on-surface-variant mt-0.5">@L["Stats_TotalSize"]</p>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-on-surface leading-none">@(_stats?.TotalDownloads ?? 0)</p>
+                        <p class="font-caption text-caption text-on-surface-variant mt-0.5">@L["Stats_Downloads"]</p>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-secondary/10 flex items-center justify-center text-secondary flex-shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-on-surface leading-none">@(_stats?.QrScanCount ?? 0)</p>
+                        <p class="font-caption text-caption text-on-surface-variant mt-0.5">@L["Stats_QrScans"]</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Action bar ───────────────────────────────────────────────── -->
+            <div class="flex items-center gap-3">
+                <!-- Select all -->
+                <div class="flex items-center gap-2 cursor-pointer select-none" @onclick="HandleSelectAllClick">
+                    <input type="checkbox"
+                           id="select-all-cb"
+                           checked="@AllOnPageSelected"
+                           @onchange="ToggleSelectAll"
+                           @onclick:stopPropagation
+                           class="w-4 h-4 accent-primary rounded cursor-pointer" />
+                    <span class="font-label-md text-label-md text-on-surface-variant">
+                        @if (_selected.Count > 0)
+                        {
+                            <span class="text-primary">@_selected.Count @L["Event_Selected"]</span>
+                        }
+                        else
+                        {
+                            @L["Event_SelectAll"]
+                        }
+                    </span>
+                </div>
+
+                <div class="flex-1"></div>
+
+                <!-- Delete -->
+                <button @onclick="ConfirmDelete"
+                        disabled="@(_selected.Count == 0)"
+                        class="flex items-center gap-1.5 bg-error text-on-error font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-error/90 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                    @L["Event_Delete"]
+                </button>
+
+                <!-- Download -->
+                <button @onclick="DownloadSelectedAsync"
+                        disabled="@(_selected.Count == 0)"
+                        class="flex items-center gap-1.5 bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-primary/90 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+                    <span class="material-symbols-outlined text-[16px]">download</span>
+                    @L["Event_Download"]
+                </button>
+            </div>
+
+            <!-- ── File grid ────────────────────────────────────────────────── -->
+            @if (_files.Count == 0)
+            {
+                <div class="flex flex-col items-center justify-center py-24 gap-4 text-center">
+                    <div class="w-16 h-16 rounded-full bg-surface-variant/50 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-3xl text-on-surface-variant/40">photo_library</span>
+                    </div>
+                    <p class="font-body-md text-body-md text-on-surface-variant">@L["Event_NoFilesYet"]</p>
+                </div>
+            }
+            else
+            {
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                    @foreach (var file in _files)
+                    {
+                        var selected = _selected.Contains(file.Id);
+                        <div class="relative aspect-square rounded-xl overflow-hidden cursor-pointer
+                                    border-2 transition-all duration-150
+                                    @(selected ? "border-primary shadow-[0_0_0_2px_rgba(var(--md-sys-color-primary),0.3)]" : "border-transparent hover:border-outline-variant/60")"
+                             @onclick="() => ToggleSelect(file.Id)">
+
+                            @if (file.StreamType == "Image")
+                            {
+                                <img src="@file.ThumbnailUrl" alt="@file.OriginalName"
+                                     class="w-full h-full object-cover"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="w-full h-full bg-surface-variant flex flex-col items-center justify-center gap-1">
+                                    <span class="material-symbols-outlined text-4xl text-on-surface-variant/50">videocam</span>
+                                    <span class="font-caption text-caption text-on-surface-variant/50 text-[10px]">
+                                        @System.IO.Path.GetExtension(file.OriginalName).TrimStart('.').ToUpperInvariant()
+                                    </span>
+                                </div>
+                            }
+
+                            <!-- Checkbox top-left -->
+                            <div class="absolute top-2 left-2 z-10" @onclick:stopPropagation>
+                                <input type="checkbox"
+                                       checked="@selected"
+                                       @onchange="() => ToggleSelect(file.Id)"
+                                       class="w-4 h-4 accent-primary rounded cursor-pointer shadow" />
+                            </div>
+
+                            <!-- Hover overlay with filename -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-on-surface/50 via-transparent to-transparent
+                                        opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
+                                <div class="absolute bottom-0 left-0 right-0 p-2">
+                                    <p class="font-caption text-[10px] text-surface truncate">@file.OriginalName</p>
+                                    <p class="font-caption text-[10px] text-surface/70">@FormatSize(file.FileSizeBytes)</p>
+                                </div>
+                            </div>
+
+                            @if (selected)
+                            {
+                                <div class="absolute inset-0 bg-primary/15 pointer-events-none"></div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- ── Pagination ─────────────────────────────────────────── -->
+                @if (TotalPages > 1)
+                {
+                    <div class="flex items-center justify-center gap-2 pt-2">
+                        <button @onclick="PrevPage" disabled="@(_page <= 1)"
+                                class="w-9 h-9 flex items-center justify-center rounded-full border border-outline-variant text-on-surface disabled:opacity-30 hover:bg-surface-variant/50 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                        </button>
+
+                        @for (var p = Math.Max(1, _page - 2); p <= Math.Min(TotalPages, _page + 2); p++)
+                        {
+                            var pageNum = p;
+                            <button @onclick="() => GoToPage(pageNum)"
+                                    class="w-9 h-9 flex items-center justify-center rounded-full font-label-md text-label-md transition-colors
+                                           @(pageNum == _page ? "bg-primary text-on-primary" : "border border-outline-variant text-on-surface hover:bg-surface-variant/50")">
+                                @pageNum
+                            </button>
+                        }
+
+                        <button @onclick="NextPage" disabled="@(_page >= TotalPages)"
+                                class="w-9 h-9 flex items-center justify-center rounded-full border border-outline-variant text-on-surface disabled:opacity-30 hover:bg-surface-variant/50 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                        </button>
+
+                        <span class="font-caption text-caption text-on-surface-variant ml-2">
+                            @_page / @TotalPages (@_totalCount @L["Event_Files"])
+                        </span>
+                    </div>
+                }
+            }
+        }
+    </main>
+</div>
+
+@if (_showDeleteConfirm)
+{
+    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4">
+        <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-error/10 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-error">delete_forever</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface">@L["Files_DeleteConfirmTitle"]</h3>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                @string.Format(L["Files_DeleteConfirmBody"], _selected.Count)
+            </p>
+            <div class="flex gap-3 justify-end pt-2">
+                <button @onclick="() => _showDeleteConfirm = false"
+                        class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                    @L["Common_Cancel"]
+                </button>
+                <button @onclick="ExecuteDeleteAsync" disabled="@_deleting"
+                        class="flex items-center gap-2 bg-error text-on-error font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-error/90 disabled:opacity-50 transition-colors">
+                    @if (_deleting)
+                    {
+                        <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                    }
+                    @L["Event_Delete"]
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid EventId { get; set; }
+
+    private EventListItem?    _event;
+    private EventFileStats?   _stats;
+    private List<FileItem>    _files            = [];
+    private HashSet<Guid>     _selected         = [];
+    private bool              _loading          = true;
+    private bool              _showDeleteConfirm = false;
+    private bool              _deleting         = false;
+    private int               _page             = 1;
+    private const int         PageSize          = 20;
+    private int               _totalCount;
+
+    private int  TotalPages         => Math.Max(1, (int)Math.Ceiling((double)_totalCount / PageSize));
+    private bool AllOnPageSelected  => _files.Count > 0 && _files.All(f => _selected.Contains(f.Id));
+
+    protected override async Task OnPageInitializedAsync()
+    {
+        var eventsTask = EventApi.GetAllAsync();
+        var statsTask  = EventApi.GetFileStatsAsync(EventId);
+        var filesTask  = EventApi.GetFilesAsync(EventId, _page, PageSize);
+
+        await Task.WhenAll(eventsTask, statsTask, filesTask);
+
+        _event = eventsTask.Result.FirstOrDefault(e => e.Id == EventId);
+        _stats = statsTask.Result;
+
+        var page = filesTask.Result;
+        if (page is not null)
+        {
+            _files      = page.Items.ToList();
+            _totalCount = page.TotalCount;
+        }
+
+        _loading = false;
+    }
+
+    private async Task LoadPageAsync()
+    {
+        var page = await EventApi.GetFilesAsync(EventId, _page, PageSize);
+        if (page is not null)
+        {
+            _files      = page.Items.ToList();
+            _totalCount = page.TotalCount;
+        }
+        _selected.Clear();
+    }
+
+    // ── Selection ─────────────────────────────────────────────────────────────
+    private void ToggleSelect(Guid id)
+    {
+        if (!_selected.Add(id)) _selected.Remove(id);
+    }
+
+    private void HandleSelectAllClick()
+    {
+        if (AllOnPageSelected)
+            _selected.Clear();
+        else
+            foreach (var f in _files) _selected.Add(f.Id);
+    }
+
+    private void ToggleSelectAll(ChangeEventArgs e)
+    {
+        if ((bool?)e.Value == true)
+            foreach (var f in _files) _selected.Add(f.Id);
+        else
+            _selected.Clear();
+    }
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+    private void ConfirmDelete()
+    {
+        if (_selected.Count == 0) return;
+        _showDeleteConfirm = true;
+    }
+
+    private async Task ExecuteDeleteAsync()
+    {
+        _deleting = true;
+        var ok = await EventApi.DeleteFilesAsync(EventId, _selected);
+        _deleting          = false;
+        _showDeleteConfirm = false;
+        if (ok)
+        {
+            _stats = await EventApi.GetFileStatsAsync(EventId);
+            if (_files.Count == _selected.Count && _page > 1) _page--;
+            await LoadPageAsync();
+        }
+    }
+
+
+    private async Task DownloadSelectedAsync()
+    {
+        foreach (var id in _selected)
+        {
+            var file = _files.FirstOrDefault(f => f.Id == id);
+            if (file is null) continue;
+            await JS.InvokeVoidAsync("triggerDownload", file.FileUrl, file.OriginalName);
+        }
+    }
+
+    // ── Pagination ────────────────────────────────────────────────────────────
+    private async Task PrevPage()
+    {
+        if (_page <= 1) return;
+        _page--;
+        await LoadPageAsync();
+    }
+
+    private async Task NextPage()
+    {
+        if (_page >= TotalPages) return;
+        _page++;
+        await LoadPageAsync();
+    }
+
+    private async Task GoToPage(int p)
+    {
+        if (p == _page || p < 1 || p > TotalPages) return;
+        _page = p;
+        await LoadPageAsync();
+    }
+
+    // ── Share ─────────────────────────────────────────────────────────────────
+    private bool _showShareModal;
+    private bool _shareLoading;
+    private bool _shareCopied;
+    private bool _revoking;
+    private bool _generating;
+    private int  _selectedExpiryDays = 90;
+
+    // Status (no raw token — just metadata)
+    private StreamCircle.App.Contracts.Events.Responses.EventShareStatusResponse? _shareStatus;
+    // New share — raw token shown once after creation/regeneration
+    private StreamCircle.App.Contracts.Events.Responses.EventShareResponse? _newShare;
+
+    private string NewShareWhatsAppUrl => _newShare is null ? "#"
+        : $"https://wa.me/?text={Uri.EscapeDataString($"Etkinlik fotoğraflarına buradan ulaşabilirsin: {_newShare.GalleryUrl}")}";
+    private string NewShareEmailUrl => _newShare is null ? "#"
+        : $"mailto:?subject={Uri.EscapeDataString(_event?.Name ?? "Event Gallery")}&body={Uri.EscapeDataString($"Merhaba! Etkinlik fotoğraflarına şu linkten ulaşabilirsin: {_newShare.GalleryUrl}")}";
+
+    private async Task OpenShareModal()
+    {
+        _showShareModal = true;
+        _shareLoading   = true;
+        _newShare       = null;
+        _shareStatus    = await GalleryApi.GetShareStatusAsync(EventId);
+        _shareLoading   = false;
+    }
+
+    private void CloseShareModal()
+    {
+        _showShareModal = false;
+        _shareCopied    = false;
+        _newShare       = null;
+    }
+
+    private async Task GenerateShare()
+    {
+        _generating = true;
+        _newShare   = await GalleryApi.CreateShareAsync(EventId, _selectedExpiryDays);
+        _generating = false;
+        if (_newShare is not null)
+            _shareStatus = new(
+                _newShare.ShareId, true, _newShare.ExpiresAt, _newShare.CreatedAt);
+    }
+
+    private async Task RegenerateShare()
+    {
+        _generating = true;
+        _newShare   = await GalleryApi.CreateShareAsync(EventId, _selectedExpiryDays);
+        _generating = false;
+        if (_newShare is not null)
+            _shareStatus = new(
+                _newShare.ShareId, true, _newShare.ExpiresAt, _newShare.CreatedAt);
+    }
+
+    private async Task CopyNewShareLink()
+    {
+        if (_newShare is null) return;
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _newShare.GalleryUrl);
+        _shareCopied = true;
+        await Task.Delay(2000);
+        _shareCopied = false;
+    }
+
+    private async Task RevokeShare()
+    {
+        _revoking = true;
+        var ok = await GalleryApi.DeactivateShareAsync(EventId);
+        _revoking = false;
+        if (ok)
+        {
+            _shareStatus    = new(null, false, null, null);
+            _newShare       = null;
+        }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+    private static string FormatSize(long bytes) => bytes switch
+    {
+        >= 1_073_741_824 => $"{bytes / 1_073_741_824.0:F1} GB",
+        >= 1_048_576     => $"{bytes / 1_048_576.0:F1} MB",
+        >= 1_024         => $"{bytes / 1_024.0:F1} KB",
+        _                => $"{bytes} B",
+    };
+}

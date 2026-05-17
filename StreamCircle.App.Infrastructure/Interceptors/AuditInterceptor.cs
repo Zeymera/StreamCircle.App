@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace StreamCircle.App.Infrastructure.Interceptors;
 
-public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor) : SaveChangesInterceptor
+public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor, TimeProvider time) : SaveChangesInterceptor
 {
     private bool _writingAudit;
     private readonly List<PendingAudit> _pending = [];
@@ -32,7 +32,7 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor) :
 
         _pending.Clear();
 
-        var now = DateTime.UtcNow;
+        var now = time.GetUtcNow().UtcDateTime;
         var changedBy = ResolveUser();
 
         foreach (var entry in eventData.Context.ChangeTracker.Entries())
@@ -73,7 +73,7 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor) :
 
         var changedBy = ResolveUser();
 
-        var auditLogs = BuildAuditLogs(_pending, changedBy, eventData.Context);
+        var auditLogs = BuildAuditLogs(_pending, changedBy, eventData.Context, time.GetUtcNow().UtcDateTime);
 
         _writingAudit = true;
         try
@@ -96,9 +96,8 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor) :
         return await base.SavedChangesAsync(eventData, result, cancellationToken);
     }
 
-    private static List<AuditLogBase> BuildAuditLogs(List<PendingAudit> pending, string changedBy, DbContext context)
+    private static List<AuditLogBase> BuildAuditLogs(List<PendingAudit> pending, string changedBy, DbContext context, DateTime now)
     {
-        var now = DateTime.UtcNow;
         var logs = new List<AuditLogBase>(pending.Count * 2);
 
         foreach (var p in pending)

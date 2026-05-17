@@ -108,7 +108,29 @@
         }
     </style>
     <link rel="stylesheet" href="css/app.css" />
-    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="icon" type="image/png" href="images/StreamCircleIcon.png" />
+    <link rel="apple-touch-icon" href="images/StreamCircleIcon.png" />
+
+    <!-- Google Analytics 4 — replace G-7K478KB3NQ with your Measurement ID -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7K478KB3NQ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-7K478KB3NQ', {
+            // Blazor Server is a SPA — we fire page_view manually on navigation
+            send_page_view: false
+        });
+
+        // Called from Blazor after each navigation
+        window.gaPageView = function (url, title) {
+            gtag('event', 'page_view', {
+                page_location: url,
+                page_title: title
+            });
+        };
+    </script>
+
     <HeadOutlet />
 </head>
 <body class="bg-background text-on-surface font-body-md text-body-md antialiased">
@@ -180,5 +202,15 @@
     </div>
 
     <script src="_framework/blazor.web.js"></script>
+    <script>
+        window.triggerDownload = function (url, fileName) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName || 'download';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        };
+    </script>
 </body>
 </html>

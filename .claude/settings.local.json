@@ -3,7 +3,17 @@
     "allow": [
       "PowerShell(dotnet build *)",
       "Bash(dotnet ef *)",
-      "Bash(dotnet build *)"
+      "Bash(dotnet build *)",
+      "Bash(dotnet add *)",
+      "Bash(Remove-Item \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\StreamCircle.App.Infrastructure\\\\Migrations\\\\20260514190505_AddDataProtectionKeys.cs\" -Force)",
+      "Bash(Remove-Item \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\StreamCircle.App.Infrastructure\\\\Migrations\\\\20260514190505_AddDataProtectionKeys.Designer.cs\" -Force)",
+      "Bash(findstr /S /R \"appsettings\\\\|configuration\\\\|option\\\\|Setting\" \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\StreamCircle.App.WebApi\")",
+      "Bash(findstr /S \"Service\\\\|Option\" \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\StreamCircle.App.WebApi\\\\Services\")",
+      "Bash(Get-ChildItem -Path \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\StreamCircle.App.Contracts\" -Recurse -Directory -Force)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Sort-Object)",
+      "Bash(xargs grep -l \"redirect\\\\|resolve.*short\\\\|/{.*code\" -i)",
+      "PowerShell(New-Item *)"
     ]
   }
 }

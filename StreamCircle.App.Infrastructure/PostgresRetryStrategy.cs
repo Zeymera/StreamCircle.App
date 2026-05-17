@@ -1,6 +1,3 @@
-#pragma warning disable CA1848 // LoggerMessage delegates — retry strategy logs are infrequent, readability preferred
-#pragma warning disable CA1873 // IsEnabled guard — same rationale
-
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Npgsql;

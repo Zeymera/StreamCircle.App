@@ -1,0 +1,395 @@
+@page "/privacy-policy"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using System.Globalization
+
+<PageTitle>
+    @(Lang == "tr" ? "Gizlilik Politikası – Stream Circle"
+    : Lang == "nl" ? "Privacybeleid – Stream Circle"
+    :                "Privacy Policy – Stream Circle")
+</PageTitle>
+
+<main class="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop py-16 space-y-10 text-on-surface">
+
+    @if (Lang == "tr")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Gizlilik Politikası</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Son güncelleme: Mayıs 2025 · GDPR uyumlu</p>
+        </div>
+
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Stream Circle olarak kişisel verilerinizi ciddiye alıyoruz. Bu politika, hangi verileri topladığımızı,
+            neden topladığımızı, nasıl işlediğimizi ve GDPR kapsamındaki haklarınızı açıklar.
+        </p>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">1. Veri Sorumlusu</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Kişisel verilerinizin işlenmesinden sorumlu taraf (veri sorumlusu) Stream Circle'dır.
+                Sorularınız için: <a href="/contact" class="text-primary hover:underline">iletişim formu</a>.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Topladığımız Veriler</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">Hizmeti sunabilmek için aşağıdaki kişisel verileri işliyoruz:</p>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Veri</th><th class="px-4 py-3">Kaynak</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface"><td class="px-4 py-3">Kimlik ve iletişim</td><td class="px-4 py-3 text-on-surface-variant">Ad, soyad, e-posta adresi</td><td class="px-4 py-3 text-on-surface-variant">Kayıt / sosyal giriş</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Profil fotoğrafı</td><td class="px-4 py-3 text-on-surface-variant">Yüklediğiniz veya sosyal hesabınızdan alınan avatar</td><td class="px-4 py-3 text-on-surface-variant">İsteğe bağlı</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Etkinlik verileri</td><td class="px-4 py-3 text-on-surface-variant">Etkinlik adı, tarihi, konumu, açıklaması</td><td class="px-4 py-3 text-on-surface-variant">Siz oluşturduğunuzda</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Medya içerikleri</td><td class="px-4 py-3 text-on-surface-variant">Yüklenen fotoğraf ve videolar</td><td class="px-4 py-3 text-on-surface-variant">Misafir veya doğrudan yükleme</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Ödeme bilgileri</td><td class="px-4 py-3 text-on-surface-variant">Ödeme referansı (kart bilgisi Stripe'da kalır)</td><td class="px-4 py-3 text-on-surface-variant">Plan satın alındığında</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Teknik veriler</td><td class="px-4 py-3 text-on-surface-variant">IP adresi, tarayıcı türü, sunucu logları</td><td class="px-4 py-3 text-on-surface-variant">Her erişimde otomatik</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Oturum verileri</td><td class="px-4 py-3 text-on-surface-variant">Oturum token'ı, son giriş tarihi</td><td class="px-4 py-3 text-on-surface-variant">Giriş yapıldığında</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">3. İşlemenin Hukuki Dayanağı (GDPR Madde 6)</h2>
+            <ul class="space-y-3">
+                <li class="flex gap-3">
+                    <span class="bg-primary/10 text-primary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Sözleşme</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Hesap oluşturma, etkinlik yönetimi ve dosya yükleme — hizmeti sunmak için gereklidir (Madde 6/1-b).</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="bg-secondary/10 text-secondary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Meşru Menfaat</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Sunucu logları ve güvenlik izleme — dolandırıcılığı önlemek ve sistemi korumak için (Madde 6/1-f).</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="bg-tertiary/10 text-tertiary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Rıza</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Profil fotoğrafı yükleme — isteğe bağlı, her zaman silebilirsiniz (Madde 6/1-a).</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">4. Saklama Süreleri</h2>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr><th class="px-4 py-3">Veri Türü</th><th class="px-4 py-3">Süre</th><th class="px-4 py-3">Neden</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface"><td class="px-4 py-3">Hesap verileri</td><td class="px-4 py-3 text-on-surface-variant">Hesap silinene kadar + 30 gün yedek</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Etkinlik ve medya</td><td class="px-4 py-3 text-on-surface-variant">Etkinlik arşivlenene / silinene kadar</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Ödeme kayıtları</td><td class="px-4 py-3 text-on-surface-variant">7 yıl</td><td class="px-4 py-3 text-on-surface-variant">Vergi mevzuatı</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Sunucu logları</td><td class="px-4 py-3 text-on-surface-variant">90 gün</td><td class="px-4 py-3 text-on-surface-variant">Güvenlik ve hata ayıklama</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Oturum token'ları</td><td class="px-4 py-3 text-on-surface-variant">7 gün veya çıkışta</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">5. Üçüncü Taraflar</h2>
+            <ul class="space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li><strong class="text-on-surface">Cloudflare R2</strong> — Fotoğraf ve video depolama. AB veri merkezi seçenekleri sunar, GDPR uyumludur.</li>
+                <li><strong class="text-on-surface">Stripe</strong> — Ödeme işleme. Kart bilgileriniz yalnızca Stripe'ın altyapısında tutulur.</li>
+                <li><strong class="text-on-surface">Google / Meta (Facebook)</strong> — İsteğe bağlı sosyal giriş. Yalnızca ad, e-posta ve profil fotoğrafı alınır.</li>
+            </ul>
+            <p class="font-body-md text-body-md text-on-surface-variant">Verilerinizi pazarlama amaçlı üçüncü taraflarla paylaşmıyoruz.</p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">6. GDPR Kapsamındaki Haklarınız</h2>
+            <ul class="space-y-3">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Erişim hakkı:</strong> Hakkınızda hangi verileri işlediğimizi talep edebilirsiniz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Düzeltme hakkı:</strong> Yanlış veya eksik verilerinizin düzeltilmesini isteyebilirsiniz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Silme hakkı (unutulma):</strong> Hesabınızın ve tüm verilerinizin silinmesini talep edebilirsiniz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Veri taşınabilirliği:</strong> Verilerinizi makine okunabilir formatta almanızı sağlarız.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">İşlemeyi kısıtlama:</strong> Belirli koşullarda verilerinizin işlenmesini kısıtlayabilirsiniz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">İtiraz hakkı:</strong> Meşru menfaate dayanan işlemelere itiraz edebilirsiniz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Şikayet hakkı:</strong> Kendi ülkenizdeki veri koruma otoritesine şikayette bulunabilirsiniz.</span></li>
+            </ul>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Haklarınızı kullanmak için <a href="/contact" class="text-primary hover:underline">iletişim formumuzu</a> kullanın. 30 gün içinde yanıt veririz.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">7. Veri Güvenliği</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Verileriniz HTTPS ile şifreli olarak iletilir. Şifreler bcrypt ile hashlenerek saklanır.
+                Oturum token'ları tek kullanımlıktır. Cloudflare R2 depolama, AES-256 şifreleme kullanır.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">8. Çerezler</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Çerez kullanımına ilişkin ayrıntılı bilgi için
+                <a href="/cookie-policy" class="text-primary hover:underline">Çerez Politikamızı</a> inceleyebilirsiniz.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">9. Politika Değişiklikleri</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Bu politikayı güncelleyebiliriz. Önemli değişikliklerde kayıtlı e-posta adresinize bildirim göndeririz.
+            </p>
+        </section>
+    }
+    else if (Lang == "nl")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Privacybeleid</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Laatste update: mei 2025 · AVG-conform</p>
+        </div>
+
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Bij Stream Circle nemen wij uw privacy serieus. Dit beleid legt uit welke persoonsgegevens wij verwerken,
+            waarom, hoe en wat uw rechten zijn onder de AVG (GDPR).
+        </p>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">1. Verwerkingsverantwoordelijke</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle is de verwerkingsverantwoordelijke voor uw persoonsgegevens.
+                Voor vragen: <a href="/contact" class="text-primary hover:underline">contactformulier</a>.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Welke gegevens wij verwerken</h2>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr><th class="px-4 py-3">Categorie</th><th class="px-4 py-3">Gegevens</th><th class="px-4 py-3">Bron</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface"><td class="px-4 py-3">Identiteit en contact</td><td class="px-4 py-3 text-on-surface-variant">Voor- en achternaam, e-mailadres</td><td class="px-4 py-3 text-on-surface-variant">Bij registratie of sociale aanmelding</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Profielfoto</td><td class="px-4 py-3 text-on-surface-variant">Geüploade of van sociaal account overgenomen avatar</td><td class="px-4 py-3 text-on-surface-variant">Optioneel</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Evenementgegevens</td><td class="px-4 py-3 text-on-surface-variant">Naam, datum, locatie en beschrijving</td><td class="px-4 py-3 text-on-surface-variant">Wanneer u aanmaakt</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Mediabestanden</td><td class="px-4 py-3 text-on-surface-variant">Geüploade foto's en video's</td><td class="px-4 py-3 text-on-surface-variant">Via gastupload of directe upload</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Betalingsreferentie</td><td class="px-4 py-3 text-on-surface-variant">Transactiereferentie (kaartgegevens blijven bij Stripe)</td><td class="px-4 py-3 text-on-surface-variant">Bij aankoop</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Technische gegevens</td><td class="px-4 py-3 text-on-surface-variant">IP-adres, browsertype, serverlogboeken</td><td class="px-4 py-3 text-on-surface-variant">Automatisch bij elk bezoek</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Sessiegegevens</td><td class="px-4 py-3 text-on-surface-variant">Sessietoken, datum laatste aanmelding</td><td class="px-4 py-3 text-on-surface-variant">Bij aanmelding</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">3. Rechtsgrondslag (AVG artikel 6)</h2>
+            <ul class="space-y-3">
+                <li class="flex gap-3">
+                    <span class="bg-primary/10 text-primary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Overeenkomst</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Accountbeheer, evenementen en uploads — noodzakelijk voor de dienstverlening (art. 6 lid 1 sub b).</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="bg-secondary/10 text-secondary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Gerechtvaardigd belang</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Serverlogboeken en beveiligingsmonitoring ter voorkoming van fraude (art. 6 lid 1 sub f).</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="bg-tertiary/10 text-tertiary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Toestemming</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Profielfoto — optioneel, te allen tijde te verwijderen (art. 6 lid 1 sub a).</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">4. Bewaartermijnen</h2>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr><th class="px-4 py-3">Soort gegevens</th><th class="px-4 py-3">Termijn</th><th class="px-4 py-3">Reden</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface"><td class="px-4 py-3">Accountgegevens</td><td class="px-4 py-3 text-on-surface-variant">Zolang actief + 30 dagen back-up</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Evenementen en media</td><td class="px-4 py-3 text-on-surface-variant">Tot archivering of verwijdering</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Betalingsregistraties</td><td class="px-4 py-3 text-on-surface-variant">7 jaar</td><td class="px-4 py-3 text-on-surface-variant">Fiscale wetgeving</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Serverlogboeken</td><td class="px-4 py-3 text-on-surface-variant">90 dagen</td><td class="px-4 py-3 text-on-surface-variant">Beveiliging en foutopsporing</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Sessietokens</td><td class="px-4 py-3 text-on-surface-variant">7 dagen of tot afmelding</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">5. Derden</h2>
+            <ul class="space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li><strong class="text-on-surface">Cloudflare R2</strong> — Opslag van foto's en video's. AVG-conform, met EU-datacenters beschikbaar.</li>
+                <li><strong class="text-on-surface">Stripe</strong> — Betalingsverwerking. Kaartgegevens worden uitsluitend bij Stripe bewaard.</li>
+                <li><strong class="text-on-surface">Google / Meta (Facebook)</strong> — Optionele sociale aanmelding. Alleen naam, e-mail en profielfoto worden overgenomen.</li>
+            </ul>
+            <p class="font-body-md text-body-md text-on-surface-variant">Uw gegevens worden nooit voor marketingdoeleinden aan derden verstrekt.</p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">6. Uw AVG-rechten</h2>
+            <ul class="space-y-3">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Recht op inzage:</strong> U kunt opvragen welke gegevens wij van u verwerken.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Recht op rectificatie:</strong> U kunt onjuiste of onvolledige gegevens laten corrigeren.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Recht op vergetelheid:</strong> U kunt verzoeken uw account en alle gegevens te verwijderen.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Recht op dataportabiliteit:</strong> U kunt uw gegevens in machineleesbaar formaat opvragen.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Recht op beperking:</strong> U kunt de verwerking onder bepaalde omstandigheden beperken.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Recht van bezwaar:</strong> U kunt bezwaar maken tegen verwerking op basis van gerechtvaardigd belang.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Klachtrecht:</strong> U kunt een klacht indienen bij de Autoriteit Persoonsgegevens.</span></li>
+            </ul>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Gebruik ons <a href="/contact" class="text-primary hover:underline">contactformulier</a> om uw rechten uit te oefenen. Wij reageren binnen 30 dagen.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">7. Beveiliging</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Uw gegevens worden versleuteld verzonden via HTTPS. Wachtwoorden worden opgeslagen als bcrypt-hash.
+                Sessietokens zijn eenmalig en worden bij elke aanmelding vernieuwd. Cloudflare R2 gebruikt AES-256-versleuteling.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">8. Cookies</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Zie ons <a href="/cookie-policy" class="text-primary hover:underline">Cookiebeleid</a> voor gedetailleerde informatie over cookiegebruik.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">9. Wijzigingen</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Wij kunnen dit beleid bijwerken. Bij belangrijke wijzigingen ontvangt u een melding op uw geregistreerde e-mailadres.
+            </p>
+        </section>
+    }
+    else
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Privacy Policy</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Last updated: May 2025 · GDPR compliant</p>
+        </div>
+
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            At Stream Circle, we take your privacy seriously. This policy explains what personal data we collect,
+            why we collect it, how we process it, and your rights under the GDPR.
+        </p>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">1. Data Controller</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle is the data controller responsible for your personal data.
+                For any questions or requests: <a href="/contact" class="text-primary hover:underline">contact form</a>.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Data We Collect</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">We process the following personal data to provide our service:</p>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr><th class="px-4 py-3">Category</th><th class="px-4 py-3">Data</th><th class="px-4 py-3">Source</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface"><td class="px-4 py-3">Identity &amp; contact</td><td class="px-4 py-3 text-on-surface-variant">First name, last name, email address</td><td class="px-4 py-3 text-on-surface-variant">Registration or social sign-in</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Profile photo</td><td class="px-4 py-3 text-on-surface-variant">Uploaded avatar or photo from your social account</td><td class="px-4 py-3 text-on-surface-variant">Optional</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Event data</td><td class="px-4 py-3 text-on-surface-variant">Event name, date, location, description</td><td class="px-4 py-3 text-on-surface-variant">When you create an event</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Media files</td><td class="px-4 py-3 text-on-surface-variant">Uploaded photos and videos</td><td class="px-4 py-3 text-on-surface-variant">Via guest upload or direct upload</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Payment reference</td><td class="px-4 py-3 text-on-surface-variant">Transaction reference (card details stay with Stripe)</td><td class="px-4 py-3 text-on-surface-variant">When purchasing a plan</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Technical data</td><td class="px-4 py-3 text-on-surface-variant">IP address, browser type, server logs</td><td class="px-4 py-3 text-on-surface-variant">Automatically on each request</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Session data</td><td class="px-4 py-3 text-on-surface-variant">Session token, last login date</td><td class="px-4 py-3 text-on-surface-variant">When you sign in</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">3. Legal Basis for Processing (GDPR Article 6)</h2>
+            <ul class="space-y-3">
+                <li class="flex gap-3">
+                    <span class="bg-primary/10 text-primary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Contract</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Account management, event creation, and file uploads — necessary to deliver the service (Art. 6(1)(b)).</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="bg-secondary/10 text-secondary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Legitimate interest</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Server logs and security monitoring to prevent fraud and protect our systems (Art. 6(1)(f)).</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="bg-tertiary/10 text-tertiary font-label-md text-caption px-2 py-0.5 rounded-full flex-shrink-0 h-fit">Consent</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">Profile photo — optional and can be removed at any time (Art. 6(1)(a)).</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">4. Data Retention</h2>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30">
+                <table class="w-full font-body-md text-body-md text-left">
+                    <thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+                        <tr><th class="px-4 py-3">Data Type</th><th class="px-4 py-3">Retention Period</th><th class="px-4 py-3">Reason</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/20">
+                        <tr class="bg-surface"><td class="px-4 py-3">Account data</td><td class="px-4 py-3 text-on-surface-variant">While account is active + 30-day backup</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Event data &amp; media</td><td class="px-4 py-3 text-on-surface-variant">Until the event is archived or deleted</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Payment records</td><td class="px-4 py-3 text-on-surface-variant">7 years</td><td class="px-4 py-3 text-on-surface-variant">Tax compliance</td></tr>
+                        <tr class="bg-surface-container-lowest"><td class="px-4 py-3">Server logs</td><td class="px-4 py-3 text-on-surface-variant">90 days</td><td class="px-4 py-3 text-on-surface-variant">Security and debugging</td></tr>
+                        <tr class="bg-surface"><td class="px-4 py-3">Session tokens</td><td class="px-4 py-3 text-on-surface-variant">7 days (active session) or until sign-out</td><td class="px-4 py-3 text-on-surface-variant">—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">5. Third Parties</h2>
+            <ul class="space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li><strong class="text-on-surface">Cloudflare R2</strong> — Photo and video storage. GDPR-compliant with EU data center options.</li>
+                <li><strong class="text-on-surface">Stripe</strong> — Payment processing. Card details are held exclusively by Stripe; we never see card numbers.</li>
+                <li><strong class="text-on-surface">Google / Meta (Facebook)</strong> — Optional social sign-in. Only name, email, and profile photo are retrieved.</li>
+            </ul>
+            <p class="font-body-md text-body-md text-on-surface-variant">We never sell or share your data with third parties for marketing purposes.</p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">6. Your Rights Under GDPR</h2>
+            <ul class="space-y-3">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Right of access:</strong> You can request a copy of the personal data we hold about you.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Right to rectification:</strong> You can ask us to correct inaccurate or incomplete data.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Right to erasure:</strong> You can request deletion of your account and all associated data.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Right to data portability:</strong> You can receive your data in a machine-readable format.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Right to restriction:</strong> You can request that we limit processing under certain conditions.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Right to object:</strong> You can object to processing based on legitimate interests.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-md text-body-md text-on-surface-variant"><strong class="text-on-surface">Right to lodge a complaint:</strong> You can file a complaint with your national supervisory authority.</span></li>
+            </ul>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                To exercise any of these rights, use our <a href="/contact" class="text-primary hover:underline">contact form</a>. We will respond within 30 days.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">7. Data Security</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                All data is transmitted over HTTPS. Passwords are stored as bcrypt hashes — never in plain text.
+                Session tokens are single-use and rotated on every sign-in. Cloudflare R2 storage uses AES-256 encryption.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">8. Cookies</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                For detailed information about our use of cookies, see our
+                <a href="/cookie-policy" class="text-primary hover:underline">Cookie Policy</a>.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">9. Changes to This Policy</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                We may update this policy from time to time. For significant changes, we will notify you at your registered email address.
+            </p>
+        </section>
+    }
+
+</main>
+
+@code {
+    private string Lang => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+}

@@ -1,6 +1,5 @@
 namespace StreamCircle.App.Contracts.Events.Responses;
 
-#pragma warning disable CA1054, CA1056
 public sealed record EventResponse(
     Guid Id,
     string Name,
@@ -12,7 +11,8 @@ public sealed record EventResponse(
     int FileCount,
     string? QrCodeBase64,
     string? ContentUrl,
+    string? CoverImageBase64,
     bool CanBeDeleted,
     bool CanBeEdited,
-    bool CanBeCancelled);
-#pragma warning restore CA1054, CA1056
+    bool CanBeCancelled,
+    bool CanBeArchived);

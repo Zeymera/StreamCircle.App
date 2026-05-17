@@ -16,6 +16,7 @@ internal sealed class ApiTokenHandler(
     IHttpContextAccessor httpContextAccessor,
     UserStateService userState,
     IHttpClientFactory clientFactory,
+    TimeProvider time,
     ILogger<ApiTokenHandler> logger) : HttpMessageHandler
 {
     private static readonly TimeSpan _refreshThreshold = TimeSpan.FromMinutes(2);
@@ -194,12 +195,12 @@ internal sealed class ApiTokenHandler(
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-    private static bool IsNearExpiry(string jwt)
+    private bool IsNearExpiry(string jwt)
     {
         try
         {
             var token = _jwtHandler.ReadJwtToken(jwt);
-            return token.ValidTo - DateTime.UtcNow <= _refreshThreshold;
+            return token.ValidTo - time.GetUtcNow().UtcDateTime <= _refreshThreshold;
         }
         catch { return true; }
     }

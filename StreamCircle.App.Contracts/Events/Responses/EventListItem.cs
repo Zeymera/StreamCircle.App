@@ -6,8 +6,10 @@ public sealed record EventListItem(
     string EventHeader,
     DateTime DateTime,
     string? Address,
+    string? Description,
     string Status,
     int FileCount,
     bool CanBeDeleted,
     bool CanBeEdited,
-    bool CanBeCancelled);
+    bool CanBeCancelled,
+    bool CanBeArchived);

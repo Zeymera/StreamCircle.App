@@ -17,12 +17,6 @@
             <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/events">
                 <span class="material-symbols-outlined">event</span> @L["Nav_Events"]
             </a>
-            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/media">
-                <span class="material-symbols-outlined">photo_library</span> @L["Nav_MediaLibrary"]
-            </a>
-            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/analytics">
-                <span class="material-symbols-outlined">bar_chart</span> @L["Nav_Analytics"]
-            </a>
             <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="/settings">
                 <span class="material-symbols-outlined">settings</span> @L["Nav_Settings"]
             </a>
@@ -126,7 +120,7 @@
                     @foreach (var (ev, idx) in _recentEvents.Select((e, i) => (e, i)))
                     {
                         <div class="flex items-center justify-between px-5 py-4 @(idx < _recentEvents.Count - 1 ? "border-b border-outline-variant/20" : "") hover:bg-surface-variant/30 transition-colors">
-                            <div class="flex items-center gap-4 min-w-0">
+                            <a href="/events/@ev.Id/files" class="flex items-center gap-4 min-w-0 flex-1">
                                 <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
                                     <span class="material-symbols-outlined text-[18px]">event</span>
                                 </div>
@@ -134,14 +128,23 @@
                                     <p class="font-body-md text-body-md text-on-surface truncate">@ev.Name</p>
                                     <p class="font-caption text-caption text-on-surface-variant">@ev.DateTime.ToString("dd MMM yyyy")</p>
                                 </div>
-                            </div>
-                            <div class="flex items-center gap-4 flex-shrink-0">
+                            </a>
+                            <div class="flex items-center gap-3 flex-shrink-0 ml-4">
                                 <span class="flex items-center gap-1 font-caption text-caption text-on-surface-variant">
                                     <span class="material-symbols-outlined text-[14px]">image</span> @ev.FileCount
                                 </span>
-                                <span class="@(ev.DateTime.Date >= DateTime.Today ? "bg-primary/10 text-primary" : "bg-surface-variant text-on-surface-variant") font-caption text-caption px-2 py-0.5 rounded-full">
-                                    @(ev.DateTime.Date >= DateTime.Today ? "Active" : "Past")
+                                <span class="@StatusBadgeClass(ev.Status) font-caption text-caption px-2 py-0.5 rounded-full">
+                                    @L[$"Event_Status_{ev.Status}"]
                                 </span>
+                                @if (!string.IsNullOrEmpty(ev.ShortUrl))
+                                {
+                                    <a href="@ev.ShortUrl" target="_blank"
+                                       title="@L["Dashboard_OpenShortUrl"]"
+                                       class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-colors"
+                                       @onclick:stopPropagation>
+                                        <span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+                                    </a>
+                                }
                             </div>
                         </div>
                     }
@@ -168,4 +171,13 @@
         _recentEvents = eventsTask.Result;
         _loading = false;
     }
+
+    private static string StatusBadgeClass(string status) => status switch
+    {
+        "Active"    => "bg-primary/10 text-primary",
+        "Completed" => "bg-secondary/10 text-secondary",
+        "Cancelled" => "bg-surface-variant text-on-surface-variant",
+        "Archived"  => "bg-surface-variant text-on-surface-variant/60",
+        _           => "bg-tertiary/10 text-tertiary",
+    };
 }

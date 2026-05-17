@@ -1,0 +1,35 @@
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@implements IDisposable
+
+@* Invisible component — fires GA4 page_view on initial load and every navigation *@
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        // Fire page_view for the initial (or navigated-to) page
+        await FirePageViewAsync(Nav.Uri);
+
+        // Subscribe to future in-app navigations
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        try { await FirePageViewAsync(e.Location); }
+        catch { /* JS interop may not be available during teardown */ }
+    }
+
+    private async Task FirePageViewAsync(string url)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("gaPageView", url, "");
+        }
+        catch { }
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

@@ -1,0 +1,241 @@
+@page "/gallery/{Token}"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@inject IHttpClientFactory HttpFactory
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>@(_gallery?.EventName ?? "Gallery") – Stream Circle</PageTitle>
+
+@if (_loading)
+{
+    <div class="min-h-screen flex items-center justify-center">
+        <div class="flex flex-col items-center gap-4 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[48px] animate-spin text-primary">progress_activity</span>
+            <p class="font-body-md text-body-md">Loading gallery…</p>
+        </div>
+    </div>
+}
+else if (_gallery is null)
+{
+    <div class="min-h-screen flex items-center justify-center px-margin-mobile">
+        <div class="text-center max-w-sm">
+            <div class="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-[32px] text-error">link_off</span>
+            </div>
+            <h1 class="font-headline-md text-headline-md text-on-surface mb-2">Gallery not found</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                This gallery link is no longer active or doesn't exist.
+            </p>
+            <a href="/" class="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                Go to Stream Circle
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Header -->
+    <div class="bg-surface border-b border-outline-variant/30">
+        <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8">
+            <div class="flex flex-col md:flex-row md:items-center gap-6">
+                <!-- Cover image or placeholder -->
+                @if (!string.IsNullOrEmpty(_gallery.CoverImageBase64))
+                {
+                    <img src="@_gallery.CoverImageBase64" alt="Event cover"
+                         class="w-24 h-24 rounded-2xl object-cover shadow-md flex-shrink-0" />
+                }
+                else
+                {
+                    <div class="w-24 h-24 rounded-2xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-[40px] text-primary" style="font-variation-settings:'FILL' 1;">photo_library</span>
+                    </div>
+                }
+
+                <div class="flex-1 min-w-0">
+                    <h1 class="font-headline-lg text-headline-lg text-on-surface truncate">@_gallery.EventName</h1>
+                    @if (!string.IsNullOrEmpty(_gallery.EventDescription))
+                    {
+                        <p class="font-body-md text-body-md text-on-surface-variant mt-1">@_gallery.EventDescription</p>
+                    }
+                    <div class="flex flex-wrap items-center gap-4 mt-3">
+                        <span class="font-caption text-caption text-on-surface-variant flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                            @_gallery.EventDate.ToString("dd MMM yyyy")
+                        </span>
+                        <span class="font-caption text-caption text-on-surface-variant flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">photo_library</span>
+                            @_gallery.TotalFiles files
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Share buttons -->
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button @onclick="CopyLink"
+                            class="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-low transition-colors font-label-md text-label-md text-on-surface">
+                        <span class="material-symbols-outlined text-[18px]">@(_copied ? "check" : "content_copy")</span>
+                        @(_copied ? "Copied!" : "Copy Link")
+                    </button>
+                    <a href="@WhatsAppUrl" target="_blank" rel="noopener"
+                       class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#25D366] text-white font-label-md text-label-md hover:bg-[#1ebe5d] transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">chat</span>
+                        <span class="hidden sm:inline">WhatsApp</span>
+                    </a>
+                    <a href="@EmailUrl"
+                       class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">mail</span>
+                        <span class="hidden sm:inline">Email</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8">
+        @if (_gallery.Files.Count == 0)
+        {
+            <div class="flex flex-col items-center justify-center py-24 text-on-surface-variant gap-3">
+                <span class="material-symbols-outlined text-[48px]">photo_library</span>
+                <p class="font-body-md text-body-md">No photos yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                @foreach (var file in _gallery.Files)
+                {
+                    <div class="group relative aspect-square rounded-xl overflow-hidden bg-surface-container cursor-pointer border border-outline-variant/20"
+                         @onclick="() => OpenLightbox(file.FileUrl, file.OriginalName)">
+                        <img src="@file.ThumbnailUrl" alt="@file.OriginalName"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <!-- Hover overlay -->
+                        <div class="absolute inset-0 bg-on-surface/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                            <button @onclick:stopPropagation="true"
+                                    @onclick="() => DownloadFile(file.FileUrl, file.OriginalName)"
+                                    class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
+                                    title="Download">
+                                <span class="material-symbols-outlined text-[18px]">download</span>
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            @if (_totalPages > 1)
+            {
+                <div class="flex justify-center items-center gap-2 mt-10">
+                    <button disabled="@(_page <= 1)" @onclick="() => LoadPage(_page - 1)"
+                            class="w-9 h-9 flex items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container disabled:opacity-40 transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                    </button>
+                    @for (var p = 1; p <= _totalPages; p++)
+                    {
+                        var pg = p;
+                        <button @onclick="() => LoadPage(pg)"
+                                class="@(pg == _page ? "bg-primary text-on-primary" : "border border-outline-variant text-on-surface-variant hover:bg-surface-container") w-9 h-9 rounded-full font-label-md text-label-md transition-colors">
+                            @pg
+                        </button>
+                    }
+                    <button disabled="@(_page >= _totalPages)" @onclick="() => LoadPage(_page + 1)"
+                            class="w-9 h-9 flex items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container disabled:opacity-40 transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                    </button>
+                </div>
+            }
+        }
+    </main>
+
+    <!-- Lightbox -->
+    @if (_lightboxUrl is not null)
+    {
+        <div class="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4"
+             @onclick="CloseLightbox">
+            <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                    @onclick="CloseLightbox" @onclick:stopPropagation="true">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <button class="absolute bottom-4 right-4 flex items-center gap-2 bg-white/10 text-white font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-white/20 transition-colors"
+                    @onclick:stopPropagation="true"
+                    @onclick="() => DownloadFile(_lightboxUrl!, _lightboxName!)">
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                Download
+            </button>
+            <img src="@_lightboxUrl" alt="@_lightboxName"
+                 class="max-w-full max-h-full rounded-lg object-contain"
+                 @onclick:stopPropagation="true" />
+        </div>
+    }
+
+    <!-- Powered by footer -->
+    <footer class="border-t border-outline-variant/30 py-5">
+        <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex justify-center">
+            <a href="/" class="inline-flex items-center gap-1.5 font-caption text-caption text-on-surface-variant hover:text-primary transition-colors">
+                <img src="/images/StreamCircleIcon.png" alt="" class="w-4 h-4 rounded object-contain" />
+                Powered by <strong>Stream Circle</strong>
+            </a>
+        </div>
+    </footer>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    private StreamCircle.App.Contracts.Events.Responses.GalleryResponse? _gallery;
+    private bool   _loading = true;
+    private bool   _copied;
+    private int    _page = 1;
+    private const int PageSize = 30;
+    private int    _totalPages => _gallery is null ? 0 : (int)Math.Ceiling(_gallery.TotalFiles / (double)PageSize);
+
+    private string? _lightboxUrl;
+    private string? _lightboxName;
+
+    private string CurrentUrl => Nav.Uri;
+    private string WhatsAppUrl => $"https://wa.me/?text={Uri.EscapeDataString($"Check out the photos from {_gallery?.EventName ?? "this event"}: {CurrentUrl}")}";
+    private string EmailUrl    => $"mailto:?subject={Uri.EscapeDataString(_gallery?.EventName ?? "Event Gallery")}&body={Uri.EscapeDataString($"Hi! Here are the photos from {_gallery?.EventName ?? "the event"}: {CurrentUrl}")}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPage(1);
+        _loading = false;
+    }
+
+    private async Task LoadPage(int page)
+    {
+        _page = page;
+        var client = HttpFactory.CreateClient("refresh");
+        try
+        {
+            var response = await client.GetAsync(
+                new Uri($"/api/gallery/{Token}?page={page}&size={PageSize}", UriKind.Relative));
+            if (response.IsSuccessStatusCode)
+                _gallery = await response.Content
+                    .ReadFromJsonAsync<StreamCircle.App.Contracts.Events.Responses.GalleryResponse>();
+            else
+                _gallery = null;
+        }
+        catch { _gallery = null; }
+    }
+
+    private async Task CopyLink()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", CurrentUrl);
+        _copied = true;
+        await Task.Delay(2000);
+        _copied = false;
+    }
+
+    private async Task DownloadFile(string url, string name)
+        => await JS.InvokeVoidAsync("triggerDownload", url, name);
+
+    private void OpenLightbox(string url, string name)
+    {
+        _lightboxUrl  = url;
+        _lightboxName = name;
+    }
+
+    private void CloseLightbox() => _lightboxUrl = null;
+}

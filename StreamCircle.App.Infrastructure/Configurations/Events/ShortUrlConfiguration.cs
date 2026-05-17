@@ -27,6 +27,12 @@ public sealed class ShortUrlConfiguration : IEntityTypeConfiguration<ShortUrl>
                .IsRequired()
                .HasMaxLength(128);
 
+        builder.Property(u => u.Code)
+               .IsRequired()
+               .HasMaxLength(32);
+
+        builder.HasIndex(u => u.Code).IsUnique();
+
         builder.Property(u => u.VisitedCount)
             .IsRequired()
             .HasDefaultValue(0);

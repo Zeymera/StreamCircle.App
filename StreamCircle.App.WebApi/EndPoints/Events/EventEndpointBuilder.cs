@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Contracts.Events.Requests;
 using StreamCircle.App.Contracts.Events.Responses;
+using StreamCircle.App.Contracts.Files;
+using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
@@ -25,7 +27,8 @@ internal static class EventEndpointBuilder
             .AddEndpointFilter<ValidationFilter<CreateEventRequest>>()
             .Produces<EventListItem>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status402PaymentRequired);
 
         events.MapGet("/{id:guid}", GetById)
             .WithName("GetEventById")
@@ -45,8 +48,19 @@ internal static class EventEndpointBuilder
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        events.MapGet("/{id:guid}/stats", GetStats)
+            .WithName("GetEventStats")
+            .Produces<EventFileStats>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         events.MapPost("/{id:guid}/cancel", Cancel)
             .WithName("CancelEvent")
+            .Produces<EventListItem>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        events.MapPost("/{id:guid}/archive", Archive)
+            .WithName("ArchiveEvent")
             .Produces<EventListItem>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -55,19 +69,33 @@ internal static class EventEndpointBuilder
             .WithName("GetEventQrPng")
             .Produces<byte[]>(contentType: "image/png")
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        events.MapPost("/{id:guid}/cover", UploadCover)
+            .WithName("UploadEventCover")
+            .DisableAntiforgery()
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        // Serve cover image from DB — anonymous
+        app.MapGet("/api/events/{id:guid}/cover-image", ServeCoverImage)
+            .WithName("ServeEventCoverImage")
+            .AllowAnonymous();
+
+        // Anonymous — used by the guest upload page to display event name and cover image
+        app.MapGet("/api/events/{id:guid}/public", GetPublic)
+            .WithName("GetEventPublic")
+            .Produces<EventPublicInfo>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .AllowAnonymous();
     }
 
     // ── GET /api/events ───────────────────────────────────────────────────────
-    private static async Task<Results<Ok<IReadOnlyList<EventListItem>>, UnauthorizedHttpResult>> GetAll(
+    private static async Task<Ok<IReadOnlyList<EventListItem>>> GetAll(
         AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("GetAll: unauthorized request.");
-            return TypedResults.Unauthorized();
-        }
 
         var items = await db.EventSet
             .AsNoTracking()
@@ -87,23 +115,47 @@ internal static class EventEndpointBuilder
     }
 
     // ── POST /api/events ──────────────────────────────────────────────────────
-    private static async Task<Results<Created<EventListItem>, UnauthorizedHttpResult>> Create(
+    private static async Task<IResult> Create(
         CreateEventRequest request,
-        AppDbContext db, ICurrentUserService currentUser,
-        IUrlShorterService urlShorter, HttpContext httpContext,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IUrlShorterService urlShorter,
+        HttpContext httpContext,
+        IFileStorageService storage,
+        TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
+
+        // ── Validate purchase ─────────────────────────────────────────────
+        int fileLimit = 0;
+        EventPurchase? purchase = null;
+
+        if (request.PurchaseId.HasValue)
         {
-            logger.LogWarning("Create: unauthorized request.");
-            return TypedResults.Unauthorized();
+            purchase = await db.EventPurchaseSet
+                .FirstOrDefaultAsync(p => p.Id == request.PurchaseId.Value
+                                       && p.UserId == ctx.Id!.Value, ct);
+
+            if (purchase is null)
+            {
+                logger.LogWarning("Create: purchase {PurchaseId} not found for user {UserId}.", request.PurchaseId, ctx.Id!.Value);
+                return TypedResults.BadRequest("Purchase not found.");
+            }
+
+            if (!purchase.IsAvailable)
+            {
+                logger.LogWarning("Create: purchase {PurchaseId} is not available (status={Status}).", purchase.Id, purchase.Status);
+                return TypedResults.BadRequest($"Purchase is not available (status: {purchase.Status}).");
+            }
+
+            fileLimit = purchase.Plan.GetFileLimit();
         }
 
         var ev = Event.Create(ctx.Id!.Value, request.Name, request.EventHeader,
-            request.DateTime, request.Address, request.Description);
+            request.DateTime, request.Address, request.Description, fileLimit);
 
         var req         = httpContext.Request;
         var originalUrl = new Uri($"{req.Scheme}://{req.Host}/upload/{ev.Id}");
@@ -113,36 +165,42 @@ internal static class EventEndpointBuilder
         db.EventSet.Add(ev);
         db.ShortUrlSet.Add(shortUrl);
 
+        if (purchase is not null)
+        {
+            purchase.LinkEvent(ev.Id);
+            logger.LogInformation("Purchase {PurchaseId} (plan={Plan}) linked to event {EventId}.",
+                purchase.Id, purchase.Plan, ev.Id);
+        }
+
         var stats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ctx.Id.Value, ct);
         if (stats is null)
         {
-            stats = UserStats.Create(ctx.Id.Value);
+            stats = UserStats.Create(ctx.Id.Value, time);
             db.UserStatsSet.Add(stats);
-            logger.LogDebug("Create: initialising UserStats for user {UserId}.", ctx.Id.Value);
+            logger.LogInformation("Create: initialising UserStats for new user {UserId}.", ctx.Id.Value);
         }
-        stats.OnEventAdded();
+        stats.OnEventAdded(time.GetUtcNow());
 
         await db.SaveChangesAsync(ct);
 
-        logger.LogInformation("Event {EventId} created by user {UserId}. ShortUrl={ShortUrl} Name={Name}.",
-            ev.Id, ctx.Id.Value, generatedUrl, ev.Name);
+        // Initialise the event's R2 folder with a placeholder object so the
+        // {eventId}/ prefix exists before any files are uploaded.
+        _ = storage.InitFolderAsync(ev.Id, ct);
+
+        logger.LogInformation("Event {EventId} created by user {UserId}. Plan={Plan} FileLimit={FileLimit} ShortUrl={ShortUrl}.",
+            ev.Id, ctx.Id.Value, purchase?.Plan.ToString() ?? "none", fileLimit, generatedUrl);
 
         return TypedResults.Created($"/api/events/{ev.Id}", ToListItem(ev, 0));
     }
 
     // ── GET /api/events/{id} ──────────────────────────────────────────────────
-    private static async Task<Results<Ok<EventResponse>, NotFound, UnauthorizedHttpResult>> GetById(
+    private static async Task<Results<Ok<EventResponse>, NotFound>> GetById(
         Guid id,
         AppDbContext db, ICurrentUserService currentUser,
         IQrCodeGeneratorService qrService, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("GetById: unauthorized request for event {EventId}.", id);
-            return TypedResults.Unauthorized();
-        }
 
         var ev = await db.EventSet
             .AsNoTracking()
@@ -150,7 +208,7 @@ internal static class EventEndpointBuilder
 
         if (ev is null)
         {
-            logger.LogDebug("GetById: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
+            logger.LogWarning("GetById: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
             return TypedResults.NotFound();
         }
 
@@ -167,30 +225,29 @@ internal static class EventEndpointBuilder
             qrBase64   = $"data:image/png;base64,{base64}";
         }
 
-        logger.LogDebug("GetById: event {EventId} retrieved. FileCount={FileCount}.", id, fileCount);
-        return TypedResults.Ok(ToResponse(ev, fileCount, qrBase64, contentUrl));
+        string? coverBase64 = ev.CoverImageData is not null
+            ? $"data:{ev.CoverContentType ?? "image/jpeg"};base64,{Convert.ToBase64String(ev.CoverImageData)}"
+            : null;
+
+        logger.LogDebug("GetById: event {EventId} served. FileCount={FileCount}.", id, fileCount);
+        return TypedResults.Ok(ToResponse(ev, fileCount, qrBase64, contentUrl, coverBase64));
     }
 
     // ── PUT /api/events/{id} ──────────────────────────────────────────────────
-    private static async Task<Results<Ok<EventListItem>, NotFound, BadRequest<string>, UnauthorizedHttpResult>> Update(
+    private static async Task<Results<Ok<EventListItem>, NotFound, BadRequest<string>>> Update(
         Guid id,
         UpdateEventRequest request,
         AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("Update: unauthorized request for event {EventId}.", id);
-            return TypedResults.Unauthorized();
-        }
 
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
 
         if (ev is null)
         {
-            logger.LogDebug("Update: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
+            logger.LogWarning("Update: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
             return TypedResults.NotFound();
         }
 
@@ -210,24 +267,22 @@ internal static class EventEndpointBuilder
     }
 
     // ── DELETE /api/events/{id} ───────────────────────────────────────────────
-    private static async Task<Results<NoContent, NotFound, BadRequest<string>, UnauthorizedHttpResult>> Delete(
+    private static async Task<Results<NoContent, NotFound, BadRequest<string>>> Delete(
         Guid id,
-        AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
+        AppDbContext db, ICurrentUserService currentUser,
+        IFileStorageService storage,
+        TimeProvider time,
+        ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("Delete: unauthorized request for event {EventId}.", id);
-            return TypedResults.Unauthorized();
-        }
 
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
 
         if (ev is null)
         {
-            logger.LogDebug("Delete: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
+            logger.LogWarning("Delete: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
             return TypedResults.NotFound();
         }
 
@@ -240,33 +295,33 @@ internal static class EventEndpointBuilder
         db.EventSet.Remove(ev);
 
         var stats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ctx.Id.Value, ct);
-        stats?.OnEventRemoved();
+        stats?.OnEventRemoved(time.GetUtcNow());
 
         await db.SaveChangesAsync(ct);
+
+        // Use DB as source of truth — if no StreamCircleItems exist, clean up R2 folder
+        var hasFiles = await db.StreamCircleItemSet.AnyAsync(s => s.EventId == id, ct);
+        if (!hasFiles)
+            _ = storage.DeleteFolderAsync(id, CancellationToken.None);
 
         logger.LogInformation("Event {EventId} deleted by user {UserId}.", id, ctx.Id!.Value);
         return TypedResults.NoContent();
     }
 
     // ── POST /api/events/{id}/cancel ──────────────────────────────────────────
-    private static async Task<Results<Ok<EventListItem>, NotFound, BadRequest<string>, UnauthorizedHttpResult>> Cancel(
+    private static async Task<Results<Ok<EventListItem>, NotFound, BadRequest<string>>> Cancel(
         Guid id,
         AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("Cancel: unauthorized request for event {EventId}.", id);
-            return TypedResults.Unauthorized();
-        }
 
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
 
         if (ev is null)
         {
-            logger.LogDebug("Cancel: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
+            logger.LogWarning("Cancel: event {EventId} not found for user {UserId}.", id, ctx.Id!.Value);
             return TypedResults.NotFound();
         }
 
@@ -274,6 +329,13 @@ internal static class EventEndpointBuilder
         {
             logger.LogWarning("Cancel: event {EventId} cannot be cancelled (status={Status}).", id, ev.Status);
             return TypedResults.BadRequest("This event cannot be cancelled.");
+        }
+
+        var hasFiles = await db.StreamCircleItemSet.AnyAsync(s => s.EventId == id, ct);
+        if (hasFiles)
+        {
+            logger.LogWarning("Cancel: event {EventId} has files — must be archived instead.", id);
+            return TypedResults.BadRequest("Event has uploaded files. Use archive instead of cancel.");
         }
 
         ev.Cancel();
@@ -285,19 +347,84 @@ internal static class EventEndpointBuilder
         return TypedResults.Ok(ToListItem(ev, fileCount));
     }
 
+    // ── POST /api/events/{id}/archive ────────────────────────────────────────
+    private static async Task<Results<Ok<EventListItem>, NotFound, BadRequest<string>>> Archive(
+        Guid id,
+        AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Events");
+        var ctx    = await currentUser.ResolveAsync(ct);
+
+        var ev = await db.EventSet
+            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
+        if (ev is null) return TypedResults.NotFound();
+
+        if (!ev.CanBeArchived)
+        {
+            logger.LogWarning("Archive: event {EventId} cannot be archived (status={Status}).", id, ev.Status);
+            return TypedResults.BadRequest("This event cannot be archived.");
+        }
+
+        ev.Archive();
+
+        // Revoke all active share tokens — archived events should not be publicly accessible
+        await db.EventShareSet
+            .Where(s => s.EventId == id && s.IsActive)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsActive, false), CancellationToken.None);
+
+        await db.SaveChangesAsync(ct);
+
+        var fileCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == id, ct);
+
+        logger.LogInformation("Event {EventId} archived by user {UserId}.", id, ctx.Id!.Value);
+        return TypedResults.Ok(ToListItem(ev, fileCount));
+    }
+
+    // ── GET /api/events/{id}/stats ────────────────────────────────────────────
+    private static async Task<Results<Ok<EventFileStats>, NotFound>> GetStats(
+        Guid id,
+        AppDbContext db, ICurrentUserService currentUser, CancellationToken ct)
+    {
+        var ctx = await currentUser.ResolveAsync(ct);
+
+        var belongs = await db.EventSet.AnyAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
+        if (!belongs) return TypedResults.NotFound();
+
+        var agg = await db.StreamCircleItemSet
+            .Where(s => s.EventId == id)
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                Total     = g.Count(),
+                Images    = g.Count(s => s.StreamType == StreamType.Image),
+                Videos    = g.Count(s => s.StreamType == StreamType.Video),
+                Size      = g.Sum(s => s.FileSizeBytes),
+                Downloads = g.Sum(s => (long)s.DownloadCount),
+            })
+            .FirstOrDefaultAsync(ct);
+
+        var qrScans = await db.ShortUrlSet
+            .Where(s => s.EventId == id)
+            .Select(s => s.VisitedCount)
+            .FirstOrDefaultAsync(ct);
+
+        return TypedResults.Ok(new EventFileStats(
+            TotalFiles:     agg?.Total     ?? 0,
+            TotalImages:    agg?.Images    ?? 0,
+            TotalVideos:    agg?.Videos    ?? 0,
+            TotalSizeBytes: agg?.Size      ?? 0,
+            TotalDownloads: agg?.Downloads ?? 0,
+            QrScanCount:    qrScans));
+    }
+
     // ── GET /api/events/{id}/qr.png ───────────────────────────────────────────
-    private static async Task<Results<FileContentHttpResult, NotFound, UnauthorizedHttpResult>> GetQrPng(
+    private static async Task<Results<FileContentHttpResult, NotFound>> GetQrPng(
         Guid id,
         AppDbContext db, ICurrentUserService currentUser,
         IQrCodeGeneratorService qrService, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("GetQrPng: unauthorized request for event {EventId}.", id);
-            return TypedResults.Unauthorized();
-        }
 
         var shortUrl = await db.ShortUrlSet
             .AsNoTracking()
@@ -306,15 +433,100 @@ internal static class EventEndpointBuilder
 
         if (shortUrl is null)
         {
-            logger.LogDebug("GetQrPng: ShortUrl not found for event {EventId}.", id);
+            logger.LogWarning("GetQrPng: ShortUrl not found for event {EventId}.", id);
             return TypedResults.NotFound();
         }
 
         var base64 = qrService.GenerateQrCode(shortUrl.GeneratedUrl.ToString());
         var bytes  = Convert.FromBase64String(base64);
 
-        logger.LogDebug("GetQrPng: QR PNG ({Bytes} bytes) served for event {EventId}.", bytes.Length, id);
+        logger.LogInformation("GetQrPng: QR PNG ({Bytes} bytes) served for event {EventId}.", bytes.Length, id);
         return TypedResults.File(bytes, "image/png", $"qr-{id}.png");
+    }
+
+    // ── POST /api/events/{id}/cover ───────────────────────────────────────────
+    private static async Task<IResult> UploadCover(
+        Guid id,
+        HttpContext ctx,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IThumbnailService thumbs,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Events");
+        var auth   = await currentUser.ResolveAsync(ct);
+
+        var ev = await db.EventSet
+            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == auth.Id!.Value, ct);
+        if (ev is null) return TypedResults.NotFound();
+
+        if (!ctx.Request.HasFormContentType) return TypedResults.BadRequest("Multipart expected.");
+        var form = await ctx.Request.ReadFormAsync(ct);
+        var file = form.Files.GetFile("file");
+        if (file is null) return TypedResults.BadRequest("No file.");
+
+        var mime = file.ContentType.Split(';')[0].Trim().ToLowerInvariant();
+
+        await using var srcStream = file.OpenReadStream();
+        var raw = new MemoryStream();
+        await srcStream.CopyToAsync(raw, ct);
+
+        // Store a thumbnail-sized version in the DB to keep row size small
+        var thumbnail = await thumbs.GenerateAsync(new MemoryStream(raw.ToArray()), mime, ct);
+        byte[] coverBytes;
+        if (thumbnail is not null)
+        {
+            await using (thumbnail)
+                coverBytes = thumbnail.ToArray();
+        }
+        else
+        {
+            coverBytes = raw.ToArray();
+        }
+
+        ev.SetCover(coverBytes, "image/jpeg");
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        logger.LogInformation("Cover photo stored in DB for event {EventId}.", id);
+        return TypedResults.NoContent();
+    }
+
+    // ── GET /api/events/{id}/cover-image ─────────────────────────────────────
+    private static async Task<IResult> ServeCoverImage(
+        Guid id,
+        AppDbContext db,
+        CancellationToken ct)
+    {
+        var ev = await db.EventSet.AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id, ct);
+
+        if (ev?.CoverImageData is null)
+            return TypedResults.NotFound();
+
+        return TypedResults.Bytes(ev.CoverImageData, ev.CoverContentType ?? "image/jpeg");
+    }
+
+    // ── GET /api/events/{id}/public (anonymous) ───────────────────────────────
+    private static async Task<IResult> GetPublic(
+        Guid id, AppDbContext db, CancellationToken ct)
+    {
+        var ev = await db.EventSet.AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id, ct);
+        if (ev is null) return TypedResults.NotFound();
+
+        // Embed cover as base64 data URL — avoids cross-port browser URL resolution issues
+        string? coverUrl = null;
+        if (ev.CoverImageData is not null)
+            coverUrl = $"data:{ev.CoverContentType ?? "image/jpeg"};base64,{Convert.ToBase64String(ev.CoverImageData)}";
+
+        var creatorLang = await db.UserSet.AsNoTracking()
+            .Where(u => u.Id == ev.UserId)
+            .Select(u => u.LangCode)
+            .FirstOrDefaultAsync(ct) ?? "en";
+
+        return TypedResults.Ok(new EventPublicInfo(
+            ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address, coverUrl, creatorLang));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -324,24 +536,28 @@ internal static class EventEndpointBuilder
         EventHeader:    ev.EventHeader,
         DateTime:       ev.DateTime,
         Address:        ev.Address,
-        Status:         ev.Status.ToString(),
-        FileCount:      fileCount,
-        CanBeDeleted:   ev.CanBeDeleted,
-        CanBeEdited:    ev.CanBeEdited,
-        CanBeCancelled: ev.CanBeCancelled);
-
-    private static EventResponse ToResponse(Event ev, int fileCount, string? qrBase64, string? contentUrl) => new(
-        Id:             ev.Id,
-        Name:           ev.Name,
-        EventHeader:    ev.EventHeader,
-        DateTime:       ev.DateTime,
-        Address:        ev.Address,
         Description:    ev.Description,
         Status:         ev.Status.ToString(),
         FileCount:      fileCount,
-        QrCodeBase64:   qrBase64,
-        ContentUrl:     contentUrl,
         CanBeDeleted:   ev.CanBeDeleted,
         CanBeEdited:    ev.CanBeEdited,
-        CanBeCancelled: ev.CanBeCancelled);
+        CanBeCancelled: ev.CanBeCancelled,
+        CanBeArchived:  ev.CanBeArchived);
+
+    private static EventResponse ToResponse(Event ev, int fileCount, string? qrBase64, string? contentUrl, string? coverBase64) => new(
+        Id:               ev.Id,
+        Name:             ev.Name,
+        EventHeader:      ev.EventHeader,
+        DateTime:         ev.DateTime,
+        Address:          ev.Address,
+        Description:      ev.Description,
+        Status:           ev.Status.ToString(),
+        FileCount:        fileCount,
+        QrCodeBase64:     qrBase64,
+        ContentUrl:       contentUrl,
+        CoverImageBase64: coverBase64,
+        CanBeDeleted:     ev.CanBeDeleted,
+        CanBeEdited:      ev.CanBeEdited,
+        CanBeCancelled:   ev.CanBeCancelled,
+        CanBeArchived:    ev.CanBeArchived);
 }

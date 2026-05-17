@@ -74,6 +74,7 @@ internal static class AuthenticationEndpointBuilder
         LoginRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -87,17 +88,19 @@ internal static class AuthenticationEndpointBuilder
             return TypedResults.Unauthorized();
         }
 
-        user.RecordLogin();
+        var now = time.GetUtcNow();
+        user.RecordLogin(now);
 
         await db.RefreshTokenSet
             .Where(t => t.UserId == user.Id && t.RevokedAt == null)
-            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, now.UtcDateTime), ct);
 
         var rawRefreshToken = JwtTokenService.GenerateRefreshToken();
         var newSession = RefreshToken.Create(
             user.Id,
             JwtTokenService.HashRefreshToken(rawRefreshToken),
-            DateTime.UtcNow.AddDays(RefreshTokenMinutes));
+            now.UtcDateTime.AddDays(RefreshTokenMinutes),
+            time);
         db.RefreshTokenSet.Add(newSession);
 
         var (token, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
@@ -114,6 +117,7 @@ internal static class AuthenticationEndpointBuilder
         RefreshRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -123,13 +127,14 @@ internal static class AuthenticationEndpointBuilder
         var existing = await db.RefreshTokenSet
             .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
 
-        if (existing is null || !existing.IsActive)
+        var now = time.GetUtcNow();
+        if (existing is null || !existing.IsActive(now))
         {
             logger.LogWarning("Token refresh failed — token not found or already revoked.");
             return TypedResults.Unauthorized();
         }
 
-        existing.Revoke();
+        existing.Revoke(now);
         var user = await db.UserSet.FindAsync([existing.UserId], ct);
         if (user is null)
         {
@@ -141,7 +146,8 @@ internal static class AuthenticationEndpointBuilder
         var newSession = RefreshToken.Create(
             existing.UserId,
             JwtTokenService.HashRefreshToken(rawRefreshToken),
-            DateTime.UtcNow.AddDays(RefreshTokenMinutes));
+            now.UtcDateTime.AddDays(RefreshTokenMinutes),
+            time);
         db.RefreshTokenSet.Add(newSession);
 
         var (newToken, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
@@ -177,6 +183,12 @@ internal static class AuthenticationEndpointBuilder
             return TypedResults.Unauthorized();
         }
 
+        if (!user.HasPassword)
+        {
+            logger.LogWarning("Password change rejected — user {UserId} signed in via {Provider}, has no local password.", ctx.Id.Value, user.AuthProvider);
+            return TypedResults.BadRequest($"Your account uses {user.AuthProvider} sign-in. Password change is not available.");
+        }
+
         if (!PasswordHasher.Verify(request.CurrentPassword, user.PasswordHash))
         {
             logger.LogWarning("Password change failed for user {UserId} — incorrect current password.", user.Id);
@@ -194,6 +206,7 @@ internal static class AuthenticationEndpointBuilder
     private static async Task<NoContent> Logout(
         LogoutRequest? request,
         AppDbContext db,
+        TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -202,9 +215,10 @@ internal static class AuthenticationEndpointBuilder
         if (!string.IsNullOrWhiteSpace(request?.RefreshToken))
         {
             var tokenHash = JwtTokenService.HashRefreshToken(request.RefreshToken);
+            var revokeNow = time.GetUtcNow().UtcDateTime;
             var affected = await db.RefreshTokenSet
                 .Where(t => t.TokenHash == tokenHash && t.RevokedAt == null)
-                .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+                .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, revokeNow), ct);
 
             logger.LogInformation("Logout: {Count} refresh token(s) revoked.", affected);
         }
@@ -221,6 +235,8 @@ internal static class AuthenticationEndpointBuilder
         ExternalLoginRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        TimeProvider time,
+        IHttpClientFactory httpClientFactory,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -236,25 +252,41 @@ internal static class AuthenticationEndpointBuilder
 
         if (user is null)
         {
-            var parts = (request.DisplayName ?? request.Email).Split(' ', 2);
-            user = User.Create(request.Email, parts[0], parts.Length > 1 ? parts[1] : "");
+            // Split "First Last" → first=First, last=Last; single token → first=token, last=""
+            var rawName   = request.DisplayName?.Trim() ?? "";
+            var spaceIdx  = rawName.IndexOf(' ', StringComparison.Ordinal);
+            var firstName = spaceIdx > 0 ? rawName[..spaceIdx].Trim()    : rawName;
+            var lastName  = spaceIdx > 0 ? rawName[(spaceIdx + 1)..].Trim() : "";
+
+            // Fall back to email prefix if name is empty
+            if (string.IsNullOrEmpty(firstName))
+                firstName = request.Email.Split('@')[0];
+
+            user = User.Create(request.Email, firstName, lastName, authProvider: request.Provider);
             db.UserSet.Add(user);
             await db.SaveChangesAsync(ct);
-            logger.LogInformation("External login: new user auto-created for provider {Provider}. UserId={UserId}.",
-                request.Provider, user.Id);
+            logger.LogInformation(
+                "External login: new user auto-created via {Provider}. UserId={UserId} Email={Email}.",
+                request.Provider, user.Id, MaskEmail(request.Email));
         }
 
-        user.RecordLogin();
+        var extNow = time.GetUtcNow();
+        user.RecordLogin(extNow);
+
+        // Download and store profile photo on first login if user has no avatar yet
+        if (user.AvatarData is null && !string.IsNullOrEmpty(request.AvatarUrl))
+            _ = DownloadAndSaveAvatarAsync(db, user.Id, request.AvatarUrl, httpClientFactory, logger);
 
         await db.RefreshTokenSet
             .Where(t => t.UserId == user.Id && t.RevokedAt == null)
-            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, extNow.UtcDateTime), ct);
 
         var rawRefreshToken = JwtTokenService.GenerateRefreshToken();
         var newSession = RefreshToken.Create(
             user.Id,
             JwtTokenService.HashRefreshToken(rawRefreshToken),
-            DateTime.UtcNow.AddDays(RefreshTokenMinutes));
+            extNow.UtcDateTime.AddDays(RefreshTokenMinutes),
+            time);
         db.RefreshTokenSet.Add(newSession);
 
         var (token, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
@@ -262,6 +294,33 @@ internal static class AuthenticationEndpointBuilder
 
         logger.LogInformation("External login ({Provider}) succeeded for user {UserId}.", request.Provider, user.Id);
         return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user));
+    }
+
+    // ── Background: download OAuth profile photo and persist to DB ────────────
+    private static async Task DownloadAndSaveAvatarAsync(
+        AppDbContext db, int userId, string url,
+        IHttpClientFactory httpClientFactory, ILogger logger)
+    {
+        try
+        {
+            using var http    = httpClientFactory.CreateClient();
+            var bytes         = await http.GetByteArrayAsync(new Uri(url));
+            var contentType   = url.Contains(".png", StringComparison.OrdinalIgnoreCase)
+                                ? "image/png" : "image/jpeg";
+
+            var affected = await db.UserSet
+                .Where(u => u.Id == userId && u.AvatarData == null)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.AvatarData,        bytes)
+                    .SetProperty(u => u.AvatarContentType, contentType));
+
+            if (affected > 0)
+                logger.LogInformation("Avatar downloaded and stored for user {UserId}.", userId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to download OAuth avatar for user {UserId}.", userId);
+        }
     }
 
     // ── POST /api/auth/forgot-password ────────────────────────────────────────
@@ -302,6 +361,7 @@ internal static class AuthenticationEndpointBuilder
         ResetPasswordRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -324,9 +384,10 @@ internal static class AuthenticationEndpointBuilder
 
         user.UpdatePassword(PasswordHasher.Hash(request.NewPassword));
 
+        var resetNow = time.GetUtcNow().UtcDateTime;
         await db.RefreshTokenSet
             .Where(t => t.UserId == user.Id && t.RevokedAt == null)
-            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, DateTime.UtcNow), ct);
+            .ExecuteUpdateAsync(t => t.SetProperty(x => x.RevokedAt, resetNow), ct);
 
         await db.SaveChangesAsync(ct);
 

@@ -5,7 +5,9 @@
 
 <header class="bg-surface/90 backdrop-blur-md w-full sticky top-0 z-50 border-b border-outline-variant/30 shadow-sm">
     <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
-        <a class="font-headline-md text-headline-md font-extrabold text-primary tracking-tight" href="/">Stream Circle</a>
+        <a class="flex items-center gap-2.5" href="/">
+            <img src="/images/StreamCircleIcon.png" alt="Stream Circle" class="h-12 w-auto object-contain flex-shrink-0" />
+        </a>
         <nav class="flex items-center gap-4 md:gap-8">
             <a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/dashboard">@L["Nav_Dashboard"]</a>
             <a class="hidden md:inline font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/events">@L["Nav_Events"]</a>
@@ -29,6 +31,8 @@
 <div class="min-h-screen bg-background flex flex-col">
     @Body
 </div>
+
+<GaTracker />
 
 @code {
     private string _displayName = "";

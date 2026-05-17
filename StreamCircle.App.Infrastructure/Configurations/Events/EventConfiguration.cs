@@ -22,6 +22,9 @@ public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(u => u.DateTime).IsRequired();
         builder.Property(u => u.Description).HasMaxLength(500);
         builder.Property(u => u.Status).IsRequired().HasDefaultValue(EventStatus.Waiting);
+        builder.Property(u => u.FileLimit).IsRequired().HasDefaultValue(0);
+        builder.Property(u => u.CoverImageData);
+        builder.Property(u => u.CoverContentType).HasMaxLength(100);
 
         builder.HasMany(builder => builder.Streams)
             .WithOne(image => image.Event)
@@ -32,5 +35,7 @@ public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.HasOne(e => e.ShortUrl);
 
         builder.HasAuditType<Event, EventAudit>();
+        builder.IgnoreAudit(p => p.CoverImageData);
+        builder.IgnoreAudit(p => p.CoverContentType);
     }
 }

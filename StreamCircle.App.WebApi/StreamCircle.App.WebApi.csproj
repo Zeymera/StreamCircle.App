@@ -3,8 +3,11 @@
 	  <UserSecretsId>810fe54f-905a-467b-9ccb-99c7bfb76211</UserSecretsId>
 	</PropertyGroup>
 	<ItemGroup>
+		<PackageReference Include="AWSSDK.S3" />
 		<PackageReference Include="FluentValidation" />
+		<PackageReference Include="Magick.NET-Q8-AnyCPU" />
 		<PackageReference Include="QrCoder" />
+		<PackageReference Include="Stripe.net" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">

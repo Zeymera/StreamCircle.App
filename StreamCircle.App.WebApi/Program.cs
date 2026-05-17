@@ -6,16 +6,20 @@ using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.EndPoints.Auths;
 using StreamCircle.App.WebApi.EndPoints.Dashboard;
 using StreamCircle.App.WebApi.EndPoints.Events;
-using StreamCircle.App.WebApi.EndPoints.QrCodeGenerators;
+using StreamCircle.App.WebApi.EndPoints.Gallery;
+using StreamCircle.App.WebApi.EndPoints.Payments;
+using StreamCircle.App.WebApi.EndPoints.ShortUrls;
 using StreamCircle.App.WebApi.EndPoints.Users;
 using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
-
+builder.WebHost.ConfigureKestrel(k =>
+{
+    k.AddServerHeader = false;
+    k.Limits.MaxRequestBodySize = 600L * 1024 * 1024;
+});
 builder.AddServiceDefaults();
 
 builder.Services.AddOpenApi();
@@ -66,20 +70,34 @@ builder.Services.AddOptions<AllowedOriginOption>()
     .ValidateOnStart();
 
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IValidator<StreamCircle.App.Contracts.Auths.Requests.LoginRequest>,    StreamCircle.App.WebApi.Validators.LoginRequestValidator>();
-builder.Services.AddScoped<IValidator<StreamCircle.App.Contracts.Users.Requests.RegisterRequest>, StreamCircle.App.WebApi.Validators.RegisterRequestValidator>();
-builder.Services.AddScoped<IValidator<StreamCircle.App.Contracts.Auths.Requests.PasswordChangeRequest>, StreamCircle.App.WebApi.Validators.PasswordChangeRequestValidator>();
-builder.Services.AddScoped<IValidator<StreamCircle.App.Contracts.Events.Requests.CreateEventRequest>, StreamCircle.App.WebApi.Validators.CreateEventRequestValidator>();
-builder.Services.AddScoped<IValidator<StreamCircle.App.Contracts.Events.Requests.UpdateEventRequest>, StreamCircle.App.WebApi.Validators.UpdateEventRequestValidator>();
-builder.Services.AddScoped<IValidator<StreamCircle.App.Contracts.Users.Requests.ForgotPasswordRequest>, StreamCircle.App.WebApi.Validators.ForgotPasswordRequestValidator>();
-builder.Services.AddScoped<IValidator<StreamCircle.App.Contracts.Users.Requests.ResetPasswordRequest>, StreamCircle.App.WebApi.Validators.ResetPasswordRequestValidator>();
+builder.Services.SetupValidators();
 builder.Services.InstallInfrastructure();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IUrlShorterService, UrlShorterService>();
+// Dev:  Aspire injects AppSettings__ShortUrlBase = webapp's real HTTPS endpoint (see AppHost.cs).
+// Prod: Set AppSettings__ShortUrlBase = https://stream.app via environment variable / Key Vault.
+var shortUrlBase = (builder.Configuration["AppSettings:ShortUrlBase"] ?? "https://stream.app").TrimEnd('/');
+
+builder.Services.AddScoped<IUrlShorterService>(sp =>
+    new UrlShorterService(sp.GetRequiredService<ICurrentUserService>(), shortUrlBase));
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
+builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
+
+// ── Stripe ────────────────────────────────────────────────────────────────
+builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
+
+// ── Cloudflare R2 Storage (S3-compatible) ────────────────────────────────
+builder.Services.Configure<R2Options>(builder.Configuration.GetSection("R2"));
+builder.Services.AddSingleton<IFileStorageService, R2FileStorageService>();
+
+// Allow large multipart uploads (images up to 50 MB, videos up to 500 MB per file)
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
+{
+    o.MultipartBodyLengthLimit = 500L * 1024 * 1024;
+});
 
 builder.Services.AddCors();
 builder.Services.ConfigureOptions<ConfigureCorsOptions>();
@@ -121,9 +139,12 @@ if (app.Environment.IsDevelopment())
 app.MapDefaultEndpoints();
 app.MapAuthenticationEndPoints();
 app.MapDashboardEndPoints();
-app.MapQrCodeGeneratorEndPoints();
 app.MapUserEndPoints();
 app.MapEventEndPoints();
+app.MapStreamEndPoints();
+app.MapShortUrlEndPoints();
+app.MapPaymentEndPoints();
+app.MapGalleryEndPoints();
 
 app.UseHttpsRedirection();
 

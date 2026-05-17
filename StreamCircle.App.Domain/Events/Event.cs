@@ -24,22 +24,31 @@ public sealed class Event : AuditableEntity<Guid>
     public int UserId { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string EventHeader { get; private set; } = string.Empty;
-    public System.DateTime DateTime { get; private set; }
+    public DateTime DateTime { get; private set; }
     public string? Address { get; private set; }
     public string? Description { get; private set; }
-    public EventStatus Status { get; private set; } = EventStatus.Waiting;
+    public EventStatus Status      { get; private set; } = EventStatus.Waiting;
+    /// <summary>Maximum number of guest uploads. 0 = no limit (legacy / unlimited plan).</summary>
+    public int         FileLimit   { get; private set; }
+    public byte[]? CoverImageData  { get; private set; }
+    public string? CoverContentType { get; private set; }
 
     public ICollection<StreamCircleItem> Streams { get; private set; } = [];
     public User User { get; private set; } = default!;
     public ShortUrl? ShortUrl { get; private set; }
 
-    public bool CanBeDeleted   => Status == EventStatus.Waiting;
+    public bool CanBeDeleted   => Status == EventStatus.Waiting && Streams.Count == 0;
     public bool CanBeEdited    => Status is EventStatus.Waiting or EventStatus.Active;
-    public bool CanBeCancelled => Status is EventStatus.Waiting or EventStatus.Active;
+    public bool CanBeCancelled => Status is EventStatus.Waiting or EventStatus.Active && Streams.Count == 0;
+    public bool CanBeArchived  => Status is not (EventStatus.Archived or EventStatus.Cancelled);
 
     public static Event Create(int userId, string name, string header,
-        System.DateTime dateTime, string? address, string? description)
-        => new(Guid.CreateVersion7(), userId, name, header, dateTime, address, description);
+        System.DateTime dateTime, string? address, string? description, int fileLimit = 0)
+    {
+        var ev = new Event(Guid.CreateVersion7(), userId, name, header, dateTime, address, description);
+        ev.FileLimit = fileLimit;
+        return ev;
+    }
 
     public void Update(string name, string header, System.DateTime dateTime,
         string? address, string? description)
@@ -54,4 +63,17 @@ public sealed class Event : AuditableEntity<Guid>
     public void Cancel()   => Status = EventStatus.Cancelled;
     public void Activate() => Status = EventStatus.Active;
     public void Complete() => Status = EventStatus.Completed;
+    public void Archive()  => Status = EventStatus.Archived;
+
+    public void SetCover(byte[] data, string contentType)
+    {
+        CoverImageData   = data;
+        CoverContentType = contentType;
+    }
+
+    public void ClearCover()
+    {
+        CoverImageData   = null;
+        CoverContentType = null;
+    }
 }

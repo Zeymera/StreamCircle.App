@@ -10,6 +10,7 @@ namespace StreamCircle.App.WebApi.Services;
 internal sealed class CurrentUserService(
     IHttpContextAccessor httpAccessor,
     AppDbContext db,
+    TimeProvider time,
     ILogger<CurrentUserService> logger) : ICurrentUserService
 {
     public bool IsAuthenticated => httpAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true;
@@ -30,7 +31,7 @@ internal sealed class CurrentUserService(
             return CurrentUser.Anonymous;
         }
 
-        var now   = DateTime.UtcNow;
+        var now   = time.GetUtcNow().UtcDateTime;
         var token = await db.RefreshTokenSet
             .AsNoTracking()
             .Select(s => new { s.UserId, s.SessionId, s.RevokedAt, s.ExpiresAt })

@@ -12,13 +12,15 @@ public sealed class ShortUrl : Entity<Guid>
         EventId      = eventId;
         OriginalUrl  = originalUrl;
         GeneratedUrl = generatedUrl;
+        Code         = generatedUrl.Segments.Last().TrimEnd('/');
         VisitedCount = 0;
     }
 
-    public Guid EventId      { get; private set; }
-    public Uri  OriginalUrl  { get; private set; } = default!;
-    public Uri  GeneratedUrl { get; private set; } = default!;
-    public int  VisitedCount { get; private set; }
+    public Guid   EventId      { get; private set; }
+    public Uri    OriginalUrl  { get; private set; } = default!;
+    public Uri    GeneratedUrl { get; private set; } = default!;
+    public string Code         { get; private set; } = string.Empty;
+    public int    VisitedCount { get; private set; }
 
     public Event? Event { get; private set; }
 

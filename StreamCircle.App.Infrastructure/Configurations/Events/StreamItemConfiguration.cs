@@ -19,6 +19,9 @@ public sealed class StreamCircleConfiguration : IEntityTypeConfiguration<StreamC
 
         builder.Property(u => u.Container).IsRequired().HasMaxLength(128);
         builder.Property(u => u.Name).IsRequired().HasMaxLength(256);
+        builder.Property(u => u.StoredExtension).IsRequired().HasMaxLength(16);
+        builder.Property(u => u.FileSizeBytes).IsRequired().HasDefaultValue(0L);
+        builder.Property(u => u.CreatedAt).IsRequired();
         builder.Property(u => u.DownloadCount).IsRequired().HasDefaultValue(0);
         builder.Property(u => u.UploadCount).IsRequired().HasDefaultValue(0);
         builder.Property(u => u.EventId).IsRequired();

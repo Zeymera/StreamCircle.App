@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Contracts.Dashboard;
+using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
@@ -27,6 +28,7 @@ internal static class DashboardEndpointBuilder
     private static async Task<IResult> GetStats(
         AppDbContext db,
         ICurrentUserService currentUser,
+        TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -73,8 +75,11 @@ internal static class DashboardEndpointBuilder
             totalDownloads = fileAgg?.Downloads ?? 0;
         }
 
-        var today        = DateTime.UtcNow.Date;
-        var activeEvents = await db.EventSet.CountAsync(e => e.UserId == userId && e.DateTime.Date >= today, ct);
+        var today        = time.GetUtcNow().UtcDateTime.Date;
+        var activeEvents = await db.EventSet.CountAsync(
+            e => e.UserId == userId
+              && e.DateTime.Date >= today
+              && e.Status != EventStatus.Cancelled, ct);
 
         logger.LogDebug("GetStats: user {UserId} — events={Events} active={Active} files={Files}.",
             userId, totalEvents, activeEvents, totalFiles);
@@ -112,7 +117,12 @@ internal static class DashboardEndpointBuilder
                 e.Id,
                 e.Name,
                 e.DateTime,
-                e.Streams.Count))
+                e.Streams.Count,
+                e.Status.ToString(),
+                db.ShortUrlSet
+                    .Where(s => s.EventId == e.Id)
+                    .Select(s => s.GeneratedUrl.ToString())
+                    .FirstOrDefault()))
             .ToListAsync(ct);
 
         return TypedResults.Ok<IReadOnlyList<DashboardEventItem>>(events);

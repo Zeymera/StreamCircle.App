@@ -5,6 +5,7 @@ public sealed record UserProfileResponse(
     string  EmailAddress,
     string  FirstName,
     string  LastName,
-    string? PhoneNumber,
     string  LangCode,
-    string? AvatarBase64);
+    string? AvatarBase64,
+    bool    HasPassword,
+    string  AuthProvider);

@@ -43,7 +43,9 @@ internal static class AuthEndpoints
 
             await SignInWithResponseAsync(ctx, response);
 
-            var redirect = !string.IsNullOrEmpty(returnUrl) && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative)
+            var redirect = !string.IsNullOrEmpty(returnUrl)
+                           && returnUrl.StartsWith('/')
+                           && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative)
                 ? returnUrl
                 : "/dashboard";
 
@@ -99,16 +101,31 @@ internal static class AuthEndpoints
             if (!result.Succeeded)
                 return Results.Redirect("/login?error=external");
 
-            var email = result.Principal?.FindFirst(ClaimTypes.Email)?.Value;
-            var name  = result.Principal?.FindFirst(ClaimTypes.Name)?.Value;
+            var principal = result.Principal;
+            var email     = principal?.FindFirst(ClaimTypes.Email)?.Value;
 
             if (string.IsNullOrEmpty(email))
                 return Results.Redirect("/login?error=external");
 
+            // Prefer structured given/family name over the combined display name
+            var firstName = principal?.FindFirst(ClaimTypes.GivenName)?.Value;
+            var lastName  = principal?.FindFirst(ClaimTypes.Surname)?.Value;
+            string? displayName;
+            if (!string.IsNullOrEmpty(firstName) || !string.IsNullOrEmpty(lastName))
+                displayName = $"{firstName} {lastName}".Trim();
+            else
+                displayName = principal?.FindFirst(ClaimTypes.Name)?.Value;
+
+            // Profile picture — Google sends urn:oid:1.3.6.1.4.1.5923.1.1.1.7,
+            // Facebook sends a picture URL under a custom claim type.
+            var avatarUrl = principal?.FindFirst("urn:google:picture")?.Value
+                         ?? principal?.FindFirst("picture")?.Value
+                         ?? principal?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/uri")?.Value;
+
             var provider = result.Properties?.Items[".AuthScheme"] ?? "unknown";
 
             LoginResponse? response;
-            try { response = await api.ExternalLoginAsync(provider, email, name); }
+            try { response = await api.ExternalLoginAsync(provider, email, displayName, avatarUrl); }
             catch { return Results.Redirect("/login?error=server"); }
 
             if (response is null)
@@ -117,8 +134,10 @@ internal static class AuthEndpoints
             await ctx.SignOutAsync(ExternalScheme.Name);
             await SignInWithResponseAsync(ctx, response);
 
-            var redirect = !string.IsNullOrEmpty(returnUrl) && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative)
-                ? returnUrl : "/";
+            var redirect = !string.IsNullOrEmpty(returnUrl)
+                           && returnUrl.StartsWith('/')
+                           && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative)
+                ? returnUrl : "/dashboard";
             return Results.Redirect(redirect);
         }).AllowAnonymous();
 

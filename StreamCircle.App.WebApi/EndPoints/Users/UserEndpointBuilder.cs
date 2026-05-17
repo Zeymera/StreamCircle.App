@@ -145,56 +145,7 @@ internal static class UserEndpointBuilder
             return TypedResults.BadRequest("Avatar must be under 256 KB.");
         }
 
-        var mime = // ── POST /api/users/me/avatar ─────────────────────────────────────────────
-private static async Task<Results<Ok<UserProfileResponse>, BadRequest<string>, UnauthorizedHttpResult>> UploadAvatar(
-    IFormFile file,
-    AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
-{
-    var logger = loggerFactory.CreateLogger("Users");
-    var ctx    = await currentUser.ResolveAsync(ct);
-    if (!ctx.IsAuthenticated)
-    {
-        logger.LogWarning("UploadAvatar: unauthorized request.");
-        return TypedResults.Unauthorized();
-    }
-
-    if (file.Length == 0)
-    {
-        logger.LogDebug("UploadAvatar: empty file rejected for user {UserId}.", ctx.Id.Value);
-        return TypedResults.BadRequest("No file received.");
-    }
-
-    if (file.Length > MaxAvatarBytes)
-    {
-        logger.LogDebug("UploadAvatar: file too large ({Bytes} bytes) for user {UserId}.",
-            file.Length, ctx.Id.Value);
-        return TypedResults.BadRequest("Avatar must be under 256 KB.");
-    }
-
-    var mime = file.ContentType.ToUpperInvariant();
-    if (!mime.StartsWith("IMAGE/", StringComparison.Ordinal))
-    {
-        logger.LogDebug("UploadAvatar: rejected non-image content type '{Mime}' for user {UserId}.",
-            mime, ctx.Id.Value);
-        return TypedResults.BadRequest("Only image files are allowed.");
-    }
-
-    var user = await db.UserSet.FirstOrDefaultAsync(u => u.Id == ctx.Id.Value, ct);
-    if (user is null)
-    {
-        logger.LogWarning("UploadAvatar: user {UserId} not found.", ctx.Id.Value);
-        return TypedResults.Unauthorized();
-    }
-
-    using var ms = new MemoryStream();
-    await file.CopyToAsync(ms, ct);
-    user.SetAvatar(ms.ToArray(), mime);
-    await db.SaveChangesAsync(ct);
-
-    logger.LogInformation("Avatar uploaded for user {UserId}. ContentType={Mime} Size={Bytes}.",
-        user.Id, mime, ms.Length);
-    return TypedResults.Ok(ToProfile(user));
-};
+        var mime = file.ContentType.ToLowerInvariant();
         if (!mime.StartsWith("image/", StringComparison.Ordinal))
         {
             logger.LogDebug("UploadAvatar: rejected non-image content type '{Mime}' for user {UserId}.",
@@ -248,9 +199,10 @@ private static async Task<Results<Ok<UserProfileResponse>, BadRequest<string>, U
         EmailAddress: u.EmailAddress,
         FirstName:    u.FirstName,
         LastName:     u.LastName,
-        PhoneNumber:  u.PhoneNumber,
         LangCode:     u.LangCode,
         AvatarBase64: u.AvatarData is not null
             ? $"data:{u.AvatarContentType};base64,{Convert.ToBase64String(u.AvatarData)}"
-            : null);
+            : null,
+        HasPassword:  u.HasPassword,
+        AuthProvider: u.AuthProvider);
 }

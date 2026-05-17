@@ -16,6 +16,7 @@ public static partial class DependencyInjectionService
         {
             var options = sp.GetRequiredService<IOptions<DatabaseConnectionStringOption>>();
             var httpContextAccessor = sp.GetRequiredService<IHttpContextAccessor>();
+            var timeProvider        = sp.GetRequiredService<TimeProvider>();
             optionsBuilder.UseNpgsql(options.Value.ConnectionString, npgsqlOptions =>
             {
                 npgsqlOptions.MigrationsHistoryTable("Migratons");
@@ -26,7 +27,7 @@ public static partial class DependencyInjectionService
                     maxRetryDelay: TimeSpan.FromSeconds(10)));
 
             })
-            .AddInterceptors(new AuditInterceptor(httpContextAccessor));
+            .AddInterceptors(new AuditInterceptor(httpContextAccessor, timeProvider));
 #if DEBUG
             optionsBuilder.EnableDetailedErrors(true);
             optionsBuilder.EnableSensitiveDataLogging(true);

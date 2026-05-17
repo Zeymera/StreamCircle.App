@@ -20,9 +20,6 @@
             <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/10 text-primary font-label-md text-label-md transition-colors" href="/events">
                 <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event</span> @L["Nav_Events"]
             </a>
-            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/media">
-                <span class="material-symbols-outlined">photo_library</span> @L["Nav_MediaLibrary"]
-            </a>
             <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="/settings">
                 <span class="material-symbols-outlined">settings</span> @L["Nav_Settings"]
             </a>
@@ -127,16 +124,35 @@
                                 </button>
                             }
 
-                            <button @onclick="() => OpenQrModal(ev)"
-                                    class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
-                                <span class="material-symbols-outlined text-[16px]">qr_code_2</span> @L["Event_ViewQr"]
-                            </button>
+                            <a href="/events/@ev.Id/files"
+                               class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">photo_library</span>
+                                @ev.FileCount @L["Event_Files"]
+                            </a>
+
+                            @if (ev.Status is not ("Cancelled" or "Completed" or "Archived"))
+                            {
+                                <button @onclick="() => OpenQrModal(ev)"
+                                        class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">qr_code_2</span> @L["Event_ViewQr"]
+                                </button>
+                            }
 
                             <div class="flex-1"></div>
 
-                            @if (ev.CanBeCancelled)
+                            @if (ev.CanBeArchived)
+                            {
+                                <button @onclick="() => ConfirmArchive(ev)"
+                                        title="@L["Event_Archive"]"
+                                        class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">archive</span>
+                                </button>
+                            }
+
+                            @if (ev.CanBeCancelled && ev.FileCount == 0)
                             {
                                 <button @onclick="() => ConfirmCancel(ev)"
+                                        title="@L["Event_Cancel"]"
                                         class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
                                     <span class="material-symbols-outlined text-[16px]">cancel</span>
                                 </button>
@@ -223,6 +239,32 @@
                           class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow resize-none"
                           placeholder="@L["Event_DescriptionPlaceholder"]"></textarea>
             </div>
+
+            <!-- Cover photo -->
+            <div class="space-y-2">
+                <label class="font-label-md text-label-md text-on-surface-variant">
+                    @L["Event_CoverPhoto"] <span class="font-caption text-caption text-on-surface-variant/60">(@L["Common_Optional"])</span>
+                </label>
+                @if (_coverPreview is not null)
+                {
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-surface-container-low">
+                        <img src="@_coverPreview" alt="cover preview" class="w-full h-full object-cover" />
+                        <button type="button" @onclick="ClearCover"
+                                class="absolute top-2 right-2 w-7 h-7 rounded-full bg-on-surface/60 flex items-center justify-center hover:bg-on-surface/80 transition-colors">
+                            <span class="material-symbols-outlined text-surface text-[16px]">close</span>
+                        </button>
+                    </div>
+                }
+                <label class="flex items-center gap-3 px-4 py-3 border border-dashed border-outline-variant rounded-xl cursor-pointer hover:border-primary/50 hover:bg-surface-variant/20 transition-colors @(_coverPreview is not null ? "mt-2" : "")">
+                    <span class="material-symbols-outlined text-primary text-[20px]">add_photo_alternate</span>
+                    <span class="flex-1 font-body-sm text-body-sm @(_coverFile is null ? "text-on-surface-variant" : "text-on-surface") truncate">
+                        @(_coverFile?.Name ?? L["Event_SelectCoverPhoto"])
+                    </span>
+                    <InputFile id="event-cover-input" OnChange="OnCoverSelected"
+                               accept="image/jpeg,image/png,image/webp,image/heic"
+                               class="sr-only" />
+                </label>
+            </div>
         </div>
 
         <!-- Drawer footer -->
@@ -296,6 +338,37 @@
                         class="flex items-center gap-2 bg-tertiary text-on-tertiary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-tertiary/90 disabled:opacity-50 transition-colors">
                     @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
                     @L["Event_ConfirmCancel"]
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     ARCHIVE CONFIRM DIALOG
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_archiveTarget is not null)
+{
+    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4">
+        <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-secondary">archive</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface">@L["Event_ArchiveConfirmTitle"]</h3>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                @string.Format(L["Event_ArchiveConfirmBody"], _archiveTarget.Name)
+            </p>
+            <div class="flex gap-3 justify-end pt-2">
+                <button @onclick="() => _archiveTarget = null"
+                        class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                    @L["Event_Back"]
+                </button>
+                <button @onclick="ExecuteArchiveAsync" disabled="@_saving"
+                        class="flex items-center gap-2 bg-secondary text-on-secondary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors">
+                    @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                    @L["Event_ConfirmArchive"]
                 </button>
             </div>
         </div>
@@ -387,6 +460,11 @@
     <div id="print-area" class="hidden print:block print:fixed print:inset-0 print:bg-white print:z-[9999]">
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;gap:16px;padding:32px">
             <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#888;">Stream Circle</div>
+            @if (!string.IsNullOrEmpty(_coverBase64))
+            {
+                <img src="@_coverBase64" alt="cover"
+                     style="width:320px;height:180px;object-fit:cover;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.12);" />
+            }
             <h1 style="font-size:28px;font-weight:700;color:#111;text-align:center;margin:0">@_qrModal.EventHeader</h1>
             <h2 style="font-size:18px;font-weight:400;color:#444;text-align:center;margin:0">@_qrModal.Name</h2>
             @if (!string.IsNullOrEmpty(_qrModal.Address))
@@ -394,7 +472,7 @@
                 <p style="font-size:14px;color:#666;margin:0">📍 @_qrModal.Address</p>
             }
             <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm")</p>
-            <img src="@_qrBase64" style="width:240px;height:240px;margin-top:16px;" alt="QR Code" />
+            <img src="@_qrBase64" style="width:240px;height:240px;margin-top:8px;" alt="QR Code" />
             <p style="font-size:12px;color:#aaa;margin:8px 0 0;text-align:center">Scan to upload your photos &amp; videos</p>
             @if (!string.IsNullOrEmpty(_contentUrl))
             {
@@ -419,14 +497,20 @@
     private string _formError       = "";
     private bool   _saving;
 
-    // ── Delete / Cancel confirm ───────────────────────────────────────────────
+    // ── Cover photo ───────────────────────────────────────────────────────────
+    private Microsoft.AspNetCore.Components.Forms.IBrowserFile? _coverFile;
+    private string? _coverPreview; // base64 data URL for preview
+
+    // ── Delete / Cancel / Archive confirm ────────────────────────────────────
     private EventListItem? _deleteTarget;
     private EventListItem? _cancelTarget;
+    private EventListItem? _archiveTarget;
 
     // ── QR modal ──────────────────────────────────────────────────────────────
     private EventListItem? _qrModal;
     private string  _qrBase64    = "";
     private string  _contentUrl  = "";
+    private string? _coverBase64;
     private bool    _qrLoading;
 
     protected override async Task OnPageInitializedAsync()
@@ -449,6 +533,8 @@
         _formAddress     = "";
         _formDescription = "";
         _formError       = "";
+        _coverFile    = null;
+        _coverPreview = null;
         _drawerOpen      = true;
     }
 
@@ -458,13 +544,38 @@
         _formName        = ev.Name;
         _formHeader      = ev.EventHeader;
         _formDateTime    = ev.DateTime.ToLocalTime();
-        _formAddress     = ev.Address ?? "";
-        _formDescription = "";
+        _formAddress     = ev.Address       ?? "";
+        _formDescription = ev.Description   ?? "";
         _formError       = "";
         _drawerOpen      = true;
     }
 
-    private void CloseDrawer() => _drawerOpen = false;
+    private void CloseDrawer()
+    {
+        _drawerOpen      = false;
+        _coverFile    = null;
+        _coverPreview = null;
+    }
+
+    private async Task OnCoverSelected(InputFileChangeEventArgs e)
+    {
+        _coverFile = e.File;
+        try
+        {
+            const long maxPreview = 5L * 1024 * 1024;
+            await using var stream = e.File.OpenReadStream(maxAllowedSize: maxPreview);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            _coverPreview = $"data:{e.File.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+        }
+        catch { _coverPreview = null; }
+    }
+
+    private void ClearCover()
+    {
+        _coverFile    = null;
+        _coverPreview = null;
+    }
 
     private async Task SaveEventAsync()
     {
@@ -504,6 +615,8 @@
 
             if (created is not null)
             {
+                if (_coverFile is not null)
+                    await UploadCoverAsync(created.Id);
                 _events     = [created, .. _events];
                 _drawerOpen = false;
             }
@@ -514,6 +627,13 @@
         }
 
         _saving = false;
+    }
+
+    // ── Cover photo upload ────────────────────────────────────────────────────
+    private async Task UploadCoverAsync(Guid eventId)
+    {
+        if (_coverFile is null) return;
+        await EventApi.UploadCoverPhotoAsync(eventId, _coverFile);
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────
@@ -551,6 +671,25 @@
         _saving = false;
     }
 
+    // ── Archive ───────────────────────────────────────────────────────────────
+    private void ConfirmArchive(EventListItem ev) => _archiveTarget = ev;
+
+    private async Task ExecuteArchiveAsync()
+    {
+        if (_archiveTarget is null) return;
+        _saving = true;
+        var updated = await EventApi.ArchiveAsync(_archiveTarget.Id);
+        if (updated is not null)
+        {
+            var list = _events.ToList();
+            var idx  = list.FindIndex(e => e.Id == _archiveTarget.Id);
+            if (idx >= 0) list[idx] = updated;
+            _events        = list;
+            _archiveTarget = null;
+        }
+        _saving = false;
+    }
+
     // ── QR Modal ──────────────────────────────────────────────────────────────
     private async Task OpenQrModal(EventListItem ev)
     {
@@ -559,8 +698,9 @@
         _qrLoading = true;
 
         var detail   = await EventApi.GetByIdAsync(ev.Id);
-        _qrBase64    = detail?.QrCodeBase64 ?? "";
-        _contentUrl  = detail?.ContentUrl   ?? "";
+        _qrBase64    = detail?.QrCodeBase64   ?? "";
+        _contentUrl  = detail?.ContentUrl     ?? "";
+        _coverBase64 = detail?.CoverImageBase64;
         _qrLoading   = false;
     }
 
@@ -578,6 +718,7 @@
         "Active"    => "bg-primary/10 text-primary",
         "Completed" => "bg-secondary/10 text-secondary",
         "Cancelled" => "bg-surface-variant text-on-surface-variant",
+        "Archived"  => "bg-surface-variant text-on-surface-variant/60",
         _           => "bg-tertiary/10 text-tertiary",   // Waiting
     };
 
@@ -586,6 +727,7 @@
         "Active"    => "bg-primary",
         "Completed" => "bg-secondary",
         "Cancelled" => "bg-outline-variant",
+        "Archived"  => "bg-outline-variant/40",
         _           => "bg-tertiary",   // Waiting
     };
 }

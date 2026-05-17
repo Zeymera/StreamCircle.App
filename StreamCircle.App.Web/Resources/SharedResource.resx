@@ -69,7 +69,12 @@
   <data name="Nav_Events"       xml:space="preserve"><value>Events</value></data>
   <data name="Nav_MediaLibrary" xml:space="preserve"><value>Media Library</value></data>
   <data name="Nav_Analytics"    xml:space="preserve"><value>Analytics</value></data>
-  <data name="Nav_Settings"     xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_Settings"             xml:space="preserve"><value>Settings</value></data>
+  <data name="Profile_ChangePassword"   xml:space="preserve"><value>Change Password</value></data>
+  <data name="Profile_CurrentPassword"  xml:space="preserve"><value>Current Password</value></data>
+  <data name="Profile_NewPassword"      xml:space="preserve"><value>New Password</value></data>
+  <data name="Profile_UpdatePassword"   xml:space="preserve"><value>Update Password</value></data>
+  <data name="Profile_ExternalLoginNote" xml:space="preserve"><value>You signed in with {0}. Password management is handled by your {0} account.</value></data>
   <data name="Nav_SignOut"      xml:space="preserve"><value>Sign Out</value></data>
 
   <!-- Footer -->
@@ -78,8 +83,51 @@
   <data name="Footer_Support"         xml:space="preserve"><value>Support</value></data>
   <data name="Footer_PrivacyPolicy"   xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Footer_TermsOfService"  xml:space="preserve"><value>Terms of Service</value></data>
+  <data name="Footer_CookiePolicy"   xml:space="preserve"><value>Cookie Policy</value></data>
+  <data name="Footer_DataDeletion"   xml:space="preserve"><value>Data Deletion</value></data>
   <data name="Footer_HelpCenter"      xml:space="preserve"><value>Help Center</value></data>
   <data name="Footer_ContactUs"       xml:space="preserve"><value>Contact Us</value></data>
+  <data name="Home_GuestBadge"        xml:space="preserve"><value>No account needed</value></data>
+  <data name="Home_Guest_Title"       xml:space="preserve"><value>Guests upload instantly — no app, no sign-up</value></data>
+  <data name="Home_Guest_Desc"        xml:space="preserve"><value>Share a QR code at your event. Anyone can scan it and upload photos directly from their phone — completely free, no registration required.</value></data>
+  <data name="Home_Guest_Step1"       xml:space="preserve"><value>Scan the QR code</value></data>
+  <data name="Home_Guest_Step1_Desc"  xml:space="preserve"><value>Point your camera — that's it</value></data>
+  <data name="Home_Guest_Step2"       xml:space="preserve"><value>Upload your photos</value></data>
+  <data name="Home_Guest_Step2_Desc"  xml:space="preserve"><value>All files go straight to the event</value></data>
+  <data name="Home_ShareBadge"        xml:space="preserve"><value>Share with everyone</value></data>
+  <data name="Home_Share_Title"       xml:space="preserve"><value>One link. Your entire gallery.</value></data>
+  <data name="Home_Share_Desc"        xml:space="preserve"><value>Generate a private gallery link and send it via WhatsApp or email. Your guests can view and download every photo — no account needed.</value></data>
+  <data name="Home_Share_F1"          xml:space="preserve"><value>Send via WhatsApp or email in seconds</value></data>
+  <data name="Home_Share_F2"          xml:space="preserve"><value>View and download in full resolution</value></data>
+  <data name="Home_Share_F3"          xml:space="preserve"><value>Revoke access anytime</value></data>
+  <data name="Demo_Title"       xml:space="preserve"><value>How Stream Circle Works</value></data>
+  <data name="Demo_Step1_Tab"  xml:space="preserve"><value>Create Event</value></data>
+  <data name="Demo_Step2_Tab"  xml:space="preserve"><value>QR Code</value></data>
+  <data name="Demo_Step3_Tab"  xml:space="preserve"><value>Guest Upload</value></data>
+  <data name="Demo_Step4_Tab"  xml:space="preserve"><value>Share Gallery</value></data>
+  <data name="Demo_Step1_Title" xml:space="preserve"><value>Create your event in seconds</value></data>
+  <data name="Demo_Step1_Desc"  xml:space="preserve"><value>Set up an event with a name, date, and optional cover photo. Your event is ready in under a minute.</value></data>
+  <data name="Demo_Step1_F1"   xml:space="preserve"><value>Name, date &amp; location</value></data>
+  <data name="Demo_Step1_F2"   xml:space="preserve"><value>Optional cover photo</value></data>
+  <data name="Demo_Step1_F3"   xml:space="preserve"><value>Unique QR code generated instantly</value></data>
+  <data name="Demo_Step2_Title" xml:space="preserve"><value>Print or display the QR code</value></data>
+  <data name="Demo_Step2_Desc"  xml:space="preserve"><value>Put the QR code on tables, screens, or anywhere guests can see it. One tap is all it takes.</value></data>
+  <data name="Demo_Step2_F1"   xml:space="preserve"><value>Print-ready PDF included</value></data>
+  <data name="Demo_Step2_F2"   xml:space="preserve"><value>Works on any smartphone</value></data>
+  <data name="Demo_Step2_F3"   xml:space="preserve"><value>Links directly to your event</value></data>
+  <data name="Demo_Step3_Title" xml:space="preserve"><value>Guests upload — no account needed</value></data>
+  <data name="Demo_Step3_Desc"  xml:space="preserve"><value>Anyone with the QR code can upload photos and videos directly from their phone. No app download, no registration.</value></data>
+  <data name="Demo_Step3_F1"   xml:space="preserve"><value>Works on iPhone &amp; Android</value></data>
+  <data name="Demo_Step3_F2"   xml:space="preserve"><value>Photos &amp; videos supported</value></data>
+  <data name="Demo_Step3_F3"   xml:space="preserve"><value>Uploads arrive in real-time</value></data>
+  <data name="Demo_Step4_Title" xml:space="preserve"><value>Share your gallery with everyone</value></data>
+  <data name="Demo_Step4_Desc"  xml:space="preserve"><value>Generate a private gallery link and send it via WhatsApp or email. Guests can view and download in full resolution.</value></data>
+  <data name="Demo_Step4_F1"   xml:space="preserve"><value>Private link, shareable anytime</value></data>
+  <data name="Demo_Step4_F2"   xml:space="preserve"><value>Full-resolution downloads</value></data>
+  <data name="Demo_Step4_F3"   xml:space="preserve"><value>Revoke access whenever you want</value></data>
+  <data name="Demo_Prev"       xml:space="preserve"><value>Previous</value></data>
+  <data name="Demo_Next"       xml:space="preserve"><value>Next</value></data>
+  <data name="Brand_Slogan"           xml:space="preserve"><value>Share Instantly</value></data>
   <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 StreamCircle. Capturing moments with professional reliability.</value></data>
 
   <!-- Common -->
@@ -92,18 +140,28 @@
   <data name="Common_Approve"     xml:space="preserve"><value>Approve</value></data>
   <data name="Common_Share"       xml:space="preserve"><value>Share</value></data>
   <data name="Common_Delete"      xml:space="preserve"><value>Delete</value></data>
+  <data name="Common_Cancel"     xml:space="preserve"><value>Cancel</value></data>
+  <data name="Files_DeleteConfirmTitle" xml:space="preserve"><value>Delete files?</value></data>
+  <data name="Files_DeleteConfirmBody"  xml:space="preserve"><value>Are you sure you want to permanently delete {0} file(s)? This cannot be undone.</value></data>
   <data name="Common_PoweredBy"   xml:space="preserve"><value>Powered by</value></data>
 
   <!-- Home -->
   <data name="Home_Badge"                   xml:space="preserve"><value>The modern way to gather event photos</value></data>
   <data name="Home_Hero_Title1"             xml:space="preserve"><value>Capture every moment</value></data>
   <data name="Home_Hero_Title2"             xml:space="preserve"><value>together</value></data>
-  <data name="Home_Hero_Subtitle"           xml:space="preserve"><value>Empower your guests to be the photographers. Seamlessly collect, moderate, and showcase high-resolution memories in real-time with zero friction.</value></data>
+  <data name="Home_Hero_Subtitle"           xml:space="preserve"><value>Every moment, through every lens. Collect, curate, and share your guests' photos in real-time — effortlessly.</value></data>
   <data name="Home_GetStarted"              xml:space="preserve"><value>Get Started</value></data>
   <data name="Home_ViewDemo"                xml:space="preserve"><value>View Demo</value></data>
   <data name="Home_Gallery_Active"          xml:space="preserve"><value>Gallery Active</value></data>
   <data name="Home_Gallery_PhotoCount"      xml:space="preserve"><value>243 photos uploaded by guests</value></data>
   <data name="Home_TrustedBy"               xml:space="preserve"><value>Trusted by 500+ event planners</value></data>
+  <data name="Home_EventTypes_Label"        xml:space="preserve"><value>Perfect for every occasion</value></data>
+  <data name="Home_Event_Wedding"           xml:space="preserve"><value>Wedding</value></data>
+  <data name="Home_Event_Corporate"         xml:space="preserve"><value>Corporate</value></data>
+  <data name="Home_Event_Birthday"          xml:space="preserve"><value>Birthday</value></data>
+  <data name="Home_Event_Festival"          xml:space="preserve"><value>Festival</value></data>
+  <data name="Home_Event_Graduation"        xml:space="preserve"><value>Graduation</value></data>
+  <data name="Home_Event_Party"             xml:space="preserve"><value>Party</value></data>
   <data name="Home_HowItWorks_Title"        xml:space="preserve"><value>Effortless memory collection</value></data>
   <data name="Home_HowItWorks_Subtitle"     xml:space="preserve"><value>Set up in seconds. Let your guests handle the rest. Our streamlined platform ensures every angle is captured without lifting a finger.</value></data>
   <data name="Home_Step1_Title"             xml:space="preserve"><value>1. Create Event</value></data>
@@ -173,60 +231,47 @@
   <data name="Register_Error_Server"      xml:space="preserve"><value>A server error occurred. Please try again later.</value></data>
 
   <!-- Pricing -->
-  <data name="Pricing_Title"                      xml:space="preserve"><value>Simple, Transparent Pricing for Every Event</value></data>
-  <data name="Pricing_Subtitle"                   xml:space="preserve"><value>Whether it's an intimate gathering or a massive corporate gala, StreamCircle scales with your needs.</value></data>
-  <data name="Pricing_Starter_Name"               xml:space="preserve"><value>Starter</value></data>
-  <data name="Pricing_Starter_Price"              xml:space="preserve"><value>Free</value></data>
-  <data name="Pricing_Starter_Desc"               xml:space="preserve"><value>Perfect for trying out StreamCircle on a small personal event.</value></data>
-  <data name="Pricing_Starter_Feature1"           xml:space="preserve"><value>1 Event</value></data>
-  <data name="Pricing_Starter_Feature2"           xml:space="preserve"><value>100 Photos</value></data>
-  <data name="Pricing_Starter_Feature3"           xml:space="preserve"><value>Standard Gallery</value></data>
-  <data name="Pricing_Starter_NoFeature"          xml:space="preserve"><value>Custom Branding</value></data>
-  <data name="Pricing_Starter_Button"             xml:space="preserve"><value>Choose Starter</value></data>
-  <data name="Pricing_Pro_Name"                   xml:space="preserve"><value>Professional</value></data>
-  <data name="Pricing_Pro_Price"                  xml:space="preserve"><value>$49</value></data>
-  <data name="Pricing_Pro_Period"                 xml:space="preserve"><value>/event</value></data>
-  <data name="Pricing_Pro_Desc"                   xml:space="preserve"><value>The standard for professional photographers and event planners.</value></data>
-  <data name="Pricing_Pro_Feature1"               xml:space="preserve"><value>Unlimited Events</value></data>
-  <data name="Pricing_Pro_Feature2"               xml:space="preserve"><value>5,000 Photos per event</value></data>
-  <data name="Pricing_Pro_Feature3"               xml:space="preserve"><value>Custom Branding</value></data>
-  <data name="Pricing_Pro_Feature4"               xml:space="preserve"><value>High-Res Downloads</value></data>
-  <data name="Pricing_Pro_Feature5"               xml:space="preserve"><value>Email Support</value></data>
-  <data name="Pricing_Pro_Button"                 xml:space="preserve"><value>Choose Professional</value></data>
-  <data name="Pricing_Pro_Badge"                  xml:space="preserve"><value>Most Popular</value></data>
-  <data name="Pricing_Enterprise_Name"            xml:space="preserve"><value>Enterprise</value></data>
-  <data name="Pricing_Enterprise_Price"           xml:space="preserve"><value>Custom</value></data>
-  <data name="Pricing_Enterprise_Desc"            xml:space="preserve"><value>Tailored solutions for massive festivals and permanent installations.</value></data>
-  <data name="Pricing_Enterprise_Feature1"        xml:space="preserve"><value>Unlimited Everything</value></data>
-  <data name="Pricing_Enterprise_Feature2"        xml:space="preserve"><value>White-label Solution</value></data>
-  <data name="Pricing_Enterprise_Feature3"        xml:space="preserve"><value>API Access</value></data>
-  <data name="Pricing_Enterprise_Feature4"        xml:space="preserve"><value>Dedicated Account Manager</value></data>
-  <data name="Pricing_Enterprise_Feature5"        xml:space="preserve"><value>24/7 Priority Phone Support</value></data>
-  <data name="Pricing_Enterprise_Button"          xml:space="preserve"><value>Contact Sales</value></data>
-  <data name="Pricing_Compare_Title"              xml:space="preserve"><value>Compare Plans</value></data>
-  <data name="Pricing_Compare_Features"           xml:space="preserve"><value>Features</value></data>
-  <data name="Pricing_Compare_Events"             xml:space="preserve"><value>Events Included</value></data>
-  <data name="Pricing_Compare_Photos"             xml:space="preserve"><value>Photo Storage</value></data>
-  <data name="Pricing_Compare_Branding"           xml:space="preserve"><value>Custom Branding</value></data>
-  <data name="Pricing_Compare_Support"            xml:space="preserve"><value>Support Level</value></data>
-  <data name="Pricing_Compare_Starter_Events"     xml:space="preserve"><value>1</value></data>
-  <data name="Pricing_Compare_Starter_Photos"     xml:space="preserve"><value>100 total</value></data>
-  <data name="Pricing_Compare_Starter_Support"    xml:space="preserve"><value>Community</value></data>
-  <data name="Pricing_Compare_Pro_Events"         xml:space="preserve"><value>Unlimited</value></data>
-  <data name="Pricing_Compare_Pro_Photos"         xml:space="preserve"><value>5,000 per event</value></data>
-  <data name="Pricing_Compare_Pro_Support"        xml:space="preserve"><value>Email</value></data>
-  <data name="Pricing_Compare_Enterprise_Events"  xml:space="preserve"><value>Unlimited</value></data>
-  <data name="Pricing_Compare_Enterprise_Photos"  xml:space="preserve"><value>Unlimited</value></data>
-  <data name="Pricing_Compare_Enterprise_Support" xml:space="preserve"><value>24/7 Priority Phone</value></data>
-  <data name="Pricing_FAQ_Title"                  xml:space="preserve"><value>Frequently Asked Questions</value></data>
-  <data name="Pricing_FAQ1_Q"                     xml:space="preserve"><value>How is attendee privacy handled?</value></data>
-  <data name="Pricing_FAQ1_A"                     xml:space="preserve"><value>Event galleries can be password protected, and attendees must opt-in before their photos are visible to the public. Organizers have full moderation controls.</value></data>
-  <data name="Pricing_FAQ2_Q"                     xml:space="preserve"><value>How long are photos stored?</value></data>
-  <data name="Pricing_FAQ2_A"                     xml:space="preserve"><value>Starter galleries are archived after 30 days. Professional and Enterprise plans include permanent cloud storage for as long as your account is active.</value></data>
-  <data name="Pricing_FAQ3_Q"                     xml:space="preserve"><value>Do the QR codes expire?</value></data>
-  <data name="Pricing_FAQ3_A"                     xml:space="preserve"><value>QR codes are permanent links. Even after plan upgrades or branding changes, printed QR codes will continue to route attendees to the correct gallery.</value></data>
-  <data name="Pricing_FAQ4_Q"                     xml:space="preserve"><value>Can I upgrade later?</value></data>
-  <data name="Pricing_FAQ4_A"                     xml:space="preserve"><value>Absolutely. Start with the Free tier and seamlessly upgrade to Professional when you're ready, without losing any uploaded content.</value></data>
+  <data name="Pricing_Badge"             xml:space="preserve"><value>One simple price</value></data>
+  <data name="Pricing_Title"             xml:space="preserve"><value>One Price. Every Feature. One Event.</value></data>
+  <data name="Pricing_Subtitle"          xml:space="preserve"><value>No tiers, no hidden fees. Pay once per event and get everything — from QR code to gallery sharing.</value></data>
+  <data name="Pricing_PerEvent"          xml:space="preserve"><value>per event · one-time payment</value></data>
+  <data name="Pricing_Feature1"          xml:space="preserve"><value>Unlimited guest photo &amp; video uploads — no account required</value></data>
+  <data name="Pricing_Feature2"          xml:space="preserve"><value>Instant QR code — print or display anywhere</value></data>
+  <data name="Pricing_Feature3"          xml:space="preserve"><value>Private gallery link — share via WhatsApp or email</value></data>
+  <data name="Pricing_Feature4"          xml:space="preserve"><value>Full-resolution downloads for all guests</value></data>
+  <data name="Pricing_Feature5"          xml:space="preserve"><value>Real-time analytics — uploads, downloads, QR scans</value></data>
+  <data name="Pricing_Feature6"          xml:space="preserve"><value>3 months of active access included</value></data>
+  <data name="Pricing_CTA"               xml:space="preserve"><value>Get Started Now</value></data>
+  <data name="Pricing_NoCreditCard"      xml:space="preserve"><value>Create your account for free · Pay when you create your event</value></data>
+  <data name="Pricing_Retention_Title"   xml:space="preserve"><value>3-Month Data Retention Policy</value></data>
+  <data name="Pricing_Retention_Desc"    xml:space="preserve"><value>After your event, all photos, videos and the gallery remain fully accessible for 3 months. After this period, your data is automatically archived and then permanently deleted within 30 days.</value></data>
+  <data name="Pricing_Retention_Note"    xml:space="preserve"><value>You will receive an email reminder 14 days before your data is archived, giving you time to download everything.</value></data>
+  <data name="Pricing_Included_Title"    xml:space="preserve"><value>Everything Included</value></data>
+  <data name="Pricing_Included_Subtitle" xml:space="preserve"><value>No extras to buy. Everything you need is in the single price.</value></data>
+  <data name="Pricing_Inc1_Title"        xml:space="preserve"><value>QR Code &amp; Short URL</value></data>
+  <data name="Pricing_Inc1_Desc"         xml:space="preserve"><value>Unique QR code for your event. Print it, display it on screens, or share the link digitally.</value></data>
+  <data name="Pricing_Inc2_Title"        xml:space="preserve"><value>Guest Upload — No Account</value></data>
+  <data name="Pricing_Inc2_Desc"         xml:space="preserve"><value>Guests scan and upload directly from their phone. No app, no registration, no friction.</value></data>
+  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>Unlimited Photos &amp; Videos</value></data>
+  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>No cap on the number of files. Let every guest capture every moment.</value></data>
+  <data name="Pricing_Inc4_Title"        xml:space="preserve"><value>Private Gallery Sharing</value></data>
+  <data name="Pricing_Inc4_Desc"         xml:space="preserve"><value>Generate a secure gallery link and send it via WhatsApp or email. Guests can view and download everything.</value></data>
+  <data name="Pricing_Inc5_Title"        xml:space="preserve"><value>Full-Resolution Downloads</value></data>
+  <data name="Pricing_Inc5_Desc"         xml:space="preserve"><value>Guests download the original quality files — not compressed previews.</value></data>
+  <data name="Pricing_Inc6_Title"        xml:space="preserve"><value>Analytics Dashboard</value></data>
+  <data name="Pricing_Inc6_Desc"         xml:space="preserve"><value>See total uploads, downloads and QR code scans in real time.</value></data>
+  <data name="Pricing_FAQ_Title"         xml:space="preserve"><value>Frequently Asked Questions</value></data>
+  <data name="Pricing_FAQ1_Q"            xml:space="preserve"><value>Is this really a one-time payment?</value></data>
+  <data name="Pricing_FAQ1_A"            xml:space="preserve"><value>Yes. You pay once per event — no monthly subscription, no hidden costs. The price covers the full 3-month active period.</value></data>
+  <data name="Pricing_FAQ2_Q"            xml:space="preserve"><value>What happens after 3 months?</value></data>
+  <data name="Pricing_FAQ2_A"            xml:space="preserve"><value>After 3 months, your event is archived. You'll receive an email reminder 14 days before. After the archive period, all data is permanently deleted. Make sure to download your photos before then.</value></data>
+  <data name="Pricing_FAQ3_Q"            xml:space="preserve"><value>Do guests need to create an account?</value></data>
+  <data name="Pricing_FAQ3_A"            xml:space="preserve"><value>No. Guests simply scan the QR code and upload directly. No app download, no registration, no passwords.</value></data>
+  <data name="Pricing_FAQ4_Q"            xml:space="preserve"><value>How many photos can guests upload?</value></data>
+  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>There is no limit. Every guest can upload as many photos and videos as they want throughout the event.</value></data>
+  <data name="Pricing_FAQ5_Q"            xml:space="preserve"><value>Can I use this for multiple events?</value></data>
+  <data name="Pricing_FAQ5_A"            xml:space="preserve"><value>Each purchase covers one event. If you're organizing multiple events, simply purchase for each one. Bulk discounts are available — contact us.</value></data>
+  <data name="Home_Pricing_CTA"          xml:space="preserve"><value>View Full Pricing</value></data>
 
   <!-- Support -->
   <data name="Support_We_Help"                      xml:space="preserve"><value>We're here to help</value></data>
@@ -372,6 +417,7 @@
   <data name="Dashboard_Delete"              xml:space="preserve"><value>Delete</value></data>
   <data name="Dashboard_TotalEvents"        xml:space="preserve"><value>Total Events</value></data>
   <data name="Dashboard_ViewAll"            xml:space="preserve"><value>View All</value></data>
+  <data name="Dashboard_OpenShortUrl"       xml:space="preserve"><value>Open guest upload page</value></data>
   <data name="Dashboard_RecentEvents"       xml:space="preserve"><value>Recent Events</value></data>
   <data name="Dashboard_NoEvents"           xml:space="preserve"><value>No events yet. Create your first event to get started.</value></data>
   <data name="Dashboard_CreateEvent"        xml:space="preserve"><value>Create Event</value></data>
@@ -412,6 +458,27 @@
   <data name="Event_Status_Active"        xml:space="preserve"><value>Active</value></data>
   <data name="Event_Status_Completed"     xml:space="preserve"><value>Completed</value></data>
   <data name="Event_Status_Cancelled"     xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Event_Status_Archived"     xml:space="preserve"><value>Archived</value></data>
+  <data name="Event_Archive"             xml:space="preserve"><value>Archive</value></data>
+  <data name="Event_ArchiveConfirmTitle" xml:space="preserve"><value>Archive Event</value></data>
+  <data name="Event_ArchiveConfirmBody"  xml:space="preserve"><value>Are you sure you want to archive "{0}"? It will be moved to read-only mode.</value></data>
+  <data name="Event_ConfirmArchive"      xml:space="preserve"><value>Archive</value></data>
+  <data name="Event_CoverPhoto"          xml:space="preserve"><value>Cover Photo</value></data>
+  <data name="Event_SelectCoverPhoto"    xml:space="preserve"><value>Select a cover photo</value></data>
+  <data name="Event_DropFilesHere"       xml:space="preserve"><value>Drop files here</value></data>
+  <data name="Event_SupportedFormats"    xml:space="preserve"><value>Supports JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV</value></data>
+  <data name="Event_BrowseFiles"         xml:space="preserve"><value>Browse Files</value></data>
+  <data name="Event_Uploading"           xml:space="preserve"><value>Uploading</value></data>
+  <data name="Event_Active"              xml:space="preserve"><value>active</value></data>
+  <data name="Event_Selected"            xml:space="preserve"><value>selected</value></data>
+  <data name="Event_SelectAll"           xml:space="preserve"><value>Select all</value></data>
+  <data name="Event_NoFilesYet"          xml:space="preserve"><value>No files yet.</value></data>
+  <data name="Stats_TotalFiles"          xml:space="preserve"><value>Total Files</value></data>
+  <data name="Stats_Images"              xml:space="preserve"><value>Images</value></data>
+  <data name="Stats_Videos"              xml:space="preserve"><value>Videos</value></data>
+  <data name="Stats_TotalSize"           xml:space="preserve"><value>Total Size</value></data>
+  <data name="Stats_Downloads"           xml:space="preserve"><value>Downloads</value></data>
+  <data name="Stats_QrScans"             xml:space="preserve"><value>QR Scans</value></data>
 
   <!-- Guest Upload -->
   <data name="Upload_LiveEvent"         xml:space="preserve"><value>Live Event</value></data>
@@ -425,4 +492,9 @@
   <data name="Upload_UpdatingLive"      xml:space="preserve"><value>Updating live</value></data>
   <data name="Upload_JustNow"           xml:space="preserve"><value>Just now</value></data>
   <data name="Upload_PoweredBy"         xml:space="preserve"><value>Powered by</value></data>
+  <data name="Upload_NoPhotosYet"       xml:space="preserve"><value>No photos yet — be the first to upload!</value></data>
+  <data name="Upload_Uploading"         xml:space="preserve"><value>Uploading…</value></data>
+  <data name="Upload_UploadDone"        xml:space="preserve"><value>Uploaded</value></data>
+  <data name="Upload_UploadError"       xml:space="preserve"><value>Failed</value></data>
+  <data name="Upload_Queue_Active"      xml:space="preserve"><value>uploading</value></data>
 </root>

@@ -1,16 +1,11 @@
 @page "/upload/{EventCode}"
+@rendermode @(new InteractiveServerRenderMode(prerender: true))
 @layout LandingLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @inject IStringLocalizer<SharedResource> L
+@inject IHttpClientFactory HttpFactory
 
-<PageTitle>@L["Upload_Title"] – Stream Circle</PageTitle>
-
-<style>
-    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
-    .upload-label { -webkit-tap-highlight-color: transparent; }
-    @@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .float-icon { animation: float 3s ease-in-out infinite; }
-</style>
+<PageTitle>@(_info?.Name ?? L["Upload_Title"]) – Stream Circle</PageTitle>
 
 <div class="min-h-screen bg-surface flex flex-col">
     <!-- Top bar -->
@@ -23,13 +18,11 @@
                 </span>
                 <span class="font-label-md text-caption font-semibold">@L["Upload_LiveEvent"]</span>
             </div>
-            <span class="font-label-md text-label-md text-on-surface truncate mx-3 flex-1 text-center">@EventCode</span>
+            <span class="font-label-md text-label-md text-on-surface truncate mx-3 flex-1 text-center">
+                @(_info?.Name ?? "")
+            </span>
             <div class="flex items-center gap-2 shrink-0">
                 <LanguageSwitcher />
-                <div class="flex items-center gap-1 text-on-surface-variant">
-                    <span class="material-symbols-outlined text-[16px]">photo_library</span>
-                    <span class="font-caption text-caption">243</span>
-                </div>
             </div>
         </div>
     </header>
@@ -40,7 +33,9 @@
             <span class="material-symbols-outlined text-[15px]">celebration</span>
             @L["Upload_LiveEvent"]
         </div>
-        <h1 class="font-headline-lg-mobile md:font-display-lg text-headline-lg-mobile md:text-display-lg text-on-surface mb-3 leading-tight">@L["Upload_Title"]</h1>
+        <h1 class="font-headline-lg-mobile md:font-display-lg text-headline-lg-mobile md:text-display-lg text-on-surface mb-3 leading-tight">
+            @(_info?.EventHeader ?? L["Upload_Title"])
+        </h1>
         <p class="font-body-md text-body-md text-on-surface-variant max-w-sm mb-8">@L["Upload_Subtitle"]</p>
 
         <!-- Upload zone -->
@@ -50,18 +45,22 @@
                           active:border-primary active:bg-primary/5 p-10 cursor-pointer select-none
                           transition-all duration-150 shadow-[0_4px_20px_rgba(0,74,198,0.08)]
                           active:shadow-[0_2px_8px_rgba(0,74,198,0.12)] active:scale-[0.98]">
-                <input type="file" accept="image/*,video/*" multiple class="sr-only" />
-                <div class="float-icon w-20 h-20 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-lg">
+                <span class="float-icon w-20 h-20 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-lg">
                     <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: 'FILL' 1;">cloud_upload</span>
-                </div>
-                <div class="text-center">
-                    <p class="font-headline-md text-headline-md text-primary mb-1">@L["Upload_Button_Title"]</p>
-                    <p class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Button_Subtitle"]</p>
-                </div>
-                <div class="flex items-center gap-2 mt-1">
-                    @foreach (var fmt in new[]{"JPG","PNG","MP4","MOV"})
-                    {<span class="bg-surface-container text-on-surface-variant font-caption text-caption px-3 py-1 rounded-full">@fmt</span>}
-                </div>
+                </span>
+                <span class="flex flex-col items-center text-center gap-1">
+                    <span class="font-headline-md text-headline-md text-primary">@L["Upload_Button_Title"]</span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Button_Subtitle"]</span>
+                </span>
+                <span class="flex items-center gap-2 mt-1">
+                    @foreach (var fmt in new[] { "JPG", "PNG", "MP4", "MOV", "HEIC" })
+                    {
+                        <span class="bg-surface-container text-on-surface-variant font-caption text-caption px-3 py-1 rounded-full">@fmt</span>
+                    }
+                </span>
+                <InputFile id="upload-input" @ref="_inputFile" OnChange="OnFilesSelected" multiple
+                           accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/mpeg,video/x-msvideo"
+                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
             </label>
 
             <!-- Camera (mobile only) -->
@@ -69,18 +68,56 @@
                           bg-surface border border-outline-variant rounded-xl
                           active:bg-surface-container-low active:scale-[0.98]
                           py-4 cursor-pointer select-none transition-all duration-150 md:hidden">
-                <input type="file" accept="image/*" capture="environment" class="sr-only" />
-                <div class="w-8 h-8 bg-secondary/10 rounded-lg flex items-center justify-center text-secondary">
+                <span class="w-8 h-8 bg-secondary/10 rounded-lg flex items-center justify-center text-secondary">
                     <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
-                </div>
-                <div class="text-left">
-                    <p class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</p>
-                    <p class="font-caption text-caption text-on-surface-variant">@L["Upload_Camera_Subtitle"]</p>
-                </div>
+                </span>
+                <span class="flex flex-col items-start text-left">
+                    <span class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</span>
+                    <span class="font-caption text-caption text-on-surface-variant">@L["Upload_Camera_Subtitle"]</span>
+                </span>
                 <span class="material-symbols-outlined text-on-surface-variant ml-auto">chevron_right</span>
+                <InputFile id="camera-input" @ref="_cameraInput" OnChange="OnFilesSelected"
+                           accept="image/*" capture="environment"
+                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
             </label>
         </div>
     </section>
+
+    <!-- Upload queue -->
+    @if (_queue.Count > 0)
+    {
+        <div class="px-4 pb-4 max-w-md mx-auto w-full space-y-2">
+            <p class="font-label-md text-label-md text-on-surface-variant">
+                @_queue.Count(q => q.State == UploadState.Uploading) @L["Upload_Queue_Active"]
+            </p>
+            @foreach (var item in _queue)
+            {
+                <div class="flex items-center gap-3 bg-surface-container-lowest rounded-xl px-4 py-3 border border-outline-variant/20">
+                    <span class="material-symbols-outlined text-[20px] @(item.State == UploadState.Done ? "text-primary" : item.State == UploadState.Error ? "text-error" : "text-on-surface-variant")">
+                        @(item.State switch {
+                            UploadState.Done      => "check_circle",
+                            UploadState.Error     => "error",
+                            UploadState.Uploading => "progress_activity",
+                            _                     => "schedule",
+                        })
+                    </span>
+                    <span class="flex-1 font-body-sm text-body-sm text-on-surface truncate">@item.FileName</span>
+                    @if (item.State == UploadState.Uploading)
+                    {
+                        <span class="font-caption text-caption text-on-surface-variant animate-pulse">@L["Upload_Uploading"]</span>
+                    }
+                    else if (item.State == UploadState.Done)
+                    {
+                        <span class="font-caption text-caption text-primary">@L["Upload_UploadDone"]</span>
+                    }
+                    else if (item.State == UploadState.Error)
+                    {
+                        <span class="font-caption text-caption text-error">@(item.Error ?? L["Upload_UploadError"])</span>
+                    }
+                </div>
+            }
+        </div>
+    }
 
     <!-- Divider -->
     <div class="flex items-center gap-3 px-4 max-w-container-max mx-auto w-full mb-6">
@@ -95,24 +132,24 @@
         <div class="flex-1 h-px bg-outline-variant/40"></div>
     </div>
 
-    <!-- Gallery (mobile: uniform grid; desktop: masonry) -->
+    <!-- Gallery / Cover -->
     <section class="flex-1 px-3 pb-28 md:pb-12 max-w-container-max mx-auto w-full">
-        <div class="grid grid-cols-2 gap-2 md:hidden">
-            @foreach (var (alt, src, span) in _mobilePhotos)
-            {
-                <div class="@span relative rounded-xl overflow-hidden bg-surface-container-high aspect-square shadow-sm">
-                    <img alt="@alt" class="absolute inset-0 w-full h-full object-cover" src="@src" />
+        @if (_info?.CoverImageUrl is not null)
+        {
+            <div class="flex justify-center">
+                <div class="w-full max-w-lg relative rounded-2xl overflow-hidden bg-surface-container-high aspect-video shadow-sm">
+                    <img alt="@_info.Name" src="@_info.CoverImageUrl"
+                         class="absolute inset-0 w-full h-full object-cover" />
                 </div>
-            }
-        </div>
-        <div class="hidden md:grid grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[200px]">
-            @foreach (var (alt, src, cls) in _desktopPhotos)
-            {
-                <div class="@cls relative rounded-xl overflow-hidden shadow-sm group bg-surface-container-high">
-                    <img alt="@alt" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="@src" />
-                </div>
-            }
-        </div>
+            </div>
+        }
+        else
+        {
+            <div class="flex flex-col items-center justify-center py-16 gap-3 text-center">
+                <span class="material-symbols-outlined text-4xl text-on-surface-variant/30">photo_library</span>
+                <p class="font-body-md text-body-md text-on-surface-variant/60">@L["Upload_NoPhotosYet"]</p>
+            </div>
+        }
     </section>
 
     <!-- Sticky bottom bar (mobile) -->
@@ -121,18 +158,20 @@
             <label class="upload-label flex-1 flex items-center justify-center gap-2
                           bg-surface border border-outline-variant rounded-xl
                           active:bg-surface-container-low active:scale-[0.97]
-                          py-3.5 cursor-pointer select-none transition-all duration-150">
-                <input type="file" accept="image/*" capture="environment" class="sr-only" />
+                          py-3.5 cursor-pointer select-none transition-all duration-150 relative">
                 <span class="material-symbols-outlined text-secondary text-[22px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
                 <span class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</span>
+                <InputFile OnChange="OnFilesSelected" accept="image/*" capture="environment"
+                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
             </label>
             <label class="upload-label flex-[2] flex items-center justify-center gap-2
                           bg-primary text-on-primary rounded-xl
                           active:bg-primary/90 active:scale-[0.97]
-                          py-3.5 cursor-pointer select-none transition-all duration-150 shadow-md">
-                <input type="file" accept="image/*,video/*" multiple class="sr-only" />
+                          py-3.5 cursor-pointer select-none transition-all duration-150 shadow-md relative">
                 <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">upload</span>
                 <span class="font-label-md text-label-md">@L["Upload_Button_Title"]</span>
+                <InputFile OnChange="OnFilesSelected" accept="image/*,video/*" multiple
+                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
             </label>
         </div>
     </div>
@@ -140,28 +179,101 @@
 
 <footer class="w-full bg-surface-container-lowest border-t border-outline-variant/30 py-5 flex justify-center items-center">
     <p class="font-caption text-caption text-on-surface-variant flex items-center gap-1.5">
-        @L["Upload_PoweredBy"] <a class="font-label-md text-label-md font-bold text-primary" href="/">Stream Circle</a>
+        @L["Upload_PoweredBy"]
+        <a class="inline-flex items-center gap-1 font-label-md text-label-md font-bold text-primary hover:opacity-80 transition-opacity" href="/">
+            <img src="/images/StreamCircleIcon.png" alt="" class="w-4 h-4 rounded object-contain" />
+            Stream Circle
+        </a>
     </p>
 </footer>
 
 @code {
     [Parameter] public string EventCode { get; set; } = string.Empty;
 
-    private static readonly (string Alt, string Src, string Span)[] _mobilePhotos =
-    [
-        ("Wedding celebration", "https://lh3.googleusercontent.com/aida-public/AB6AXuA-yHXHzwa7-7FdpJenRiKI8j4kmJhva8AhTJxcavRg196pwWuhds4u_ZIBSbLymjaJHodhG5CCjtMqhdDsi6vuufO4JTZ0e-5TltV8bZIQciB5QRzgEjKSbEOFIKitpc6jcOR1A4BWeoai5PIaxUbez70cNQBRoXwNRlpD1wEp3QgLm69Ztz-xvoEzgR3wg-oOS2OHOCDUvvsBmE3kLuFfZvvWp3Vz4VqphxWaETm5JzZheP5sTsgCwgLLXARGGnjmT7t1GxHMatQ", ""),
-        ("Wedding cake",         "https://lh3.googleusercontent.com/aida-public/AB6AXuCRxv6sHq1JtaCFXK8XF1wtovORI4p1a1cKg_JR5IAECepIT8F3ZYsrLlk7QhCMhtb1gSpyvyKzzDlFgJBz4gbVM9FpaUmVXnW8tdylddiqzKije-M0sKRzP2f_nMtjI7ugj_rRECLP77D8e53by16i3uI6O9HU18oaoijDR2ZUsSrfJT9eGQq0yoD0rn9vx0MBDBHFWrhTzXCq-McFKrFplYamATXbGZmOGrdpPLJLVH6PkltVidFJT1uy9IZkRRcTRgIo0XAIwx4", ""),
-        ("Group of friends",     "https://lh3.googleusercontent.com/aida-public/AB6AXuBl6jgLWQ7HwXwsXY7wAYOCNyGRswH_JG_9EvgtevmdWNLjbbY_BmSMBTlbGWfpctPfS4_9M8zXhQ7ztrK4RFUyb6uhJL54Ykd9mpzy_TniWXmSWkqvJelobTK95mU87j4RyPlY1Qh6rh8m_vKwJrRwR5lnQAKcoErHFWH4jKw5S0rJ8h4dJDeGM6dhS1ECi78XCZe_kZc7W90xAB_CRKdETyAm9pBWbx40DKNPvk7VYqwB5A8AD8s3z4Rz7GaaT_qMR8ZechhfCms", ""),
-        ("Toast",                "https://lh3.googleusercontent.com/aida-public/AB6AXuA4ejf12papbaiVEv-s4-hwoVtIRUnIFAv97-a2OL-pt9o-wMHkrnamuYDZf2diWyfGuJW7kQubSd3Qmctckr0VPSR3W5b7xluQDM1ZXipiSLx4OvmunxfI54bEsNMmO_RPpUtlCICaZeJ6ku7q34TRChSgD--XaH8YZRvlzlM8Wf8pUnqBlk__9NYjmDAW-MqoWak320byR2CXgCQxdMsxvYGrn3DFr9VQpg3VxiowYf4blWMkJVBEx2jWkqIyEwEGmhhqXvs2lQ0", ""),
-        ("Venue",                "https://lh3.googleusercontent.com/aida-public/AB6AXuANqMjtMHvwu6qKvJARGGb3-g36RvsWcDqVxOz3gsE2kISh03E77SEYOAxo4hAvNwhKYwnWwK8jJ9JkDePEflwXlSnKk_1c8VYJYRlD2opT52V2pwZdcMaiR7Am2kUNVW9TVw8Dg5UeMEMS-mvru_rFWK_WH6cg4mdowAzPviAGZVHNRJf3X00Up0Wroe4v_PK6i41ZZDy4h00U6ObPQhzMydt60anAXmLAWWO3j6SnRfSzqSsB8BZ5bu_KM8BE_DSvBmZ7_qhI0gI", "col-span-2 aspect-video"),
-    ];
+    private StreamCircle.App.Contracts.Events.Responses.EventPublicInfo? _info;
+    private Guid _eventId;
 
-    private static readonly (string Alt, string Src, string Cls)[] _desktopPhotos =
-    [
-        ("Wedding celebration", "https://lh3.googleusercontent.com/aida-public/AB6AXuA-yHXHzwa7-7FdpJenRiKI8j4kmJhva8AhTJxcavRg196pwWuhds4u_ZIBSbLymjaJHodhG5CCjtMqhdDsi6vuufO4JTZ0e-5TltV8bZIQciB5QRzgEjKSbEOFIKitpc6jcOR1A4BWeoai5PIaxUbez70cNQBRoXwNRlpD1wEp3QgLm69Ztz-xvoEzgR3wg-oOS2OHOCDUvvsBmE3kLuFfZvvWp3Vz4VqphxWaETm5JzZheP5sTsgCwgLLXARGGnjmT7t1GxHMatQ", "col-span-2 row-span-2"),
-        ("Wedding cake",         "https://lh3.googleusercontent.com/aida-public/AB6AXuCRxv6sHq1JtaCFXK8XF1wtovORI4p1a1cKg_JR5IAECepIT8F3ZYsrLlk7QhCMhtb1gSpyvyKzzDlFgJBz4gbVM9FpaUmVXnW8tdylddiqzKije-M0sKRzP2f_nMtjI7ugj_rRECLP77D8e53by16i3uI6O9HU18oaoijDR2ZUsSrfJT9eGQq0yoD0rn9vx0MBDBHFWrhTzXCq-McFKrFplYamATXbGZmOGrdpPLJLVH6PkltVidFJT1uy9IZkRRcTRgIo0XAIwx4", ""),
-        ("Group of friends",     "https://lh3.googleusercontent.com/aida-public/AB6AXuBl6jgLWQ7HwXwsXY7wAYOCNyGRswH_JG_9EvgtevmdWNLjbbY_BmSMBTlbGWfpctPfS4_9M8zXhQ7ztrK4RFUyb6uhJL54Ykd9mpzy_TniWXmSWkqvJelobTK95mU87j4RyPlY1Qh6rh8m_vKwJrRwR5lnQAKcoErHFWH4jKw5S0rJ8h4dJDeGM6dhS1ECi78XCZe_kZc7W90xAB_CRKdETyAm9pBWbx40DKNPvk7VYqwB5A8AD8s3z4Rz7GaaT_qMR8ZechhfCms", "row-span-2"),
-        ("Toast",                "https://lh3.googleusercontent.com/aida-public/AB6AXuA4ejf12papbaiVEv-s4-hwoVtIRUnIFAv97-a2OL-pt9o-wMHkrnamuYDZf2diWyfGuJW7kQubSd3Qmctckr0VPSR3W5b7xluQDM1ZXipiSLx4OvmunxfI54bEsNMmO_RPpUtlCICaZeJ6ku7q34TRChSgD--XaH8YZRvlzlM8Wf8pUnqBlk__9NYjmDAW-MqoWak320byR2CXgCQxdMsxvYGrn3DFr9VQpg3VxiowYf4blWMkJVBEx2jWkqIyEwEGmhhqXvs2lQ0", ""),
-        ("Venue",                "https://lh3.googleusercontent.com/aida-public/AB6AXuANqMjtMHvwu6qKvJARGGb3-g36RvsWcDqVxOz3gsE2kISh03E77SEYOAxo4hAvNwhKYwnWwK8jJ9JkDePEflwXlSnKk_1c8VYJYRlD2opT52V2pwZdcMaiR7Am2kUNVW9TVw8Dg5UeMEMS-mvru_rFWK_WH6cg4mdowAzPviAGZVHNRJf3X00Up0Wroe4v_PK6i41ZZDy4h00U6ObPQhzMydt60anAXmLAWWO3j6SnRfSzqSsB8BZ5bu_KM8BE_DSvBmZ7_qhI0gI", ""),
-    ];
+    private InputFile? _inputFile;
+    private InputFile? _cameraInput;
+
+    private readonly List<UploadQueueItem> _queue = [];
+    private readonly SemaphoreSlim _uploadSemaphore = new(3, 3);
+
+    private enum UploadState { Waiting, Uploading, Done, Error }
+
+    private sealed class UploadQueueItem
+    {
+        public string FileName   { get; set; } = "";
+        public UploadState State { get; set; } = UploadState.Waiting;
+        public string? Error     { get; set; }
+        public Microsoft.AspNetCore.Components.Forms.IBrowserFile File { get; set; } = default!;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Guid.TryParse(EventCode, out _eventId)) return;
+
+        try
+        {
+            var client   = HttpFactory.CreateClient("refresh");
+            var response = await client.GetAsync(new Uri($"/api/events/{_eventId}/public", UriKind.Relative));
+            if (response.IsSuccessStatusCode)
+                _info = await response.Content.ReadFromJsonAsync<StreamCircle.App.Contracts.Events.Responses.EventPublicInfo>();
+        }
+        catch { /* non-critical */ }
+    }
+
+    private async Task OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        var files = e.GetMultipleFiles(50);
+        foreach (var file in files)
+            _queue.Add(new UploadQueueItem { FileName = file.Name, File = file });
+
+        StateHasChanged();
+        await ProcessQueueAsync();
+    }
+
+    private async Task ProcessQueueAsync()
+    {
+        var pending = _queue.Where(q => q.State == UploadState.Waiting).ToList();
+        await Task.WhenAll(pending.Select(UploadOneAsync));
+
+        await Task.Delay(3000);
+        _queue.RemoveAll(q => q.State == UploadState.Done);
+        StateHasChanged();
+    }
+
+    private async Task UploadOneAsync(UploadQueueItem item)
+    {
+        await _uploadSemaphore.WaitAsync();
+        try
+        {
+            item.State = UploadState.Uploading;
+            StateHasChanged();
+
+            using var content = new System.Net.Http.MultipartFormDataContent();
+            await using var stream = item.File.OpenReadStream(maxAllowedSize: 500L * 1024 * 1024);
+            using var sc = new System.Net.Http.StreamContent(stream);
+            sc.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(item.File.ContentType);
+            content.Add(sc, "file", item.FileName);
+
+            var client = HttpFactory.CreateClient("refresh");
+            var resp   = await client.PostAsync(
+                new Uri($"/api/events/{_eventId}/guest-upload", UriKind.Relative), content);
+
+            item.State = resp.IsSuccessStatusCode ? UploadState.Done : UploadState.Error;
+            if (!resp.IsSuccessStatusCode)
+                item.Error = $"HTTP {(int)resp.StatusCode}";
+        }
+        catch (Exception ex)
+        {
+            item.State = UploadState.Error;
+            item.Error = ex.Message;
+        }
+        finally
+        {
+            _uploadSemaphore.Release();
+            StateHasChanged();
+        }
+    }
 }

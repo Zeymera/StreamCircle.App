@@ -1,146 +1,175 @@
 @page "/pricing"
 @layout LandingLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using System.Globalization
 @inject IStringLocalizer<SharedResource> L
 
 <PageTitle>@L["Nav_Pricing"] – Stream Circle</PageTitle>
 
 <LandingHeader ActivePage="pricing" />
 
-<main class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-24 flex flex-col gap-16 md:gap-24">
-    <!-- Hero -->
-    <section class="text-center max-w-3xl mx-auto flex flex-col gap-6">
+<main class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16 md:py-24 flex flex-col gap-20">
+
+    <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+    <section class="text-center max-w-2xl mx-auto flex flex-col gap-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 mx-auto">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">sell</span>
+            <span class="font-label-md text-caption font-semibold">@L["Pricing_Badge"]</span>
+        </div>
         <h1 class="font-display-lg text-display-lg text-on-surface">@L["Pricing_Title"]</h1>
         <p class="font-body-lg text-body-lg text-on-surface-variant">@L["Pricing_Subtitle"]</p>
     </section>
 
-    <!-- Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop items-start">
-        <!-- Starter -->
-        <div class="bg-surface rounded-xl border border-outline-variant/50 p-8 flex flex-col gap-8 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden group">
-            <div class="flex flex-col gap-2">
-                <span class="font-label-md text-label-md text-primary bg-primary-container/10 px-3 py-1 rounded-full w-fit">@L["Pricing_Starter_Name"]</span>
-                <div class="flex items-baseline gap-1 mt-4"><span class="font-display-lg text-display-lg">@L["Pricing_Starter_Price"]</span></div>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-2">@L["Pricing_Starter_Desc"]</p>
-            </div>
-            <ul class="flex flex-col gap-4 font-body-md text-body-md text-on-surface flex-grow">
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Starter_Feature1"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Starter_Feature2"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Starter_Feature3"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-outline">cancel</span> @L["Pricing_Starter_NoFeature"]</li>
-            </ul>
-            <a href="/register" class="w-full bg-surface-container text-primary font-label-md text-label-md py-3 rounded-lg hover:bg-primary-container/10 border border-primary/20 transition-colors mt-auto text-center block">@L["Pricing_Starter_Button"]</a>
-        </div>
+    <!-- ── Price card ─────────────────────────────────────────────────────── -->
+    <section class="max-w-lg mx-auto w-full">
+        <div class="relative bg-surface rounded-2xl border-2 border-primary shadow-xl overflow-hidden">
+            <!-- Top gradient bar -->
+            <div class="h-1.5 bg-gradient-to-r from-primary via-secondary to-primary"></div>
 
-        <!-- Professional -->
-        <div class="bg-surface rounded-xl border-2 border-primary p-8 flex flex-col gap-8 shadow-lg md:-mt-8 md:mb-8 relative overflow-hidden z-10 group">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary to-secondary"></div>
-            <div class="absolute -right-12 -top-12 w-40 h-40 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors"></div>
-            <div class="flex flex-col gap-2 relative z-10">
-                <div class="flex justify-between items-center">
-                    <span class="font-label-md text-label-md text-secondary bg-secondary-container/20 px-3 py-1 rounded-full w-fit">@L["Pricing_Pro_Name"]</span>
-                    <span class="font-caption text-caption text-primary bg-primary/10 px-2 py-0.5 rounded-full">@L["Pricing_Pro_Badge"]</span>
+            <div class="p-10 flex flex-col gap-8">
+                <!-- Price -->
+                <div class="text-center">
+                    <div class="flex items-start justify-center gap-1">
+                        <span class="font-headline-md text-headline-md text-primary mt-3">@CurrencySymbol</span>
+                        <span class="font-display-lg text-display-lg text-primary leading-none" style="font-size:5rem">@PriceAmount</span>
+                    </div>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-2">@L["Pricing_PerEvent"]</p>
                 </div>
-                <div class="flex items-baseline gap-1 mt-4">
-                    <span class="font-display-lg text-display-lg">@L["Pricing_Pro_Price"]</span>
-                    <span class="font-body-md text-body-md text-on-surface-variant">@L["Pricing_Pro_Period"]</span>
-                </div>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-2">@L["Pricing_Pro_Desc"]</p>
-            </div>
-            <ul class="flex flex-col gap-4 font-body-md text-body-md text-on-surface flex-grow relative z-10">
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Pro_Feature1"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Pro_Feature2"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Pro_Feature3"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Pro_Feature4"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Pro_Feature5"]</li>
-            </ul>
-            <a href="/register" class="w-full bg-primary text-on-primary font-label-md text-label-md py-4 rounded-lg hover:bg-primary/90 hover:shadow-md transition-all mt-auto relative z-10 text-center block">@L["Pricing_Pro_Button"]</a>
-        </div>
 
-        <!-- Enterprise -->
-        <div class="bg-surface rounded-xl border border-outline-variant/50 p-8 flex flex-col gap-8 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group bg-gradient-to-br from-surface to-surface-container-low">
-            <div class="flex flex-col gap-2">
-                <span class="font-label-md text-label-md text-on-surface bg-surface-variant px-3 py-1 rounded-full w-fit">@L["Pricing_Enterprise_Name"]</span>
-                <div class="flex items-baseline gap-1 mt-4"><span class="font-headline-lg text-headline-lg">@L["Pricing_Enterprise_Price"]</span></div>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-2">@L["Pricing_Enterprise_Desc"]</p>
+                <!-- Features -->
+                <ul class="flex flex-col gap-4">
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                        <span class="font-body-md text-body-md text-on-surface">@L["Pricing_Feature1"]</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                        <span class="font-body-md text-body-md text-on-surface">@L["Pricing_Feature2"]</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                        <span class="font-body-md text-body-md text-on-surface">@L["Pricing_Feature3"]</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                        <span class="font-body-md text-body-md text-on-surface">@L["Pricing_Feature4"]</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                        <span class="font-body-md text-body-md text-on-surface">@L["Pricing_Feature5"]</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                        <span class="font-body-md text-body-md text-on-surface">@L["Pricing_Feature6"]</span>
+                    </li>
+                </ul>
+
+                <!-- CTA -->
+                <a href="/register"
+                   class="w-full bg-primary text-on-primary font-label-md text-label-md py-4 rounded-xl hover:bg-primary/90 hover:shadow-md transition-all text-center block text-lg">
+                    @L["Pricing_CTA"]
+                </a>
+
+                <p class="font-caption text-caption text-on-surface-variant text-center">@L["Pricing_NoCreditCard"]</p>
             </div>
-            <ul class="flex flex-col gap-4 font-body-md text-body-md text-on-surface flex-grow">
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Enterprise_Feature1"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Enterprise_Feature2"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Enterprise_Feature3"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Enterprise_Feature4"]</li>
-                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span> @L["Pricing_Enterprise_Feature5"]</li>
-            </ul>
-            <button class="w-full bg-surface-container text-on-surface font-label-md text-label-md py-3 rounded-lg hover:bg-surface-variant transition-colors mt-auto border border-outline/20">@L["Pricing_Enterprise_Button"]</button>
         </div>
     </section>
 
-    <!-- Compare -->
-    <section class="flex flex-col gap-8 pt-12 border-t border-outline-variant/30">
-        <h2 class="font-headline-lg text-headline-lg text-center">@L["Pricing_Compare_Title"]</h2>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[800px]">
-                <thead>
-                    <tr class="border-b border-outline-variant/50">
-                        <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant w-1/4">@L["Pricing_Compare_Features"]</th>
-                        <th class="py-4 px-6 font-headline-md text-headline-md text-primary w-1/4">@L["Pricing_Starter_Name"]</th>
-                        <th class="py-4 px-6 font-headline-md text-headline-md text-secondary w-1/4 bg-primary/5 rounded-t-xl">@L["Pricing_Pro_Name"]</th>
-                        <th class="py-4 px-6 font-headline-md text-headline-md text-on-surface w-1/4">@L["Pricing_Enterprise_Name"]</th>
-                    </tr>
-                </thead>
-                <tbody class="font-body-md text-body-md">
-                    <tr class="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
-                        <td class="py-4 px-6 font-medium">@L["Pricing_Compare_Events"]</td>
-                        <td class="py-4 px-6 text-on-surface-variant">@L["Pricing_Compare_Starter_Events"]</td>
-                        <td class="py-4 px-6 font-semibold bg-primary/5">@L["Pricing_Compare_Pro_Events"]</td>
-                        <td class="py-4 px-6 text-on-surface-variant">@L["Pricing_Compare_Enterprise_Events"]</td>
-                    </tr>
-                    <tr class="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
-                        <td class="py-4 px-6 font-medium">@L["Pricing_Compare_Photos"]</td>
-                        <td class="py-4 px-6 text-on-surface-variant">@L["Pricing_Compare_Starter_Photos"]</td>
-                        <td class="py-4 px-6 font-semibold bg-primary/5">@L["Pricing_Compare_Pro_Photos"]</td>
-                        <td class="py-4 px-6 text-on-surface-variant">@L["Pricing_Compare_Enterprise_Photos"]</td>
-                    </tr>
-                    <tr class="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
-                        <td class="py-4 px-6 font-medium">@L["Pricing_Compare_Branding"]</td>
-                        <td class="py-4 px-6 text-outline"><span class="material-symbols-outlined">remove</span></td>
-                        <td class="py-4 px-6 font-semibold bg-primary/5"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span></td>
-                        <td class="py-4 px-6"><span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span></td>
-                    </tr>
-                    <tr class="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
-                        <td class="py-4 px-6 font-medium">@L["Pricing_Compare_Support"]</td>
-                        <td class="py-4 px-6 text-on-surface-variant">@L["Pricing_Compare_Starter_Support"]</td>
-                        <td class="py-4 px-6 font-semibold bg-primary/5">@L["Pricing_Compare_Pro_Support"]</td>
-                        <td class="py-4 px-6 text-on-surface-variant">@L["Pricing_Compare_Enterprise_Support"]</td>
-                    </tr>
-                </tbody>
-            </table>
+    <!-- ── Retention policy callout ────────────────────────────────────────── -->
+    <section class="max-w-2xl mx-auto w-full">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-8 flex gap-5">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-amber-600 text-[24px]" style="font-variation-settings:'FILL' 1;">schedule</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <h3 class="font-headline-md text-headline-md text-amber-900">@L["Pricing_Retention_Title"]</h3>
+                <p class="font-body-md text-body-md text-amber-800 leading-relaxed">@L["Pricing_Retention_Desc"]</p>
+                <p class="font-caption text-caption text-amber-700 mt-1">@L["Pricing_Retention_Note"]</p>
+            </div>
         </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="flex flex-col gap-12 pt-12 bg-surface-container-low rounded-2xl p-8 md:p-16">
+    <!-- ── What's included ────────────────────────────────────────────────── -->
+    <section class="flex flex-col gap-10">
+        <div class="text-center">
+            <h2 class="font-headline-lg text-headline-lg text-on-surface">@L["Pricing_Included_Title"]</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-2">@L["Pricing_Included_Subtitle"]</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-surface rounded-xl border border-outline-variant/30 p-6 flex flex-col gap-3 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">qr_code</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface" style="font-size:1.1rem">@L["Pricing_Inc1_Title"]</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant text-sm">@L["Pricing_Inc1_Desc"]</p>
+            </div>
+            <div class="bg-surface rounded-xl border border-outline-variant/30 p-6 flex flex-col gap-3 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-secondary text-[22px]" style="font-variation-settings:'FILL' 1;">no_accounts</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface" style="font-size:1.1rem">@L["Pricing_Inc2_Title"]</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant text-sm">@L["Pricing_Inc2_Desc"]</p>
+            </div>
+            <div class="bg-surface rounded-xl border border-outline-variant/30 p-6 flex flex-col gap-3 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[#10B981] text-[22px]" style="font-variation-settings:'FILL' 1;">photo_library</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface" style="font-size:1.1rem">@L["Pricing_Inc3_Title"]</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant text-sm">@L["Pricing_Inc3_Desc"]</p>
+            </div>
+            <div class="bg-surface rounded-xl border border-outline-variant/30 p-6 flex flex-col gap-3 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">share</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface" style="font-size:1.1rem">@L["Pricing_Inc4_Title"]</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant text-sm">@L["Pricing_Inc4_Desc"]</p>
+            </div>
+            <div class="bg-surface rounded-xl border border-outline-variant/30 p-6 flex flex-col gap-3 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-secondary text-[22px]" style="font-variation-settings:'FILL' 1;">download</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface" style="font-size:1.1rem">@L["Pricing_Inc5_Title"]</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant text-sm">@L["Pricing_Inc5_Desc"]</p>
+            </div>
+            <div class="bg-surface rounded-xl border border-outline-variant/30 p-6 flex flex-col gap-3 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[#10B981] text-[22px]" style="font-variation-settings:'FILL' 1;">analytics</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-surface" style="font-size:1.1rem">@L["Pricing_Inc6_Title"]</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant text-sm">@L["Pricing_Inc6_Desc"]</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── FAQ ───────────────────────────────────────────────────────────── -->
+    <section class="flex flex-col gap-10 py-12 px-8 md:px-16 bg-surface-container-low rounded-2xl">
         <h2 class="font-headline-lg text-headline-lg text-center">@L["Pricing_FAQ_Title"]</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             @foreach (var (q, a) in Faqs)
             {
-                <div class="flex flex-col gap-3">
-                    <h3 class="font-headline-md text-headline-md text-on-surface">@L[q]</h3>
+                <div class="flex flex-col gap-2">
+                    <h3 class="font-headline-md text-headline-md text-on-surface" style="font-size:1.1rem">@L[q]</h3>
                     <p class="font-body-md text-body-md text-on-surface-variant">@L[a]</p>
                 </div>
             }
         </div>
     </section>
+
 </main>
 
 <LandingFooter />
 
 @code {
+    private string Lang           => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+    private string CurrencySymbol => Lang switch { "tr" => "₺", "nl" => "€", _ => "$" };
+    private string PriceAmount    => Lang switch { "tr" => "2.500", "nl" => "75", _ => "79" };
+
     private static readonly (string Q, string A)[] Faqs =
     [
         ("Pricing_FAQ1_Q", "Pricing_FAQ1_A"),
         ("Pricing_FAQ2_Q", "Pricing_FAQ2_A"),
         ("Pricing_FAQ3_Q", "Pricing_FAQ3_A"),
         ("Pricing_FAQ4_Q", "Pricing_FAQ4_A"),
+        ("Pricing_FAQ5_Q", "Pricing_FAQ5_A"),
     ];
 }

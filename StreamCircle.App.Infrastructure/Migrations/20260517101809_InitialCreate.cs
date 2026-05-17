@@ -13,7 +13,25 @@ namespace StreamCircle.App.Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
+                name: "public");
+
+            migrationBuilder.EnsureSchema(
                 name: "audits");
+
+            migrationBuilder.CreateTable(
+                name: "DataProtectionKeys",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    FriendlyName = table.Column<string>(type: "text", nullable: true),
+                    Xml = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DataProtectionKeys", x => x.Id);
+                });
 
             migrationBuilder.CreateTable(
                 name: "EventAudit",
@@ -31,6 +49,25 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_EventAudit", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "EventPurchases",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<int>(type: "integer", nullable: false),
+                    Plan = table.Column<int>(type: "integer", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false),
+                    StripeSessionId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    StripePaymentIntentId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    EventId = table.Column<Guid>(type: "uuid", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EventPurchases", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -61,8 +98,8 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     FirstName = table.Column<string>(type: "character varying(55)", maxLength: 55, nullable: false),
                     LastName = table.Column<string>(type: "character varying(55)", maxLength: 55, nullable: false),
                     PasswordHash = table.Column<string>(type: "text", nullable: false),
+                    AuthProvider = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false, defaultValue: "Local"),
                     LastLoginAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    PhoneNumber = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
                     LangCode = table.Column<string>(type: "character varying(5)", maxLength: 5, nullable: false, defaultValue: "en"),
                     AvatarData = table.Column<byte[]>(type: "bytea", nullable: true),
                     AvatarContentType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
@@ -88,6 +125,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     Address = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
                     Description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     Status = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    FileLimit = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    CoverImageData = table.Column<byte[]>(type: "bytea", nullable: true),
+                    CoverContentType = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedBy = table.Column<string>(type: "text", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -153,19 +193,22 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "QrCodes",
+                name: "EventShares",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
                     EventId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ContentUrl = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: false)
+                    UserId = table.Column<int>(type: "integer", nullable: false),
+                    TokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_QrCodes", x => x.Id);
+                    table.PrimaryKey("PK_EventShares", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_QrCodes_Events_EventId",
+                        name: "FK_EventShares_Events_EventId",
                         column: x => x.EventId,
                         principalTable: "Events",
                         principalColumn: "Id",
@@ -180,6 +223,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     EventId = table.Column<Guid>(type: "uuid", nullable: false),
                     OriginalUrl = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: false),
                     GeneratedUrl = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
+                    Code = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     VisitedCount = table.Column<int>(type: "integer", nullable: false, defaultValue: 0)
                 },
                 constraints: table =>
@@ -200,7 +244,10 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     EventId = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    StoredExtension = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     Container = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
+                    FileSizeBytes = table.Column<long>(type: "bigint", nullable: false, defaultValue: 0L),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     DownloadCount = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     UploadCount = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     StreamType = table.Column<int>(type: "int", nullable: false),
@@ -225,14 +272,35 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 columns: new[] { "Action", "Timestamp" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_EventPurchases_EventId",
+                table: "EventPurchases",
+                column: "EventId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EventPurchases_StripeSessionId",
+                table: "EventPurchases",
+                column: "StripeSessionId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EventPurchases_UserId",
+                table: "EventPurchases",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Events_UserId",
                 table: "Events",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_QrCodes_EventId",
-                table: "QrCodes",
-                column: "EventId",
+                name: "IX_EventShares_EventId",
+                table: "EventShares",
+                column: "EventId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EventShares_TokenHash",
+                table: "EventShares",
+                column: "TokenHash",
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -246,6 +314,12 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 name: "IX_RefreshTokens_UserId",
                 table: "RefreshTokens",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ShortUrls_Code",
+                table: "ShortUrls",
+                column: "Code",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_ShortUrls_EventId",
@@ -281,11 +355,18 @@ namespace StreamCircle.App.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "DataProtectionKeys",
+                schema: "public");
+
+            migrationBuilder.DropTable(
                 name: "EventAudit",
                 schema: "audits");
 
             migrationBuilder.DropTable(
-                name: "QrCodes");
+                name: "EventPurchases");
+
+            migrationBuilder.DropTable(
+                name: "EventShares");
 
             migrationBuilder.DropTable(
                 name: "RefreshTokens");

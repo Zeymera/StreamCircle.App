@@ -106,15 +106,7 @@
                                    class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow"
                                    placeholder="Last name" />
                         </div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="font-label-md text-label-md text-on-surface-variant">Phone Number</label>
-                        <input @bind="_phone" type="tel"
-                               class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow"
-                               placeholder="+1 555 000 0000" />
-                    </div>
-
+                    </div>                    
                     <div class="space-y-1">
                         <label class="font-label-md text-label-md text-on-surface-variant">Language</label>
                         <select @bind="_langCode"
@@ -134,38 +126,52 @@
                     </div>
                 </div>
 
-                <!-- ── Change password ────────────────────────────────────────── -->
-                <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 p-6 space-y-5 shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
-                    <h2 class="font-title-md text-title-md text-on-surface border-b border-outline-variant/30 pb-2">Change Password</h2>
+                <!-- ── Change password (local accounts only) ──────────────────── -->
+                @if (_profile?.HasPassword == true)
+                {
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 p-6 space-y-5 shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
+                        <h2 class="font-title-md text-title-md text-on-surface border-b border-outline-variant/30 pb-2">@L["Profile_ChangePassword"]</h2>
 
-                    @if (!string.IsNullOrEmpty(_pwdMessage))
-                    {
-                        <div class="@(_pwdError ? "bg-error/10 text-error" : "bg-primary/10 text-primary") rounded-lg px-4 py-3 font-body-sm text-body-sm">
-                            @_pwdMessage
-                        </div>
-                    }
+                        @if (!string.IsNullOrEmpty(_pwdMessage))
+                        {
+                            <div class="@(_pwdError ? "bg-error/10 text-error" : "bg-primary/10 text-primary") rounded-lg px-4 py-3 font-body-sm text-body-sm">
+                                @_pwdMessage
+                            </div>
+                        }
 
-                    <div class="space-y-4">
-                        <div class="space-y-1">
-                            <label class="font-label-md text-label-md text-on-surface-variant">Current Password</label>
-                            <input @bind="_currentPwd" type="password"
-                                   class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow" />
+                        <div class="space-y-4">
+                            <div class="space-y-1">
+                                <label class="font-label-md text-label-md text-on-surface-variant">@L["Profile_CurrentPassword"]</label>
+                                <input @bind="_currentPwd" type="password"
+                                       class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="font-label-md text-label-md text-on-surface-variant">@L["Profile_NewPassword"]</label>
+                                <input @bind="_newPwd" type="password"
+                                       class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow" />
+                            </div>
                         </div>
-                        <div class="space-y-1">
-                            <label class="font-label-md text-label-md text-on-surface-variant">New Password</label>
-                            <input @bind="_newPwd" type="password"
-                                   class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow" />
+
+                        <div class="flex justify-end">
+                            <button @onclick="ChangePasswordAsync" disabled="@_changingPwd"
+                                    class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                                @if (_changingPwd) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                                @L["Profile_UpdatePassword"]
+                            </button>
                         </div>
                     </div>
-
-                    <div class="flex justify-end">
-                        <button @onclick="ChangePasswordAsync" disabled="@_changingPwd"
-                                class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded hover:bg-primary/90 disabled:opacity-50 transition-colors">
-                            @if (_changingPwd) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
-                            Update Password
-                        </button>
+                }
+                else if (_profile is not null)
+                {
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 p-5 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-secondary/10 flex items-center justify-center text-secondary flex-shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">@(_profile.AuthProvider == "Google" ? "g_mobiledata" : "person")</span>
+                        </div>
+                        <p class="font-body-md text-body-md text-on-surface-variant">
+                            @string.Format(L["Profile_ExternalLoginNote"], _profile.AuthProvider)
+                        </p>
                     </div>
-                </div>
+                }
 
             </div>
         }
@@ -207,7 +213,6 @@
         {
             _firstName = _profile.FirstName;
             _lastName  = _profile.LastName;
-            _phone     = _profile.PhoneNumber ?? "";
             _langCode  = _profile.LangCode;
             _initials  = BuildInitials(_profile.FirstName, _profile.LastName);
         }

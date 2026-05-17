@@ -1,47 +1,486 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using StreamCircle.App.Contracts.Files;
+using StreamCircle.App.Domain.Enums;
+using StreamCircle.App.Domain.Events;
+using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
 internal static class StreamEndpointBuilder
 {
-    //public static void MapStreamEndPoints(this IEndpointRouteBuilder endpoints)
-    //{
-    //    //var routeGroup = endpoints.MapGroup("");
+    private const long MaxImageBytes = 50L  * 1024 * 1024;
+    private const long MaxVideoBytes = 500L * 1024 * 1024;
 
-    //    // endpoints.MapGet("/streams/{eventName}", ([FromServices] IStreamService streamService) =>
-    //    // {
-    //    // })
-    //    // .WithName("GetImagesByEventName")
-    //    // .WithTags("Streams")
-    //    // .RequireAuthorization();
+    private static readonly Dictionary<string, (string ext, StreamType st, ImageType it)> _mimeMap
+        = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["image/jpeg"]       = (".jpg",  StreamType.Image, ImageType.Jpeg),
+        ["image/jpg"]        = (".jpg",  StreamType.Image, ImageType.Jpeg),
+        ["image/png"]        = (".png",  StreamType.Image, ImageType.Png),
+        ["image/gif"]        = (".gif",  StreamType.Image, ImageType.Gif),
+        ["image/webp"]       = (".webp", StreamType.Image, ImageType.Webp),
+        ["image/heic"]       = (".heic", StreamType.Image, ImageType.None),
+        ["image/heif"]       = (".heif", StreamType.Image, ImageType.None),
+        ["video/mp4"]        = (".mp4",  StreamType.Video, ImageType.None),
+        ["video/quicktime"]  = (".mov",  StreamType.Video, ImageType.None),
+        ["video/mpeg"]       = (".mpeg", StreamType.Video, ImageType.None),
+        ["video/x-msvideo"]  = (".avi",  StreamType.Video, ImageType.None),
+        ["video/x-matroska"] = (".mkv",  StreamType.Video, ImageType.None),
+    };
 
-    //    // endpoints.MapGet(pattern: "/streams/{emailAddress}", ([FromRoute] string emailAddress) =>
-    //    // {
-    //    // })
-    //    // .WithName("GetUserByEmail")
-    //    // .WithTags("Streams")
-    //    // .RequireAuthorization();
+    public static IEndpointRouteBuilder MapStreamEndPoints(this IEndpointRouteBuilder app)
+    {
+        var files = app.MapGroup("/api/events/{eventId:guid}/files").RequireAuthorization();
 
-    //    // endpoints.MapPost(pattern: "/streams", ([FromServices] IStreamService streamService) =>
-    //    // {
-    //    // })
-    //    // .WithName("CreateStream")
-    //    // .WithTags("Streams")
-    //    // .RequireAuthorization();
+        // Server-side upload (file streams through server → R2)
+        files.MapPost("/upload", Upload)
+            .WithName("UploadFile")
+            .DisableAntiforgery()
+            .Produces<FileItem>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-    //    // _=endpoints.MapDelete(pattern: "/streams/{id:guid}", ([FromRoute] Guid id,
-    //    //     [FromServices] IStreamService userService) =>
-    //    // {
-    //    // })
-    //    // .WithName("DeleteStream")
-    //    // .WithTags("Streams")
-    //    // .RequireAuthorization();
+        // Step 1: browser asks server for a presigned upload URL
+        files.MapPost("/presign", Presign)
+            .WithName("PresignUpload")
+            .Produces<PresignResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-    //    // endpoints.MapPut(pattern: "/users/{id:guid}", ([FromRoute] Guid id,
-    //    //    [FromServices] IStreamService streamService) =>
-    //    // {
-    //    // }).WithName("UpdateStreamMeta")
-    //    //.WithTags("Streams")
-    //    //.RequireAuthorization();
-    //}
+        // Step 2: browser uploads directly to R2, then calls confirm
+        files.MapPost("/{fileId:guid}/confirm", Confirm)
+            .WithName("ConfirmUpload")
+            .Produces<FileItem>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        files.MapGet("/", GetFiles)
+            .WithName("GetFiles")
+            .Produces<FilePageResponse>();
+
+        files.MapDelete("/", BulkDelete)
+            .WithName("BulkDeleteFiles")
+            .Produces(StatusCodes.Status204NoContent);
+
+        // File serving — proxied through server (R2 bucket is private)
+        app.MapGet("/api/files/{fileId:guid}", ServeFile)
+            .WithName("ServeFile")
+            .AllowAnonymous();
+
+        app.MapGet("/api/files/{fileId:guid}/thumbnail", ServeThumbnail)
+            .WithName("ServeThumbnail")
+            .AllowAnonymous();
+
+        // Anonymous guest upload — for QR-code guests who don't have an account
+        app.MapPost("/api/events/{eventId:guid}/guest-upload", GuestUpload)
+            .WithName("GuestUploadFile")
+            .DisableAntiforgery()
+            .AllowAnonymous()
+            .Produces<FileItem>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        return app;
+    }
+
+    // ── POST /api/events/{eventId}/files/upload ───────────────────────────────
+    private static async Task<IResult> Upload(
+        Guid eventId,
+        HttpContext ctx,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IFileStorageService storage,
+        IThumbnailService thumbs,
+        IServiceScopeFactory scopeFactory,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+        var auth   = await currentUser.ResolveAsync(ct);
+
+        var belongs = await db.EventSet.AnyAsync(
+            e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
+        if (!belongs) return TypedResults.NotFound();
+
+        if (!ctx.Request.HasFormContentType) return TypedResults.BadRequest("Multipart expected.");
+        var form = await ctx.Request.ReadFormAsync(ct);
+        var part = form.Files.GetFile("file");
+        if (part is null) return TypedResults.BadRequest("No file.");
+
+        var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
+        if (!_mimeMap.TryGetValue(mime, out var meta))
+            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+
+        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        if (part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
+
+        var fileId = Guid.CreateVersion7();
+        var (ext, streamType, imageType) = meta;
+
+        await using var srcStream = part.OpenReadStream();
+        var data = new MemoryStream();
+        await srcStream.CopyToAsync(data, ct);
+        var bytes = data.ToArray();
+
+        await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
+
+        var item = StreamCircleItem.CreateWithId(
+            id: fileId, eventId: eventId, name: part.FileName ?? $"{fileId}{ext}",
+            storedExtension: ext, container: eventId.ToString(),
+            fileSizeBytes: part.Length, time: time, streamType: streamType,
+            imageType: imageType, imageSubType: ImageSubType.Other);
+
+        db.StreamCircleItemSet.Add(item);
+        await db.SaveChangesAsync(ct);
+
+        if (streamType == StreamType.Image)
+            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, ext, mime, logger);
+
+        logger.LogInformation("Uploaded {Name} for event {EventId}.", part.FileName, eventId);
+        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
+    }
+
+    // ── POST /api/events/{eventId}/files/presign ──────────────────────────────
+    private static async Task<IResult> Presign(
+        Guid eventId,
+        PresignRequest request,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IFileStorageService storage,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+        var auth   = await currentUser.ResolveAsync(ct);
+        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
+
+        var ev = await db.EventSet.AnyAsync(
+            e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
+        if (!ev) return TypedResults.NotFound();
+
+        var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
+        if (!_mimeMap.TryGetValue(mime, out var meta))
+            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+
+        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        if (request.FileSizeBytes > maxBytes)
+            return TypedResults.BadRequest("File exceeds maximum allowed size.");
+
+        var fileId = Guid.CreateVersion7();
+        var (ext, _, _) = meta;
+
+        // For HEIC/HEIF: browser uploads original, server converts to JPEG during confirm
+        var uploadContentType = mime;
+        var url = storage.GeneratePresignedUploadUrl(eventId, fileId, ext, uploadContentType);
+
+        logger.LogInformation("Presigned URL issued for {FileName} ({Mime}) event {EventId}.",
+            request.FileName, mime, eventId);
+
+        return TypedResults.Ok(new PresignResponse(fileId, url, ext));
+    }
+
+    // ── POST /api/events/{eventId}/files/{fileId}/confirm ─────────────────────
+    private static async Task<IResult> Confirm(
+        Guid eventId,
+        Guid fileId,
+        ConfirmUploadRequest request,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IFileStorageService storage,
+        IThumbnailService thumbs,
+        IServiceScopeFactory scopeFactory,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+        var auth   = await currentUser.ResolveAsync(ct);
+        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
+
+        var belongs = await db.EventSet.AnyAsync(
+            e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
+        if (!belongs) return TypedResults.NotFound();
+
+        var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
+        if (!_mimeMap.TryGetValue(mime, out var meta))
+            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+
+        var subType = request.SubType?.ToLowerInvariant() switch
+        {
+            "banner" => ImageSubType.Banner,
+            _        => ImageSubType.Other,
+        };
+
+        var itemWithId = StreamCircleItem.CreateWithId(
+            id:              fileId,
+            eventId:         eventId,
+            name:            request.FileName,
+            storedExtension: request.StoredExtension,
+            container:       eventId.ToString(),
+            fileSizeBytes:   request.FileSizeBytes,
+            time:            time,
+            streamType:      meta.st,
+            imageType:       meta.it,
+            imageSubType:    subType);
+
+        db.StreamCircleItemSet.Add(itemWithId);
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("Upload confirmed: {FileId} for event {EventId}.", fileId, eventId);
+
+        // Fire-and-forget thumbnail generation — does not block the response
+        if (meta.st == StreamType.Image)
+        {
+            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, request.StoredExtension, mime, logger);
+        }
+
+        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(itemWithId));
+    }
+
+    // ── GET /api/events/{eventId}/files ───────────────────────────────────────
+    private static async Task<IResult> GetFiles(
+        Guid eventId,
+        int page,
+        int size,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        CancellationToken ct)
+    {
+        var auth = await currentUser.ResolveAsync(ct);
+        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
+
+        var belongs = await db.EventSet.AnyAsync(
+            e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
+        if (!belongs) return TypedResults.NotFound();
+
+        if (page < 1) page = 1;
+        if (size < 1 || size > 100) size = 20;
+
+        var total = await db.StreamCircleItemSet.CountAsync(s => s.EventId == eventId, ct);
+        var items = await db.StreamCircleItemSet
+            .AsNoTracking()
+            .Where(s => s.EventId == eventId)
+            .OrderByDescending(s => s.CreatedAt)
+            .Skip((page - 1) * size)
+            .Take(size)
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(new FilePageResponse(items.Select(ToFileItem).ToList(), total, page, size));
+    }
+
+    // ── DELETE /api/events/{eventId}/files ────────────────────────────────────
+    private static async Task<IResult> BulkDelete(
+        Guid eventId,
+        [Microsoft.AspNetCore.Mvc.FromBody] List<Guid> fileIds,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IFileStorageService storage,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+        var auth   = await currentUser.ResolveAsync(ct);
+        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
+
+        var belongs = await db.EventSet.AnyAsync(
+            e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
+        if (!belongs) return TypedResults.NotFound();
+
+        var items = await db.StreamCircleItemSet
+            .Where(s => s.EventId == eventId && fileIds.Contains(s.Id))
+            .ToListAsync(ct);
+
+        foreach (var item in items)
+        {
+            await storage.DeleteAsync(eventId, item.Id, item.StoredExtension, ct);
+            await storage.DeleteThumbnailAsync(eventId, item.Id, ct);
+            db.StreamCircleItemSet.Remove(item);
+        }
+
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Deleted {Count} files from event {EventId}.", items.Count, eventId);
+        return TypedResults.NoContent();
+    }
+
+    // ── GET /api/files/{fileId} ───────────────────────────────────────────────
+    private static async Task<IResult> ServeFile(
+        Guid fileId,
+        AppDbContext db,
+        IFileStorageService storage,
+        CancellationToken ct)
+    {
+        var item = await db.StreamCircleItemSet
+            .FirstOrDefaultAsync(s => s.Id == fileId, ct);
+        if (item is null) return TypedResults.NotFound();
+
+        // Always increment stats, regardless of whether we stream or redirect.
+        item.IncrementDownloadCount();
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        // When a CDN public URL is configured, redirect the browser directly to the CDN.
+        // This eliminates server bandwidth for file bytes while keeping DownloadCount accurate.
+        var cdnUrl = storage.GetPublicDownloadUrl(item.EventId, fileId, item.StoredExtension);
+        if (cdnUrl is not null)
+            return TypedResults.Redirect(cdnUrl, permanent: false);
+
+        // Fallback: proxy the file through the server (private R2 bucket, no CDN yet).
+        var stream = await storage.OpenReadAsync(item.EventId, fileId, item.StoredExtension, ct);
+        if (stream is null) return TypedResults.NotFound();
+
+        var mime = MimeFromExtension(item.StoredExtension);
+        return TypedResults.Stream(stream, mime, item.Name, enableRangeProcessing: true);
+    }
+
+    // ── GET /api/files/{fileId}/thumbnail ─────────────────────────────────────
+    private static async Task<IResult> ServeThumbnail(
+        Guid fileId,
+        AppDbContext db,
+        IFileStorageService storage,
+        CancellationToken ct)
+    {
+        var item = await db.StreamCircleItemSet.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == fileId, ct);
+        if (item is null) return TypedResults.NotFound();
+
+        var stream = await storage.OpenReadThumbnailAsync(item.EventId, fileId, ct)
+                  ?? await storage.OpenReadAsync(item.EventId, fileId, item.StoredExtension, ct);
+        if (stream is null) return TypedResults.NotFound();
+
+        return TypedResults.Stream(stream, "image/jpeg", enableRangeProcessing: false);
+    }
+
+    // ── Background thumbnail generation ──────────────────────────────────────
+    private static async Task GenerateThumbnailAsync(
+        IServiceScopeFactory scopeFactory,
+        Guid eventId, Guid fileId, string extension, string mime,
+        ILogger logger)
+    {
+        try
+        {
+            await using var scope   = scopeFactory.CreateAsyncScope();
+            var storage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
+            var thumbs  = scope.ServiceProvider.GetRequiredService<IThumbnailService>();
+
+            var original = await storage.OpenReadAsync(eventId, fileId, extension, CancellationToken.None);
+            if (original is null) return;
+
+            await using (original)
+            {
+                var thumbnail = await thumbs.GenerateAsync(original, mime, CancellationToken.None);
+                if (thumbnail is null) return;
+
+                await using (thumbnail)
+                {
+                    await storage.SaveThumbnailAsync(eventId, fileId, thumbnail, CancellationToken.None);
+                }
+            }
+
+            logger.LogInformation("Thumbnail generated for {FileId}.", fileId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Thumbnail generation failed for {FileId}.", fileId);
+        }
+    }
+
+    // ── POST /api/events/{eventId}/guest-upload (anonymous) ──────────────────
+    private static async Task<IResult> GuestUpload(
+        Guid eventId,
+        HttpContext ctx,
+        AppDbContext db,
+        IFileStorageService storage,
+        IThumbnailService thumbs,
+        IServiceScopeFactory scopeFactory,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+
+        var ev = await db.EventSet
+            .FirstOrDefaultAsync(e => e.Id == eventId, ct);
+        if (ev is null) return TypedResults.NotFound();
+        if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
+            return TypedResults.BadRequest("This event is no longer accepting uploads.");
+
+        // Enforce file limit set by the event's plan (0 = unlimited)
+        if (ev.FileLimit > 0)
+        {
+            var currentCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == eventId, ct);
+            if (currentCount >= ev.FileLimit)
+            {
+                logger.LogWarning("GuestUpload: event {EventId} has reached its file limit ({Limit}).", eventId, ev.FileLimit);
+                return TypedResults.BadRequest($"This event has reached its upload limit of {ev.FileLimit} files.");
+            }
+        }
+
+        if (!ctx.Request.HasFormContentType) return TypedResults.BadRequest("Multipart expected.");
+        var form = await ctx.Request.ReadFormAsync(ct);
+        var part = form.Files.GetFile("file");
+        if (part is null) return TypedResults.BadRequest("No file.");
+
+        var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
+        if (!_mimeMap.TryGetValue(mime, out var meta))
+            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+
+        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        if (part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
+
+        var fileId = Guid.CreateVersion7();
+        var (ext, streamType, imageType) = meta;
+
+        await using var srcStream = part.OpenReadStream();
+        var data = new MemoryStream();
+        await srcStream.CopyToAsync(data, ct);
+        var bytes = data.ToArray();
+
+        await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
+
+        var item = StreamCircleItem.CreateWithId(
+            id: fileId, eventId: eventId, name: part.FileName ?? $"{fileId}{ext}",
+            storedExtension: ext, container: eventId.ToString(),
+            fileSizeBytes: part.Length, time: time, streamType: streamType,
+            imageType: imageType, imageSubType: ImageSubType.Other);
+
+        if (ev.Status == EventStatus.Waiting)
+            ev.Activate();
+
+        db.StreamCircleItemSet.Add(item);
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        if (streamType == StreamType.Image)
+            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, ext, mime, logger);
+
+        logger.LogInformation("Guest uploaded {Name} for event {EventId}.", part.FileName, eventId);
+        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+    private static FileItem ToFileItem(StreamCircleItem item) => new(
+        Id:            item.Id,
+        OriginalName:  item.Name,
+        StreamType:    item.StreamType.ToString(),
+        FileSizeBytes: item.FileSizeBytes,
+        HasThumbnail:  item.StreamType == StreamType.Image,
+        FileUrl:       $"/api/files/{item.Id}",
+        ThumbnailUrl:  $"/api/files/{item.Id}/thumbnail",
+        CreatedAt:     item.CreatedAt);
+
+    private static string MimeFromExtension(string ext) => ext.ToLowerInvariant() switch
+    {
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".png"            => "image/png",
+        ".gif"            => "image/gif",
+        ".webp"           => "image/webp",
+        ".heic"           => "image/heic",
+        ".heif"           => "image/heif",
+        ".mp4"            => "video/mp4",
+        ".mov"            => "video/quicktime",
+        ".mpeg"           => "video/mpeg",
+        ".avi"            => "video/x-msvideo",
+        ".mkv"            => "video/x-matroska",
+        _                 => "application/octet-stream",
+    };
 }
