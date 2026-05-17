@@ -118,7 +118,7 @@ try
 {
     using var scope = app.Services.CreateScope();
     var appDbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await new DatabaseMigrationService(appDbContext).MigrateAsync();
+    await new DatabaseMigrationService(appDbContext, builder.Configuration).MigrateAsync();
     app.Logger.LogInformation("Database migration completed.");
 }
 catch (Exception ex)
