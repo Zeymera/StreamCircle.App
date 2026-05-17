@@ -1,6 +1,8 @@
 @page "/events"
 @page "/events/new"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits AuthenticatedPageBase
 @inject IStringLocalizer<SharedResource> L
 @inject EventApiClient EventApi
 @inject IJSRuntime JS
@@ -427,7 +429,7 @@
     private string  _contentUrl  = "";
     private bool    _qrLoading;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnPageInitializedAsync()
     {
         _events  = await EventApi.GetAllAsync();
         _loading = false;

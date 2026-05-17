@@ -1,5 +1,7 @@
 @page "/profile"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits AuthenticatedPageBase
 @inject IStringLocalizer<SharedResource> L
 @inject UserProfileApiClient ProfileApi
 @inject AuthApiClient AuthApi
@@ -19,9 +21,6 @@
             </a>
             <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/10 text-primary font-label-md text-label-md transition-colors" href="/profile">
                 <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span> Profile
-            </a>
-            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="/settings">
-                <span class="material-symbols-outlined">settings</span> @L["Nav_Settings"]
             </a>
         </nav>
     </aside>
@@ -47,7 +46,7 @@
 
                         <!-- Avatar circle / upload trigger -->
                         <label class="relative cursor-pointer group" title="Change photo">
-                            <div class="w-20 h-20 rounded-full overflow-hidden bg-primary flex items-center justify-center flex-shrink-0 ring-4 ring-primary/20">
+                            <span class="w-20 h-20 rounded-full overflow-hidden bg-primary flex items-center justify-center flex-shrink-0 ring-4 ring-primary/20">
                                 @if (!string.IsNullOrEmpty(_profile?.AvatarBase64))
                                 {
                                     <img src="@_profile.AvatarBase64" alt="avatar"
@@ -57,11 +56,11 @@
                                 {
                                     <span class="font-headline-md text-headline-md font-bold text-on-primary select-none">@_initials</span>
                                 }
-                            </div>
+                            </span>
                             <!-- Overlay -->
-                            <div class="absolute inset-0 rounded-full bg-on-surface/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <span class="absolute inset-0 rounded-full bg-on-surface/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <span class="material-symbols-outlined text-surface text-[22px]">photo_camera</span>
-                            </div>
+                            </span>
                             <InputFile OnChange="OnAvatarSelected" accept="image/*"
                                        class="absolute inset-0 opacity-0 w-full cursor-pointer" />
                         </label>
@@ -120,9 +119,9 @@
                         <label class="font-label-md text-label-md text-on-surface-variant">Language</label>
                         <select @bind="_langCode"
                                 class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow">
-                            <option value="en">🇬🇧 English</option>
-                            <option value="tr">🇹🇷 Türkçe</option>
-                            <option value="nl">🇳🇱 Dutch</option>
+                            <option value="en">English</option>
+                            <option value="tr">Türkçe</option>
+                            <option value="nl">Dutch</option>
                         </select>
                     </div>
 
@@ -201,7 +200,7 @@
     private string _avatarMessage = "";
     private bool   _avatarError;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnPageInitializedAsync()
     {
         _profile = await ProfileApi.GetProfileAsync();
         if (_profile is not null)

@@ -1,8 +1,9 @@
 @page "/dashboard"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits AuthenticatedPageBase
 @inject IStringLocalizer<SharedResource> L
 @inject DashboardApiClient DashApi
-@inject AuthenticationStateProvider AuthState
 
 <PageTitle>@L["Nav_Dashboard"] – Stream Circle</PageTitle>
 
@@ -156,10 +157,9 @@
     private bool _loading = true;
     private string _displayName = "";
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnPageInitializedAsync()
     {
-        var auth = await AuthState.GetAuthenticationStateAsync();
-        _displayName = auth.User.FindFirst("display_name")?.Value ?? "";
+        _displayName = Auth.User.FindFirst("display_name")?.Value ?? "";
 
         var statsTask  = DashApi.GetStatsAsync();
         var eventsTask = DashApi.GetRecentEventsAsync();

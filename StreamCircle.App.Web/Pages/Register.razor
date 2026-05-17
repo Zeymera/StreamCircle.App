@@ -5,7 +5,7 @@
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Nav
-@inject StreamCircle.App.Web.Services.AuthApiClient Api
+@inject AuthApiClient Api
 
 <PageTitle>@L["Register_Title"] – Stream Circle</PageTitle>
 
@@ -149,7 +149,7 @@
 
         try
         {
-            var ok = await Api.RegisterAsync(new StreamCircle.App.Contracts.Users.Requests.RegisterRequest(
+            var ok = await Api.RegisterAsync(new RegisterRequest(
                 _model.Email,
                 _model.Password,
                 _model.FirstName,

@@ -1,0 +1,4 @@
+# AI ile birlikte smart tagging.
+# yüklenen resimler ve video lar için thumbnail oluşturulması
+# AI ile instragram ve linked post ları oluşturulması ve günlük email ile yetkiliye gönderilip otomatik paylaşılması
+# 

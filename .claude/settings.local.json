@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(dotnet build *)",
+      "Bash(dotnet ef *)",
+      "Bash(dotnet build *)"
+    ]
+  }
+}
