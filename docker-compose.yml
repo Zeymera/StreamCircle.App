@@ -88,19 +88,28 @@ services:
       options: { max-size: "50m", max-file: "5" }
 
   # ── Aspire Dashboard ───────────────────────────────────────────────────────
-  # Access: ssh -L 18888:localhost:18888 root@<server>
-  # Then open: http://localhost:18888  (token = ASPIRE_BROWSER_TOKEN secret)
+  # Access via SSH tunnel:
+  #   ssh -L 18888:localhost:18888 root@<server>
+  #   Then open: http://localhost:18888
+  #   Login with token: value of ASPIRE_BROWSER_TOKEN secret
+  #
+  # webapi + webapp send OTLP telemetry to port 18889 (internal network).
+  # Port 18888 (UI) bound to 127.0.0.1 — not reachable from internet.
   aspire-dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
     container_name: sc_aspire
     restart: unless-stopped
     environment:
+      # Run UI over plain HTTP — HTTPS not needed behind SSH tunnel
+      ASPNETCORE_URLS:                   http://+:18888
       DASHBOARD__FRONTEND__AUTHMODE:     BrowserToken
       DASHBOARD__FRONTEND__BROWSERTOKEN: ${ASPIRE_BROWSER_TOKEN}
       DASHBOARD__OTLP__AUTHMODE:         Unsecured
+      # OTLP gRPC endpoint for webapi/webapp (internal network only)
+      DASHBOARD__OTLP__GRPC__ENDPOINT:   http://+:18889
     ports:
-      - "127.0.0.1:18888:18888"   # UI — SSH tunnel only
-      # 18889 OTLP gRPC — internal Docker network only
+      - "127.0.0.1:18888:18888"   # UI  — SSH tunnel only
+      # 18889 is NOT in ports — reachable only within backend Docker network
     networks:
       - backend
     logging:
