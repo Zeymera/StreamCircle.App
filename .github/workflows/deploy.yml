@@ -7,7 +7,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  REPO:     ${{ github.repository }}  # hayriozler/streamcircle.app
+  REPO:     ${{ github.repository }}
 
 jobs:
   # ────────────────────────────────────────────────────────────────────────────
@@ -36,7 +36,6 @@ jobs:
         id: meta
         run: echo "version=${{ github.sha }}" >> $GITHUB_OUTPUT
 
-      # ── WebApi image ──────────────────────────────────────────────────────
       - name: Build & push webapi
         uses: docker/build-push-action@v5
         with:
@@ -47,7 +46,6 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.REPO }}/webapi:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ env.REPO }}/webapi:latest
 
-      # ── WebApp image ──────────────────────────────────────────────────────
       - name: Build & push webapp
         uses: docker/build-push-action@v5
         with:
@@ -66,7 +64,7 @@ jobs:
     environment: production
 
     steps:
-      - name: Checkout (for docker-compose.yml + nginx/)
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up SSH agent
@@ -74,15 +72,15 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      # ── Write .env on the server ──────────────────────────────────────────
-      - name: Write .env to server
+      # ── Write .env on server ──────────────────────────────────────────────
+      - name: Write .env
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            "cat > /opt/streamcircle/.env" << 'ENVEOF'
+            "mkdir -p /opt/streamcircle && cat > /opt/streamcircle/.env" << 'ENVEOF'
           GITHUB_REPOSITORY=${{ github.repository }}
           IMAGE_TAG=${{ needs.build.outputs.image_tag }}
           DOMAIN=streamcircle.app
-          ALLOWED_HOSTS=streamcircle.app;www.streamcircle.app
+          ALLOWED_HOSTS=streamcircle.app;www.streamcircle.app;streamcircle.nl;www.streamcircle.nl;anindapaylas.tr;www.anindapaylas.tr
           POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
           JWT_SIGNING_KEY=${{ secrets.JWT_SIGNING_KEY }}
           R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }}
@@ -101,35 +99,35 @@ jobs:
           ASPIRE_BROWSER_TOKEN=${{ secrets.ASPIRE_BROWSER_TOKEN }}
           ENVEOF
 
-      # ── Copy docker-compose.yml + nginx config ────────────────────────────
-      - name: Sync compose and nginx files
+      # ── Copy docker-compose.yml ───────────────────────────────────────────
+      - name: Sync docker-compose.yml
         run: |
           scp -o StrictHostKeyChecking=no docker-compose.yml \
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/docker-compose.yml
-          scp -o StrictHostKeyChecking=no nginx/nginx.conf \
-            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/nginx/nginx.conf
 
-      # ── Pull images and restart ───────────────────────────────────────────
-      - name: Deploy
+      # ── Pull images and restart containers ────────────────────────────────
+      - name: Deploy containers
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'SSH'
             set -e
             cd /opt/streamcircle
 
-            # Authenticate to GHCR
             echo "${{ secrets.GITHUB_TOKEN }}" | \
               docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            # Pull new images
             docker compose pull webapi webapp
 
-            # Restart with zero-downtime (postgres stays up)
+            # webapi first (runs DB migrations on startup)
             docker compose up -d --no-deps webapi
-            # Wait for webapi (migrations run on startup)
-            sleep 15
-            docker compose up -d --no-deps webapp
-            docker compose up -d nginx aspire-dashboard
+            echo "Waiting 20s for migrations..."
+            sleep 20
 
-            # Remove dangling images
+            # webapp after migrations complete
+            docker compose up -d --no-deps webapp aspire-dashboard
+
+            # Reload host nginx (config is managed separately)
+            nginx -t && systemctl reload nginx
+
             docker image prune -f
+            echo "Deploy complete."
           SSH
