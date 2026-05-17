@@ -1,4 +1,5 @@
 using StreamCircle.App.Contracts.Files;
+using System.Collections.ObjectModel;
 
 namespace StreamCircle.App.Contracts.Events.Responses;
 
@@ -11,4 +12,4 @@ public sealed record GalleryResponse(
     int           TotalFiles,
     int           Page,
     int           PageSize,
-    List<FileItem> Files);
+    ReadOnlyCollection<FileItem> Files);

@@ -174,7 +174,7 @@ internal static class GalleryEndpointBuilder
             HasThumbnail:  f.StreamType == Domain.Enums.StreamType.Image,
             FileUrl:       $"/api/files/{f.Id}",
             ThumbnailUrl:  $"/api/files/{f.Id}/thumbnail",
-            CreatedAt:     f.CreatedAt)).ToList();
+            CreatedAt:     f.CreatedAt)).ToList().AsReadOnly();
 
         string? coverBase64 = null;
         if (ev.CoverImageData is { Length: > 0 })

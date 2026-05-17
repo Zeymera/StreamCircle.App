@@ -22,7 +22,7 @@ internal sealed class AuthApiClient(HttpClient client)
 
     public async Task<LoginResponse?> ExternalLoginAsync(
         string provider, string email, string? displayName,
-        string? avatarUrl = null, CancellationToken ct = default)
+        Uri? avatarUrl = null, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync("/api/auth/external-login",
             new ExternalLoginRequest(provider, email, displayName, avatarUrl), ct);
