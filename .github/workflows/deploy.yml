@@ -1,0 +1,135 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  REPO:     ${{ github.repository }}  # hayriozler/streamcircle.app
+
+jobs:
+  # ────────────────────────────────────────────────────────────────────────────
+  build:
+    name: Build & Push Docker Images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set image tag
+        id: meta
+        run: echo "version=${{ github.sha }}" >> $GITHUB_OUTPUT
+
+      # ── WebApi image ──────────────────────────────────────────────────────
+      - name: Build & push webapi
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: StreamCircle.App.WebApi/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.REPO }}/webapi:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.REPO }}/webapi:latest
+
+      # ── WebApp image ──────────────────────────────────────────────────────
+      - name: Build & push webapp
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: StreamCircle.App.Web/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.REPO }}/webapp:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.REPO }}/webapp:latest
+
+  # ────────────────────────────────────────────────────────────────────────────
+  deploy:
+    name: Deploy to Production
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout (for docker-compose.yml + nginx/)
+        uses: actions/checkout@v4
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # ── Write .env on the server ──────────────────────────────────────────
+      - name: Write .env to server
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
+            "cat > /opt/streamcircle/.env" << 'ENVEOF'
+          GITHUB_REPOSITORY=${{ github.repository }}
+          IMAGE_TAG=${{ needs.build.outputs.image_tag }}
+          DOMAIN=streamcircle.app
+          ALLOWED_HOSTS=streamcircle.app;www.streamcircle.app
+          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          JWT_SIGNING_KEY=${{ secrets.JWT_SIGNING_KEY }}
+          R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_KEY=${{ secrets.R2_SECRET_KEY }}
+          R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET=${{ secrets.R2_BUCKET }}
+          GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
+          FACEBOOK_APP_ID=${{ secrets.FACEBOOK_APP_ID }}
+          FACEBOOK_APP_SECRET=${{ secrets.FACEBOOK_APP_SECRET }}
+          STRIPE_SECRET_KEY=${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET=${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_STARTER_PRICE_ID=${{ secrets.STRIPE_STARTER_PRICE_ID }}
+          STRIPE_PRO_PRICE_ID=${{ secrets.STRIPE_PRO_PRICE_ID }}
+          STRIPE_UNLIMITED_PRICE_ID=${{ secrets.STRIPE_UNLIMITED_PRICE_ID }}
+          ASPIRE_BROWSER_TOKEN=${{ secrets.ASPIRE_BROWSER_TOKEN }}
+          ENVEOF
+
+      # ── Copy docker-compose.yml + nginx config ────────────────────────────
+      - name: Sync compose and nginx files
+        run: |
+          scp -o StrictHostKeyChecking=no docker-compose.yml \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/docker-compose.yml
+          scp -o StrictHostKeyChecking=no nginx/nginx.conf \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/nginx/nginx.conf
+
+      # ── Pull images and restart ───────────────────────────────────────────
+      - name: Deploy
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'SSH'
+            set -e
+            cd /opt/streamcircle
+
+            # Authenticate to GHCR
+            echo "${{ secrets.GITHUB_TOKEN }}" | \
+              docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            # Pull new images
+            docker compose pull webapi webapp
+
+            # Restart with zero-downtime (postgres stays up)
+            docker compose up -d --no-deps webapi
+            # Wait for webapi (migrations run on startup)
+            sleep 15
+            docker compose up -d --no-deps webapp
+            docker compose up -d nginx aspire-dashboard
+
+            # Remove dangling images
+            docker image prune -f
+          SSH

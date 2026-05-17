@@ -41,7 +41,9 @@ builder.Services.AddScoped<UserStateService>();
 builder.Services.AddScoped<ApiTokenHandler>();
 builder.Services.AddMudServices();
 
-var gatewayUri = new Uri("https+http://webapi");
+// In dev: Aspire resolves "https+http://webapi" via service discovery.
+// In prod Docker: set ApiGateway__BaseUrl=http://webapi:8080 environment variable.
+var gatewayUri = new Uri(builder.Configuration["ApiGateway:BaseUrl"] ?? "https+http://webapi");
 
 // "api-transport" is the named client ApiTokenHandler uses to make actual HTTP requests.
 // AddHttpClient attaches Aspire's service-discovery handler automatically, which resolves

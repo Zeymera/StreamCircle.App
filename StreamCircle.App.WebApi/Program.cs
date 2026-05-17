@@ -114,18 +114,17 @@ builder.Services.ConfigureOptions<ConfigureJwtBearerOptions>();
 
 var app = builder.Build();
 
-#if DEBUG
 try
 {
     using var scope = app.Services.CreateScope();
     var appDbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await new DatabaseMigrationService(appDbContext).MigrateAsync();
+    app.Logger.LogInformation("Database migration completed.");
 }
 catch (Exception ex)
 {
-    app.Logger.LogError(ex, "Migration failed — continuing startup without migrations.");
+    app.Logger.LogError(ex, "Migration failed — continuing startup.");
 }
-#endif
 app.SetupExceptionHandler();
 app.UseCors(app.Environment.IsDevelopment()
     ? ConfigureCorsOptions.DevPolicy

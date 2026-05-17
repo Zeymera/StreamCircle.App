@@ -1,0 +1,35 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY Directory.Packages.props Directory.Build.props ./
+COPY StreamCircle.App.Web/StreamCircle.App.Web.csproj                   StreamCircle.App.Web/
+COPY StreamCircle.App.Infrastructure/StreamCircle.App.Infrastructure.csproj StreamCircle.App.Infrastructure/
+COPY StreamCircle.App.Domain/StreamCircle.App.Domain.csproj             StreamCircle.App.Domain/
+COPY StreamCircle.App.Contracts/StreamCircle.App.Contracts.csproj       StreamCircle.App.Contracts/
+COPY StreamCircle.App.ServiceDefaults/StreamCircle.App.ServiceDefaults.csproj StreamCircle.App.ServiceDefaults/
+
+RUN dotnet restore StreamCircle.App.Web/StreamCircle.App.Web.csproj
+
+COPY StreamCircle.App.Web/       StreamCircle.App.Web/
+COPY StreamCircle.App.Infrastructure/ StreamCircle.App.Infrastructure/
+COPY StreamCircle.App.Domain/    StreamCircle.App.Domain/
+COPY StreamCircle.App.Contracts/ StreamCircle.App.Contracts/
+COPY StreamCircle.App.ServiceDefaults/ StreamCircle.App.ServiceDefaults/
+
+RUN dotnet publish StreamCircle.App.Web/StreamCircle.App.Web.csproj \
+    -c Release -o /app/publish --no-restore
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+
+RUN addgroup --system --gid 1001 appgroup && \
+    adduser  --system --uid 1001 --ingroup appgroup appuser
+USER appuser
+
+ENTRYPOINT ["dotnet", "StreamCircle.App.Web.dll"]
