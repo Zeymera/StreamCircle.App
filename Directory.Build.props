@@ -8,6 +8,8 @@
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 		<CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
 		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<!-- CA1056: URL properties as string is intentional in DTOs/contracts -->
+		<NoWarn>$(NoWarn);CA1056</NoWarn>
 		<UseArtifactsOutput>false</UseArtifactsOutput>
 		<ArtifactsPath>$(MSBuildThisFileDirectory)artifacts\$(SolutionName)</ArtifactsPath>
 	</PropertyGroup>
