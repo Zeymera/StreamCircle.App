@@ -13,7 +13,13 @@
       "Bash(Select-Object -ExpandProperty FullName)",
       "Bash(Sort-Object)",
       "Bash(xargs grep -l \"redirect\\\\|resolve.*short\\\\|/{.*code\" -i)",
-      "PowerShell(New-Item *)"
+      "PowerShell(New-Item *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)",
+      "Bash(del \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\nginx\\\\nginx.conf\")",
+      "Bash(git commit *)",
+      "Bash(git reset *)"
     ]
   }
 }
