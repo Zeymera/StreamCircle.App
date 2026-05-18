@@ -144,7 +144,10 @@ app.MapShortUrlEndPoints();
 app.MapPaymentEndPoints();
 app.MapGalleryEndPoints();
 
-app.UseHttpsRedirection();
+// HTTPS redirect only for external (production) traffic.
+// In dev, the webapp calls webapi directly over HTTP (no CRL-check delays on Windows).
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
 
 await app.RunAsync();
 

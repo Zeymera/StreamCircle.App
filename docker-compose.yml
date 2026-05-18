@@ -38,7 +38,7 @@ services:
       R2__AccessKeyId:         ${R2_ACCESS_KEY_ID}
       R2__SecretKey:           ${R2_SECRET_KEY}
       R2__AccountId:           ${R2_ACCOUNT_ID}
-      R2__BucketName:          ${R2_BUCKET}
+      R2__BucketName:          ${R2_BUCKET_NAME}
       R2__CdnPublicUrl:        ${R2_CDN_URL}
       AppSettings__ShortUrlBase: https://${DOMAIN}
       Cors__AllowedOrigins__0:   https://streamcircle.app

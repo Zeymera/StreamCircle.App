@@ -92,23 +92,22 @@ jobs:
           POSTGRES_PASSWORD:          ${{ secrets.POSTGRES_PASSWORD }}
           ADMIN_PASS:                 ${{ secrets.ADMIN_PASS }}
           JWT_SIGNING_KEY:            ${{ secrets.JWT_SIGNING_KEY }}
-          R2_ACCESS_KEY_ID:           ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_ACCESS_KEY_ID:           ${{ vars.R2_ACCESS_KEY_ID }}
           R2_SECRET_KEY:              ${{ secrets.R2_SECRET_KEY }}
-          R2_ACCOUNT_ID:              ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET:                  ${{ secrets.R2_BUCKET }}
-          DOMAIN:                     ${{ vars.DOMAIN }}
+          ASPIRE_BROWSER_TOKEN:       ${{ secrets.ASPIRE_BROWSER_TOKEN }}
           GOOGLE_CLIENT_ID:           ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET:       ${{ secrets.GOOGLE_CLIENT_SECRET }}
           FACEBOOK_APP_ID:            ${{ secrets.FACEBOOK_APP_ID }}
           FACEBOOK_APP_SECRET:        ${{ secrets.FACEBOOK_APP_SECRET }}
           STRIPE_SECRET_KEY:          ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET:      ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-          STRIPE_STARTER_PRICE_ID:    ${{ secrets.STRIPE_STARTER_PRICE_ID }}
-          STRIPE_PRO_PRICE_ID:        ${{ secrets.STRIPE_PRO_PRICE_ID }}
-          STRIPE_UNLIMITED_PRICE_ID:  ${{ secrets.STRIPE_UNLIMITED_PRICE_ID }}
-          ASPIRE_BROWSER_TOKEN:       ${{ secrets.ASPIRE_BROWSER_TOKEN }}
-          R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
           DATAPROTECTION_KEY:         ${{ secrets.DATAPROTECTION_KEY }}
+          R2_ACCOUNT_ID:              ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME:             ${{ vars.R2_BUCKET_NAME }}
+          STRIPE_STARTER_PRICE_ID:    ${{ vars.STRIPE_STARTER_PRICE_ID }}
+          STRIPE_PRO_PRICE_ID:        ${{ vars.STRIPE_PRO_PRICE_ID }}
+          STRIPE_UNLIMITED_PRICE_ID:  ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}          
+          R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
         run: |
           # Use printf to safely write each value — prevents shell expansion
           # of special characters ($, !, \, `) that corrupt heredoc output.
@@ -121,7 +120,7 @@ jobs:
             printf 'R2_ACCESS_KEY_ID=%s\n'   "${R2_ACCESS_KEY_ID}"
             printf 'R2_SECRET_KEY=%s\n'      "${R2_SECRET_KEY}"
             printf 'R2_ACCOUNT_ID=%s\n'      "${R2_ACCOUNT_ID}"
-            printf 'R2_BUCKET=%s\n'          "${R2_BUCKET}"
+            printf 'R2_BUCKET_NAME=%s\n'     "${R2_BUCKET_NAME}"
             printf 'R2_CDN_URL=%s\n'         "${R2_CDN_URL}"
             printf 'DOMAIN=%s\n'             "${DOMAIN}"
             printf 'GOOGLE_CLIENT_ID=%s\n'   "${GOOGLE_CLIENT_ID}"

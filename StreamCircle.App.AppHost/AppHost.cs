@@ -1,5 +1,5 @@
 var builder = DistributedApplication.CreateBuilder(args);
-
+// infrastructure
 var postgres = builder.AddPostgres("postgres")
     .WithPgAdmin()
     .AddDatabase("StreamCircle");
@@ -19,33 +19,41 @@ var stripeUnlimitedPriceId = builder.AddParameter("stripe-unlimited-price-id", s
 
 var dpKey = builder.AddParameter("dp-key", secret: true);
 
-var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
-    .WithEnvironment("DataProtection__Key", dpKey)
-    .WithExternalHttpEndpoints();
-
+// backend
 var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithReference(postgres)
     .WaitFor(postgres)
     .WithEnvironment("JwtSetting__SigningKey", jwtSigningKey)
     .WithEnvironment("R2__AccessKeyId", r2AccessKeyId)
-    .WithEnvironment("R2__SecretKey",   r2SecretKey)
-    .WithEnvironment("R2__AccountId",   r2AccountId)
-    .WithEnvironment("R2__BucketName",  r2Bucket)
-    // Dev: Aspire injects the webapp's actual HTTPS URL so short URLs point to the right host.
-    // Prod: override AppSettings__ShortUrlBase with https://stream.app via env var / Key Vault.
-    .WithEnvironment("AppSettings__ShortUrlBase",     webapp.GetEndpoint("https"))
-    .WithEnvironment("Stripe__SecretKey",             stripeSecretKey)
-    .WithEnvironment("Stripe__WebhookSecret",         stripeWebhookSecret)
-    .WithEnvironment("Stripe__StarterPriceId",        stripeStarterPriceId)
-    .WithEnvironment("Stripe__ProPriceId",            stripeProPriceId)
-    .WithEnvironment("Stripe__UnlimitedPriceId",      stripeUnlimitedPriceId)
-    .WithEnvironment("Stripe__WebBaseUrl",            webapp.GetEndpoint("https"));
+    .WithEnvironment("R2__SecretKey", r2SecretKey)
+    .WithEnvironment("R2__AccountId", r2AccountId)
+    .WithEnvironment("R2__BucketName", r2Bucket)
+    .WithEnvironment("Stripe__SecretKey", stripeSecretKey)
+    .WithEnvironment("Stripe__WebhookSecret", stripeWebhookSecret)
+    .WithEnvironment("Stripe__StarterPriceId", stripeStarterPriceId)
+    .WithEnvironment("Stripe__ProPriceId", stripeProPriceId)
+    .WithEnvironment("Stripe__UnlimitedPriceId", stripeUnlimitedPriceId)
+    .WithEnvironment("Stripe__WebBaseUrl", "");
 
+// Gateway must be declared before setting gateway-relative env vars on webapi.
+// The gateway is a pure YARP proxy — it needs no parameters of its own;
+// service discovery (https+http://webapi, https+http://webapp) handles routing in dev.
 var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gateway")
     .WithReference(webapi)
-    .WithReference(webapp);
+    .WaitFor(webapi);
 
-webapp.WithReference(webapi).WaitFor(apiGateway);
+webapi.WithEnvironment("AppSettings__ShortUrlBase", apiGateway.GetEndpoint("https"));
+
+builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
+    .WithReference(webapi)        // injects services__webapi__* for service discovery
+    .WithReference(apiGateway)
+    .WaitFor(apiGateway)
+    .WithEnvironment("DataProtection__Key", dpKey)
+    // Use the webapi's plain HTTP endpoint for server-to-server calls in dev.
+    // https+http:// triggers SSL (CRL checks on Windows hang ~10s) → use http:// directly.
+    // In production, ApiGateway__BaseUrl is set to http://webapi:8080 via docker-compose.
+    .WithEnvironment("ApiGateway__BaseUrl", webapi.GetEndpoint("http"))
+    .WithExternalHttpEndpoints();
 
 
 builder.Build().Run();
