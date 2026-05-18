@@ -13,25 +13,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
-                name: "public");
-
-            migrationBuilder.EnsureSchema(
                 name: "audits");
-
-            migrationBuilder.CreateTable(
-                name: "DataProtectionKeys",
-                schema: "public",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    FriendlyName = table.Column<string>(type: "text", nullable: true),
-                    Xml = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DataProtectionKeys", x => x.Id);
-                });
 
             migrationBuilder.CreateTable(
                 name: "EventAudit",
@@ -354,10 +336,6 @@ namespace StreamCircle.App.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "DataProtectionKeys",
-                schema: "public");
-
             migrationBuilder.DropTable(
                 name: "EventAudit",
                 schema: "audits");
