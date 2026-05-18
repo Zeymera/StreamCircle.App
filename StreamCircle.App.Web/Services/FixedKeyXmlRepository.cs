@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.DataProtection.Repositories;
-using Microsoft.AspNetCore.WebUtilities;
 using System.Xml.Linq;
 
 namespace StreamCircle.App.Web.Services;
@@ -12,12 +11,10 @@ namespace StreamCircle.App.Web.Services;
 /// </summary>
 internal sealed class FixedKeyXmlRepository(string masterKeyBase64) : IXmlRepository
 {
-    private readonly string _base64Url =
-        WebEncoders.Base64UrlEncode(Convert.FromBase64String(masterKeyBase64));
-
     // Re-parse on every call — XmlKeyManager mutates the returned XElement objects.
-    // The outer <descriptor deserializerType="..."> must have exactly ONE child (the inner
-    // <descriptor>) because ImportFromXml calls element.Elements().Single() internally.
+    // masterKey value must be standard base64 — DataProtection uses Convert.FromBase64String internally.
+    // The outer <descriptor deserializerType="..."> must have exactly ONE child (the inner <descriptor>)
+    // because ImportFromXml calls element.Elements().Single().
     public IReadOnlyCollection<XElement> GetAllElements() =>
     [
         XElement.Parse(
@@ -29,7 +26,7 @@ internal sealed class FixedKeyXmlRepository(string masterKeyBase64) : IXmlReposi
             "<descriptor>" +
             "<encryption algorithm=\"AES_256_CBC\" />" +
             "<validation algorithm=\"HMACSHA256\" />" +
-            $"<masterKey><value>{_base64Url}</value></masterKey>" +
+            $"<masterKey><value>{masterKeyBase64}</value></masterKey>" +
             "</descriptor>" +
             "</descriptor>" +
             "</key>")
