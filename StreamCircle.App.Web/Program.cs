@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using MudBlazor.Services;
 using StreamCircle.App.Web.EndPoints;
 using StreamCircle.App.Web.Extensions;
@@ -13,13 +14,18 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.AddServiceDefaults();
 
-// ── Data Protection — keys persisted to the shared PostgreSQL database ────
-// Connection string comes from Aspire's WithReference(postgres) on the webapp.
-// The DataProtectionKeys table is created by the WebApi's Infrastructure migration.
-builder.AddNpgsqlDbContext<DataProtectionDbContext>("StreamCircle");
-builder.Services.AddDataProtection()
-    .PersistKeysToDbContext<DataProtectionDbContext>()
-    .SetApplicationName("StreamCircle");
+// ── Data Protection ───────────────────────────────────────────────────────
+// Production: DataProtection:Key env var (64-byte base64) → fixed key works
+//             across container restarts and multiple machines.
+// Dev:        Key not set → ASP.NET Core default (user-profile key ring).
+var dp = builder.Services.AddDataProtection().SetApplicationName("StreamCircle");
+var dpKey = builder.Configuration["DataProtection:Key"];
+if (!string.IsNullOrEmpty(dpKey))
+{
+    builder.Services.Configure<KeyManagementOptions>(opts =>
+        opts.XmlRepository = new FixedKeyXmlRepository(dpKey));
+    dp.DisableAutomaticKeyGeneration();
+}
 
 builder.Services.SetupAuth(builder.Configuration);
 

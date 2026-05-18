@@ -30,10 +30,14 @@ var stripeStarterPriceId  = builder.AddParameter("stripe-starter-price-id",   se
 var stripeProPriceId      = builder.AddParameter("stripe-pro-price-id",       secret: false);
 var stripeUnlimitedPriceId = builder.AddParameter("stripe-unlimited-price-id", secret: false);
 
+// Data Protection key — generate once: openssl rand -base64 64 | tr -d '\n'
+// dotnet user-secrets set "Parameters:dp-key" "YOUR_KEY" --project StreamCircle.App.AppHost
+var dpKey = builder.AddParameter("dp-key", secret: true);
+
 // webapp is declared first so its endpoint can be passed to webapi below.
 // No circular WaitFor — webapi does not wait for webapp, it just knows its URL.
 var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
-    .WithReference(postgres)
+    .WithEnvironment("DataProtection__Key", dpKey)
     .WithExternalHttpEndpoints();
 
 var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
