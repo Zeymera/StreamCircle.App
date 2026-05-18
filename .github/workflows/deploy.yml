@@ -110,30 +110,32 @@ jobs:
           R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
           DATAPROTECTION_KEY:         ${{ secrets.DATAPROTECTION_KEY }}
         run: |
-          cat > .env <<EOF
-          GITHUB_REPOSITORY=${{ needs.build.outputs.repo_lower }}
-          IMAGE_TAG=${{ github.sha }}
-          ADMIN_PASS=${ADMIN_PASS}
-          POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-          JWT_SIGNING_KEY=${JWT_SIGNING_KEY}
-          R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
-          R2_SECRET_KEY=${R2_SECRET_KEY}
-          R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
-          R2_BUCKET=${R2_BUCKET}
-          R2_CDN_URL=${R2_CDN_URL}
-          DOMAIN=${DOMAIN}
-          GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-          GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
-          FACEBOOK_APP_ID=${FACEBOOK_APP_ID}
-          FACEBOOK_APP_SECRET=${FACEBOOK_APP_SECRET}
-          STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
-          STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
-          STRIPE_STARTER_PRICE_ID=${STRIPE_STARTER_PRICE_ID}
-          STRIPE_PRO_PRICE_ID=${STRIPE_PRO_PRICE_ID}
-          STRIPE_UNLIMITED_PRICE_ID=${STRIPE_UNLIMITED_PRICE_ID}
-          ASPIRE_BROWSER_TOKEN=${ASPIRE_BROWSER_TOKEN}
-          DATAPROTECTION_KEY=${DATAPROTECTION_KEY}
-          EOF
+          # Use printf to safely write each value — prevents shell expansion
+          # of special characters ($, !, \, `) that corrupt heredoc output.
+          {
+            printf 'GITHUB_REPOSITORY=%s\n' "${{ needs.build.outputs.repo_lower }}"
+            printf 'IMAGE_TAG=%s\n'          "${{ github.sha }}"
+            printf 'ADMIN_PASS=%s\n'         "${ADMIN_PASS}"
+            printf 'POSTGRES_PASSWORD=%s\n'  "${POSTGRES_PASSWORD}"
+            printf 'JWT_SIGNING_KEY=%s\n'    "${JWT_SIGNING_KEY}"
+            printf 'R2_ACCESS_KEY_ID=%s\n'   "${R2_ACCESS_KEY_ID}"
+            printf 'R2_SECRET_KEY=%s\n'      "${R2_SECRET_KEY}"
+            printf 'R2_ACCOUNT_ID=%s\n'      "${R2_ACCOUNT_ID}"
+            printf 'R2_BUCKET=%s\n'          "${R2_BUCKET}"
+            printf 'R2_CDN_URL=%s\n'         "${R2_CDN_URL}"
+            printf 'DOMAIN=%s\n'             "${DOMAIN}"
+            printf 'GOOGLE_CLIENT_ID=%s\n'   "${GOOGLE_CLIENT_ID}"
+            printf 'GOOGLE_CLIENT_SECRET=%s\n' "${GOOGLE_CLIENT_SECRET}"
+            printf 'FACEBOOK_APP_ID=%s\n'    "${FACEBOOK_APP_ID}"
+            printf 'FACEBOOK_APP_SECRET=%s\n' "${FACEBOOK_APP_SECRET}"
+            printf 'STRIPE_SECRET_KEY=%s\n'  "${STRIPE_SECRET_KEY}"
+            printf 'STRIPE_WEBHOOK_SECRET=%s\n' "${STRIPE_WEBHOOK_SECRET}"
+            printf 'STRIPE_STARTER_PRICE_ID=%s\n'   "${STRIPE_STARTER_PRICE_ID}"
+            printf 'STRIPE_PRO_PRICE_ID=%s\n'       "${STRIPE_PRO_PRICE_ID}"
+            printf 'STRIPE_UNLIMITED_PRICE_ID=%s\n' "${STRIPE_UNLIMITED_PRICE_ID}"
+            printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
+            printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
+          } > .env
 
       - name: Sync files
         run: |

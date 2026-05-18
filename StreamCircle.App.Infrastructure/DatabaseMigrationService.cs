@@ -18,8 +18,13 @@ public sealed class DatabaseMigrationService(AppDbContext appDbContext, IConfigu
         if (await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == adminEmail))
             return;
 
+        var adminPass = configuration["AdminPass"];
+        if (string.IsNullOrWhiteSpace(adminPass))
+            throw new InvalidOperationException(
+                "AdminPass configuration key is required for seeding. Set the AdminPass environment variable.");
+
         var user = User.Create(adminEmail, "Admin", "Admin");
-        user.SetPassword(PasswordHasher.Hash(configuration["AdminPass"]!));
+        user.SetPassword(PasswordHasher.Hash(adminPass));
         appDbContext.UserSet.Add(user);
         await appDbContext.SaveChangesAsync();
     }
