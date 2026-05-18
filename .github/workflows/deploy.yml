@@ -106,6 +106,7 @@ jobs:
           STRIPE_PRO_PRICE_ID:        ${{ secrets.STRIPE_PRO_PRICE_ID }}
           STRIPE_UNLIMITED_PRICE_ID:  ${{ secrets.STRIPE_UNLIMITED_PRICE_ID }}
           ASPIRE_BROWSER_TOKEN:       ${{ secrets.ASPIRE_BROWSER_TOKEN }}
+          R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
         run: |
           cat > .env <<EOF
           GITHUB_REPOSITORY=${{ needs.build.outputs.repo_lower }}
@@ -116,6 +117,7 @@ jobs:
           R2_SECRET_KEY=${R2_SECRET_KEY}
           R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
           R2_BUCKET=${R2_BUCKET}
+          R2_CDN_URL=${R2_CDN_URL}
           DOMAIN=${DOMAIN}
           GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
           GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
