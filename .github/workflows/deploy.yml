@@ -148,10 +148,20 @@ jobs:
             set -e
             cd /opt/streamcircle
 
+            DOCKER_CONFIG=$(mktemp -d)
+            export DOCKER_CONFIG
             echo "${{ secrets.GITHUB_TOKEN }}" | \
               docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
             docker compose pull webapi webapp gateway
+
+            docker logout ghcr.io
+            rm -rf "$DOCKER_CONFIG"
+
+            # Start postgres first (no-op if already running and healthy)
+            docker compose up -d postgres
+            echo "Waiting for postgres to be healthy..."
+            docker compose wait postgres
 
             docker compose up -d --no-deps webapi
             echo "Waiting 20s for migrations..."
