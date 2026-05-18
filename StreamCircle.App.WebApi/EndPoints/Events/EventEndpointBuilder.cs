@@ -554,7 +554,7 @@ internal static class EventEndpointBuilder
         Status:           ev.Status.ToString(),
         FileCount:        fileCount,
         QrCodeBase64:     qrBase64 != null ? new Uri(qrBase64) : null,
-        ContentUrl:       contentUrl,
+        ContentUrl:       contentUrl != null ? new Uri(contentUrl) : null,
         CoverImageBase64: coverBase64,
         CanBeDeleted:     ev.CanBeDeleted,
         CanBeEdited:      ev.CanBeEdited,

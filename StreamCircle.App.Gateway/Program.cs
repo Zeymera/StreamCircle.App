@@ -1,3 +1,5 @@
+using System.Security.Cryptography.X509Certificates;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
@@ -6,10 +8,62 @@ builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
     .AddServiceDiscoveryDestinationResolver();
 
+if (builder.Environment.IsProduction())
+{
+    var certDir = builder.Configuration["Gateway:CertificateDirectory"] ?? "/etc/ssl/cloudflare";
+    var domains = new[] { "streamcircle.app", "anindapaylas.tr", "streamcircle.nl" };
+
+    var certs = new Dictionary<string, X509Certificate2>();
+    foreach (var domain in domains)
+    {
+        var certFile = Path.Combine(certDir, $"{domain}.pem");
+        var keyFile  = Path.Combine(certDir, $"{domain}.key");
+        if (File.Exists(certFile) && File.Exists(keyFile))
+        {
+#pragma warning disable CA2000  // certs are owned by the dictionary for server lifetime
+            certs[domain] = X509Certificate2.CreateFromPemFile(certFile, keyFile);
+#pragma warning restore CA2000
+        }
+    }
+
+    if (!certs.TryGetValue("streamcircle.app", out var primaryCert))
+        throw new InvalidOperationException(
+            $"Primary certificate not found at {Path.Combine(certDir, "streamcircle.app.pem")}");
+
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenAnyIP(8080);   // HTTP — redirected to HTTPS
+        options.ListenAnyIP(8443, listenOptions =>
+        {
+            listenOptions.UseHttps(httpsOptions =>
+            {
+                httpsOptions.ServerCertificateSelector = (_, hostName) =>
+                {
+                    var baseDomain = GetBaseDomain(hostName ?? "streamcircle.app");
+                    return certs.TryGetValue(baseDomain, out var cert) ? cert : primaryCert;
+                };
+            });
+        });
+    });
+
+    // Redirect URL uses the external port (443), not the internal Kestrel port (8443)
+    builder.Services.AddHttpsRedirection(options =>
+    {
+        options.HttpsPort = 443;
+        options.RedirectStatusCode = StatusCodes.Status301MovedPermanently;
+    });
+}
+
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
-
+app.UseHttpsRedirection();
 app.MapReverseProxy();
 
 app.Run();
+
+static string GetBaseDomain(string hostName)
+{
+    var parts = hostName.Split('.');
+    return parts.Length > 2 ? string.Join('.', parts[^2..]) : hostName;
+}

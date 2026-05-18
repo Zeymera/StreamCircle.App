@@ -55,8 +55,8 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("Stripe__WebBaseUrl",            webapp.GetEndpoint("https"));
 
 var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gateway")
-    .WithReference(webapi);
-
+    .WithReference(webapi)
+    .WithReference(webapp);
 
 webapp.WithReference(webapi).WaitFor(apiGateway);
 

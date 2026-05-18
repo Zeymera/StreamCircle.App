@@ -60,6 +60,16 @@ jobs:
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapp:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapp:latest
 
+      - name: Build & push gateway
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: StreamCircle.App.Gateway/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:latest
+
   # ────────────────────────────────────────────────────────────────────────────
   deploy:
     name: Deploy to Production
@@ -76,13 +86,17 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      # ── Copy docker-compose.yml + nginx configs ───────────────────────────
-      - name: Sync files
+      - name: Sync docker-compose
         run: |
           scp -o StrictHostKeyChecking=no docker-compose.yml \
             ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}:/opt/streamcircle/docker-compose.yml
-          scp -o StrictHostKeyChecking=no nginx/streamcircle.conf nginx/blazor-proxy.conf nginx/sc-ssl.conf \
-            ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}:/opt/streamcircle/nginx/
+
+      # ── Set cert file permissions so UID/GID 1001 (gateway container) can read them
+      - name: Set certificate permissions
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} \
+            "chown root:1001 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key && \
+             chmod 640 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key"
 
       # ── Pull images and restart containers ────────────────────────────────
       - name: Deploy containers
@@ -103,15 +117,13 @@ jobs:
               echo "GITHUB_REPOSITORY=${REPO_LOWER}" >> .env
             fi
 
-            docker compose pull webapi webapp
+            docker compose pull webapi webapp gateway
 
             docker compose up -d --no-deps webapi
             echo "Waiting 20s for migrations..."
             sleep 20
 
-            docker compose up -d --no-deps webapp aspire-dashboard
-
-            nginx -t && systemctl reload nginx
+            docker compose up -d --no-deps webapp gateway aspire-dashboard
 
             docker image prune -f
             echo "Deploy complete."

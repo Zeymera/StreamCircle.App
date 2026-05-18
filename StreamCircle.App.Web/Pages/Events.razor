@@ -699,7 +699,7 @@
 
         var detail   = await EventApi.GetByIdAsync(ev.Id);
         _qrBase64    = detail?.QrCodeBase64?.ToString()   ?? null;
-        _contentUrl  = detail?.ContentUrl     ?? null;
+        _contentUrl  = detail?.ContentUrl?.ToString()    ?? null;
         _coverBase64 = detail?.CoverImageBase64;
         _qrLoading   = false;
     }

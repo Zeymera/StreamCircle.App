@@ -10,7 +10,7 @@ public sealed record EventResponse(
     string Status,
     int FileCount,
     Uri? QrCodeBase64,
-    string? ContentUrl,
+    Uri? ContentUrl,
     string? CoverImageBase64,
     bool CanBeDeleted,
     bool CanBeEdited,

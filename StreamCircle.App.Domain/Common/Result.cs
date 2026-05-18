@@ -42,7 +42,10 @@ public class Result<T>
 
     public TOut Match<TOut>(
         Func<T, TOut> onSuccess,
-        Func<string, TOut> onFailure) => IsSuccess
-            ? onSuccess(Value!)
-            : onFailure(Error!);
+        Func<string, TOut> onFailure)
+    {
+        ArgumentNullException.ThrowIfNull(onSuccess);
+        ArgumentNullException.ThrowIfNull(onFailure);
+        return IsSuccess ? onSuccess(Value!) : onFailure(Error!);
+    }
 }

@@ -76,7 +76,7 @@ internal static class PaymentEndpointBuilder
 
         StripeConfiguration.ApiKey = opts.SecretKey;
 
-        var baseUrl = opts.WebBaseUrl.TrimEnd('/');
+        var baseUrl = opts.WebBaseUrl?.ToString().TrimEnd('/') ?? string.Empty;
         var sessionOptions = new SessionCreateOptions
         {
             Mode         = "payment",

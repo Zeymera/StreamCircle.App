@@ -19,7 +19,10 @@
       "Bash(git push *)",
       "Bash(del \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\nginx\\\\nginx.conf\")",
       "Bash(git commit *)",
-      "Bash(git reset *)"
+      "Bash(git reset *)",
+      "PowerShell(Get-ChildItem -Path \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\" -Name -Recurse -File | Where-Object {$_ -match \"\\(reverse|proxy|gateway|yarp\\)\" -and $_.EndsWith\\(\".json\"\\) -and !$_.Contains\\(\"\\\\obj\\\\\"\\) -and !$_.Contains\\(\"\\\\bin\\\\\"\\)} | Select-Object -First 20)",
+      "PowerShell(Get-ChildItem -Path \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\StreamCircle.App.Gateway\" -Recurse -File | Where-Object { $_.Name -match '\\\\.\\(json|yaml|yml|config\\)$' -and $_.FullPath -notmatch '\\(bin|obj\\)' } | Select-Object FullName)",
+      "PowerShell(Get-Item *)"
     ]
   }
 }

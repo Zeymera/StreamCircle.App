@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      AllowedHosts:            ${ALLOWED_HOSTS}
+      AllowedHosts:            "*"
       ConnectionStrings__StreamCircle: >-
         Host=postgres;Port=5432;Database=streamcircle;
         Username=sc_user;Password=${POSTGRES_PASSWORD}
@@ -40,8 +40,12 @@ services:
       R2__AccountId:           ${R2_ACCOUNT_ID}
       R2__BucketName:          ${R2_BUCKET}
       AppSettings__ShortUrlBase: https://${DOMAIN}
-      Cors__AllowedOrigins__0:   https://${DOMAIN}
-      Cors__AllowedOrigins__1:   https://www.${DOMAIN}
+      Cors__AllowedOrigins__0:   https://streamcircle.app
+      Cors__AllowedOrigins__1:   https://www.streamcircle.app
+      Cors__AllowedOrigins__2:   https://anindapaylas.tr
+      Cors__AllowedOrigins__3:   https://www.anindapaylas.tr
+      Cors__AllowedOrigins__4:   https://streamcircle.nl
+      Cors__AllowedOrigins__5:   https://www.streamcircle.nl
       Stripe__SecretKey:         ${STRIPE_SECRET_KEY}
       Stripe__WebhookSecret:     ${STRIPE_WEBHOOK_SECRET}
       Stripe__StarterPriceId:    ${STRIPE_STARTER_PRICE_ID}
@@ -63,12 +67,10 @@ services:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapp:${IMAGE_TAG:-latest}
     container_name: sc_webapp
     restart: unless-stopped
-    # Bind to 127.0.0.1 only — host nginx proxies to this port
-    ports:
-      - "127.0.0.1:8080:8080"
+    # No port mapping — only reachable through the YARP gateway
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      AllowedHosts:         ${ALLOWED_HOSTS}
+      AllowedHosts:         "*"
       ApiGateway__BaseUrl:  http://webapi:8080
       ConnectionStrings__StreamCircle: >-
         Host=postgres;Port=5432;Database=streamcircle;
@@ -87,13 +89,44 @@ services:
       driver: "json-file"
       options: { max-size: "50m", max-file: "5" }
 
+  # ── YARP Gateway ───────────────────────────────────────────────────────────
+  # Internet-facing entry point. Handles TLS termination using Cloudflare
+  # Origin Certificates. Routes /api/* to webapi, everything else to webapp.
+  #
+  # Required cert files on the host (readable by GID 1001):
+  #   /etc/ssl/cloudflare/streamcircle.app.pem  + .key
+  #   /etc/ssl/cloudflare/anindapaylas.tr.pem   + .key
+  #   /etc/ssl/cloudflare/streamcircle.nl.pem   + .key
+  gateway:
+    image: ghcr.io/${GITHUB_REPOSITORY}/gateway:${IMAGE_TAG:-latest}
+    container_name: sc_gateway
+    restart: unless-stopped
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - /etc/ssl/cloudflare:/etc/ssl/cloudflare:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      AllowedHosts:           "*"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_SERVICE_NAME:           streamcircle-gateway
+    depends_on:
+      - webapp
+      - webapi
+    networks:
+      - backend
+    logging:
+      driver: "json-file"
+      options: { max-size: "20m", max-file: "3" }
+
   # ── Aspire Dashboard ───────────────────────────────────────────────────────
   # Access via SSH tunnel:
   #   ssh -L 18888:localhost:18888 root@<server>
   #   Then open: http://localhost:18888
   #   Login with token: value of ASPIRE_BROWSER_TOKEN secret
   #
-  # webapi + webapp send OTLP telemetry to port 18889 (internal network).
+  # webapi + webapp + gateway send OTLP telemetry to port 18889 (internal network).
   # Port 18888 (UI) bound to 127.0.0.1 — not reachable from internet.
   aspire-dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
@@ -105,7 +138,7 @@ services:
       DASHBOARD__FRONTEND__AUTHMODE:     BrowserToken
       DASHBOARD__FRONTEND__BROWSERTOKEN: ${ASPIRE_BROWSER_TOKEN}
       DASHBOARD__OTLP__AUTHMODE:         Unsecured
-      # OTLP gRPC endpoint for webapi/webapp (internal network only)
+      # OTLP gRPC endpoint for services (internal network only)
       DASHBOARD__OTLP__GRPC__ENDPOINT:   http://+:18889
     ports:
       - "127.0.0.1:18888:18888"   # UI  — SSH tunnel only
