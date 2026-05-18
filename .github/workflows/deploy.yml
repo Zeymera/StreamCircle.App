@@ -96,8 +96,12 @@ jobs:
             echo "${{ secrets.GITHUB_TOKEN }}" | \
               docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            # Inject lowercase repo into .env so docker-compose image refs work
-            sed -i "s|^GITHUB_REPOSITORY=.*|GITHUB_REPOSITORY=${REPO_LOWER}|" .env
+            touch .env
+            if grep -q "^GITHUB_REPOSITORY=" .env; then
+              sed -i "s|^GITHUB_REPOSITORY=.*|GITHUB_REPOSITORY=${REPO_LOWER}|" .env
+            else
+              echo "GITHUB_REPOSITORY=${REPO_LOWER}" >> .env
+            fi
 
             docker compose pull webapi webapp
 
