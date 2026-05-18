@@ -26,6 +26,7 @@ if (!string.IsNullOrEmpty(dpKey))
         opts.XmlRepository = new FixedKeyXmlRepository(dpKey));
     dp.DisableAutomaticKeyGeneration();
 }
+// Dev: key not set → ASP.NET Core default (user-profile key ring, ephemeral per-machine)
 
 builder.Services.SetupAuth(builder.Configuration);
 
