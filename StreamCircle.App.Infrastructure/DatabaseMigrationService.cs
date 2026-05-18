@@ -1,15 +1,25 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using StreamCircle.App.Domain.Users;
 
 namespace StreamCircle.App.Infrastructure;
 
-public sealed class DatabaseMigrationService(AppDbContext appDbContext, IConfiguration configuration)
+public sealed class DatabaseMigrationService(
+    AppDbContext appDbContext,
+    IConfiguration configuration,
+    ILogger<DatabaseMigrationService> logger)
 {
     public async Task MigrateAsync()
     {
+        logger.LogInformation("Ensuring citext extension exists...");
         await appDbContext.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS citext;");
+        logger.LogInformation("citext extension ready.");
+
+        logger.LogInformation("Running database migrations...");
         await appDbContext.Database.MigrateAsync();
+        logger.LogInformation("Database migrations completed.");
+
         await SeedAsync(configuration);
     }
 
@@ -17,7 +27,10 @@ public sealed class DatabaseMigrationService(AppDbContext appDbContext, IConfigu
     {
         const string adminEmail = "admin@admin.com";
         if (await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == adminEmail))
+        {
+            logger.LogInformation("Database already seeded, skipping.");
             return;
+        }
 
         var adminPass = configuration["AdminPass"];
         if (string.IsNullOrWhiteSpace(adminPass))
@@ -28,5 +41,6 @@ public sealed class DatabaseMigrationService(AppDbContext appDbContext, IConfigu
         user.SetPassword(PasswordHasher.Hash(adminPass));
         appDbContext.UserSet.Add(user);
         await appDbContext.SaveChangesAsync();
+        logger.LogInformation("Database seeded with admin user.");
     }
 }
