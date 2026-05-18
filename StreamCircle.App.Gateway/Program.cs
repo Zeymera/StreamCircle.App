@@ -59,7 +59,6 @@ var app = builder.Build();
 
 app.MapDefaultEndpoints();
 app.UseHttpsRedirection();
-app.UseWebSockets();
 app.MapReverseProxy();
 
 app.Run();
