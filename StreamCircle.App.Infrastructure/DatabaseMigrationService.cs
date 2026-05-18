@@ -8,6 +8,7 @@ public sealed class DatabaseMigrationService(AppDbContext appDbContext, IConfigu
 {
     public async Task MigrateAsync()
     {
+        await appDbContext.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS citext;");
         await appDbContext.Database.MigrateAsync();
         await SeedAsync(configuration);
     }

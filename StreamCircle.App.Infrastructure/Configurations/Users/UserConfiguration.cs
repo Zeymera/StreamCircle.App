@@ -15,7 +15,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.EmailAddress)
                .IsRequired()
-               .HasMaxLength(200);
+               .HasMaxLength(200)
+               .HasColumnType("citext");
 
       
         builder.Property(u => u.FirstName)
