@@ -69,11 +69,7 @@ var app = builder.Build();
 
 app.SetupExceptionHandler();
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();
-    app.UseHttpsRedirection();
-}
+// TLS is terminated by the YARP gateway; webapp is HTTP-only inside Docker.
 
 app.UseStaticFiles();
 app.UseAntiforgery();
