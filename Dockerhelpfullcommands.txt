@@ -1,0 +1,51 @@
+Check the logs via SSH:ft+tab to cycle)
+
+  # All containers — quick status overview
+docker compose -f /opt/streamcircle/docker-compose.yml ps
+
+  # Gateway logs (most likely culprit for 502)
+docker logs sc_gateway --tail 200
+
+  # Web app logs
+docker logs sc_webapp --tail 200
+
+  # Web API logs (migrations, startup errors)
+docker logs sc_webapi --tail 200
+
+  # Follow live (add -f)
+docker logs sc_gateway -f
+
+If the gateway container exited, this will tell you why:
+
+docker inspect sc_gateway --format '{{.State.ExitCode}} {{.State.Error}}'
+
+docker exec -it sc_webapi  /bin/bash # Enter the webapi container to check logs, run migrations, etc.
+
+printenv # Check environment variables inside the container
+
+# location of docker-compose.yml is /opt/streamcircle/docker-compose.yml, so all docker compose commands should be run with -f
+/opt/streamcircle/docker-compose.yml 
+
+docker system df # Check disk usage by Docker — if the disk is full, containers may fail to start
+
+
+#aspire access
+
+ssh -L 18888:localhost:18888 root@46.224.178.161
+
+ http://localhost:18888
+
+
+  1. Check if the DataProtectionKeys table exists:
+  docker exec sc_postgres psql -U sc_user -d streamcircle -c "\dt"
+
+  2. Check webapp logs for errors:
+  docker logs sc_webapp --tail 100 2>&1 | grep -i "key\|protect\|antiforg\|error\|fail"
+
+
+
+  docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT COUNT(*) FROM "DataProtectionKeys";' # connect to the postgres
+
+
+
+  docker compose down -v # Stop and remove containers, networks, volumes (data will be lost)

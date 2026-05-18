@@ -1,0 +1,35 @@
+Upload — GeneratePresignedUploadUrl (R2FileStorageService.cs:118)
+
+  Misafir bir dosya yüklediğinde sunucu dosyayı almıyor. Şu oluyor:
+
+  1. Tarayıcı sunucuya "bu dosyayı yüklemek istiyorum" der
+  2. Sunucu Amazon S3 SDK ile R2'ye bir presigned PUT URL üretir (15 dakika geçerli, imzalı)
+  3. Bu URL doğrudan https://<accountId>.r2.cloudflarestorage.com/bucket/... adresine işaret eder
+  4. Sunucu bu URL'i tarayıcıya döner
+  5. Tarayıcı dosyayı doğrudan R2'ye PUT eder — sunucudan tek byte geçmez
+
+  ---
+  Download — GetPublicDownloadUrl (R2FileStorageService.cs:108)
+
+  R2Options.CdnPublicUrl set edilmişse (örn. https://cdn.streamcircle.app):
+
+  1. Sunucu download sayacını artırır
+  2. Dosyayı proxy'lemek yerine tarayıcıyı CDN URL'ine redirect eder
+  3. Tarayıcı dosyayı doğrudan Cloudflare CDN'den çeker
+
+  CdnPublicUrl boşsa fallback olarak OpenReadAsync devreye girer — dosya R2'den sunucuya, oradan tarayıcıya akar (sunucu bandwidth'i kullanır).
+
+  ---
+  İlgili dosyalar:
+
+  ┌─────────────────────────┬───────────────────────────────────────────────────────────┐
+  │          Dosya          │                         Ne yapar                          │
+  ├─────────────────────────┼───────────────────────────────────────────────────────────┤
+  │ R2FileStorageService.cs │ Tüm implementasyon — presign, CDN URL, server-side upload │
+  ├─────────────────────────┼───────────────────────────────────────────────────────────┤
+  │ IFileStorageService.cs  │ Interface / sözleşme                                      │
+  ├─────────────────────────┼───────────────────────────────────────────────────────────┤
+  │ R2Options.cs            │ Config (CdnPublicUrl buraya set edilir)                   │
+  ├─────────────────────────┼───────────────────────────────────────────────────────────┤
+  │ docker-compose.yml      │ R2__CdnPublicUrl env var buradan gelir                    │
+  └─────────────────────────┴───────────────────────────────────────────────────────────┘
