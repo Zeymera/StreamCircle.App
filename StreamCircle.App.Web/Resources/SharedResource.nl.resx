@@ -227,7 +227,7 @@
   <data name="Pricing_Title"             xml:space="preserve"><value>Één prijs. Alle functies. Één evenement.</value></data>
   <data name="Pricing_Subtitle"          xml:space="preserve"><value>Geen niveaus, geen verborgen kosten. Betaal eenmalig per evenement en krijg alles — van QR-code tot galerij delen.</value></data>
   <data name="Pricing_PerEvent"          xml:space="preserve"><value>per evenement · eenmalige betaling</value></data>
-  <data name="Pricing_Feature1"          xml:space="preserve"><value>Onbeperkt foto's en video's uploaden — geen account nodig</value></data>
+  <data name="Pricing_Feature1"          xml:space="preserve"><value>Tot 500 foto's en 50 video's per evenement — geen account nodig</value></data>
   <data name="Pricing_Feature2"          xml:space="preserve"><value>Directe QR-code — druk af of toon overal</value></data>
   <data name="Pricing_Feature3"          xml:space="preserve"><value>Privélink voor galerij — deel via WhatsApp of e-mail</value></data>
   <data name="Pricing_Feature4"          xml:space="preserve"><value>Downloads in volledige resolutie voor alle gasten</value></data>
@@ -244,8 +244,8 @@
   <data name="Pricing_Inc1_Desc"         xml:space="preserve"><value>Unieke QR-code voor uw evenement. Druk af, toon op schermen of deel digitaal.</value></data>
   <data name="Pricing_Inc2_Title"        xml:space="preserve"><value>Gasten uploaden — geen account</value></data>
   <data name="Pricing_Inc2_Desc"         xml:space="preserve"><value>Gasten scannen de QR-code en uploaden direct vanaf hun telefoon. Geen app, geen registratie.</value></data>
-  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>Onbeperkte foto's en video's</value></data>
-  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>Geen limiet op het aantal bestanden. Elke gast kan elk moment vastleggen.</value></data>
+  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>500 foto's en 50 video's</value></data>
+  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>Tot 500 foto's en 50 video's per evenement — ruim voldoende voor elke gast om de dag vast te leggen.</value></data>
   <data name="Pricing_Inc4_Title"        xml:space="preserve"><value>Privé galerij delen</value></data>
   <data name="Pricing_Inc4_Desc"         xml:space="preserve"><value>Maak een beveiligde galerij-link en stuur deze via WhatsApp of e-mail.</value></data>
   <data name="Pricing_Inc5_Title"        xml:space="preserve"><value>Downloads in volledige resolutie</value></data>
@@ -260,7 +260,7 @@
   <data name="Pricing_FAQ3_Q"            xml:space="preserve"><value>Moeten gasten een account aanmaken?</value></data>
   <data name="Pricing_FAQ3_A"            xml:space="preserve"><value>Nee. Gasten scannen de QR-code en uploaden direct. Geen app-download, geen registratie, geen wachtwoorden.</value></data>
   <data name="Pricing_FAQ4_Q"            xml:space="preserve"><value>Hoeveel foto's kunnen gasten uploaden?</value></data>
-  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>Er is geen limiet. Elke gast kan zo veel foto's en video's uploaden als gewenst.</value></data>
+  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>Elk evenement ondersteunt tot 500 foto's en 50 video's — meer dan genoeg voor een dag vol herinneringen.</value></data>
   <data name="Pricing_FAQ5_Q"            xml:space="preserve"><value>Kan ik dit voor meerdere evenementen gebruiken?</value></data>
   <data name="Pricing_FAQ5_A"            xml:space="preserve"><value>Elke aankoop geldt voor één evenement. Voor meerdere evenementen koopt u per stuk. Neem contact met ons op voor volumekortingen.</value></data>
   <data name="Home_Pricing_CTA"          xml:space="preserve"><value>Bekijk Alle Prijzen</value></data>

@@ -234,7 +234,7 @@
   <data name="Pricing_Title"             xml:space="preserve"><value>One Price. Every Feature. One Event.</value></data>
   <data name="Pricing_Subtitle"          xml:space="preserve"><value>No tiers, no hidden fees. Pay once per event and get everything — from QR code to gallery sharing.</value></data>
   <data name="Pricing_PerEvent"          xml:space="preserve"><value>per event · one-time payment</value></data>
-  <data name="Pricing_Feature1"          xml:space="preserve"><value>Unlimited guest photo &amp; video uploads — no account required</value></data>
+  <data name="Pricing_Feature1"          xml:space="preserve"><value>Up to 500 photos &amp; 50 videos per event — no account required</value></data>
   <data name="Pricing_Feature2"          xml:space="preserve"><value>Instant QR code — print or display anywhere</value></data>
   <data name="Pricing_Feature3"          xml:space="preserve"><value>Private gallery link — share via WhatsApp or email</value></data>
   <data name="Pricing_Feature4"          xml:space="preserve"><value>Full-resolution downloads for all guests</value></data>
@@ -251,8 +251,8 @@
   <data name="Pricing_Inc1_Desc"         xml:space="preserve"><value>Unique QR code for your event. Print it, display it on screens, or share the link digitally.</value></data>
   <data name="Pricing_Inc2_Title"        xml:space="preserve"><value>Guest Upload — No Account</value></data>
   <data name="Pricing_Inc2_Desc"         xml:space="preserve"><value>Guests scan and upload directly from their phone. No app, no registration, no friction.</value></data>
-  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>Unlimited Photos &amp; Videos</value></data>
-  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>No cap on the number of files. Let every guest capture every moment.</value></data>
+  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>500 Photos &amp; 50 Videos</value></data>
+  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>Up to 500 photos and 50 videos per event — plenty of room for every guest to capture the day.</value></data>
   <data name="Pricing_Inc4_Title"        xml:space="preserve"><value>Private Gallery Sharing</value></data>
   <data name="Pricing_Inc4_Desc"         xml:space="preserve"><value>Generate a secure gallery link and send it via WhatsApp or email. Guests can view and download everything.</value></data>
   <data name="Pricing_Inc5_Title"        xml:space="preserve"><value>Full-Resolution Downloads</value></data>
@@ -267,7 +267,7 @@
   <data name="Pricing_FAQ3_Q"            xml:space="preserve"><value>Do guests need to create an account?</value></data>
   <data name="Pricing_FAQ3_A"            xml:space="preserve"><value>No. Guests simply scan the QR code and upload directly. No app download, no registration, no passwords.</value></data>
   <data name="Pricing_FAQ4_Q"            xml:space="preserve"><value>How many photos can guests upload?</value></data>
-  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>There is no limit. Every guest can upload as many photos and videos as they want throughout the event.</value></data>
+  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>Each event supports up to 500 photos and 50 videos. That's more than enough for a full day of memories.</value></data>
   <data name="Pricing_FAQ5_Q"            xml:space="preserve"><value>Can I use this for multiple events?</value></data>
   <data name="Pricing_FAQ5_A"            xml:space="preserve"><value>Each purchase covers one event. If you're organizing multiple events, simply purchase for each one. Bulk discounts are available — contact us.</value></data>
   <data name="Home_Pricing_CTA"          xml:space="preserve"><value>View Full Pricing</value></data>

@@ -227,7 +227,7 @@
   <data name="Pricing_Title"             xml:space="preserve"><value>Tek Fiyat. Her Özellik. Bir Etkinlik.</value></data>
   <data name="Pricing_Subtitle"          xml:space="preserve"><value>Katman yok, gizli ücret yok. Etkinlik başına bir kez ödeyin, her şey dahil.</value></data>
   <data name="Pricing_PerEvent"          xml:space="preserve"><value>etkinlik başına · tek seferlik ödeme</value></data>
-  <data name="Pricing_Feature1"          xml:space="preserve"><value>Sınırsız misafir fotoğraf ve video yükleme — hesap gerekmiyor</value></data>
+  <data name="Pricing_Feature1"          xml:space="preserve"><value>Etkinlik başına 500 fotoğraf ve 50 video — hesap gerekmiyor</value></data>
   <data name="Pricing_Feature2"          xml:space="preserve"><value>Anında QR kodu — yazdırın veya her yerde gösterin</value></data>
   <data name="Pricing_Feature3"          xml:space="preserve"><value>Özel galeri linki — WhatsApp veya e-posta ile paylaşın</value></data>
   <data name="Pricing_Feature4"          xml:space="preserve"><value>Tüm misafirler için tam çözünürlüklü indirme</value></data>
@@ -244,8 +244,8 @@
   <data name="Pricing_Inc1_Desc"         xml:space="preserve"><value>Etkinliğinize özel QR kod. Yazdırın, ekranda gösterin veya dijital olarak paylaşın.</value></data>
   <data name="Pricing_Inc2_Title"        xml:space="preserve"><value>Hesapsız Misafir Yükleme</value></data>
   <data name="Pricing_Inc2_Desc"         xml:space="preserve"><value>Misafirler QR kodu tarayıp telefondan doğrudan yükler. Uygulama yok, kayıt yok, zorunluluk yok.</value></data>
-  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>Sınırsız Fotoğraf ve Video</value></data>
-  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>Dosya sayısı sınırı yok. Her misafir her anı özgürce paylaşabilir.</value></data>
+  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>500 Fotoğraf ve 50 Video</value></data>
+  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>Etkinlik başına 500 fotoğraf ve 50 video — her misafirin günü ölümsüzleştirmesi için geniş alan.</value></data>
   <data name="Pricing_Inc4_Title"        xml:space="preserve"><value>Özel Galeri Paylaşımı</value></data>
   <data name="Pricing_Inc4_Desc"         xml:space="preserve"><value>Güvenli bir galeri linki oluşturun ve WhatsApp veya e-posta ile gönderin.</value></data>
   <data name="Pricing_Inc5_Title"        xml:space="preserve"><value>Tam Çözünürlüklü İndirme</value></data>
@@ -260,7 +260,7 @@
   <data name="Pricing_FAQ3_Q"            xml:space="preserve"><value>Misafirlerin hesap oluşturması gerekiyor mu?</value></data>
   <data name="Pricing_FAQ3_A"            xml:space="preserve"><value>Hayır. Misafirler sadece QR kodu tarayıp doğrudan yükler. Uygulama indirme, kayıt veya şifre gerektirmez.</value></data>
   <data name="Pricing_FAQ4_Q"            xml:space="preserve"><value>Kaç fotoğraf yüklenebilir?</value></data>
-  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>Sınır yoktur. Her misafir istediği kadar fotoğraf ve video yükleyebilir.</value></data>
+  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>Her etkinlik 500 fotoğraf ve 50 videoya kadar destekler. Tüm günün anılarını saklamak için fazlasıyla yeterli.</value></data>
   <data name="Pricing_FAQ5_Q"            xml:space="preserve"><value>Birden fazla etkinlik için kullanabilir miyim?</value></data>
   <data name="Pricing_FAQ5_A"            xml:space="preserve"><value>Her satın alma bir etkinliği kapsar. Birden fazla etkinlik için ayrı satın alma yapılır. Toplu indirimler için bizimle iletişime geçin.</value></data>
   <data name="Home_Pricing_CTA"          xml:space="preserve"><value>Tüm Fiyatları Gör</value></data>
