@@ -526,7 +526,7 @@ internal static class EventEndpointBuilder
             .FirstOrDefaultAsync(ct) ?? "en";
 
         return TypedResults.Ok(new EventPublicInfo(
-            ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address, coverUrl, creatorLang));
+            ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address, new Uri(coverUrl!), creatorLang));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -553,7 +553,7 @@ internal static class EventEndpointBuilder
         Description:      ev.Description,
         Status:           ev.Status.ToString(),
         FileCount:        fileCount,
-        QrCodeBase64:     qrBase64,
+        QrCodeBase64:     qrBase64 != null ? new Uri(qrBase64) : null,
         ContentUrl:       contentUrl,
         CoverImageBase64: coverBase64,
         CanBeDeleted:     ev.CanBeDeleted,

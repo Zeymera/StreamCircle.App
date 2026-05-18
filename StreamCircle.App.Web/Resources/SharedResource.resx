@@ -217,7 +217,6 @@
   <data name="Register_Email"             xml:space="preserve"><value>Email address</value></data>
   <data name="Register_Password"          xml:space="preserve"><value>Password</value></data>
   <data name="Register_Password_Hint"     xml:space="preserve"><value>Min. 8 characters</value></data>
-  <data name="Register_Phone"             xml:space="preserve"><value>Phone number</value></data>
   <data name="Register_Language"          xml:space="preserve"><value>Language</value></data>
   <data name="Register_Terms"             xml:space="preserve"><value>By creating an account you agree to our</value></data>
   <data name="Register_And"               xml:space="preserve"><value>and</value></data>

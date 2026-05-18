@@ -6,6 +6,6 @@ public sealed record FileItem(
     string StreamType,
     long   FileSizeBytes,
     bool   HasThumbnail,
-    string FileUrl,
-    string ThumbnailUrl,
+    Uri FileUrl,
+    Uri ThumbnailUrl,
     DateTime CreatedAt);

@@ -20,13 +20,13 @@ internal sealed class UserProfileApiClient(HttpClient client)
     }
 
     public async Task<UserProfileResponse?> UpdateProfileAsync(
-        string? firstName, string? lastName, string? phoneNumber, string? langCode,
+        string? firstName, string? lastName, string? langCode,
         CancellationToken ct = default)
     {
         try
         {
             var response = await client.PutAsJsonAsync(MeUri,
-                new UserUpdateRequest(firstName, lastName, langCode, phoneNumber), ct);
+                new UserUpdateRequest(firstName, lastName, langCode), ct);
             if (!response.IsSuccessStatusCode) return null;
             return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
         }

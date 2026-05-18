@@ -211,7 +211,6 @@
   <data name="Register_Email"             xml:space="preserve"><value>E-posta adresi</value></data>
   <data name="Register_Password"          xml:space="preserve"><value>Şifre</value></data>
   <data name="Register_Password_Hint"     xml:space="preserve"><value>En az 8 karakter</value></data>
-  <data name="Register_Phone"             xml:space="preserve"><value>Telefon numarası</value></data>
   <data name="Register_Language"          xml:space="preserve"><value>Dil</value></data>
   <data name="Register_Terms"             xml:space="preserve"><value>Hesap oluşturarak şunları kabul etmiş olursunuz:</value></data>
   <data name="Register_And"               xml:space="preserve"><value>ve</value></data>

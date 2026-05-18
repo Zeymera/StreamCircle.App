@@ -15,16 +15,20 @@ public sealed class UserStats : NonAuditableEntity<int>
 
     private UserStats() { }
 
-    public static UserStats Create(int userId, TimeProvider time) => new()
+    public static UserStats Create(int userId, TimeProvider time)
     {
-        UserId             = userId,
-        TotalEvents        = 0,
-        TotalFiles         = 0,
-        TotalUploadCount   = 0,
-        TotalDownloadCount = 0,
-        LastUpdatedAt      = time.GetUtcNow().UtcDateTime,
-    };
+        ArgumentNullException.ThrowIfNull(time);
+        return new()
+        {
 
+            UserId             = userId,
+            TotalEvents        = 0,
+            TotalFiles         = 0,
+            TotalUploadCount   = 0,
+            TotalDownloadCount = 0,
+            LastUpdatedAt      = time.GetUtcNow().UtcDateTime,
+        };
+    }
     public void OnEventAdded(DateTimeOffset now)
     {
         TotalEvents++;

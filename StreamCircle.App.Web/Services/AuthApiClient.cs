@@ -25,7 +25,7 @@ internal sealed class AuthApiClient(HttpClient client)
         string? avatarUrl = null, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync("/api/auth/external-login",
-            new ExternalLoginRequest(provider, email, displayName, avatarUrl), ct);
+            new ExternalLoginRequest(provider, email, displayName, new Uri(avatarUrl ?? string.Empty)), ct);
         if (!response.IsSuccessStatusCode) return null;
         return await response.Content.ReadFromJsonAsync<LoginResponse>(ct);
     }

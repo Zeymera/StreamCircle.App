@@ -121,7 +121,7 @@ internal static class DashboardEndpointBuilder
                 e.Status.ToString(),
                 db.ShortUrlSet
                     .Where(s => s.EventId == e.Id)
-                    .Select(s => s.GeneratedUrl.ToString())
+                    .Select(s => s.GeneratedUrl)
                     .FirstOrDefault()))
             .ToListAsync(ct);
 

@@ -6,4 +6,4 @@ public sealed record DashboardEventItem(
     DateTime DateTime,
     int      FileCount,
     string   Status,
-    string?  ShortUrl);
+    Uri?  ShortUrl);

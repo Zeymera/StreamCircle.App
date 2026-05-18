@@ -112,7 +112,7 @@ internal static class UserEndpointBuilder
             return TypedResults.Unauthorized();
         }
 
-        user.UpdateDetails(request.FirstName, request.LastName, request.PhoneNumber, request.LangCode);
+        user.UpdateDetails(request.FirstName, request.LastName, request.LangCode);
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Profile updated for user {UserId}.", user.Id);
@@ -182,8 +182,7 @@ internal static class UserEndpointBuilder
             return TypedResults.Conflict("An account with this email already exists.");
         }
 
-        var user = User.Create(request.EmailAddress, request.FirstName, request.LastName,
-            request.PhoneNumber, request.LangCode);
+        var user = User.Create(request.EmailAddress, request.FirstName, request.LastName, request.LangCode);
         user.SetPassword(PasswordHasher.Hash(request.Password));
         db.UserSet.Add(user);
         await db.SaveChangesAsync(ct);

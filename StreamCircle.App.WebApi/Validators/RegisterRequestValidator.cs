@@ -27,11 +27,6 @@ internal sealed class RegisterRequestValidator : AbstractValidator<RegisterReque
             .NotEmpty().WithMessage("Last name is required.")
             .MaximumLength(55);
 
-        RuleFor(x => x.PhoneNumber)
-            .MaximumLength(20)
-            .Matches(@"^\+?[1-9]\d{1,14}$").WithMessage("Please enter a valid phone number.")
-            .When(x => !string.IsNullOrEmpty(x.PhoneNumber));
-
         RuleFor(x => x.LangCode)
             .NotEmpty()
             .Must(c => _supportedLangs.Contains(c)).WithMessage("Language must be one of: en, tr, nl.");

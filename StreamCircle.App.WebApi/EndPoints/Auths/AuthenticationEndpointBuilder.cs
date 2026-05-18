@@ -274,8 +274,8 @@ internal static class AuthenticationEndpointBuilder
         user.RecordLogin(extNow);
 
         // Download and store profile photo on first login if user has no avatar yet
-        if (user.AvatarData is null && !string.IsNullOrEmpty(request.AvatarUrl))
-            _ = DownloadAndSaveAvatarAsync(db, user.Id, request.AvatarUrl, httpClientFactory, logger);
+        if (user.AvatarData is null && request.AvatarUrl is not null)
+            _ = DownloadAndSaveAvatarAsync(db, user.Id, request.AvatarUrl.ToString(), httpClientFactory, logger);
 
         await db.RefreshTokenSet
             .Where(t => t.UserId == user.Id && t.RevokedAt == null)

@@ -178,7 +178,7 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("Presigned URL issued for {FileName} ({Mime}) event {EventId}.",
             request.FileName, mime, eventId);
 
-        return TypedResults.Ok(new PresignResponse(fileId, url, ext));
+        return TypedResults.Ok(new PresignResponse(fileId, new Uri(url), ext));
     }
 
     // ── POST /api/events/{eventId}/files/{fileId}/confirm ─────────────────────
@@ -464,8 +464,8 @@ internal static class StreamEndpointBuilder
         StreamType:    item.StreamType.ToString(),
         FileSizeBytes: item.FileSizeBytes,
         HasThumbnail:  item.StreamType == StreamType.Image,
-        FileUrl:       $"/api/files/{item.Id}",
-        ThumbnailUrl:  $"/api/files/{item.Id}/thumbnail",
+        FileUrl:       new Uri($"/api/files/{item.Id}"),
+        ThumbnailUrl:  new Uri($"/api/files/{item.Id}/thumbnail"),
         CreatedAt:     item.CreatedAt);
 
     private static string MimeFromExtension(string ext) => ext.ToLowerInvariant() switch

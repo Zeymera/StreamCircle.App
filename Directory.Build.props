@@ -11,8 +11,6 @@
 		<!-- Suppress design/style CA rules — all require disproportionate refactoring:
 		     CA1002  List<T> in public API — DTOs intentionally use List
 		     CA1031  Catch specific exception — intentional broad catch in retry/hash logic
-		     CA1054  URI params as string — DTOs use string for JSON serialization
-		     CA1056  URI properties as string — same reason
 		     CA1062  Null-check every public param — DI guarantees non-null at boundaries
 		     CA1308  ToLowerInvariant — intentional (culture codes, slugs, email)
 		     CA1716  'Event' conflicts with keyword — renaming is a major breaking change
@@ -24,7 +22,7 @@
 		     CA1873  Expensive logging arg — same as CA1848
 		     CA2007  ConfigureAwait — ASP.NET Core apps don't need it (no sync context)
 		-->
-		<NoWarn>$(NoWarn);CA1031;CA1308;CA1812;CA1819;CA1848;CA1873</NoWarn>
+		<NoWarn>$(NoWarn);CA1031;CA1308;CA1812;CA1819;CA1848;CA1873;CA1724</NoWarn>
 		<UseArtifactsOutput>false</UseArtifactsOutput>
 		<ArtifactsPath>$(MSBuildThisFileDirectory)artifacts\$(SolutionName)</ArtifactsPath>
 	</PropertyGroup>

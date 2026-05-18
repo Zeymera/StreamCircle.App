@@ -10,7 +10,6 @@ public sealed class User : AuditableEntity<int>
     public string  DisplayName   => $"{FirstName} {LastName}".Trim();
     public string  PasswordHash  { get; private set; } = string.Empty;
     public bool    HasPassword   => !string.IsNullOrEmpty(PasswordHash);
-    /// <summary>"Local" for email/password, "Google", "Facebook", etc. for OAuth.</summary>
     public string  AuthProvider  { get; private set; } = "Local";
     public DateTime? LastLoginAt { get; private set; }
     public string LangCode { get; private set; } = "en";
@@ -24,7 +23,7 @@ public sealed class User : AuditableEntity<int>
     public void UpdatePassword(string newPasswordHash) => PasswordHash = newPasswordHash;
     public void SetPassword(string passwordHash) => PasswordHash = passwordHash;
 
-    public void UpdateDetails(string? firstName, string? lastName, string? phoneNumber, string? langCode)
+    public void UpdateDetails(string? firstName, string? lastName, string? langCode)
     {
         if (!string.IsNullOrWhiteSpace(firstName))  FirstName   = firstName.Trim();
         if (!string.IsNullOrWhiteSpace(lastName))   LastName    = lastName.Trim();
@@ -44,12 +43,20 @@ public sealed class User : AuditableEntity<int>
     }
 
     public static User Create(string emailAddress, string firstName, string lastName,
-        string? phoneNumber = null, string langCode = "en", string authProvider = "Local") => new()
+        string langCode = "en", string authProvider = "Local")
     {
-        EmailAddress = emailAddress,
-        FirstName    = firstName.Trim(),
-        LastName     = lastName.Trim(),
-        LangCode     = langCode.Trim().ToLowerInvariant(),
-        AuthProvider = authProvider,
-    };
+        ArgumentNullException.ThrowIfNull(emailAddress);
+        ArgumentNullException.ThrowIfNull(langCode);
+        ArgumentNullException.ThrowIfNull(authProvider);
+        ArgumentNullException.ThrowIfNull(firstName);
+        ArgumentNullException.ThrowIfNull(lastName);
+        return new()
+        {
+            EmailAddress = emailAddress,
+            FirstName    = firstName.Trim(),
+            LastName     = lastName.Trim(),
+            LangCode     = langCode.Trim().ToLowerInvariant(),
+            AuthProvider = authProvider,
+        };
+    }
 }

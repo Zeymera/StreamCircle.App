@@ -186,7 +186,6 @@
     // Form fields
     private string _firstName = "";
     private string _lastName  = "";
-    private string _phone     = "";
     private string _langCode  = "en";
 
     // Password
@@ -232,7 +231,6 @@
         _infoMessage = "";
         var result = await ProfileApi.UpdateProfileAsync(
             _firstName.Trim(), _lastName.Trim(),
-            string.IsNullOrWhiteSpace(_phone) ? null : _phone.Trim(),
             _langCode);
         _saving = false;
 

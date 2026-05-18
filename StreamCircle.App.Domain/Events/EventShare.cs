@@ -21,16 +21,20 @@ public sealed class EventShare : Entity<Guid>
 
     public static EventShare Create(
         Guid eventId, int userId, string tokenHash,
-        TimeProvider time, int expiresInDays = 90) => new()
+        TimeProvider time, int expiresInDays = 90)
     {
-        Id        = Guid.CreateVersion7(),
-        EventId   = eventId,
-        UserId    = userId,
-        TokenHash = tokenHash,
-        IsActive  = true,
-        CreatedAt = time.GetUtcNow().UtcDateTime,
-        ExpiresAt = time.GetUtcNow().UtcDateTime.AddDays(expiresInDays),
-    };
+        ArgumentNullException.ThrowIfNull(time);
+        return new()
+        {
+            Id        = Guid.CreateVersion7(),
+            EventId   = eventId,
+            UserId    = userId,
+            TokenHash = tokenHash,
+            IsActive  = true,
+            CreatedAt = time.GetUtcNow().UtcDateTime,
+            ExpiresAt = time.GetUtcNow().UtcDateTime.AddDays(expiresInDays),
+        };
+    }
 
     public void Deactivate()                         => IsActive = false;
     public void Extend(int days, DateTimeOffset now) => ExpiresAt = now.UtcDateTime.AddDays(days);

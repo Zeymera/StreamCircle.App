@@ -61,7 +61,6 @@ internal static class AuthEndpoints
             var lastName    = form["lastName"].ToString().Trim();
             var email       = form["email"].ToString().Trim();
             var password    = form["password"].ToString();
-            var phone       = form["phoneNumber"].ToString().Trim();
             var lang        = form["langCode"].ToString();
 
             if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)
@@ -72,7 +71,6 @@ internal static class AuthEndpoints
             {
                 var ok = await api.RegisterAsync(new RegisterRequest(
                     email, password, firstName, lastName,
-                    string.IsNullOrWhiteSpace(phone) ? null : phone,
                     string.IsNullOrWhiteSpace(lang) ? "en" : lang));
 
                 if (!ok) return Results.Redirect("/register?error=exists");

@@ -211,7 +211,6 @@
   <data name="Register_Email"             xml:space="preserve"><value>E-mailadres</value></data>
   <data name="Register_Password"          xml:space="preserve"><value>Wachtwoord</value></data>
   <data name="Register_Password_Hint"     xml:space="preserve"><value>Min. 8 tekens</value></data>
-  <data name="Register_Phone"             xml:space="preserve"><value>Telefoonnummer</value></data>
   <data name="Register_Language"          xml:space="preserve"><value>Taal</value></data>
   <data name="Register_Terms"             xml:space="preserve"><value>Door een account aan te maken gaat u akkoord met onze</value></data>
   <data name="Register_And"               xml:space="preserve"><value>en</value></data>

@@ -26,6 +26,7 @@ public class Result<T>
 
     internal Result(T value)
     {
+
         IsSuccess = true;
         Value = value;
         Error = null;
@@ -33,6 +34,7 @@ public class Result<T>
 
     internal Result(string error)
     {
+        ArgumentNullException.ThrowIfNullOrEmpty(error);
         IsSuccess = false;
         Error = error;
         Value = default;
@@ -43,19 +45,4 @@ public class Result<T>
         Func<string, TOut> onFailure) => IsSuccess
             ? onSuccess(Value!)
             : onFailure(Error!);
-}
-
-public static class ResultFactory
-{
-    public static Result<T> Success<T>(T value)
-       => new(value);
-
-    public static Result<T> Failure<T>(string error)
-        => new(error);
-
-    public static Result Success()
-        => Result.Success();
-
-    public static Result Failure(string error)
-        => Result.Failure(error);
 }

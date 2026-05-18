@@ -4,4 +4,4 @@ public sealed record ExternalLoginRequest(
     string  Provider,
     string  Email,
     string? DisplayName,
-    string? AvatarUrl = null);
+    Uri? AvatarUrl = null);

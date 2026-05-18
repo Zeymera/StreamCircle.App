@@ -27,5 +27,8 @@ public sealed class ShortUrl : Entity<Guid>
     public void IncrementVisitedCount() => VisitedCount++;
 
     public static ShortUrl Create(Guid eventId, Uri originalUrl, Uri generatedUrl)
-        => new(Guid.CreateVersion7(), eventId, originalUrl, generatedUrl);
+    {
+        ArgumentNullException.ThrowIfNull(generatedUrl);
+        return new(Guid.CreateVersion7(), eventId, originalUrl, generatedUrl);
+    }
 }

@@ -43,8 +43,11 @@ public sealed class StreamCircleItem : Entity<Guid>
         StreamType streamType = StreamType.Image,
         ImageType imageType = ImageType.None,
         ImageSubType imageSubType = ImageSubType.Other)
-        => new(Guid.CreateVersion7(), eventId, name, storedExtension,
-               container, fileSizeBytes, streamType, imageType, imageSubType, time.GetUtcNow());
+    {
+        ArgumentNullException.ThrowIfNull(time);
+        return   new(Guid.CreateVersion7(), eventId, name, storedExtension,
+           container, fileSizeBytes, streamType, imageType, imageSubType, time.GetUtcNow());
+    }
 
     /// <summary>Creates with a pre-determined ID — used when the ID was issued during presign.</summary>
     public static StreamCircleItem CreateWithId(Guid id, Guid eventId, string name, string storedExtension,
@@ -52,6 +55,9 @@ public sealed class StreamCircleItem : Entity<Guid>
         StreamType streamType = StreamType.Image,
         ImageType imageType = ImageType.None,
         ImageSubType imageSubType = ImageSubType.Other)
-        => new(id, eventId, name, storedExtension,
-               container, fileSizeBytes, streamType, imageType, imageSubType, time.GetUtcNow());
+    {
+        ArgumentNullException.ThrowIfNull(time);
+        return   new(id, eventId, name, storedExtension,
+           container, fileSizeBytes, streamType, imageType, imageSubType, time.GetUtcNow());
+    }
 }

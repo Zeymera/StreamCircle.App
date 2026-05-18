@@ -25,10 +25,5 @@ public sealed class RegisterFormValidator : AbstractValidator<RegisterFormModel>
             .NotEmpty().WithMessage("Password is required.")
             .MinimumLength(8).WithMessage("Must be at least 8 characters.")
             .MaximumLength(100);
-
-        RuleFor(x => x.PhoneNumber)
-            .MaximumLength(20)
-            .Matches(@"^\+?[1-9]\d{1,14}$").WithMessage("Please enter a valid phone number.")
-            .When(x => !string.IsNullOrEmpty(x.PhoneNumber));
     }
 }

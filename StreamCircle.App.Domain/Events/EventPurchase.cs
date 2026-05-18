@@ -29,7 +29,9 @@ public sealed class EventPurchase : Entity<Guid>
     public bool IsAvailable => Status == PurchaseStatus.Completed;
 
     public static EventPurchase Create(int userId, EventPlan plan, string stripeSessionId, TimeProvider time)
-        => new(Guid.CreateVersion7(), userId, plan, stripeSessionId, time.GetUtcNow());
+    {
+        ArgumentNullException.ThrowIfNull(time);
+        return new(Guid.CreateVersion7(), userId, plan, stripeSessionId, time.GetUtcNow()); }
 
     public void Complete(string? paymentIntentId, DateTimeOffset now)
     {

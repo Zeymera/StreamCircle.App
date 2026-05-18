@@ -100,7 +100,7 @@ internal static class GalleryEndpointBuilder
         logger.LogInformation("Share token created for event {EventId}. Expires in {Days}d.", eventId, expiresInDays);
 
         return TypedResults.Ok(new EventShareResponse(
-            share.Id, rawToken, url, true, share.CreatedAt, share.ExpiresAt));
+            share.Id, rawToken, new Uri(url), true, share.CreatedAt, share.ExpiresAt));
     }
 
     // ── DELETE /api/events/{eventId}/share ────────────────────────────────────
@@ -172,8 +172,8 @@ internal static class GalleryEndpointBuilder
             StreamType:    f.StreamType.ToString(),
             FileSizeBytes: f.FileSizeBytes,
             HasThumbnail:  f.StreamType == Domain.Enums.StreamType.Image,
-            FileUrl:       $"/api/files/{f.Id}",
-            ThumbnailUrl:  $"/api/files/{f.Id}/thumbnail",
+            FileUrl:       new Uri($"/api/files/{f.Id}"),
+            ThumbnailUrl:  new Uri($"/api/files/{f.Id}/thumbnail"),
             CreatedAt:     f.CreatedAt)).ToList().AsReadOnly();
 
         string? coverBase64 = null;

@@ -54,6 +54,11 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("Stripe__UnlimitedPriceId",      stripeUnlimitedPriceId)
     .WithEnvironment("Stripe__WebBaseUrl",            webapp.GetEndpoint("https"));
 
-webapp.WithReference(webapi).WaitFor(webapi);
+var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gateway")
+    .WithReference(webapi);
+
+
+webapp.WithReference(webapi).WaitFor(apiGateway);
+
 
 builder.Build().Run();

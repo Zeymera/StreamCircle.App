@@ -136,7 +136,7 @@
                                 <span class="@StatusBadgeClass(ev.Status) font-caption text-caption px-2 py-0.5 rounded-full">
                                     @L[$"Event_Status_{ev.Status}"]
                                 </span>
-                                @if (!string.IsNullOrEmpty(ev.ShortUrl))
+                                @if (ev.ShortUrl is not null)                                    
                                 {
                                     <a href="@ev.ShortUrl" target="_blank"
                                        title="@L["Dashboard_OpenShortUrl"]"

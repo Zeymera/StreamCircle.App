@@ -43,16 +43,23 @@ public sealed class Event : AuditableEntity<Guid>
     public bool CanBeArchived  => Status is not (EventStatus.Archived or EventStatus.Cancelled);
 
     public static Event Create(int userId, string name, string header,
-        System.DateTime dateTime, string? address, string? description, int fileLimit = 0)
+        DateTime dateTime, string? address, string? description, int fileLimit = 0)
     {
-        var ev = new Event(Guid.CreateVersion7(), userId, name, header, dateTime, address, description);
-        ev.FileLimit = fileLimit;
+        ArgumentNullException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNullOrEmpty(header);
+        
+        var ev = new Event(Guid.CreateVersion7(), userId, name, header, dateTime, address, description)
+        {
+            FileLimit = fileLimit
+        };
         return ev;
     }
 
-    public void Update(string name, string header, System.DateTime dateTime,
+    public void Update(string name, string header, DateTime dateTime,
         string? address, string? description)
     {
+        ArgumentNullException.ThrowIfNullOrEmpty(header);
+        ArgumentNullException.ThrowIfNullOrEmpty(name);
         Name        = name.Trim();
         EventHeader = header.Trim();
         DateTime    = dateTime.ToUniversalTime();

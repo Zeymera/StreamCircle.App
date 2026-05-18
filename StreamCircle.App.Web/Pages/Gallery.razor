@@ -107,13 +107,13 @@ else
                 @foreach (var file in _gallery.Files)
                 {
                     <div class="group relative aspect-square rounded-xl overflow-hidden bg-surface-container cursor-pointer border border-outline-variant/20"
-                         @onclick="() => OpenLightbox(file.FileUrl, file.OriginalName)">
+                         @onclick="() => OpenLightbox(file.FileUrl.ToString(), file.OriginalName)">
                         <img src="@file.ThumbnailUrl" alt="@file.OriginalName"
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         <!-- Hover overlay -->
                         <div class="absolute inset-0 bg-on-surface/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                             <button @onclick:stopPropagation="true"
-                                    @onclick="() => DownloadFile(file.FileUrl, file.OriginalName)"
+                                    @onclick="() => DownloadFile(file.FileUrl.ToString(), file.OriginalName)"
                                     class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
                                     title="Download">
                                 <span class="material-symbols-outlined text-[18px]">download</span>

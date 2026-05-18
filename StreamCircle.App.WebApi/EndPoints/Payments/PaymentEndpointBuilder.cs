@@ -122,7 +122,7 @@ internal static class PaymentEndpointBuilder
         logger.LogInformation("Stripe checkout session created: purchaseId={PurchaseId} plan={Plan} userId={UserId}.",
             purchase.Id, plan, ctx.Id.Value);
 
-        return TypedResults.Ok(new CreateCheckoutResponse(purchase.Id, session.Url));
+        return TypedResults.Ok(new CreateCheckoutResponse(purchase.Id, new Uri(session.Url)));
     }
 
     // ── GET /api/payments/purchase/{purchaseId} ───────────────────────────

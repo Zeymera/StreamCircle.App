@@ -17,14 +17,19 @@ public sealed class RefreshToken : Entity<long>
 
     private RefreshToken() { }
 
-    public static RefreshToken Create(int userId, string tokenHash, DateTime expiresAt, TimeProvider time) => new()
+    public static RefreshToken Create(int userId, string tokenHash, DateTime expiresAt, TimeProvider time)
     {
-        UserId    = userId,
-        TokenHash = tokenHash,
-        ExpiresAt = expiresAt,
-        CreatedAt = time.GetUtcNow().UtcDateTime,
-        SessionId = Guid.CreateVersion7(),
-    };
+        ArgumentNullException.ThrowIfNull(tokenHash);
+        ArgumentNullException.ThrowIfNull(time);
+        return   new()
+        {
+            UserId    = userId,
+            TokenHash = tokenHash,
+            ExpiresAt = expiresAt,
+            CreatedAt = time.GetUtcNow().UtcDateTime,
+            SessionId = Guid.CreateVersion7(),
+        };
+    }
 
     public void Revoke(DateTimeOffset now) => RevokedAt = now.UtcDateTime;
 }
