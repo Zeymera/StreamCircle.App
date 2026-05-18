@@ -60,7 +60,13 @@ builder.Services.AddHttpClient("refresh", c => c.BaseAddress = gatewayUri);
 builder.Services.SetupApi(gatewayUri);
 
 // ── Antiforgery (for SSR forms) ───────────────────────────────────────────
-builder.Services.AddAntiforgery(o => o.Cookie.Name = "StreamCircle.Antiforgery");
+builder.Services.AddAntiforgery(o =>
+{
+    o.Cookie.Name       = "StreamCircle.Antiforgery";
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    o.Cookie.SameSite   = SameSiteMode.Strict;
+    o.Cookie.HttpOnly   = false;  // must be readable by blazor.web.js for enhanced navigation
+});
 
 // ── FluentValidation (Web form validators) ────────────────────────────────
 builder.Services.AddScoped<IValidator<RegisterFormModel>, RegisterFormValidator>();
