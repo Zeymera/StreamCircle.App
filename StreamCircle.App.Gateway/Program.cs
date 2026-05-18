@@ -30,7 +30,8 @@ if (builder.Environment.IsProduction())
         throw new InvalidOperationException(
             $"Primary certificate not found at {Path.Combine(certDir, "streamcircle.app.pem")}");
 
-    builder.WebHost.ConfigureKestrel(options =>
+
+    builder.WebHost.UseKestrel(options =>
     {
         options.ListenAnyIP(8080);   // HTTP — redirected to HTTPS
         options.ListenAnyIP(8443, listenOptions =>
