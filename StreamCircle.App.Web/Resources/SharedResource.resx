@@ -228,6 +228,10 @@
   <data name="Register_Error_Missing"     xml:space="preserve"><value>Please fill in all required fields.</value></data>
   <data name="Register_Error_Exists"      xml:space="preserve"><value>An account with this email already exists.</value></data>
   <data name="Register_Error_Server"      xml:space="preserve"><value>A server error occurred. Please try again later.</value></data>
+  <data name="Validation_Required"        xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Validation_Email_Invalid"   xml:space="preserve"><value>Please enter a valid email address.</value></data>
+  <data name="Validation_MinLength"       xml:space="preserve"><value>Must be at least {0} characters.</value></data>
+  <data name="Validation_MaxLength"       xml:space="preserve"><value>Must be at most {0} characters.</value></data>
 
   <!-- Pricing -->
   <data name="Pricing_Badge"             xml:space="preserve"><value>One simple price</value></data>

@@ -222,6 +222,10 @@
   <data name="Register_Error_Missing"     xml:space="preserve"><value>Lütfen tüm zorunlu alanları doldurun.</value></data>
   <data name="Register_Error_Exists"      xml:space="preserve"><value>Bu e-posta adresiyle zaten bir hesap mevcut.</value></data>
   <data name="Register_Error_Server"      xml:space="preserve"><value>Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.</value></data>
+  <data name="Validation_Required"        xml:space="preserve"><value>Bu alan zorunludur.</value></data>
+  <data name="Validation_Email_Invalid"   xml:space="preserve"><value>Lütfen geçerli bir e-posta adresi girin.</value></data>
+  <data name="Validation_MinLength"       xml:space="preserve"><value>En az {0} karakter olmalıdır.</value></data>
+  <data name="Validation_MaxLength"       xml:space="preserve"><value>En fazla {0} karakter olabilir.</value></data>
 
   <data name="Pricing_Badge"             xml:space="preserve"><value>Tek ve net fiyat</value></data>
   <data name="Pricing_Title"             xml:space="preserve"><value>Tek Fiyat. Her Özellik. Bir Etkinlik.</value></data>
