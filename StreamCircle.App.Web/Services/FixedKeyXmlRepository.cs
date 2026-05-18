@@ -6,17 +6,18 @@ namespace StreamCircle.App.Web.Services;
 
 /// <summary>
 /// Provides a single fixed Data Protection key from the DataProtection:Key env var.
-/// Returns a fresh XElement on every call — XmlKeyManager mutates returned elements
-/// so caching a single instance would break on the second call.
+/// Returns a fresh XElement on every call — XmlKeyManager mutates returned elements.
 /// Generate the key: openssl rand -base64 64 | tr -d '\n'
+/// On Windows PowerShell: [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(64))
 /// </summary>
 internal sealed class FixedKeyXmlRepository(string masterKeyBase64) : IXmlRepository
 {
-    // Pre-compute the base64url value (DataProtection's internal encoding)
     private readonly string _base64Url =
         WebEncoders.Base64UrlEncode(Convert.FromBase64String(masterKeyBase64));
 
-    // Re-parse on every call so XmlKeyManager's mutations don't affect subsequent calls.
+    // Re-parse on every call — XmlKeyManager mutates the returned XElement objects.
+    // The outer <descriptor deserializerType="..."> must have exactly ONE child (the inner
+    // <descriptor>) because ImportFromXml calls element.Elements().Single() internally.
     public IReadOnlyCollection<XElement> GetAllElements() =>
     [
         XElement.Parse(
@@ -25,9 +26,11 @@ internal sealed class FixedKeyXmlRepository(string masterKeyBase64) : IXmlReposi
             "<activationDate>2024-01-01T00:00:00.0000000Z</activationDate>" +
             "<expirationDate>2124-01-01T00:00:00.0000000Z</expirationDate>" +
             "<descriptor deserializerType=\"Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption.ConfigurationModel.AuthenticatedEncryptorDescriptorDeserializer, Microsoft.AspNetCore.DataProtection\">" +
+            "<descriptor>" +
             "<encryption algorithm=\"AES_256_CBC\" />" +
             "<validation algorithm=\"HMACSHA256\" />" +
             $"<masterKey><value>{_base64Url}</value></masterKey>" +
+            "</descriptor>" +
             "</descriptor>" +
             "</key>")
     ];
