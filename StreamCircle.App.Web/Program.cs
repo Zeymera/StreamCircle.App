@@ -83,11 +83,6 @@ app.SetupExceptionHandler();
 
 // TLS is terminated by the YARP gateway; webapp is HTTP-only inside Docker.
 
-// UseStaticFiles serves wwwroot/ (including _framework/blazor.web.js which
-// dotnet publish copies there). MapStaticAssets alone only registers the
-// fingerprinted URL in Release, so the plain /_framework/blazor.web.js 404s.
-app.UseStaticFiles();
-
 app.UseAntiforgery();
 
 // ── Request Localization — reads StreamCircle.Culture cookie ─────────────
