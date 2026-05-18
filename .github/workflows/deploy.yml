@@ -90,7 +90,7 @@ jobs:
       - name: Write .env
         env:
           POSTGRES_PASSWORD:          ${{ secrets.POSTGRES_PASSWORD }}
-          ADMINPASS:                  ${{ secrets.ADMINPASS }}
+          ADMIN_PASS:                 ${{ secrets.ADMIN_PASS }}
           JWT_SIGNING_KEY:            ${{ secrets.JWT_SIGNING_KEY }}
           R2_ACCESS_KEY_ID:           ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_KEY:              ${{ secrets.R2_SECRET_KEY }}
@@ -113,7 +113,7 @@ jobs:
           cat > .env <<EOF
           GITHUB_REPOSITORY=${{ needs.build.outputs.repo_lower }}
           IMAGE_TAG=${{ github.sha }}
-          ADMINPASS=${ADMINPASS}
+          ADMIN_PASS=${ADMIN_PASS}
           POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
           JWT_SIGNING_KEY=${JWT_SIGNING_KEY}
           R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}

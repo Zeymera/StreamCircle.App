@@ -54,6 +54,7 @@ services:
       Stripe__UnlimitedPriceId:  ${STRIPE_UNLIMITED_PRICE_ID}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_SERVICE_NAME:           streamcircle-webapi
+      AdminPass:            ${ADMIN_PASS}
     depends_on:
       postgres:
         condition: service_healthy
