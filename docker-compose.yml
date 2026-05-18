@@ -70,6 +70,7 @@ services:
     # No port mapping — only reachable through the YARP gateway
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       ApiGateway__BaseUrl:  http://webapi:8080
       ConnectionStrings__StreamCircle: >-
