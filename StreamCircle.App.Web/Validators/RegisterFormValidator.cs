@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.Localization;
 using StreamCircle.App.Web.Models;
 using StreamCircle.App.Web.Resources;
+using System.Globalization;
 
 namespace StreamCircle.App.Web.Validators;
 
@@ -12,20 +13,20 @@ public sealed class RegisterFormValidator : AbstractValidator<RegisterFormModel>
     {
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage(_ => L["Validation_Required"])
-            .MaximumLength(55).WithMessage(_ => string.Format(L["Validation_MaxLength"], 55));
+            .MaximumLength(55).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MaxLength"], 55));
 
         RuleFor(x => x.LastName)
             .NotEmpty().WithMessage(_ => L["Validation_Required"])
-            .MaximumLength(55).WithMessage(_ => string.Format(L["Validation_MaxLength"], 55));
+            .MaximumLength(55).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MaxLength"], 55));
 
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage(_ => L["Validation_Required"])
             .EmailAddress().WithMessage(_ => L["Validation_Email_Invalid"])
-            .MaximumLength(200).WithMessage(_ => string.Format(L["Validation_MaxLength"], 200));
+            .MaximumLength(200).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MaxLength"], 200));
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage(_ => L["Validation_Required"])
-            .MinimumLength(8).WithMessage(_ => string.Format(L["Validation_MinLength"], 8))
-            .MaximumLength(100).WithMessage(_ => string.Format(L["Validation_MaxLength"], 100));
+            .MinimumLength(8).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MinLength"], 8))
+            .MaximumLength(100).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MaxLength"], 100));
     }
 }
