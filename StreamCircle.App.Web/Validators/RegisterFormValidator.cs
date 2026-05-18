@@ -6,8 +6,7 @@ using System.Globalization;
 
 namespace StreamCircle.App.Web.Validators;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1515")]
-public sealed class RegisterFormValidator : AbstractValidator<RegisterFormModel>
+internal sealed class RegisterFormValidator : AbstractValidator<RegisterFormModel>
 {
     public RegisterFormValidator(IStringLocalizer<SharedResource> L)
     {
