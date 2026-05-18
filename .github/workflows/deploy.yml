@@ -80,16 +80,16 @@ jobs:
       - name: Sync files
         run: |
           scp -o StrictHostKeyChecking=no docker-compose.yml \
-            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/docker-compose.yml
+            ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}:/opt/streamcircle/docker-compose.yml
           scp -o StrictHostKeyChecking=no nginx/streamcircle.conf nginx/blazor-proxy.conf nginx/sc-ssl.conf \
-            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/nginx/
+            ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}:/opt/streamcircle/nginx/
 
       # ── Pull images and restart containers ────────────────────────────────
       - name: Deploy containers
         env:
           REPO_LOWER: ${{ needs.build.outputs.repo_lower }}
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << SSH
+          ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} << SSH
             set -e
             cd /opt/streamcircle
 
