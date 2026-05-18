@@ -122,12 +122,11 @@
             send_page_view: false
         });
 
-        // Called from Blazor after each navigation
+        // Called from Blazor after each navigation — guarded in case gtag is blocked
         window.gaPageView = function (url, title) {
-            gtag('event', 'page_view', {
-                page_location: url,
-                page_title: title
-            });
+            if (typeof gtag === 'function') {
+                gtag('event', 'page_view', { page_location: url, page_title: title });
+            }
         };
     </script>
 
@@ -203,6 +202,34 @@
 
     <script src="_framework/blazor.web.js"></script>
     <script>
+        // Language switcher — pure JS, works before Blazor circuit is ready
+        window.scLangToggle = function (id) {
+            var dropdown = document.getElementById('lang-dropdown-' + id);
+            var arrow    = document.getElementById('lang-arrow-' + id);
+            var isOpen   = !dropdown.classList.contains('hidden');
+            // Close all open switchers first
+            document.querySelectorAll('[id^="lang-dropdown-"]').forEach(function (el) {
+                el.classList.add('hidden');
+            });
+            document.querySelectorAll('[id^="lang-arrow-"]').forEach(function (el) {
+                el.classList.remove('rotate-180');
+            });
+            if (!isOpen) {
+                dropdown.classList.remove('hidden');
+                arrow.classList.add('rotate-180');
+                // Close on outside click
+                setTimeout(function () {
+                    document.addEventListener('click', function handler(e) {
+                        if (!document.getElementById('lang-switcher-' + id).contains(e.target)) {
+                            dropdown.classList.add('hidden');
+                            arrow.classList.remove('rotate-180');
+                            document.removeEventListener('click', handler);
+                        }
+                    });
+                }, 0);
+            }
+        };
+
         window.triggerDownload = function (url, fileName) {
             const a = document.createElement('a');
             a.href = url;
