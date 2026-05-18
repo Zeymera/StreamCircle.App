@@ -132,7 +132,6 @@
 
     <HeadOutlet />
 </head>
-@inject Microsoft.Extensions.Configuration.IConfiguration _cfg
 <body class="bg-background text-on-surface font-body-md text-body-md antialiased">
     <Routes @rendermode="@RenderMode.InteractiveServer" />
 
@@ -202,9 +201,6 @@
     </div>
 
     <script src="_framework/blazor.web.js"></script>
-    <div class="fixed bottom-1 right-2 text-[10px] opacity-30 pointer-events-none select-none">
-        @(_cfg["APP_VERSION"] is { Length: >= 7 } v ? v[..7] : "dev")
-    </div>
     <script>
         // Language switcher — pure JS, works before Blazor circuit is ready
         window.scLangToggle = function (id) {
