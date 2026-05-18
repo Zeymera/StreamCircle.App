@@ -108,6 +108,7 @@ jobs:
           STRIPE_PRO_PRICE_ID:        ${{ vars.STRIPE_PRO_PRICE_ID }}
           STRIPE_UNLIMITED_PRICE_ID:  ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}          
           R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
+          DOMAIN:                     ${{ vars.DOMAIN }}
         run: |
           # Use printf to safely write each value — prevents shell expansion
           # of special characters ($, !, \, `) that corrupt heredoc output.
