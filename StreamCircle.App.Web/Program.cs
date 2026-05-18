@@ -104,10 +104,8 @@ app.MapShortUrlEndpoints();
 
 app.MapDefaultEndpoints();
 
-// MapStaticAssets serves fingerprinted/compressed project assets (CSS, JS).
-app.MapStaticAssets();
-
 app.MapRazorComponents<StreamCircle.App.Web.App>()
-    .AddInteractiveServerRenderMode();
+    .AddInteractiveServerRenderMode()
+    .WithStaticAssets();
 
 app.Run();
