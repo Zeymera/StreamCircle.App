@@ -80,6 +80,7 @@ services:
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
       Authentication__Facebook__AppId:      ${FACEBOOK_APP_ID}
       Authentication__Facebook__AppSecret:  ${FACEBOOK_APP_SECRET}
+      APP_VERSION:                  ${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_SERVICE_NAME:           streamcircle-webapp
     depends_on:

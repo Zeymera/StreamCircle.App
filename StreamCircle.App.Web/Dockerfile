@@ -24,6 +24,18 @@ COPY StreamCircle.App.ServiceDefaults/ StreamCircle.App.ServiceDefaults/
 RUN dotnet publish StreamCircle.App.Web/StreamCircle.App.Web.csproj \
     -c Release -o /app/publish --no-restore
 
+# blazor.web.js is not auto-published on Linux in .NET 10 — find it in the
+# SDK/NuGet cache and copy it explicitly so UseStaticFiles can serve it.
+RUN mkdir -p /app/publish/wwwroot/_framework && \
+    SRC=$(find /root/.nuget /usr/share/dotnet -name "blazor.web.js" \
+          -not -name "*.br" -not -name "*.gz" 2>/dev/null | head -1) && \
+    if [ -n "$SRC" ]; then \
+        cp "$SRC" /app/publish/wwwroot/_framework/blazor.web.js && \
+        echo "blazor.web.js copied from: $SRC"; \
+    else \
+        echo "ERROR: blazor.web.js not found in SDK" && exit 1; \
+    fi
+
 FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
