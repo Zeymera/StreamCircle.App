@@ -22,6 +22,8 @@ FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
 # Non-root user — cert files at /etc/ssl/cloudflare must be readable by GID 1001
 # On the host: chown root:1001 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key
 #              chmod 640 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key
