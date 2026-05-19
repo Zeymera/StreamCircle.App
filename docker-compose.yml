@@ -130,6 +130,7 @@ services:
       - "443:8443"
     volumes:
       - /etc/ssl/cloudflare:/etc/ssl/cloudflare:ro
+      - app_logs:/logs
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:           "*"
@@ -149,8 +150,6 @@ services:
       start_period: 60s
     labels:
       autoheal: "true"
-    volumes:
-      - app_logs:/logs
     networks:
       - backend
     logging:
