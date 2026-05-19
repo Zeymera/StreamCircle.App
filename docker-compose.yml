@@ -63,7 +63,9 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
+    labels:
+      autoheal: "true"
     networks:
       - backend
     logging:
@@ -97,7 +99,9 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
+    labels:
+      autoheal: "true"
     networks:
       - backend
     logging:
@@ -127,8 +131,19 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_SERVICE_NAME:           streamcircle-gateway
     depends_on:
-      - webapp
-      - webapi
+      webapp:
+        condition: service_healthy
+      webapi:
+        condition: service_healthy
+    healthcheck:
+      # Gateway uses HTTPS; -k skips cert verification for internal Docker checks
+      test: ["CMD", "curl", "-fk", "https://localhost:8443/alive"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    labels:
+      autoheal: "true"
     networks:
       - backend
     logging:
@@ -158,6 +173,25 @@ services:
     ports:
       - "127.0.0.1:18888:18888"   # UI  — SSH tunnel only
       # 18889 is NOT in ports — reachable only within backend Docker network
+    networks:
+      - backend
+    logging:
+      driver: "json-file"
+      options: { max-size: "10m", max-file: "2" }
+
+  # ── Autoheal ───────────────────────────────────────────────────────────────
+  # Monitors containers with label autoheal=true and restarts them when
+  # they become unhealthy. Docker does not natively restart on unhealthy status.
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: sc_autoheal
+    restart: unless-stopped
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal   # only restart containers with autoheal=true label
+      AUTOHEAL_INTERVAL:        30          # check every 30 seconds
+      AUTOHEAL_START_PERIOD:    60          # wait 60s before first check (let containers warm up)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - backend
     logging:
