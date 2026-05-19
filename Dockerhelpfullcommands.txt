@@ -17,7 +17,7 @@ docker logs sc_gateway -f
 
 If the gateway container exited, this will tell you why:
 
-docker inspect sc_gateway --format '{{.State.ExitCode}} {{.State.Error}}'
+docker inspect sc_gateway --format '{{.Stain dev evnete.ExitCode}} {{.State.Error}}'
 
 docker exec -it sc_webapi  /bin/bash # Enter the webapi container to check logs, run migrations, etc.
 
@@ -44,8 +44,10 @@ ssh -L 18888:localhost:18888 root@46.224.178.161
 
 
 
-  docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT COUNT(*) FROM "DataProtectionKeys";' # connect to the postgres
-
+  docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT * FROM "Users";' # connect to the postgres
 
 
   docker compose down -v # Stop and remove containers, networks, volumes (data will be lost)
+
+  # default log path for docker volumes is
+  /var/lib/docker/volumes/streamcircle_app_logs
