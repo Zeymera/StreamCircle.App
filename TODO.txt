@@ -1,11 +1,10 @@
 # AI ile birlikte smart tagging.
-# yüklenen resimler ve video lar için thumbnail oluşturulması
 # AI ile instragram ve linked post ları oluşturulması ve günlük email ile yetkiliye gönderilip otomatik paylaşılması
 # Duplicate image ları bulma
+# AI ile kullanıcıya event oluşturmada destek, yazı resim vs üretmek, davetiye hazırlamak, gerekirse email ve whats app ile paylaşmak
 
 
 # streamcircle.app adresini aldıktan sonra
-### R2 için public url yapılması
 
 ### Google Seo için yapılması gerekenler, 
 
@@ -28,5 +27,3 @@ Bundan sonra yapmanız gerekenler:
   - GA4 gerçek zamanlı gösterge paneli hemen çalışır (Real-time → Overview)
   - Search Console verileri 2-3 gün sonra gelmeye başlar
   - Keyword verileri 1-2 hafta sonra anlamlı hale gelir
-
-  İsterseniz sitemap.xml endpoint'ini şimdi ekleyelim — landing sayfanızın public URL'lerini (/, /pricing, /support, /cookie-policy, /privacy-policy, /data-deletion) otomatik listeleyecek.

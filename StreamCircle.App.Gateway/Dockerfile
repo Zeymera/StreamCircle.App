@@ -28,7 +28,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 # On the host: chown root:1001 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key
 #              chmod 640 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key
 RUN groupadd --system --gid 1001 appgroup && \
-    useradd  --system --uid 1001 --gid appgroup appuser
+    useradd  --system --uid 1001 --gid appgroup appuser && \
+    mkdir -p /logs && chown appuser:appgroup /logs
 USER appuser
 
 ENTRYPOINT ["dotnet", "StreamCircle.App.Gateway.dll"]

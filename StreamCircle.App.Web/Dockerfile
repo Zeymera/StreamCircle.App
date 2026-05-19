@@ -31,7 +31,8 @@ COPY --from=build /app/publish .
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system --gid 1001 appgroup && \
-    useradd  --system --uid 1001 --gid appgroup appuser
+    useradd  --system --uid 1001 --gid appgroup appuser && \
+    mkdir -p /logs && chown appuser:appgroup /logs
 USER appuser
 
 ENTRYPOINT ["dotnet", "StreamCircle.App.Web.dll"]

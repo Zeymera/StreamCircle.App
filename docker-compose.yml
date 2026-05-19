@@ -67,6 +67,8 @@ services:
       start_period: 60s
     labels:
       autoheal: "true"
+    volumes:
+      - app_logs:/logs
     networks:
       - backend
     logging:
@@ -103,6 +105,8 @@ services:
       start_period: 60s
     labels:
       autoheal: "true"
+    volumes:
+      - app_logs:/logs
     networks:
       - backend
     logging:
@@ -145,6 +149,8 @@ services:
       start_period: 60s
     labels:
       autoheal: "true"
+    volumes:
+      - app_logs:/logs
     networks:
       - backend
     logging:
@@ -205,4 +211,6 @@ networks:
 
 volumes:
   postgres_data:
+    driver: local
+  app_logs:
     driver: local

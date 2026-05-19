@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.AddServiceDefaults();
+builder.AddFileLogging("webapp");
 
 // ── Data Protection ───────────────────────────────────────────────────────
 // Production: DataProtection:Key env var (64-byte base64) → fixed key works

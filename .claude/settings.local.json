@@ -23,7 +23,14 @@
       "PowerShell(Get-ChildItem -Path \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\" -Name -Recurse -File | Where-Object {$_ -match \"\\(reverse|proxy|gateway|yarp\\)\" -and $_.EndsWith\\(\".json\"\\) -and !$_.Contains\\(\"\\\\obj\\\\\"\\) -and !$_.Contains\\(\"\\\\bin\\\\\"\\)} | Select-Object -First 20)",
       "PowerShell(Get-ChildItem -Path \"D:\\\\SourceCodes\\\\Sources\\\\StreamCircle.App\\\\StreamCircle.App.Gateway\" -Recurse -File | Where-Object { $_.Name -match '\\\\.\\(json|yaml|yml|config\\)$' -and $_.FullPath -notmatch '\\(bin|obj\\)' } | Select-Object FullName)",
       "PowerShell(Get-Item *)",
-      "Bash(git rm *)"
+      "Bash(git rm *)",
+      "Bash(dotnet publish *)",
+      "PowerShell(Get-Content \"C:\\\\Users\\\\hozl\\\\AppData\\\\Local\\\\Temp\\\\webpublish\\\\StreamCircle.App.Web.staticwebassets.endpoints.json\" | ConvertFrom-Json | Select-Object -ExpandProperty Endpoints | Where-Object { $_.Route -match \"blazor\" } | Select-Object Route, AssetFile | Format-List)",
+      "Bash(findstr -v \"\\\\\\\\obj\\\\\\\\\")",
+      "Bash(Select-String -Pattern \"Hosted|Background|Worker\")",
+      "Bash(dotnet restore *)",
+      "Bash(dotnet package *)",
+      "Bash(dotnet-dump -- /c/Users/hozl/.nuget/packages/resend/0.5.1/lib/net8.0/Resend.dll)"
     ]
   }
 }
