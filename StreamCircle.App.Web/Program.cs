@@ -83,6 +83,7 @@ app.SetupExceptionHandler();
 
 // TLS is terminated by the YARP gateway; webapp is HTTP-only inside Docker.
 
+app.UseStaticFiles();
 app.UseAntiforgery();
 
 // ── Request Localization — reads StreamCircle.Culture cookie ─────────────
