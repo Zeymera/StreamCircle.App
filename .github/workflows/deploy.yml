@@ -102,6 +102,7 @@ jobs:
           STRIPE_SECRET_KEY:          ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET:      ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           DATAPROTECTION_KEY:         ${{ secrets.DATAPROTECTION_KEY }}
+          RESEND_APIKEY:              ${{ secrets.RESEND_APIKEY }}
           R2_ACCOUNT_ID:              ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME:             ${{ vars.R2_BUCKET_NAME }}
           STRIPE_STARTER_PRICE_ID:    ${{ vars.STRIPE_STARTER_PRICE_ID }}
@@ -109,6 +110,8 @@ jobs:
           STRIPE_UNLIMITED_PRICE_ID:  ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}          
           R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
           DOMAIN:                     ${{ vars.DOMAIN }}
+
+
         run: |
           # Use printf to safely write each value — prevents shell expansion
           # of special characters ($, !, \, `) that corrupt heredoc output.
@@ -135,6 +138,7 @@ jobs:
             printf 'STRIPE_UNLIMITED_PRICE_ID=%s\n' "${STRIPE_UNLIMITED_PRICE_ID}"
             printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
+            printf 'RESEND_APIKEY=%s\n'            "${RESEND_APIKEY}"
           } > .env
 
       - name: Sync files
