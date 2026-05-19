@@ -55,6 +55,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
+      Resend__ApiKey:       ${RESEND_APIKEY}
     depends_on:
       postgres:
         condition: service_healthy

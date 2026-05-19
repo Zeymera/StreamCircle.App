@@ -17,7 +17,8 @@ var stripeStarterPriceId  = builder.AddParameter("stripe-starter-price-id",   se
 var stripeProPriceId      = builder.AddParameter("stripe-pro-price-id",       secret: false);
 var stripeUnlimitedPriceId = builder.AddParameter("stripe-unlimited-price-id", secret: false);
 
-var dpKey = builder.AddParameter("dp-key", secret: true);
+var dpKey       = builder.AddParameter("dp-key",        secret: true);
+var resendApiKey = builder.AddParameter("resend-apikey", secret: true);
 
 // backend
 var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
@@ -33,7 +34,8 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("Stripe__StarterPriceId", stripeStarterPriceId)
     .WithEnvironment("Stripe__ProPriceId", stripeProPriceId)
     .WithEnvironment("Stripe__UnlimitedPriceId", stripeUnlimitedPriceId)
-    .WithEnvironment("Stripe__WebBaseUrl", "");
+    .WithEnvironment("Stripe__WebBaseUrl", "")
+    .WithEnvironment("Resend__ApiKey", resendApiKey);
 
 // Gateway must be declared before setting gateway-relative env vars on webapi.
 // The gateway is a pure YARP proxy — it needs no parameters of its own;

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Resend;
 using Microsoft.Extensions.Options;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Infrastructure;
@@ -76,6 +77,10 @@ builder.Services.InstallInfrastructure();
 builder.Services.AddHostedService<EventActivationService>();
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
+
+builder.Services.AddResend(opts =>
+    opts.ApiToken = builder.Configuration["Resend:ApiKey"] ?? "");
+builder.Services.AddTransient<IEmailService, ResendEmailService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();

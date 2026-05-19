@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
 using StreamCircle.App.Contracts.Users.Requests;
@@ -7,7 +8,6 @@ using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
-using Microsoft.EntityFrameworkCore;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
@@ -56,8 +56,7 @@ internal static class AuthenticationEndpointBuilder
             .WithName("ForgotPassword")
             .AllowAnonymous()
             .AddEndpointFilter<ValidationFilter<ForgotPasswordRequest>>()
-            .Produces(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .Produces(StatusCodes.Status200OK);
 
         auth.MapPost("/reset-password", ResetPassword)
             .WithName("ResetPassword")
@@ -328,8 +327,9 @@ internal static class AuthenticationEndpointBuilder
         ForgotPasswordRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        IEmailService emailService,
+        IConfiguration configuration,
         ILoggerFactory loggerFactory,
-        HttpContext httpContext,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Auth");
@@ -340,12 +340,18 @@ internal static class AuthenticationEndpointBuilder
         if (user is not null && user.HasPassword)
         {
             var token     = tokenService.GeneratePasswordResetToken(user.EmailAddress);
-            var req       = httpContext.Request;
-            var resetLink = $"{req.Scheme}://{req.Host}/reset-password?token={Uri.EscapeDataString(token)}";
+            var baseUrl   = (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
+            var resetLink = $"{baseUrl}/reset-password?token={Uri.EscapeDataString(token)}";
 
-            // No email service yet — log reset link so it can be used during development
-            logger.LogWarning("Password reset requested for user {UserId} ({MaskedEmail}). Reset link (dev only): {Link}",
-                user.Id, MaskEmail(user.EmailAddress), resetLink);
+            try
+            {
+                await emailService.SendPasswordResetAsync(user.EmailAddress, user.FirstName, resetLink, ct);
+                logger.LogInformation("Password reset email sent to user {UserId}.", user.Id);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to send password reset email to user {UserId}.", user.Id);
+            }
         }
         else
         {
