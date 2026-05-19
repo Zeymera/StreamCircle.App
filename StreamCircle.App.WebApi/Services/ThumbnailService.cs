@@ -1,4 +1,4 @@
-using ImageMagick;
+using SkiaSharp;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.Services;
@@ -16,7 +16,6 @@ internal sealed class ThumbnailService(ILogger<ThumbnailService> logger) : IThum
     public async Task<MemoryStream?> GenerateAsync(Stream source, string mimeType, CancellationToken ct)
     {
         var mime = mimeType.ToLowerInvariant().Split(';')[0].Trim();
-
         if (!_supportedMime.Contains(mime))
             return null;
 
@@ -28,25 +27,23 @@ internal sealed class ThumbnailService(ILogger<ThumbnailService> logger) : IThum
 
             return await Task.Run(() =>
             {
-                using var image = new MagickImage(buffer);
+                using var codec   = SKCodec.Create(buffer);
+                if (codec is null) return null;
 
-                image.AutoOrient();
+                var origin = codec.EncodedOrigin;
+                using var src    = SKBitmap.Decode(codec);
+                if (src is null) return null;
 
-                if (image.Width > MaxDimension || image.Height > MaxDimension)
-                {
-                    var size = new MagickGeometry(MaxDimension, MaxDimension)
-                    {
-                        IgnoreAspectRatio = false,
-                    };
-                    image.Resize(size);
-                }
+                // Apply EXIF orientation, then resize
+                using var oriented = ApplyOrientation(src, origin);
+                using var resized  = Resize(oriented);
 
-                image.Format = MagickFormat.Jpeg;
-                image.Quality = 82;
-                image.Strip();
+                using var skImage  = SKImage.FromBitmap(resized);
+                // Encode strips all metadata automatically
+                using var encoded  = skImage.Encode(SKEncodedImageFormat.Jpeg, 82);
 
                 var output = new MemoryStream();
-                image.Write(output);
+                encoded.SaveTo(output);
                 output.Position = 0;
                 return output;
             }, ct);
@@ -56,5 +53,50 @@ internal sealed class ThumbnailService(ILogger<ThumbnailService> logger) : IThum
             logger.LogWarning(ex, "Thumbnail generation failed for MIME {Mime}.", mime);
             return null;
         }
+    }
+
+    private static SKBitmap Resize(SKBitmap src)
+    {
+        if (src.Width <= MaxDimension && src.Height <= MaxDimension)
+            return src.Copy();
+
+        float scale  = Math.Min((float)MaxDimension / src.Width, (float)MaxDimension / src.Height);
+        var   info   = new SKImageInfo((int)(src.Width * scale), (int)(src.Height * scale));
+        return src.Resize(info, SKSamplingOptions.Default) ?? src.Copy();
+    }
+
+    // Applies the EXIF orientation tag so thumbnails are always upright.
+    private static SKBitmap ApplyOrientation(SKBitmap src, SKEncodedOrigin origin)
+    {
+        if (origin is SKEncodedOrigin.Default or SKEncodedOrigin.TopLeft)
+            return src.Copy();
+
+        // Rotations 90/270 swap width and height
+        bool swapDims = origin is SKEncodedOrigin.LeftBottom or SKEncodedOrigin.RightTop
+                                or SKEncodedOrigin.LeftTop   or SKEncodedOrigin.RightBottom;
+
+        var destInfo = swapDims
+            ? new SKImageInfo(src.Height, src.Width, src.ColorType, src.AlphaType)
+            : new SKImageInfo(src.Width,  src.Height, src.ColorType, src.AlphaType);
+
+        var dest = new SKBitmap(destInfo);
+        using var canvas = new SKCanvas(dest);
+        canvas.Clear(SKColors.Transparent);
+        canvas.Translate(dest.Width / 2f, dest.Height / 2f);
+
+        switch (origin)
+        {
+            case SKEncodedOrigin.TopRight:    canvas.Scale(-1,  1);  break;                             // flip H
+            case SKEncodedOrigin.BottomRight: canvas.RotateDegrees(180); break;                         // 180°
+            case SKEncodedOrigin.BottomLeft:  canvas.Scale( 1, -1);  break;                             // flip V
+            case SKEncodedOrigin.LeftTop:     canvas.Scale(-1,  1); canvas.RotateDegrees(-90); break;   // transpose
+            case SKEncodedOrigin.RightTop:    canvas.RotateDegrees(90);  break;                         // 90° CW
+            case SKEncodedOrigin.RightBottom: canvas.Scale(-1,  1); canvas.RotateDegrees(90);  break;   // transverse
+            case SKEncodedOrigin.LeftBottom:  canvas.RotateDegrees(-90); break;                         // 90° CCW
+        }
+
+        canvas.Translate(-src.Width / 2f, -src.Height / 2f);
+        canvas.DrawBitmap(src, 0, 0);
+        return dest;
     }
 }

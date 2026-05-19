@@ -5,7 +5,8 @@
 	<ItemGroup>
 		<PackageReference Include="AWSSDK.S3" />
 		<PackageReference Include="FluentValidation" />
-		<PackageReference Include="Magick.NET-Q8-AnyCPU" />
+		<PackageReference Include="SkiaSharp" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
 		<PackageReference Include="QrCoder" />
 		<PackageReference Include="Stripe.net" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
