@@ -29,58 +29,74 @@
 
     <!-- Hero -->
     <section class="flex flex-col items-center px-4 pt-8 pb-6 text-center">
-        <div class="inline-flex items-center gap-2 bg-secondary-fixed text-on-secondary-fixed px-4 py-1.5 rounded-full font-label-md text-caption font-semibold mb-5 shadow-sm">
-            <span class="material-symbols-outlined text-[15px]">celebration</span>
-            @L["Upload_LiveEvent"]
-        </div>
-        <h1 class="font-headline-lg-mobile md:font-display-lg text-headline-lg-mobile md:text-display-lg text-on-surface mb-3 leading-tight">
-            @(_info?.EventHeader ?? L["Upload_Title"])
-        </h1>
-        <p class="font-body-md text-body-md text-on-surface-variant max-w-sm mb-8">@L["Upload_Subtitle"]</p>
+        @if (_info is not null && !_info.IsAcceptingUploads)
+        {
+            <!-- Event closed state -->
+            <div class="w-full max-w-md flex flex-col items-center gap-5 py-8">
+                <div class="w-20 h-20 rounded-full bg-error/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[40px] text-error">block</span>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="font-headline-md text-headline-md text-on-surface">@L["Upload_Closed_Title"]</h2>
+                    <p class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Closed_Body"]</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="inline-flex items-center gap-2 bg-secondary-fixed text-on-secondary-fixed px-4 py-1.5 rounded-full font-label-md text-caption font-semibold mb-5 shadow-sm">
+                <span class="material-symbols-outlined text-[15px]">celebration</span>
+                @L["Upload_LiveEvent"]
+            </div>
+            <h1 class="font-headline-lg-mobile md:font-display-lg text-headline-lg-mobile md:text-display-lg text-on-surface mb-3 leading-tight">
+                @(_info?.EventHeader ?? L["Upload_Title"])
+            </h1>
+            <p class="font-body-md text-body-md text-on-surface-variant max-w-sm mb-8">@L["Upload_Subtitle"]</p>
 
-        <!-- Upload zone -->
-        <div class="w-full max-w-md">
-            <label class="upload-label w-full relative flex flex-col items-center justify-center gap-5
-                          bg-surface-container-lowest rounded-2xl border-2 border-dashed border-primary/60
-                          active:border-primary active:bg-primary/5 p-10 cursor-pointer select-none
-                          transition-all duration-150 shadow-[0_4px_20px_rgba(0,74,198,0.08)]
-                          active:shadow-[0_2px_8px_rgba(0,74,198,0.12)] active:scale-[0.98]">
-                <span class="float-icon w-20 h-20 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-lg">
-                    <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: 'FILL' 1;">cloud_upload</span>
-                </span>
-                <span class="flex flex-col items-center text-center gap-1">
-                    <span class="font-headline-md text-headline-md text-primary">@L["Upload_Button_Title"]</span>
-                    <span class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Button_Subtitle"]</span>
-                </span>
-                <span class="flex items-center gap-2 mt-1">
-                    @foreach (var fmt in new[] { "JPG", "PNG", "MP4", "MOV", "HEIC" })
-                    {
-                        <span class="bg-surface-container text-on-surface-variant font-caption text-caption px-3 py-1 rounded-full">@fmt</span>
-                    }
-                </span>
-                <InputFile id="upload-input" @ref="_inputFile" OnChange="OnFilesSelected" multiple
-                           accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/mpeg,video/x-msvideo"
-                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
-            </label>
+            <!-- Upload zone -->
+            <div class="w-full max-w-md">
+                <label class="upload-label w-full relative flex flex-col items-center justify-center gap-5
+                              bg-surface-container-lowest rounded-2xl border-2 border-dashed border-primary/60
+                              active:border-primary active:bg-primary/5 p-10 cursor-pointer select-none
+                              transition-all duration-150 shadow-[0_4px_20px_rgba(0,74,198,0.08)]
+                              active:shadow-[0_2px_8px_rgba(0,74,198,0.12)] active:scale-[0.98]">
+                    <span class="float-icon w-20 h-20 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-lg">
+                        <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: 'FILL' 1;">cloud_upload</span>
+                    </span>
+                    <span class="flex flex-col items-center text-center gap-1">
+                        <span class="font-headline-md text-headline-md text-primary">@L["Upload_Button_Title"]</span>
+                        <span class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Button_Subtitle"]</span>
+                    </span>
+                    <span class="flex items-center gap-2 mt-1">
+                        @foreach (var fmt in new[] { "JPG", "PNG", "MP4", "MOV", "HEIC" })
+                        {
+                            <span class="bg-surface-container text-on-surface-variant font-caption text-caption px-3 py-1 rounded-full">@fmt</span>
+                        }
+                    </span>
+                    <InputFile id="upload-input" @ref="_inputFile" OnChange="OnFilesSelected" multiple
+                               accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/mpeg,video/x-msvideo"
+                               class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                </label>
 
-            <!-- Camera (mobile only) -->
-            <label class="upload-label mt-3 w-full flex items-center justify-center gap-3
-                          bg-surface border border-outline-variant rounded-xl
-                          active:bg-surface-container-low active:scale-[0.98]
-                          py-4 cursor-pointer select-none transition-all duration-150 md:hidden">
-                <span class="w-8 h-8 bg-secondary/10 rounded-lg flex items-center justify-center text-secondary">
-                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
-                </span>
-                <span class="flex flex-col items-start text-left">
-                    <span class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</span>
-                    <span class="font-caption text-caption text-on-surface-variant">@L["Upload_Camera_Subtitle"]</span>
-                </span>
-                <span class="material-symbols-outlined text-on-surface-variant ml-auto">chevron_right</span>
-                <InputFile id="camera-input" @ref="_cameraInput" OnChange="OnFilesSelected"
-                           accept="image/*" capture="environment"
-                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
-            </label>
-        </div>
+                <!-- Camera (mobile only) -->
+                <label class="upload-label mt-3 w-full flex items-center justify-center gap-3
+                              bg-surface border border-outline-variant rounded-xl
+                              active:bg-surface-container-low active:scale-[0.98]
+                              py-4 cursor-pointer select-none transition-all duration-150 md:hidden">
+                    <span class="w-8 h-8 bg-secondary/10 rounded-lg flex items-center justify-center text-secondary">
+                        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+                    </span>
+                    <span class="flex flex-col items-start text-left">
+                        <span class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</span>
+                        <span class="font-caption text-caption text-on-surface-variant">@L["Upload_Camera_Subtitle"]</span>
+                    </span>
+                    <span class="material-symbols-outlined text-on-surface-variant ml-auto">chevron_right</span>
+                    <InputFile id="camera-input" @ref="_cameraInput" OnChange="OnFilesSelected"
+                               accept="image/*" capture="environment"
+                               class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                </label>
+            </div>
+        }
     </section>
 
     <!-- Upload queue -->
@@ -153,7 +169,7 @@
     </section>
 
     <!-- Sticky bottom bar (mobile) -->
-    <div class="fixed bottom-0 left-0 right-0 md:hidden z-50 bg-surface/95 backdrop-blur-md border-t border-outline-variant/30 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] pb-safe">
+    <div class="fixed bottom-0 left-0 right-0 md:hidden z-50 bg-surface/95 backdrop-blur-md border-t border-outline-variant/30 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] pb-safe @(_info is not null && !_info.IsAcceptingUploads ? "hidden" : "")">
         <div class="flex gap-3 px-4 pt-3 pb-3">
             <label class="upload-label flex-1 flex items-center justify-center gap-2
                           bg-surface border border-outline-variant rounded-xl

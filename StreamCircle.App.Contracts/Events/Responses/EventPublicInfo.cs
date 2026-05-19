@@ -6,5 +6,6 @@ public sealed record EventPublicInfo(
     string   EventHeader,
     DateTime DateTime,
     string?  Address,
-    Uri?  CoverImageUrl,
-    string   CreatorLangCode);
+    Uri?     CoverImageUrl,
+    string   CreatorLangCode,
+    bool     IsAcceptingUploads);

@@ -525,8 +525,11 @@ internal static class EventEndpointBuilder
             .Select(u => u.LangCode)
             .FirstOrDefaultAsync(ct) ?? "en";
 
+        var isAcceptingUploads = ev.Status is not (EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed);
         return TypedResults.Ok(new EventPublicInfo(
-            ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address, new Uri(coverUrl!), creatorLang));
+            ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address,
+            coverUrl is null ? null : new Uri(coverUrl),
+            creatorLang, isAcceptingUploads));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

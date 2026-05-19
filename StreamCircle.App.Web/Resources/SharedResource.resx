@@ -435,6 +435,9 @@
   <data name="Event_Header"               xml:space="preserve"><value>Event Header</value></data>
   <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>e.g. Celebrating 10 Years Together</value></data>
   <data name="Event_DateTime"             xml:space="preserve"><value>Date &amp; Time</value></data>
+  <data name="Event_SelectDateTime"       xml:space="preserve"><value>Select date &amp; time</value></data>
+  <data name="Event_Date"                 xml:space="preserve"><value>Date</value></data>
+  <data name="Event_Time"                 xml:space="preserve"><value>Time</value></data>
   <data name="Event_Address"              xml:space="preserve"><value>Location</value></data>
   <data name="Event_AddressPlaceholder"   xml:space="preserve"><value>e.g. Grand Ballroom, New York</value></data>
   <data name="Event_Description"          xml:space="preserve"><value>Description</value></data>
@@ -500,4 +503,6 @@
   <data name="Upload_UploadDone"        xml:space="preserve"><value>Uploaded</value></data>
   <data name="Upload_UploadError"       xml:space="preserve"><value>Failed</value></data>
   <data name="Upload_Queue_Active"      xml:space="preserve"><value>uploading</value></data>
+  <data name="Upload_Closed_Title"      xml:space="preserve"><value>Uploads are closed</value></data>
+  <data name="Upload_Closed_Body"       xml:space="preserve"><value>This event is no longer accepting uploads.</value></data>
 </root>

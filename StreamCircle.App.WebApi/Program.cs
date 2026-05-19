@@ -73,6 +73,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.SetupValidators();
 builder.Services.InstallInfrastructure();
+builder.Services.AddHostedService<EventActivationService>();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();

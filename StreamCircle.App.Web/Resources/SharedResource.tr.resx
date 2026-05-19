@@ -422,6 +422,9 @@
   <data name="Event_Header"               xml:space="preserve"><value>Etkinlik Başlığı</value></data>
   <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>örn. 10 Yılı Birlikte Kutluyoruz</value></data>
   <data name="Event_DateTime"             xml:space="preserve"><value>Tarih ve Saat</value></data>
+  <data name="Event_SelectDateTime"       xml:space="preserve"><value>Tarih ve saat seçin</value></data>
+  <data name="Event_Date"                 xml:space="preserve"><value>Tarih</value></data>
+  <data name="Event_Time"                 xml:space="preserve"><value>Saat</value></data>
   <data name="Event_Address"              xml:space="preserve"><value>Konum</value></data>
   <data name="Event_AddressPlaceholder"   xml:space="preserve"><value>örn. Grand Ballroom, İstanbul</value></data>
   <data name="Event_Description"          xml:space="preserve"><value>Açıklama</value></data>
@@ -486,4 +489,6 @@
   <data name="Upload_UploadDone"        xml:space="preserve"><value>Yüklendi</value></data>
   <data name="Upload_UploadError"       xml:space="preserve"><value>Hata</value></data>
   <data name="Upload_Queue_Active"      xml:space="preserve"><value>yükleniyor</value></data>
+  <data name="Upload_Closed_Title"      xml:space="preserve"><value>Yükleme kapalı</value></data>
+  <data name="Upload_Closed_Body"       xml:space="preserve"><value>Bu etkinlik artık yükleme kabul etmiyor.</value></data>
 </root>
