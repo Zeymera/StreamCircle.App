@@ -67,7 +67,7 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public string? ValidatePasswordResetToken(string token)
+    public string? ValidatePasswordResetToken(string token, ILogger? logger = null)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
         try
@@ -82,14 +82,15 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
                     ValidateAudience         = true,
                     ValidAudience            = options.Value.Audience,
                     ValidateLifetime         = true,
-                    ClockSkew                = TimeSpan.Zero,
+                    ClockSkew                = TimeSpan.FromMinutes(5),
                 }, out _);
 
             if (principal.FindFirstValue("purpose") != "password-reset") return null;
             return principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
         }
-        catch
+        catch (Exception ex)
         {
+            logger?.LogWarning("Password reset token validation failed: {Reason}", ex.Message);
             return null;
         }
     }

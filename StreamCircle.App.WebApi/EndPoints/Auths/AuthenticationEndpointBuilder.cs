@@ -373,7 +373,7 @@ internal static class AuthenticationEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Auth");
 
-        var email = tokenService.ValidatePasswordResetToken(request.Token);
+        var email = tokenService.ValidatePasswordResetToken(request.Token, logger);
         if (email is null)
         {
             logger.LogWarning("Password reset rejected — invalid or expired token.");
