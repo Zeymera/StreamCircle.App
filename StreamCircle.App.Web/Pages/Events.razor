@@ -536,6 +536,18 @@
                 }
             </div>
 
+            <!-- Branded QR toggle -->
+            <div class="flex items-center justify-center gap-2 pb-1">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <span class="relative inline-block w-9 h-5">
+                        <input type="checkbox" @bind="_qrBranded" class="peer sr-only" />
+                        <span class="absolute inset-0 rounded-full bg-outline-variant peer-checked:bg-primary transition-colors duration-200"></span>
+                        <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 peer-checked:translate-x-4"></span>
+                    </span>
+                    <span class="font-caption text-caption text-on-surface-variant">@L["Event_BrandedQr"]</span>
+                </label>
+            </div>
+
             <!-- QR modal actions: print + download -->
             <div class="flex gap-3 px-5 pb-3">
                 <button @onclick="PrintQrAsync"
@@ -543,7 +555,7 @@
                     <span class="material-symbols-outlined text-[18px]">print</span>
                     @L["Event_Print"]
                 </button>
-                <a href="/api/events/@_qrModal.Id/qr.png" download="qr-event.png"
+                <a href="/api/events/@_qrModal.Id/qr.png@(_qrBranded ? "?color=004ac6" : "")" download="qr-event.png"
                    class="flex-1 flex items-center justify-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-primary/90 transition-colors">
                     <span class="material-symbols-outlined text-[18px]">download</span>
                     @L["Event_Download"]
@@ -658,6 +670,7 @@
     private string?  _contentUrl  = null;
     private string? _coverBase64;
     private bool    _qrLoading;
+    private bool    _qrBranded;
 
     // ── Copy URL ─────────────────────────────────────────────────────────────
     private bool _urlCopied;
@@ -948,9 +961,10 @@
     // ── QR Modal ──────────────────────────────────────────────────────────────
     private async Task OpenQrModal(EventListItem ev)
     {
-        _qrModal   = ev;
-        _qrBase64  = "";
-        _qrLoading = true;
+        _qrModal    = ev;
+        _qrBase64   = "";
+        _qrBranded  = false;
+        _qrLoading  = true;
 
         var detail   = await EventApi.GetByIdAsync(ev.Id);
         _qrBase64    = detail?.QrCodeBase64?.ToString() ?? null;

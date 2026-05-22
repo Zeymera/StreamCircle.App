@@ -43,8 +43,6 @@ internal sealed class EmailOutboxProcessorService(
         var resend       = scope.ServiceProvider.GetRequiredService<IResend>();
         var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
-        // Atomically claim pending rows so parallel instances never double-process the same row.
-        // FOR UPDATE SKIP LOCKED skips any row another transaction already locked.
         await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
 
         List<OutboxEmail> emails;

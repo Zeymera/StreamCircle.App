@@ -18,11 +18,6 @@ internal static class UserEndpointBuilder
     {
         var users = app.MapGroup("/api/users");
 
-        users.MapGet("/", GetAll)
-            .WithName("GetUsers")
-            .RequireAuthorization()
-            .Produces<IReadOnlyList<UserResponse>>();
-
         users.MapPost("/register", Register)
             .WithName("RegisterUser")
             .AllowAnonymous()
@@ -50,21 +45,6 @@ internal static class UserEndpointBuilder
             .Produces<UserProfileResponse>()
             .ProducesProblem(400)
             .ProducesProblem(401);
-    }
-
-    // ── GET /api/users ────────────────────────────────────────────────────────
-    private static async Task<Results<Ok<IReadOnlyList<UserResponse>>, NoContent>> GetAll(
-        AppDbContext db, ILoggerFactory loggerFactory, CancellationToken ct)
-    {
-        var logger = loggerFactory.CreateLogger("Users");
-        var users  = await db.UserSet.AsNoTracking()
-            .Select(u => new UserResponse(u.Id, u.EmailAddress, u.DisplayName))
-            .ToListAsync(ct);
-
-        logger.LogDebug("GetAll: returned {Count} users.", users.Count);
-        return users.Count == 0
-            ? TypedResults.NoContent()
-            : TypedResults.Ok<IReadOnlyList<UserResponse>>(users);
     }
 
     // ── GET /api/users/me ─────────────────────────────────────────────────────
