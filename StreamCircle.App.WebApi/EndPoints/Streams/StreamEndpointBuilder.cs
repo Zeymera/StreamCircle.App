@@ -359,25 +359,31 @@ internal static class StreamEndpointBuilder
     // ── GET /api/files/{fileId} ───────────────────────────────────────────────
     private static async Task<IResult> ServeFile(
         Guid fileId,
+        HttpContext httpCtx,
         AppDbContext db,
         IFileStorageService storage,
+        TimeProvider time,
         CancellationToken ct)
     {
         var item = await db.StreamCircleItemSet
+            .Include(s => s.Event)
             .FirstOrDefaultAsync(s => s.Id == fileId, ct);
         if (item is null) return TypedResults.NotFound();
 
-        // Always increment stats, regardless of whether we stream or redirect.
+        // Authenticated event owners can always access their own files.
+        // Anonymous requests are allowed only while the event is open for uploads
+        // OR while an active gallery share exists for the event.
+        var isAuth = httpCtx.User.Identity?.IsAuthenticated == true;
+        if (!isAuth && !await IsAnonymousAccessPermitted(item.EventId, item.Event.Status, db, time, ct))
+            return TypedResults.NotFound();
+
         item.IncrementDownloadCount();
         await db.SaveChangesAsync(CancellationToken.None);
 
-        // When a CDN public URL is configured, redirect the browser directly to the CDN.
-        // This eliminates server bandwidth for file bytes while keeping DownloadCount accurate.
         var cdnUrl = storage.GetPublicDownloadUrl(item.EventId, fileId, item.StoredExtension);
         if (cdnUrl is not null)
             return TypedResults.Redirect(cdnUrl, permanent: false);
 
-        // Fallback: proxy the file through the server (private R2 bucket, no CDN yet).
         var stream = await storage.OpenReadAsync(item.EventId, fileId, item.StoredExtension, ct);
         if (stream is null) return TypedResults.NotFound();
 
@@ -388,19 +394,43 @@ internal static class StreamEndpointBuilder
     // ── GET /api/files/{fileId}/thumbnail ─────────────────────────────────────
     private static async Task<IResult> ServeThumbnail(
         Guid fileId,
+        HttpContext httpCtx,
         AppDbContext db,
         IFileStorageService storage,
+        TimeProvider time,
         CancellationToken ct)
     {
         var item = await db.StreamCircleItemSet.AsNoTracking()
+            .Include(s => s.Event)
             .FirstOrDefaultAsync(s => s.Id == fileId, ct);
         if (item is null) return TypedResults.NotFound();
+
+        var isAuth = httpCtx.User.Identity?.IsAuthenticated == true;
+        if (!isAuth && !await IsAnonymousAccessPermitted(item.EventId, item.Event.Status, db, time, ct))
+            return TypedResults.NotFound();
 
         var stream = await storage.OpenReadThumbnailAsync(item.EventId, fileId, ct)
                   ?? await storage.OpenReadAsync(item.EventId, fileId, item.StoredExtension, ct);
         if (stream is null) return TypedResults.NotFound();
 
         return TypedResults.Stream(stream, "image/jpeg", enableRangeProcessing: false);
+    }
+
+    /// <summary>
+    /// Anonymous file access is allowed when:
+    ///   1. The event is still open for uploads (guests at the event), OR
+    ///   2. An active, non-expired gallery share exists (gallery share viewers).
+    /// Any other state requires authentication.
+    /// </summary>
+    private static async Task<bool> IsAnonymousAccessPermitted(
+        Guid eventId, EventStatus status, AppDbContext db, TimeProvider time, CancellationToken ct)
+    {
+        if (status is EventStatus.Waiting or EventStatus.Active)
+            return true;
+
+        var now = time.GetUtcNow().UtcDateTime;
+        return await db.EventShareSet
+            .AnyAsync(s => s.EventId == eventId && s.IsActive && s.ExpiresAt > now, ct);
     }
 
     // ── Background thumbnail generation ──────────────────────────────────────
@@ -586,7 +616,14 @@ internal static class StreamEndpointBuilder
         var ev = await db.EventSet.AsNoTracking()
             .Select(e => new { e.Id, e.Status })
             .FirstOrDefaultAsync(e => e.Id == eventId, ct);
+
         if (ev is null) return TypedResults.NotFound();
+
+        // Only expose the feed while the event is open for uploads.
+        // Closed, completed, and archived events return an empty feed so guests
+        // cannot enumerate photos after the event has ended.
+        if (ev.Status is EventStatus.Cancelled or EventStatus.Completed or EventStatus.Archived)
+            return TypedResults.Ok(Array.Empty<FeedItem>());
 
         var items = await db.StreamCircleItemSet
             .AsNoTracking()
