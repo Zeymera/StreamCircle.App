@@ -1,10 +1,11 @@
+using System.IO;
+using System.IO.Compression;
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Contracts.Files;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Services.Abstractions;
-using System.IO;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
@@ -99,9 +100,20 @@ internal static class StreamEndpointBuilder
             .WithName("GetFiles")
             .Produces<FilePageResponse>();
 
+        files.MapGet("/download.zip", DownloadZip)
+            .WithName("DownloadEventZip")
+            .Produces(StatusCodes.Status200OK, contentType: "application/zip")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         files.MapDelete("/", BulkDelete)
             .WithName("BulkDeleteFiles")
             .Produces(StatusCodes.Status204NoContent);
+
+        // Anonymous live feed — shows latest images on the guest upload page
+        app.MapGet("/api/events/{eventId:guid}/live-feed", LiveFeed)
+            .WithName("LiveFeed")
+            .AllowAnonymous()
+            .Produces<IReadOnlyList<FeedItem>>();
 
         // File serving — proxied through server (R2 bucket is private)
         app.MapGet("/api/files/{fileId:guid}", ServeFile)
@@ -495,6 +507,96 @@ internal static class StreamEndpointBuilder
 
         logger.LogInformation("Guest uploaded {Name} for event {EventId}.", part.FileName, eventId);
         return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
+    }
+
+    // ── GET /api/events/{eventId}/files/download.zip ─────────────────────────
+    private static async Task<IResult> DownloadZip(
+        Guid eventId,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IFileStorageService storage,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+        var auth   = await currentUser.ResolveAsync(ct);
+
+        var belongs = await db.EventSet.AnyAsync(
+            e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
+        if (!belongs) return TypedResults.NotFound();
+
+        var items = await db.StreamCircleItemSet
+            .AsNoTracking()
+            .Where(s => s.EventId == eventId)
+            .OrderBy(s => s.CreatedAt)
+            .ToListAsync(ct);
+
+        logger.LogInformation("ZIP download started for event {EventId} — {Count} files.", eventId, items.Count);
+
+        // Write directly to the HTTP response stream so nothing is buffered in memory.
+        return new ZipStreamResult(items, storage, $"event-{eventId}.zip", logger, ct);
+    }
+
+    private sealed class ZipStreamResult(
+        IReadOnlyList<StreamCircleItem> items,
+        IFileStorageService storage,
+        string fileName,
+        ILogger logger,
+        CancellationToken ct) : IResult
+    {
+        public async Task ExecuteAsync(HttpContext httpContext)
+        {
+            httpContext.Response.ContentType = "application/zip";
+            httpContext.Response.Headers.Append("Content-Disposition", $"attachment; filename=\"{fileName}\"");
+
+            using var zip  = new ZipArchive(httpContext.Response.Body, ZipArchiveMode.Create, leaveOpen: true);
+            var seen       = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in items)
+            {
+                var fileStream = await storage.OpenReadAsync(item.EventId, item.Id, item.StoredExtension, ct);
+                if (fileStream is null) continue;
+
+                var baseName  = Path.GetFileNameWithoutExtension(item.Name);
+                var entryName = $"{baseName}{item.StoredExtension}";
+                var counter   = 1;
+                while (!seen.Add(entryName))
+                    entryName = $"{baseName}_{counter++}{item.StoredExtension}";
+
+                var entry = zip.CreateEntry(entryName, CompressionLevel.NoCompression);
+                await using (fileStream)
+                {
+#pragma warning disable CA1849 // ZipArchiveEntry has no OpenAsync
+                    using var entryStream = entry.Open();
+#pragma warning restore CA1849
+                    await fileStream.CopyToAsync(entryStream, ct);
+                }
+            }
+
+            logger.LogInformation("ZIP download complete for {File}.", fileName);
+        }
+    }
+
+    // ── GET /api/events/{eventId}/live-feed ───────────────────────────────────
+    private static async Task<IResult> LiveFeed(
+        Guid eventId,
+        AppDbContext db,
+        CancellationToken ct)
+    {
+        var ev = await db.EventSet.AsNoTracking()
+            .Select(e => new { e.Id, e.Status })
+            .FirstOrDefaultAsync(e => e.Id == eventId, ct);
+        if (ev is null) return TypedResults.NotFound();
+
+        var items = await db.StreamCircleItemSet
+            .AsNoTracking()
+            .Where(s => s.EventId == eventId && s.StreamType == StreamType.Image)
+            .OrderByDescending(s => s.CreatedAt)
+            .Take(30)
+            .Select(s => new FeedItem(s.Id, s.CreatedAt))
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(items);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

@@ -141,6 +141,13 @@
   <data name="Common_Share"       xml:space="preserve"><value>Share</value></data>
   <data name="Common_Delete"      xml:space="preserve"><value>Delete</value></data>
   <data name="Common_Cancel"     xml:space="preserve"><value>Cancel</value></data>
+  <data name="Files_DownloadAll"        xml:space="preserve"><value>Download All</value></data>
+  <data name="Analytics_Title"          xml:space="preserve"><value>Analytics</value></data>
+  <data name="Analytics_LoadError"      xml:space="preserve"><value>Could not load analytics. Please try again.</value></data>
+  <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Average file size</value></data>
+  <data name="Analytics_LargestFile"   xml:space="preserve"><value>Largest file</value></data>
+  <data name="Analytics_FileBreakdown" xml:space="preserve"><value>File type breakdown</value></data>
+  <data name="Analytics_UploadsPerDay" xml:space="preserve"><value>Uploads — last 14 days</value></data>
   <data name="Files_DeleteConfirmTitle" xml:space="preserve"><value>Delete files?</value></data>
   <data name="Files_DeleteConfirmBody"  xml:space="preserve"><value>Are you sure you want to permanently delete {0} file(s)? This cannot be undone.</value></data>
   <data name="Common_PoweredBy"   xml:space="preserve"><value>Powered by</value></data>
@@ -446,6 +453,7 @@
   <data name="Event_Edit"                 xml:space="preserve"><value>Edit</value></data>
   <data name="Event_ViewQr"               xml:space="preserve"><value>View QR</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Short URL</value></data>
+  <data name="Event_BrandedQr"           xml:space="preserve"><value>Branded colors</value></data>
   <data name="Event_CopyUrl"             xml:space="preserve"><value>Copy link</value></data>
   <data name="Event_MailtoSubject"       xml:space="preserve"><value>Upload your photos</value></data>
   <data name="Event_MailtoBody"          xml:space="preserve"><value>Hi! Use the link below to upload your photos and videos to the event.</value></data>

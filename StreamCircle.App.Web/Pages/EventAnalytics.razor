@@ -1,0 +1,155 @@
+@page "/events/{EventId:guid}/analytics"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits AuthenticatedPageBase
+@using StreamCircle.App.Contracts.Events.Responses
+@inject IStringLocalizer<SharedResource> L
+@inject EventApiClient EventApi
+
+<PageTitle>@L["Analytics_Title"] – Stream Circle</PageTitle>
+
+<div class="flex flex-1 w-full max-w-container-max mx-auto overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 border-r border-outline-variant/30 bg-surface-container-lowest p-6 flex-shrink-0 min-h-[calc(100vh-4rem)]">
+        <nav class="flex flex-col gap-2 flex-1">
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md" href="/dashboard">
+                <span class="material-symbols-outlined">dashboard</span> @L["Nav_Dashboard"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/10 text-primary font-label-md text-label-md transition-colors" href="/events">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event</span> @L["Nav_Events"]
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-md text-label-md mt-auto" href="/settings">
+                <span class="material-symbols-outlined">settings</span> @L["Nav_Settings"]
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 overflow-y-auto bg-surface p-margin-mobile md:p-margin-desktop space-y-6">
+
+        <!-- Header -->
+        <div class="flex items-center gap-3">
+            <a href="/events/@EventId/files" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-variant/60 transition-colors text-on-surface-variant">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <h1 class="font-headline-md text-headline-md text-on-surface">@L["Analytics_Title"]</h1>
+        </div>
+
+        @if (_loading)
+        {
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                @for (var i = 0; i < 6; i++) { <div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 animate-pulse h-20"></div> }
+            </div>
+        }
+        else if (_data is null)
+        {
+            <p class="font-body-md text-body-md text-error">@L["Analytics_LoadError"]</p>
+        }
+        else
+        {
+            <!-- ── Summary cards ─────────────────────────────────────────────── -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                @StatCard("folder",           _data.TotalFiles.ToString(),      L["Stats_TotalFiles"],    "primary")
+                @StatCard("image",            _data.TotalImages.ToString(),     L["Stats_Images"],        "secondary")
+                @StatCard("videocam",         _data.TotalVideos.ToString(),     L["Stats_Videos"],        "tertiary")
+                @StatCard("storage",          FormatSize(_data.TotalSizeBytes), L["Stats_TotalSize"],     "outline-variant")
+                @StatCard("download",         _data.TotalDownloads.ToString(),  L["Stats_Downloads"],     "primary")
+                @StatCard("qr_code_scanner",  _data.QrScanCount.ToString(),     L["Stats_QrScans"],       "secondary")
+            </div>
+
+            <!-- ── Size stats ────────────────────────────────────────────────── -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30">
+                    <p class="font-label-md text-label-md text-on-surface-variant mb-1">@L["Analytics_AvgFileSize"]</p>
+                    <p class="font-headline-md text-headline-md text-on-surface">@FormatSize(_data.AvgFileSizeBytes)</p>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30">
+                    <p class="font-label-md text-label-md text-on-surface-variant mb-1">@L["Analytics_LargestFile"]</p>
+                    <p class="font-headline-md text-headline-md text-on-surface">@FormatSize(_data.LargestFileSizeBytes)</p>
+                </div>
+            </div>
+
+            <!-- ── File type breakdown ───────────────────────────────────────── -->
+            @if (_data.TotalFiles > 0)
+            {
+                var imgPct = (double)_data.TotalImages / _data.TotalFiles * 100;
+                var vidPct = (double)_data.TotalVideos / _data.TotalFiles * 100;
+                <div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 space-y-3">
+                    <p class="font-label-md text-label-md text-on-surface-variant">@L["Analytics_FileBreakdown"]</p>
+                    <div class="flex rounded-full overflow-hidden h-3">
+                        <div class="bg-secondary transition-all" style="width:@imgPct.ToString("F1")%"></div>
+                        <div class="bg-tertiary transition-all" style="width:@vidPct.ToString("F1")%"></div>
+                    </div>
+                    <div class="flex gap-5 text-caption font-caption">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-secondary inline-block"></span>@L["Stats_Images"] @imgPct.ToString("F0")%</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tertiary inline-block"></span>@L["Stats_Videos"] @vidPct.ToString("F0")%</span>
+                    </div>
+                </div>
+            }
+
+            <!-- ── Upload timeline (last 14 days bar chart) ──────────────────── -->
+            <div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 space-y-4">
+                <p class="font-label-md text-label-md text-on-surface-variant">@L["Analytics_UploadsPerDay"]</p>
+
+                @{
+                    var maxDay = _data.DailyUploads.Max(d => d.Images + d.Videos);
+                    var chartH = 120;
+                }
+
+                <div class="flex items-end gap-1 h-36 w-full">
+                    @foreach (var day in _data.DailyUploads)
+                    {
+                        var total   = day.Images + day.Videos;
+                        var barH    = maxDay > 0 ? (double)total / maxDay * chartH : 0;
+                        var imgH    = maxDay > 0 ? (double)day.Images / maxDay * chartH : 0;
+                        <div class="flex-1 flex flex-col items-center gap-0.5 min-w-0 group" title="@day.Date.ToString("dd MMM"): @total">
+                            <span class="font-caption text-[9px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">@total</span>
+                            <div class="w-full flex flex-col-reverse rounded-t overflow-hidden" style="height:@(barH)px; min-height:@(total > 0 ? 2 : 0)px;">
+                                <div class="w-full bg-secondary" style="height:@(imgH)px;"></div>
+                                <div class="w-full bg-tertiary flex-1"></div>
+                            </div>
+                            <span class="font-caption text-[8px] text-on-surface-variant/60 truncate w-full text-center">@day.Date.ToString("d/M")</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="flex gap-4 text-caption font-caption">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-secondary inline-block"></span>@L["Stats_Images"]</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-tertiary inline-block"></span>@L["Stats_Videos"]</span>
+                </div>
+            </div>
+        }
+    </main>
+</div>
+
+@code {
+    [Parameter] public Guid EventId { get; set; }
+
+    private EventAnalyticsResponse? _data;
+    private bool _loading = true;
+
+    protected override async Task OnPageInitializedAsync()
+    {
+        _data    = await EventApi.GetAnalyticsAsync(EventId);
+        _loading = false;
+    }
+
+    private static RenderFragment StatCard(string icon, string value, string label, string color) =>
+        @<div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/30 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-@color/10 flex items-center justify-center text-@color flex-shrink-0">
+                <span class="material-symbols-outlined text-[18px]">@icon</span>
+            </div>
+            <div>
+                <p class="text-2xl font-bold text-on-surface leading-none">@value</p>
+                <p class="font-caption text-caption text-on-surface-variant mt-0.5">@label</p>
+            </div>
+        </div>;
+
+    private static string FormatSize(long bytes) => bytes switch
+    {
+        >= 1_073_741_824 => $"{bytes / 1_073_741_824.0:F1} GB",
+        >= 1_048_576     => $"{bytes / 1_048_576.0:F1} MB",
+        >= 1_024         => $"{bytes / 1_024.0:F0} KB",
+        _                => $"{bytes} B",
+    };
+}

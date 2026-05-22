@@ -199,6 +199,17 @@ internal sealed class EventApiClient(HttpClient client)
         catch { return false; }
     }
 
+    public async Task<EventAnalyticsResponse?> GetAnalyticsAsync(Guid id, CancellationToken ct = default)
+    {
+        try
+        {
+            var response = await client.GetAsync(new Uri($"/api/events/{id}/analytics", UriKind.Relative), ct);
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadFromJsonAsync<EventAnalyticsResponse>(ct);
+        }
+        catch { return null; }
+    }
+
     public async Task<AiCoverOptionsResponse?> GenerateAiCoverOptionsAsync(Guid eventId, CancellationToken ct = default)
     {
         try

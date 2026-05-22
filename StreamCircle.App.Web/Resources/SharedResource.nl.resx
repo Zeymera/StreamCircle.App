@@ -138,6 +138,13 @@
   <data name="Common_Share"       xml:space="preserve"><value>Delen</value></data>
   <data name="Common_Delete"      xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Common_Cancel"     xml:space="preserve"><value>Annuleren</value></data>
+  <data name="Files_DownloadAll"        xml:space="preserve"><value>Alles downloaden</value></data>
+  <data name="Analytics_Title"          xml:space="preserve"><value>Analyses</value></data>
+  <data name="Analytics_LoadError"      xml:space="preserve"><value>Analyses konden niet worden geladen. Probeer het opnieuw.</value></data>
+  <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Gemiddelde bestandsgrootte</value></data>
+  <data name="Analytics_LargestFile"   xml:space="preserve"><value>Grootste bestand</value></data>
+  <data name="Analytics_FileBreakdown" xml:space="preserve"><value>Bestandstype verdeling</value></data>
+  <data name="Analytics_UploadsPerDay" xml:space="preserve"><value>Uploads — laatste 14 dagen</value></data>
   <data name="Files_DeleteConfirmTitle" xml:space="preserve"><value>Bestanden verwijderen?</value></data>
   <data name="Files_DeleteConfirmBody"  xml:space="preserve"><value>Weet u zeker dat u {0} bestand(en) definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</value></data>
   <data name="Common_PoweredBy"   xml:space="preserve"><value>Mogelijk gemaakt door</value></data>
@@ -433,6 +440,7 @@
   <data name="Event_Edit"                 xml:space="preserve"><value>Bewerken</value></data>
   <data name="Event_ViewQr"               xml:space="preserve"><value>QR bekijken</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Korte URL</value></data>
+  <data name="Event_BrandedQr"           xml:space="preserve"><value>Merkleuren</value></data>
   <data name="Event_CopyUrl"             xml:space="preserve"><value>Link kopiëren</value></data>
   <data name="Event_MailtoSubject"       xml:space="preserve"><value>Upload uw foto's</value></data>
   <data name="Event_MailtoBody"          xml:space="preserve"><value>Hoi! Gebruik de onderstaande link om uw foto's en video's naar het evenement te uploaden.</value></data>

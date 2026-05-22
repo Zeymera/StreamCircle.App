@@ -2,6 +2,7 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: true))
 @layout LandingLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@implements IDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject IHttpClientFactory HttpFactory
 
@@ -148,24 +149,48 @@
         <div class="flex-1 h-px bg-outline-variant/40"></div>
     </div>
 
-    <!-- Gallery / Cover -->
-    <section class="flex-1 px-3 pb-28 md:pb-12 max-w-container-max mx-auto w-full">
-        @if (_info?.CoverImageUrl is not null)
+    <!-- Live photo feed -->
+    <section class="flex-1 px-3 pb-28 md:pb-12 max-w-container-max mx-auto w-full space-y-3">
+
+        @if (_info?.CoverImageUrl is not null && _feed.Count == 0)
         {
-            <div class="flex justify-center">
+            <div class="flex justify-center mb-2">
                 <div class="w-full max-w-lg relative rounded-2xl overflow-hidden bg-surface-container-high aspect-video shadow-sm">
                     <img alt="@_info.Name" src="@_info.CoverImageUrl"
                          class="absolute inset-0 w-full h-full object-cover" />
                 </div>
             </div>
         }
-        else
+
+        @if (_feed.Count > 0)
+        {
+            <div class="columns-2 sm:columns-3 gap-2 space-y-2">
+                @foreach (var item in _feed)
+                {
+                    <div class="break-inside-avoid rounded-xl overflow-hidden bg-surface-container-low shadow-sm">
+                        <img src="@item.ThumbnailUrl" alt=""
+                             loading="lazy"
+                             class="w-full object-cover" />
+                    </div>
+                }
+            </div>
+        }
+        else if (_feedLoaded)
         {
             <div class="flex flex-col items-center justify-center py-16 gap-3 text-center">
                 <span class="material-symbols-outlined text-4xl text-on-surface-variant/30">photo_library</span>
                 <p class="font-body-md text-body-md text-on-surface-variant/60">@L["Upload_NoPhotosYet"]</p>
             </div>
         }
+
+        <!-- Live update indicator -->
+        <div class="flex items-center justify-center gap-1.5 py-2 text-on-surface-variant/50">
+            <span class="relative flex h-1.5 w-1.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60"></span>
+                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary/70"></span>
+            </span>
+            <span class="font-caption text-caption">@L["Upload_UpdatingLive"]</span>
+        </div>
     </section>
 
     <!-- Sticky bottom bar (mobile) -->
@@ -215,6 +240,11 @@
     private readonly List<UploadQueueItem> _queue = [];
     private readonly SemaphoreSlim _uploadSemaphore = new(3, 3);
 
+    // ── Live feed ─────────────────────────────────────────────────────────────
+    private List<StreamCircle.App.Contracts.Files.FeedItem> _feed = [];
+    private bool _feedLoaded;
+    private System.Threading.Timer? _feedTimer;
+
     private enum UploadState { Waiting, Uploading, Done, Error }
 
     private sealed class UploadQueueItem
@@ -237,7 +267,32 @@
                 _info = await response.Content.ReadFromJsonAsync<StreamCircle.App.Contracts.Events.Responses.EventPublicInfo>();
         }
         catch { /* non-critical */ }
+
+        await RefreshFeedAsync();
+
+        // Poll every 10 seconds
+        _feedTimer = new System.Threading.Timer(
+            async _ => { await RefreshFeedAsync(); await InvokeAsync(StateHasChanged); },
+            null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10));
     }
+
+    private async Task RefreshFeedAsync()
+    {
+        try
+        {
+            var client   = HttpFactory.CreateClient("refresh");
+            var response = await client.GetAsync(new Uri($"/api/events/{_eventId}/live-feed", UriKind.Relative));
+            if (response.IsSuccessStatusCode)
+            {
+                var items = await response.Content.ReadFromJsonAsync<List<StreamCircle.App.Contracts.Files.FeedItem>>();
+                if (items is not null) _feed = items;
+            }
+        }
+        catch { /* non-critical */ }
+        finally { _feedLoaded = true; }
+    }
+
+    public void Dispose() => _feedTimer?.Dispose();
 
     private async Task OnFilesSelected(InputFileChangeEventArgs e)
     {

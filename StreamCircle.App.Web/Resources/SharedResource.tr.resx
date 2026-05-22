@@ -138,6 +138,13 @@
   <data name="Common_Share"       xml:space="preserve"><value>Paylaş</value></data>
   <data name="Common_Delete"      xml:space="preserve"><value>Sil</value></data>
   <data name="Common_Cancel"     xml:space="preserve"><value>İptal</value></data>
+  <data name="Files_DownloadAll"        xml:space="preserve"><value>Tümünü İndir</value></data>
+  <data name="Analytics_Title"          xml:space="preserve"><value>Analitik</value></data>
+  <data name="Analytics_LoadError"      xml:space="preserve"><value>Analitik yüklenemedi. Lütfen tekrar deneyin.</value></data>
+  <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Ortalama dosya boyutu</value></data>
+  <data name="Analytics_LargestFile"   xml:space="preserve"><value>En büyük dosya</value></data>
+  <data name="Analytics_FileBreakdown" xml:space="preserve"><value>Dosya türü dağılımı</value></data>
+  <data name="Analytics_UploadsPerDay" xml:space="preserve"><value>Yüklemeler — son 14 gün</value></data>
   <data name="Files_DeleteConfirmTitle" xml:space="preserve"><value>Dosyalar silinsin mi?</value></data>
   <data name="Files_DeleteConfirmBody"  xml:space="preserve"><value>{0} dosyayı kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</value></data>
   <data name="Common_PoweredBy"   xml:space="preserve"><value>Destekliyor</value></data>
@@ -433,6 +440,7 @@
   <data name="Event_Edit"                 xml:space="preserve"><value>Düzenle</value></data>
   <data name="Event_ViewQr"               xml:space="preserve"><value>QR Görüntüle</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Kısa URL</value></data>
+  <data name="Event_BrandedQr"           xml:space="preserve"><value>Marka renkleri</value></data>
   <data name="Event_CopyUrl"             xml:space="preserve"><value>Bağlantıyı kopyala</value></data>
   <data name="Event_MailtoSubject"       xml:space="preserve"><value>Fotoğraflarınızı yükleyin</value></data>
   <data name="Event_MailtoBody"          xml:space="preserve"><value>Merhaba! Aşağıdaki bağlantıyı kullanarak etkinliğe fotoğraf ve videolarınızı yükleyebilirsiniz.</value></data>

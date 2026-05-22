@@ -42,6 +42,13 @@
                     <p class="font-caption text-caption text-on-surface-variant">@_event.EventHeader · @_event.DateTime.ToString("dd MMM yyyy")</p>
                 }
             </div>
+            <!-- Analytics button -->
+            <a href="/events/@EventId/analytics"
+               class="flex items-center gap-2 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-surface-variant/40 transition-colors flex-shrink-0">
+                <span class="material-symbols-outlined text-[18px]">bar_chart</span>
+                <span class="hidden sm:inline">@L["Analytics_Title"]</span>
+            </a>
+
             <!-- Share gallery button -->
             <button @onclick="OpenShareModal"
                     class="flex items-center gap-2 bg-secondary text-on-secondary font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-secondary/90 transition-colors flex-shrink-0">
@@ -271,6 +278,13 @@
                 </div>
 
                 <div class="flex-1"></div>
+
+                <!-- Download All as ZIP -->
+                <a href="/api/events/@EventId/files/download.zip" download
+                   class="flex items-center gap-1.5 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-surface-variant/40 transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">archive</span>
+                    <span class="hidden sm:inline">@L["Files_DownloadAll"]</span>
+                </a>
 
                 <!-- Delete -->
                 <button @onclick="ConfirmDelete"

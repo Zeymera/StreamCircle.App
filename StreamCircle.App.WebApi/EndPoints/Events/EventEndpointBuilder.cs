@@ -53,6 +53,11 @@ internal static class EventEndpointBuilder
             .Produces<EventFileStats>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        events.MapGet("/{id:guid}/analytics", GetAnalytics)
+            .WithName("GetEventAnalytics")
+            .Produces<EventAnalyticsResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         events.MapPost("/{id:guid}/cancel", Cancel)
             .WithName("CancelEvent")
             .Produces<EventListItem>()
@@ -434,9 +439,59 @@ internal static class EventEndpointBuilder
             QrScanCount:    qrScans));
     }
 
-    // ── GET /api/events/{id}/qr.png ───────────────────────────────────────────
+    // ── GET /api/events/{id}/analytics ───────────────────────────────────────
+    private static async Task<Results<Ok<EventAnalyticsResponse>, NotFound>> GetAnalytics(
+        Guid id,
+        AppDbContext db, ICurrentUserService currentUser, TimeProvider time, CancellationToken ct)
+    {
+        var ctx = await currentUser.ResolveAsync(ct);
+        var belongs = await db.EventSet.AnyAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
+        if (!belongs) return TypedResults.NotFound();
+
+        var items = await db.StreamCircleItemSet
+            .AsNoTracking()
+            .Where(s => s.EventId == id)
+            .Select(s => new { s.StreamType, s.FileSizeBytes, s.DownloadCount, s.CreatedAt })
+            .ToListAsync(ct);
+
+        var qrScans = await db.ShortUrlSet
+            .Where(s => s.EventId == id)
+            .Select(s => s.VisitedCount)
+            .FirstOrDefaultAsync(ct);
+
+        var cutoff = time.GetUtcNow().UtcDateTime.Date.AddDays(-13);
+        var daily  = items
+            .Where(s => s.CreatedAt.Date >= cutoff)
+            .GroupBy(s => DateOnly.FromDateTime(s.CreatedAt.Date))
+            .Select(g => new DailyUploadCount(
+                g.Key,
+                g.Count(s => s.StreamType == StreamType.Image),
+                g.Count(s => s.StreamType == StreamType.Video)))
+            .OrderBy(d => d.Date)
+            .ToList();
+
+        // Fill in zero-count days so the chart has a continuous line
+        var allDays = Enumerable.Range(0, 14)
+            .Select(i => DateOnly.FromDateTime(cutoff.AddDays(i)))
+            .Select(d => daily.FirstOrDefault(x => x.Date == d) ?? new DailyUploadCount(d, 0, 0))
+            .ToList();
+
+        return TypedResults.Ok(new EventAnalyticsResponse(
+            TotalFiles:         items.Count,
+            TotalImages:        items.Count(s => s.StreamType == StreamType.Image),
+            TotalVideos:        items.Count(s => s.StreamType == StreamType.Video),
+            TotalSizeBytes:     items.Sum(s => s.FileSizeBytes),
+            TotalDownloads:     items.Sum(s => (long)s.DownloadCount),
+            QrScanCount:        qrScans,
+            DailyUploads:       allDays,
+            AvgFileSizeBytes:   items.Count > 0 ? (long)items.Average(s => s.FileSizeBytes) : 0,
+            LargestFileSizeBytes: items.Count > 0 ? items.Max(s => s.FileSizeBytes) : 0));
+    }
+
+    // ── GET /api/events/{id}/qr.png[?color=004ac6] ───────────────────────────
     private static async Task<Results<FileContentHttpResult, NotFound>> GetQrPng(
         Guid id,
+        string? color,
         AppDbContext db, ICurrentUserService currentUser,
         IQrCodeGeneratorService qrService, ILoggerFactory loggerFactory, CancellationToken ct)
     {
@@ -454,10 +509,11 @@ internal static class EventEndpointBuilder
             return TypedResults.NotFound();
         }
 
-        var base64 = qrService.GenerateQrCode(shortUrl.GeneratedUrl.ToString());
+        var base64 = qrService.GenerateQrCode(shortUrl.GeneratedUrl.ToString(), darkHex: color);
         var bytes  = Convert.FromBase64String(base64);
 
-        logger.LogInformation("GetQrPng: QR PNG ({Bytes} bytes) served for event {EventId}.", bytes.Length, id);
+        logger.LogInformation("GetQrPng: QR PNG ({Bytes} bytes, color={Color}) served for event {EventId}.",
+            bytes.Length, color ?? "default", id);
         return TypedResults.File(bytes, "image/png", $"qr-{id}.png");
     }
 
