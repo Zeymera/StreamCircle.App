@@ -30,7 +30,16 @@
       "Bash(Select-String -Pattern \"Hosted|Background|Worker\")",
       "Bash(dotnet restore *)",
       "Bash(dotnet package *)",
-      "Bash(dotnet-dump -- /c/Users/hozl/.nuget/packages/resend/0.5.1/lib/net8.0/Resend.dll)"
+      "Bash(dotnet-dump -- /c/Users/hozl/.nuget/packages/resend/0.5.1/lib/net8.0/Resend.dll)",
+      "Bash(mkdir -p /Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain/Emails)",
+      "Bash(dotnet tool *)",
+      "Bash(xargs cat -n)",
+      "Bash(mkdir -p /Users/hayri/Source/StreamCircle.App/StreamCircle.App.WebApi/Services/Emails)",
+      "Bash(gh run *)"
+    ],
+    "additionalDirectories": [
+      "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain",
+      "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.WebApi/Services"
     ]
   }
 }
