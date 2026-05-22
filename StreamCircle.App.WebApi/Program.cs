@@ -83,6 +83,15 @@ builder.Services.AddResend(opts =>
     opts.ApiToken = builder.Configuration["Resend:ApiKey"] ?? "");
 builder.Services.AddTransient<IEmailService, OutboxEmailService>();
 builder.Services.AddHostedService<EmailOutboxProcessorService>();
+
+// ── Ollama AI Cover ───────────────────────────────────────────────────────
+builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection("Ollama"));
+builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =>
+{
+    var baseUrl = builder.Configuration["Ollama:BaseUrl"] ?? "http://localhost:11434";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout     = TimeSpan.FromSeconds(120);
+});
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();

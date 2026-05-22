@@ -300,15 +300,28 @@
         </div>
 
         <!-- Drawer footer -->
-        <div class="px-6 py-4 border-t border-outline-variant/30 flex items-center justify-end gap-3">
+        <div class="px-6 py-4 border-t border-outline-variant/30 flex items-center justify-end gap-3 flex-wrap">
             <button @onclick="CloseDrawer"
                     class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
                 @L["Event_Cancel"]
             </button>
-            <button @onclick="SaveEventAsync" disabled="@_saving"
-                    class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-6 py-2.5 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
+            <button @onclick="SaveEventAsync" disabled="@(_saving || _generatingCover)"
+                    class="flex items-center gap-2 border border-primary text-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary/10 disabled:opacity-50 transition-colors">
                 @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
                 @(_editingId.HasValue ? L["Event_SaveChanges"] : L["Event_Create"])
+            </button>
+            <button @onclick="SaveWithAiCoverAsync" disabled="@(_saving || _generatingCover)"
+                    class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                @if (_generatingCover)
+                {
+                    <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                    @L["Event_GeneratingCover"]
+                }
+                else
+                {
+                    <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                    @L["Event_SaveAndGenerateCover"]
+                }
             </button>
         </div>
     </aside>
@@ -552,6 +565,7 @@
     private string _formDescription = "";
     private string _formError       = "";
     private bool   _saving;
+    private bool   _generatingCover;
 
     // ── Date picker ───────────────────────────────────────────────────────────
     private bool     _datePickerOpen;
@@ -719,6 +733,65 @@
         }
 
         _saving = false;
+    }
+
+    // ── Save & Generate AI Cover ──────────────────────────────────────────────
+    private async Task SaveWithAiCoverAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_formName) || string.IsNullOrWhiteSpace(_formHeader))
+        {
+            _formError = L["Event_ValidationNameHeader"];
+            return;
+        }
+
+        _saving    = true;
+        _formError = "";
+
+        Guid? savedId = null;
+
+        if (_editingId.HasValue)
+        {
+            var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
+                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+            if (updated is not null) savedId = _editingId.Value;
+            else _formError = L["Event_SaveFailed"];
+        }
+        else
+        {
+            var created = await EventApi.CreateAsync(new CreateEventRequest(
+                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+            if (created is not null)
+            {
+                _events  = [created, .. _events];
+                savedId  = created.Id;
+            }
+            else
+            {
+                _formError = L["Event_SaveFailed"];
+            }
+        }
+
+        _saving = false;
+
+        if (savedId is null) return;
+
+        // Generate AI cover
+        _generatingCover = true;
+        var coverBase64 = await EventApi.GenerateAiCoverAsync(savedId.Value);
+        _generatingCover = false;
+
+        if (coverBase64 is not null)
+        {
+            // Show generated cover in the drawer preview
+            _coverPreview = coverBase64;
+        }
+
+        _drawerOpen = false;
+
+        // Refresh events list to reflect any changes
+        _events = await EventApi.GetAllAsync();
     }
 
     // ── Cover photo upload ────────────────────────────────────────────────────

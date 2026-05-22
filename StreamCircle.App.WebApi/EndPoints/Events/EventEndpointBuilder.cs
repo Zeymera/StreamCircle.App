@@ -77,6 +77,12 @@ internal static class EventEndpointBuilder
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        events.MapPost("/{id:guid}/ai-cover", GenerateAiCover)
+            .WithName("GenerateEventAiCover")
+            .Produces<AiCoverResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
         events.MapPost("/{id:guid}/share-email", ShareEmail)
             .WithName("ShareEventEmail")
             .Produces(StatusCodes.Status204NoContent)
@@ -536,6 +542,34 @@ internal static class EventEndpointBuilder
             ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address,
             coverUrl is null ? null : new Uri(coverUrl),
             creatorLang, isAcceptingUploads));
+    }
+
+    // ── POST /api/events/{id}/ai-cover ───────────────────────────────────────
+    private static async Task<IResult> GenerateAiCover(
+        Guid id,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IOllamaCoverService coverService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Events");
+        var ctx    = await currentUser.ResolveAsync(ct);
+
+        var ev = await db.EventSet
+            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
+        if (ev is null)
+            return TypedResults.NotFound();
+
+        logger.LogInformation("AI cover generation requested for event {EventId} by user {UserId}.", id, ctx.Id!.Value);
+
+        var coverBytes = await coverService.GenerateAsync(ev, ct);
+        ev.SetCover(coverBytes, "image/jpeg");
+        await db.SaveChangesAsync(ct);
+
+        var base64 = $"data:image/jpeg;base64,{Convert.ToBase64String(coverBytes)}";
+        logger.LogInformation("AI cover stored for event {EventId} ({Bytes} bytes).", id, coverBytes.Length);
+        return TypedResults.Ok(new AiCoverResponse(base64));
     }
 
     // ── POST /api/events/{id}/share-email ────────────────────────────────────
