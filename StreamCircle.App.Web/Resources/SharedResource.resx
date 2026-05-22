@@ -446,6 +446,7 @@
   <data name="Event_Edit"                 xml:space="preserve"><value>Edit</value></data>
   <data name="Event_ViewQr"               xml:space="preserve"><value>View QR</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Short URL</value></data>
+  <data name="Event_CopyUrl"             xml:space="preserve"><value>Copy link</value></data>
   <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
   <data name="Event_ShareEmail"          xml:space="preserve"><value>Email</value></data>
   <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>Enter email address…</value></data>

@@ -459,10 +459,16 @@
                 {
                     <div class="flex flex-col items-center gap-1 w-full px-2">
                         <p class="font-caption text-caption text-on-surface-variant">@L["Event_QrUrl"]</p>
-                        <a href="@_contentUrl" target="_blank"
-                           class="font-caption text-caption text-primary hover:text-primary/80 break-all text-center transition-colors">
-                            @_contentUrl
-                        </a>
+                        <div class="flex items-center gap-1.5 max-w-full">
+                            <a href="@_contentUrl" target="_blank"
+                               class="font-caption text-caption text-primary hover:text-primary/80 break-all text-center transition-colors min-w-0">
+                                @_contentUrl
+                            </a>
+                            <button @onclick="CopyUrlAsync" title="@L["Event_CopyUrl"]"
+                                    class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md hover:bg-surface-variant/60 transition-colors text-on-surface-variant">
+                                <span class="material-symbols-outlined text-[16px]">@(_urlCopied ? "check" : "content_copy")</span>
+                            </button>
+                        </div>
                     </div>
                 }
             </div>
@@ -618,6 +624,18 @@
     private string?  _contentUrl  = null;
     private string? _coverBase64;
     private bool    _qrLoading;
+
+    // ── Copy URL ─────────────────────────────────────────────────────────────
+    private bool _urlCopied;
+
+    private async Task CopyUrlAsync()
+    {
+        if (string.IsNullOrEmpty(_contentUrl)) return;
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _contentUrl);
+        _urlCopied = true;
+        await Task.Delay(2000);
+        _urlCopied = false;
+    }
 
     // ── Share via email ───────────────────────────────────────────────────────
     private bool   _shareEmailOpen;

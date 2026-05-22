@@ -433,6 +433,7 @@
   <data name="Event_Edit"                 xml:space="preserve"><value>Bewerken</value></data>
   <data name="Event_ViewQr"               xml:space="preserve"><value>QR bekijken</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Korte URL</value></data>
+  <data name="Event_CopyUrl"             xml:space="preserve"><value>Link kopiëren</value></data>
   <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
   <data name="Event_ShareEmail"          xml:space="preserve"><value>E-mail</value></data>
   <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>Voer e-mailadres in…</value></data>

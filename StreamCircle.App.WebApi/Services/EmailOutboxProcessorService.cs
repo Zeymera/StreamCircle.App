@@ -14,26 +14,34 @@ internal sealed class EmailOutboxProcessorService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // Run immediately on startup — don't make the first email wait 30 s.
+        await SafeProcessAsync(stoppingToken);
+
         using var timer = new PeriodicTimer(Interval);
         while (await timer.WaitForNextTickAsync(stoppingToken))
+            await SafeProcessAsync(stoppingToken);
+    }
+
+    private async Task SafeProcessAsync(CancellationToken ct)
+    {
+        try
         {
-            try
-            {
-                await ProcessBatchAsync(stoppingToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogError(ex, "Unexpected error in email outbox processor.");
-            }
+            await ProcessBatchAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Unexpected error in email outbox processor.");
         }
     }
 
     private async Task ProcessBatchAsync(CancellationToken ct)
     {
-        using var scope    = scopeFactory.CreateScope();
-        var dbContext      = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var resend         = scope.ServiceProvider.GetRequiredService<IResend>();
-        var timeProvider   = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+        logger.LogDebug("Email outbox processor tick started.");
+
+        using var scope  = scopeFactory.CreateScope();
+        var dbContext    = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var resend       = scope.ServiceProvider.GetRequiredService<IResend>();
+        var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
         // Atomically claim pending rows so parallel instances never double-process the same row.
         // FOR UPDATE SKIP LOCKED skips any row another transaction already locked.
@@ -48,6 +56,8 @@ internal sealed class EmailOutboxProcessorService(
                     BatchSize)
                 .ToListAsync(ct);
 
+            logger.LogDebug("Email outbox: found {Count} pending emails.", emails.Count);
+
             if (emails.Count == 0)
             {
                 await tx.RollbackAsync(ct);
@@ -60,41 +70,55 @@ internal sealed class EmailOutboxProcessorService(
 
             await dbContext.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
+            logger.LogInformation("Email outbox: claimed {Count} emails for processing.", emails.Count);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to claim outbox emails — rolling back.");
+            logger.LogError(ex, "Email outbox: failed to claim emails — rolling back transaction.");
             await tx.RollbackAsync(ct);
             return;
         }
 
-        // Send each email outside the transaction; status is already 'Processing' so
-        // no other instance will pick these rows up even if we take a while.
+        var sent   = 0;
+        var failed = 0;
+
         foreach (var email in emails)
         {
             var now = timeProvider.GetUtcNow().UtcDateTime;
+            logger.LogInformation(
+                "Email outbox: sending email {Id} | Subject={Subject} | To={To}.",
+                email.Id, email.Subject, MaskEmail(email.To));
             try
             {
                 var message = new EmailMessage
                 {
-                    From    = email.From,
-                    Subject = email.Subject,
+                    From     = email.From,
+                    Subject  = email.Subject,
                     HtmlBody = email.HtmlBody,
                 };
                 message.To.Add(email.To);
 
                 await resend.EmailSendAsync(message, ct);
                 email.MarkSent(now);
-                logger.LogInformation("Outbox email {Id} sent to {To}.", email.Id, MaskEmail(email.To));
+                sent++;
+                logger.LogInformation(
+                    "Email outbox: email {Id} delivered successfully to {To}.",
+                    email.Id, MaskEmail(email.To));
             }
             catch (Exception ex)
             {
                 email.MarkFailed(ex.Message, now);
-                logger.LogError(ex, "Failed to send outbox email {Id} to {To}.", email.Id, MaskEmail(email.To));
+                failed++;
+                logger.LogError(ex,
+                    "Email outbox: failed to deliver email {Id} to {To}. Error={Error}",
+                    email.Id, MaskEmail(email.To), ex.Message);
             }
         }
 
         await dbContext.SaveChangesAsync(ct);
+        logger.LogInformation(
+            "Email outbox: batch complete — {Sent} sent, {Failed} failed.",
+            sent, failed);
     }
 
     private static string MaskEmail(string email)
