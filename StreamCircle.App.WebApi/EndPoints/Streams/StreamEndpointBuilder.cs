@@ -4,6 +4,7 @@ using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using System.IO;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
@@ -15,6 +16,7 @@ internal static class StreamEndpointBuilder
     private static readonly Dictionary<string, (string ext, StreamType st, ImageType it)> _mimeMap
         = new(StringComparer.OrdinalIgnoreCase)
     {
+        // ── Images ───────────────────────────────────────────────────────────
         ["image/jpeg"]       = (".jpg",  StreamType.Image, ImageType.Jpeg),
         ["image/jpg"]        = (".jpg",  StreamType.Image, ImageType.Jpeg),
         ["image/png"]        = (".png",  StreamType.Image, ImageType.Png),
@@ -22,12 +24,50 @@ internal static class StreamEndpointBuilder
         ["image/webp"]       = (".webp", StreamType.Image, ImageType.Webp),
         ["image/heic"]       = (".heic", StreamType.Image, ImageType.None),
         ["image/heif"]       = (".heif", StreamType.Image, ImageType.None),
+        // ── Videos ──────────────────────────────────────────────────────────
         ["video/mp4"]        = (".mp4",  StreamType.Video, ImageType.None),
         ["video/quicktime"]  = (".mov",  StreamType.Video, ImageType.None),
         ["video/mpeg"]       = (".mpeg", StreamType.Video, ImageType.None),
         ["video/x-msvideo"]  = (".avi",  StreamType.Video, ImageType.None),
         ["video/x-matroska"] = (".mkv",  StreamType.Video, ImageType.None),
+        // ── Mobile-specific MIME types ────────────────────────────────────────
+        ["video/3gpp"]       = (".3gp",  StreamType.Video, ImageType.None),  // Android
+        ["video/3gpp2"]      = (".3g2",  StreamType.Video, ImageType.None),  // older Android
+        ["video/x-m4v"]      = (".m4v",  StreamType.Video, ImageType.None),  // iOS
+        ["video/mp4v-es"]    = (".mp4",  StreamType.Video, ImageType.None),  // Samsung
+        ["video/x-ms-wmv"]   = (".wmv",  StreamType.Video, ImageType.None),  // Windows
     };
+
+    // Extension-based fallback when mobile sends application/octet-stream or empty MIME.
+    private static readonly Dictionary<string, (string ext, StreamType st, ImageType it)> _extMap
+        = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".jpg"]  = (".jpg",  StreamType.Image, ImageType.Jpeg),
+        [".jpeg"] = (".jpg",  StreamType.Image, ImageType.Jpeg),
+        [".png"]  = (".png",  StreamType.Image, ImageType.Png),
+        [".gif"]  = (".gif",  StreamType.Image, ImageType.Gif),
+        [".webp"] = (".webp", StreamType.Image, ImageType.Webp),
+        [".heic"] = (".heic", StreamType.Image, ImageType.None),
+        [".heif"] = (".heif", StreamType.Image, ImageType.None),
+        [".mp4"]  = (".mp4",  StreamType.Video, ImageType.None),
+        [".mov"]  = (".mov",  StreamType.Video, ImageType.None),
+        [".m4v"]  = (".m4v",  StreamType.Video, ImageType.None),
+        [".3gp"]  = (".3gp",  StreamType.Video, ImageType.None),
+        [".3g2"]  = (".3g2",  StreamType.Video, ImageType.None),
+        [".mpeg"] = (".mpeg", StreamType.Video, ImageType.None),
+        [".avi"]  = (".avi",  StreamType.Video, ImageType.None),
+        [".mkv"]  = (".mkv",  StreamType.Video, ImageType.None),
+    };
+
+    private static bool TryResolveMeta(string mime, string fileName,
+        out (string ext, StreamType st, ImageType it) meta)
+    {
+        if (_mimeMap.TryGetValue(mime, out meta)) return true;
+        var fileExt = Path.GetExtension(fileName);
+        if (!string.IsNullOrEmpty(fileExt) && _extMap.TryGetValue(fileExt, out meta)) return true;
+        meta = default;
+        return false;
+    }
 
     public static IEndpointRouteBuilder MapStreamEndPoints(this IEndpointRouteBuilder app)
     {
@@ -110,8 +150,8 @@ internal static class StreamEndpointBuilder
         if (part is null) return TypedResults.BadRequest("No file.");
 
         var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!_mimeMap.TryGetValue(mime, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+        if (!TryResolveMeta(mime, part.FileName ?? "", out var meta))
+            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
 
         var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
         if (part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
@@ -161,8 +201,8 @@ internal static class StreamEndpointBuilder
         if (!ev) return TypedResults.NotFound();
 
         var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!_mimeMap.TryGetValue(mime, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+        if (!TryResolveMeta(mime, request.FileName, out var meta))
+            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
 
         var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
         if (request.FileSizeBytes > maxBytes)
@@ -204,8 +244,8 @@ internal static class StreamEndpointBuilder
         if (!belongs) return TypedResults.NotFound();
 
         var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!_mimeMap.TryGetValue(mime, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+        if (!TryResolveMeta(mime, request.FileName, out var meta))
+            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
 
         var subType = request.SubType?.ToLowerInvariant() switch
         {
@@ -422,8 +462,8 @@ internal static class StreamEndpointBuilder
         if (part is null) return TypedResults.BadRequest("No file.");
 
         var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!_mimeMap.TryGetValue(mime, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type: {mime}");
+        if (!TryResolveMeta(mime, part.FileName ?? "", out var meta))
+            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
 
         var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
         if (part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
