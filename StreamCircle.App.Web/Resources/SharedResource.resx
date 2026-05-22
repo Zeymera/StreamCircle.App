@@ -447,6 +447,8 @@
   <data name="Event_ViewQr"               xml:space="preserve"><value>View QR</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Short URL</value></data>
   <data name="Event_CopyUrl"             xml:space="preserve"><value>Copy link</value></data>
+  <data name="Event_MailtoSubject"       xml:space="preserve"><value>Upload your photos</value></data>
+  <data name="Event_MailtoBody"          xml:space="preserve"><value>Hi! Use the link below to upload your photos and videos to the event.</value></data>
   <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
   <data name="Event_ShareEmail"          xml:space="preserve"><value>Email</value></data>
   <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>Enter email address…</value></data>

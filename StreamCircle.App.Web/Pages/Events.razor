@@ -501,43 +501,12 @@
                     </a>
 
                     <!-- Email -->
-                    <button @onclick="OpenShareEmail"
-                            class="flex-1 flex items-center justify-center gap-2 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-surface-variant/40 transition-colors">
+                    <a href="@BuildMailtoLink()" target="_blank" rel="noopener"
+                       class="flex-1 flex items-center justify-center gap-2 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-surface-variant/40 transition-colors">
                         <span class="material-symbols-outlined text-[18px]">mail</span>
                         @L["Event_ShareEmail"]
-                    </button>
+                    </a>
                 </div>
-
-                <!-- Email input (shown after clicking Email button) -->
-                @if (_shareEmailOpen)
-                {
-                    <div class="px-5 pb-5 space-y-2">
-                        <div class="flex gap-2">
-                            <input @bind="_shareEmailAddress" @bind:event="oninput"
-                                   type="email"
-                                   placeholder="@L["Event_ShareEmailPlaceholder"]"
-                                   class="flex-1 px-3 py-2 bg-surface border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow" />
-                            <button @onclick="SendShareEmailAsync" disabled="@_shareEmailSending"
-                                    class="flex items-center gap-1.5 bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
-                                @if (_shareEmailSending)
-                                {
-                                    <span class="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
-                                }
-                                else
-                                {
-                                    <span class="material-symbols-outlined text-[16px]">send</span>
-                                }
-                                @L["Event_ShareEmailSend"]
-                            </button>
-                        </div>
-                        @if (!string.IsNullOrEmpty(_shareEmailFeedback))
-                        {
-                            <p class="font-caption text-caption @(_shareEmailSuccess ? "text-secondary" : "text-error")">
-                                @_shareEmailFeedback
-                            </p>
-                        }
-                    </div>
-                }
             }
         </div>
     </div>
@@ -565,10 +534,6 @@
             <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm")</p>
             <img src="@_qrBase64" style="width:240px;height:240px;margin-top:8px;" alt="QR Code" />
             <p style="font-size:12px;color:#aaa;margin:8px 0 0;text-align:center">Scan to upload your photos &amp; videos</p>
-            @if (!string.IsNullOrEmpty(_contentUrl))
-            {
-                <p style="font-size:12px;color:#2563eb;margin:4px 0 0;text-align:center;word-break:break-all">@_contentUrl</p>
-            }
         </div>
     </div>
 }
@@ -638,11 +603,6 @@
     }
 
     // ── Share via email ───────────────────────────────────────────────────────
-    private bool   _shareEmailOpen;
-    private string _shareEmailAddress  = "";
-    private bool   _shareEmailSending;
-    private bool   _shareEmailSuccess;
-    private string _shareEmailFeedback = "";
 
     protected override async Task OnPageInitializedAsync()
     {
@@ -825,16 +785,13 @@
     // ── QR Modal ──────────────────────────────────────────────────────────────
     private async Task OpenQrModal(EventListItem ev)
     {
-        _qrModal            = ev;
-        _qrBase64           = "";
-        _qrLoading          = true;
-        _shareEmailOpen     = false;
-        _shareEmailAddress  = "";
-        _shareEmailFeedback = "";
+        _qrModal   = ev;
+        _qrBase64  = "";
+        _qrLoading = true;
 
         var detail   = await EventApi.GetByIdAsync(ev.Id);
-        _qrBase64    = detail?.QrCodeBase64?.ToString()   ?? null;
-        _contentUrl  = detail?.ContentUrl?.ToString()    ?? null;
+        _qrBase64    = detail?.QrCodeBase64?.ToString() ?? null;
+        _contentUrl  = detail?.ContentUrl?.ToString()   ?? null;
         _coverBase64 = detail?.CoverImageBase64;
         _qrLoading   = false;
     }
@@ -844,32 +801,12 @@
         await JS.InvokeVoidAsync("window.print");
     }
 
-    private void OpenShareEmail()
+    private string BuildMailtoLink()
     {
-        _shareEmailOpen     = true;
-        _shareEmailAddress  = "";
-        _shareEmailFeedback = "";
-        _shareEmailSuccess  = false;
-    }
-
-    private async Task SendShareEmailAsync()
-    {
-        if (string.IsNullOrWhiteSpace(_shareEmailAddress) || _qrModal is null) return;
-
-        _shareEmailSending  = true;
-        _shareEmailFeedback = "";
-
-        var ok = await EventApi.ShareViaEmailAsync(_qrModal.Id, _shareEmailAddress.Trim());
-
-        _shareEmailSuccess  = ok;
-        _shareEmailFeedback = ok ? L["Event_ShareEmailSent"] : L["Event_ShareEmailFailed"];
-        _shareEmailSending  = false;
-
-        if (ok)
-        {
-            _shareEmailAddress = "";
-            _shareEmailOpen    = false;
-        }
+        if (_qrModal is null || string.IsNullOrEmpty(_contentUrl)) return "mailto:";
+        var subject = Uri.EscapeDataString($"{_qrModal.EventHeader} – {L["Event_MailtoSubject"]}");
+        var body    = Uri.EscapeDataString($"{L["Event_MailtoBody"]}\n\n{_contentUrl}");
+        return $"mailto:?subject={subject}&body={body}";
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

@@ -434,6 +434,8 @@
   <data name="Event_ViewQr"               xml:space="preserve"><value>QR Görüntüle</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Kısa URL</value></data>
   <data name="Event_CopyUrl"             xml:space="preserve"><value>Bağlantıyı kopyala</value></data>
+  <data name="Event_MailtoSubject"       xml:space="preserve"><value>Fotoğraflarınızı yükleyin</value></data>
+  <data name="Event_MailtoBody"          xml:space="preserve"><value>Merhaba! Aşağıdaki bağlantıyı kullanarak etkinliğe fotoğraf ve videolarınızı yükleyebilirsiniz.</value></data>
   <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
   <data name="Event_ShareEmail"          xml:space="preserve"><value>E-posta</value></data>
   <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>E-posta adresini girin…</value></data>
