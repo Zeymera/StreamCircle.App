@@ -345,7 +345,7 @@ internal static class AuthenticationEndpointBuilder
 
             try
             {
-                await emailService.SendPasswordResetAsync(user.EmailAddress, user.FirstName, resetLink, ct);
+                await emailService.SendPasswordResetAsync(user.EmailAddress, user.FirstName, resetLink, user.LangCode, ct);
                 logger.LogInformation("Password reset email sent to user {UserId}.", user.Id);
             }
             catch (Exception ex)
