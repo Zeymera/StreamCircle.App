@@ -1,0 +1,44 @@
+using StreamCircle.App.Domain.Emails;
+using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Services.Abstractions;
+using StreamCircle.App.WebApi.Services.Emails;
+
+namespace StreamCircle.App.WebApi.Services;
+
+internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider timeProvider) : IEmailService
+{
+    private const string From = "Stream Circle <noreply@streamcircle.app>";
+
+    public Task SendPasswordResetAsync(string toEmail, string firstName, string resetLink, CancellationToken ct = default)
+    {
+        var email = OutboxEmail.Create(
+            from: From,
+            to: toEmail,
+            subject: PasswordResetEmailTemplate.Subject,
+            htmlBody: PasswordResetEmailTemplate.Build(firstName, resetLink),
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
+    public Task SendEventShareLinkAsync(string toEmail, string eventName, string eventHeader,
+        string uploadUrl, string langCode, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = EventShareLinkEmailTemplate.Build(eventName, eventHeader, uploadUrl, langCode);
+
+        var email = OutboxEmail.Create(
+            from: From,
+            to: toEmail,
+            subject: subject,
+            htmlBody: htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
+    private async Task QueueAsync(OutboxEmail email, CancellationToken ct)
+    {
+        dbContext.OutboxEmailSet.Add(email);
+        await dbContext.SaveChangesAsync(ct);
+    }
+}

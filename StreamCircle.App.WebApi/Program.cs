@@ -81,7 +81,8 @@ builder.Services.AddHealthChecks()
 
 builder.Services.AddResend(opts =>
     opts.ApiToken = builder.Configuration["Resend:ApiKey"] ?? "");
-builder.Services.AddTransient<IEmailService, ResendEmailService>();
+builder.Services.AddTransient<IEmailService, OutboxEmailService>();
+builder.Services.AddHostedService<EmailOutboxProcessorService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();

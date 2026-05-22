@@ -77,6 +77,12 @@ internal static class EventEndpointBuilder
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        events.MapPost("/{id:guid}/share-email", ShareEmail)
+            .WithName("ShareEventEmail")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         // Serve cover image from DB — anonymous
         app.MapGet("/api/events/{id:guid}/cover-image", ServeCoverImage)
             .WithName("ServeEventCoverImage")
@@ -530,6 +536,54 @@ internal static class EventEndpointBuilder
             ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address,
             coverUrl is null ? null : new Uri(coverUrl),
             creatorLang, isAcceptingUploads));
+    }
+
+    // ── POST /api/events/{id}/share-email ────────────────────────────────────
+    private static async Task<IResult> ShareEmail(
+        Guid id,
+        ShareEventEmailRequest request,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IEmailService emailService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Events");
+
+        if (string.IsNullOrWhiteSpace(request.RecipientEmail))
+            return TypedResults.BadRequest("Recipient email is required.");
+
+        var ctx = await currentUser.ResolveAsync(ct);
+
+        var ev = await db.EventSet.AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
+        if (ev is null)
+            return TypedResults.NotFound();
+
+        var shortUrlUri = await db.ShortUrlSet.AsNoTracking()
+            .Where(s => s.EventId == id)
+            .Select(s => s.GeneratedUrl)
+            .FirstOrDefaultAsync(ct);
+
+        if (shortUrlUri is null)
+            return TypedResults.BadRequest("Short URL not found for this event.");
+
+        var langCode = await db.UserSet.AsNoTracking()
+            .Where(u => u.Id == ctx.Id!.Value)
+            .Select(u => u.LangCode)
+            .FirstOrDefaultAsync(ct) ?? "en";
+
+        await emailService.SendEventShareLinkAsync(
+            request.RecipientEmail, ev.Name, ev.EventHeader, shortUrlUri.ToString(), langCode, ct);
+
+        logger.LogInformation("Event share email queued for event {EventId} to {Email}.", id, MaskEmail(request.RecipientEmail));
+        return TypedResults.NoContent();
+    }
+
+    private static string MaskEmail(string email)
+    {
+        var at = email.IndexOf('@', StringComparison.Ordinal);
+        return at <= 1 ? "***" : $"{email[0]}***{email[at..]}";
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

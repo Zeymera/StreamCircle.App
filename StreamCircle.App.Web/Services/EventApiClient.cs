@@ -199,5 +199,17 @@ internal sealed class EventApiClient(HttpClient client)
         catch { return false; }
     }
 
+    public async Task<bool> ShareViaEmailAsync(Guid eventId, string recipientEmail, CancellationToken ct = default)
+    {
+        try
+        {
+            var response = await client.PostAsJsonAsync(
+                new Uri($"/api/events/{eventId}/share-email", UriKind.Relative),
+                new { RecipientEmail = recipientEmail }, ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch { return false; }
+    }
+
     public static Uri GetQrPngUri(Guid id) => new($"/api/events/{id}/qr.png", UriKind.Relative);
 }

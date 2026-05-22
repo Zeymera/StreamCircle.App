@@ -446,6 +446,12 @@
   <data name="Event_Edit"                 xml:space="preserve"><value>Edit</value></data>
   <data name="Event_ViewQr"               xml:space="preserve"><value>View QR</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Short URL</value></data>
+  <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="Event_ShareEmail"          xml:space="preserve"><value>Email</value></data>
+  <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>Enter email address…</value></data>
+  <data name="Event_ShareEmailSend"      xml:space="preserve"><value>Send</value></data>
+  <data name="Event_ShareEmailSent"      xml:space="preserve"><value>Email sent successfully!</value></data>
+  <data name="Event_ShareEmailFailed"    xml:space="preserve"><value>Failed to send email. Please try again.</value></data>
   <data name="Event_Print"                xml:space="preserve"><value>Print</value></data>
   <data name="Event_Download"             xml:space="preserve"><value>Download</value></data>
   <data name="Event_Delete"               xml:space="preserve"><value>Delete</value></data>

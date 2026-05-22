@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using StreamCircle.App.Domain.Emails;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure.Configurations.Users;
@@ -19,6 +20,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> Options)
     public DbSet<StreamCircleItem> StreamCircleItemSet => Set<StreamCircleItem>();
     public DbSet<ShortUrl>      ShortUrlSet      => Set<ShortUrl>();
     public DbSet<EventShare>    EventShareSet    => Set<EventShare>();
+
+    public DbSet<OutboxEmail>   OutboxEmailSet   => Set<OutboxEmail>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => base.OnConfiguring(optionsBuilder);
     protected override void OnModelCreating(ModelBuilder modelBuilder)

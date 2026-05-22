@@ -433,6 +433,12 @@
   <data name="Event_Edit"                 xml:space="preserve"><value>Düzenle</value></data>
   <data name="Event_ViewQr"               xml:space="preserve"><value>QR Görüntüle</value></data>
   <data name="Event_QrUrl"               xml:space="preserve"><value>Kısa URL</value></data>
+  <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="Event_ShareEmail"          xml:space="preserve"><value>E-posta</value></data>
+  <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>E-posta adresini girin…</value></data>
+  <data name="Event_ShareEmailSend"      xml:space="preserve"><value>Gönder</value></data>
+  <data name="Event_ShareEmailSent"      xml:space="preserve"><value>E-posta başarıyla gönderildi!</value></data>
+  <data name="Event_ShareEmailFailed"    xml:space="preserve"><value>E-posta gönderilemedi. Lütfen tekrar deneyin.</value></data>
   <data name="Event_Print"                xml:space="preserve"><value>Yazdır</value></data>
   <data name="Event_Download"             xml:space="preserve"><value>İndir</value></data>
   <data name="Event_Delete"               xml:space="preserve"><value>Sil</value></data>
