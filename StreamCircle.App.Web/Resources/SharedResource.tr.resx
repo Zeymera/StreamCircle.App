@@ -451,7 +451,11 @@
   <data name="Event_Create"               xml:space="preserve"><value>Oluştur</value></data>
   <data name="Event_SaveChanges"          xml:space="preserve"><value>Değişiklikleri Kaydet</value></data>
   <data name="Event_SaveAndGenerateCover" xml:space="preserve"><value>Kaydet &amp; Kapak Oluştur</value></data>
-  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Kapak oluşturuluyor…</value></data>
+  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Kapaklar oluşturuluyor…</value></data>
+  <data name="Event_ChooseCover"          xml:space="preserve"><value>Bir kapak seçin</value></data>
+  <data name="Event_Regenerate"           xml:space="preserve"><value>Yeniden oluştur</value></data>
+  <data name="Event_ApplyCover"           xml:space="preserve"><value>Uygula</value></data>
+  <data name="Event_Skip"                 xml:space="preserve"><value>Atla</value></data>
   <data name="Event_DeleteConfirmTitle"   xml:space="preserve"><value>Etkinliği Sil</value></data>
   <data name="Event_DeleteConfirmBody"    xml:space="preserve"><value>"{0}" etkinliğini kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</value></data>
   <data name="Event_CancelConfirmTitle"   xml:space="preserve"><value>Etkinliği İptal Et</value></data>

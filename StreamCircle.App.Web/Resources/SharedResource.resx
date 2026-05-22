@@ -464,7 +464,11 @@
   <data name="Event_Create"               xml:space="preserve"><value>Create</value></data>
   <data name="Event_SaveChanges"          xml:space="preserve"><value>Save Changes</value></data>
   <data name="Event_SaveAndGenerateCover" xml:space="preserve"><value>Save &amp; Generate Cover</value></data>
-  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Generating cover…</value></data>
+  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Generating covers…</value></data>
+  <data name="Event_ChooseCover"          xml:space="preserve"><value>Choose a cover</value></data>
+  <data name="Event_Regenerate"           xml:space="preserve"><value>Regenerate</value></data>
+  <data name="Event_ApplyCover"           xml:space="preserve"><value>Apply</value></data>
+  <data name="Event_Skip"                 xml:space="preserve"><value>Skip</value></data>
   <data name="Event_DeleteConfirmTitle"   xml:space="preserve"><value>Delete Event</value></data>
   <data name="Event_DeleteConfirmBody"    xml:space="preserve"><value>Are you sure you want to permanently delete "{0}"? This action cannot be undone.</value></data>
   <data name="Event_CancelConfirmTitle"   xml:space="preserve"><value>Cancel Event</value></data>

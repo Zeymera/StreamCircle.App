@@ -451,7 +451,11 @@
   <data name="Event_Create"               xml:space="preserve"><value>Aanmaken</value></data>
   <data name="Event_SaveChanges"          xml:space="preserve"><value>Wijzigingen opslaan</value></data>
   <data name="Event_SaveAndGenerateCover" xml:space="preserve"><value>Opslaan &amp; Omslag genereren</value></data>
-  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Omslag genereren…</value></data>
+  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Omslagen genereren…</value></data>
+  <data name="Event_ChooseCover"          xml:space="preserve"><value>Kies een omslag</value></data>
+  <data name="Event_Regenerate"           xml:space="preserve"><value>Opnieuw genereren</value></data>
+  <data name="Event_ApplyCover"           xml:space="preserve"><value>Toepassen</value></data>
+  <data name="Event_Skip"                 xml:space="preserve"><value>Overslaan</value></data>
   <data name="Event_DeleteConfirmTitle"   xml:space="preserve"><value>Evenement verwijderen</value></data>
   <data name="Event_DeleteConfirmBody"    xml:space="preserve"><value>Weet u zeker dat u "{0}" permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.</value></data>
   <data name="Event_CancelConfirmTitle"   xml:space="preserve"><value>Evenement annuleren</value></data>

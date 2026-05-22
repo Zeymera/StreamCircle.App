@@ -199,17 +199,28 @@ internal sealed class EventApiClient(HttpClient client)
         catch { return false; }
     }
 
-    public async Task<string?> GenerateAiCoverAsync(Guid eventId, CancellationToken ct = default)
+    public async Task<AiCoverOptionsResponse?> GenerateAiCoverOptionsAsync(Guid eventId, CancellationToken ct = default)
     {
         try
         {
             var response = await client.PostAsync(
                 new Uri($"/api/events/{eventId}/ai-cover", UriKind.Relative), null, ct);
             if (!response.IsSuccessStatusCode) return null;
-            var result = await response.Content.ReadFromJsonAsync<AiCoverResponse>(ct);
-            return result?.CoverBase64;
+            return await response.Content.ReadFromJsonAsync<AiCoverOptionsResponse>(ct);
         }
         catch { return null; }
+    }
+
+    public async Task<bool> ApplyAiCoverAsync(Guid eventId, string cacheKey, int index, CancellationToken ct = default)
+    {
+        try
+        {
+            var response = await client.PostAsJsonAsync(
+                new Uri($"/api/events/{eventId}/ai-cover/apply", UriKind.Relative),
+                new ApplyCoverRequest(Guid.Parse(cacheKey), index), ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch { return false; }
     }
 
     public async Task<bool> ShareViaEmailAsync(Guid eventId, string recipientEmail, CancellationToken ct = default)

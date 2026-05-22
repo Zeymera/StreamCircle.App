@@ -299,6 +299,56 @@
             </div>
         </div>
 
+        <!-- AI cover picker (shown after generation) -->
+        @if (_generatingCover)
+        {
+            <div class="px-6 py-5 border-t border-outline-variant/30 flex flex-col items-center gap-3 text-on-surface-variant">
+                <span class="material-symbols-outlined animate-spin text-3xl text-primary">progress_activity</span>
+                <p class="font-body-sm text-body-sm">@L["Event_GeneratingCover"]</p>
+            </div>
+        }
+        else if (_aiCoverOptions is not null)
+        {
+            <div class="px-6 py-4 border-t border-outline-variant/30 space-y-3">
+                <p class="font-label-md text-label-md text-on-surface">@L["Event_ChooseCover"]</p>
+                <div class="grid grid-cols-3 gap-2">
+                    @for (var i = 0; i < _aiCoverOptions.Count; i++)
+                    {
+                        var idx = i;
+                        <button @onclick="() => _aiCoverSelected = idx" type="button"
+                                class="relative rounded-lg overflow-hidden border-2 transition-all @(_aiCoverSelected == idx ? "border-primary shadow-md" : "border-transparent hover:border-outline-variant")">
+                            <img src="@_aiCoverOptions[idx]" alt="Cover option @(idx + 1)" class="w-full aspect-video object-cover" />
+                            @if (_aiCoverSelected == idx)
+                            {
+                                <div class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-on-primary text-[13px]">check</span>
+                                </div>
+                            }
+                        </button>
+                    }
+                </div>
+                <div class="flex gap-2 justify-between pt-1">
+                    <button @onclick="RegenerateCoverAsync" disabled="@_generatingCover"
+                            class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface px-3 py-2 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">refresh</span>
+                        @L["Event_Regenerate"]
+                    </button>
+                    <div class="flex gap-2">
+                        <button @onclick="CloseDrawer"
+                                class="font-label-sm text-label-sm text-on-surface-variant px-3 py-2 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                            @L["Event_Skip"]
+                        </button>
+                        <button @onclick="ApplySelectedCoverAsync" disabled="@(_aiCoverSelected < 0 || _saving)"
+                                class="flex items-center gap-1.5 bg-primary text-on-primary font-label-sm text-label-sm px-4 py-2 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                            @if (_saving) { <span class="material-symbols-outlined animate-spin text-[14px]">progress_activity</span> }
+                            <span class="material-symbols-outlined text-[16px]">check</span>
+                            @L["Event_ApplyCover"]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+
         <!-- Drawer footer -->
         <div class="px-6 py-4 border-t border-outline-variant/30 flex items-center justify-end gap-3 flex-wrap">
             <button @onclick="CloseDrawer"
@@ -567,6 +617,11 @@
     private bool   _saving;
     private bool   _generatingCover;
 
+    // ── AI cover picker ───────────────────────────────────────────────────────
+    private IReadOnlyList<string>? _aiCoverOptions;
+    private string?                _aiCoverCacheKey;
+    private int                    _aiCoverSelected = -1;
+
     // ── Date picker ───────────────────────────────────────────────────────────
     private bool     _datePickerOpen;
     private DateOnly _tempDate;
@@ -659,8 +714,10 @@
     {
         _drawerOpen      = false;
         _datePickerOpen  = false;
-        _coverFile    = null;
-        _coverPreview = null;
+        _coverFile       = null;
+        _coverPreview    = null;
+        _aiCoverOptions  = null;
+        _aiCoverSelected = -1;
     }
 
     private async Task OnCoverSelected(InputFileChangeEventArgs e)
@@ -777,21 +834,54 @@
 
         if (savedId is null) return;
 
-        // Generate AI cover
+        // Generate 3 AI cover options — drawer stays open showing the picker
         _generatingCover = true;
-        var coverBase64 = await EventApi.GenerateAiCoverAsync(savedId.Value);
+        _aiCoverOptions  = null;
+        _aiCoverSelected = -1;
+        _editingId       = savedId; // ensure apply knows which event
+
+        var result = await EventApi.GenerateAiCoverOptionsAsync(savedId.Value);
         _generatingCover = false;
 
-        if (coverBase64 is not null)
+        if (result is not null)
         {
-            // Show generated cover in the drawer preview
-            _coverPreview = coverBase64;
+            _aiCoverCacheKey = result.CacheKey;
+            _aiCoverOptions  = result.Options;
         }
+        else
+        {
+            // Generation failed — close drawer, event was still saved
+            _drawerOpen = false;
+            _events     = await EventApi.GetAllAsync();
+        }
+    }
 
-        _drawerOpen = false;
+    // ── AI cover picker actions ───────────────────────────────────────────────
+    private async Task ApplySelectedCoverAsync()
+    {
+        if (_editingId is null || _aiCoverCacheKey is null || _aiCoverSelected < 0) return;
+        _saving = true;
+        var ok = await EventApi.ApplyAiCoverAsync(_editingId.Value, _aiCoverCacheKey, _aiCoverSelected);
+        _saving = false;
+        _aiCoverOptions = null;
+        _drawerOpen     = false;
+        _events         = await EventApi.GetAllAsync();
+        if (!ok) _formError = L["Event_SaveFailed"];
+    }
 
-        // Refresh events list to reflect any changes
-        _events = await EventApi.GetAllAsync();
+    private async Task RegenerateCoverAsync()
+    {
+        if (_editingId is null) return;
+        _generatingCover = true;
+        _aiCoverOptions  = null;
+        _aiCoverSelected = -1;
+        var result = await EventApi.GenerateAiCoverOptionsAsync(_editingId.Value);
+        _generatingCover = false;
+        if (result is not null)
+        {
+            _aiCoverCacheKey = result.CacheKey;
+            _aiCoverOptions  = result.Options;
+        }
     }
 
     // ── Cover photo upload ────────────────────────────────────────────────────

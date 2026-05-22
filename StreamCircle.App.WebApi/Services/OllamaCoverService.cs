@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using SkiaSharp;
 using StreamCircle.App.Domain.AppSettings;
@@ -11,15 +12,49 @@ namespace StreamCircle.App.WebApi.Services;
 internal sealed class OllamaCoverService(
     HttpClient httpClient,
     IOptions<OllamaOptions> options,
+    IMemoryCache cache,
     ILogger<OllamaCoverService> logger) : IOllamaCoverService
 {
     private static readonly JsonSerializerOptions _jsonOpts = new(JsonSerializerDefaults.Web);
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(10);
 
-    public async Task<byte[]> GenerateAsync(Event ev, CancellationToken ct = default)
+    public async Task<(Guid CacheKey, IReadOnlyList<string> OptionsBase64)> GenerateOptionsAsync(
+        Event ev, CancellationToken ct = default)
+    {
+        logger.LogInformation("Generating 3 AI cover options for event {EventId}.", ev.Id);
+
+        // Run 3 Ollama requests in parallel — each gets its own theme
+        var tasks = Enumerable.Range(0, 3)
+            .Select(_ => GenerateSingleAsync(ev, ct))
+            .ToList();
+
+        var results = await Task.WhenAll(tasks);
+
+        var cacheKey = Guid.NewGuid();
+        cache.Set(cacheKey, results, CacheTtl);
+
+        var previews = results
+            .Select(b => $"data:image/jpeg;base64,{Convert.ToBase64String(b)}")
+            .ToList();
+
+        logger.LogInformation(
+            "3 AI covers generated for event {EventId}, cached as {CacheKey}.", ev.Id, cacheKey);
+
+        return (cacheKey, previews);
+    }
+
+    public byte[]? GetCachedOption(Guid cacheKey, int index)
+    {
+        if (!cache.TryGetValue(cacheKey, out byte[][]? options)) return null;
+        if (options is null || index < 0 || index >= options.Length) return null;
+        return options[index];
+    }
+
+    private async Task<byte[]> GenerateSingleAsync(Event ev, CancellationToken ct)
     {
         var theme = await GetThemeAsync(ev, ct);
         logger.LogInformation(
-            "Rendering AI cover for event {EventId} — theme: {Start}→{End}, accent: {Accent}, tagline: \"{Tagline}\".",
+            "Cover option for event {EventId}: {Start}→{End} accent {Accent} \"{Tagline}\".",
             ev.Id, theme.GradientStart, theme.GradientEnd, theme.AccentColor, theme.Tagline);
         return RenderCover(theme, ev);
     }

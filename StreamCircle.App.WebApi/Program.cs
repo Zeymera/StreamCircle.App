@@ -71,6 +71,7 @@ builder.Services.AddOptions<AllowedOriginOption>()
     .ValidateOnStart();
 
 
+builder.Services.AddMemoryCache();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.SetupValidators();
