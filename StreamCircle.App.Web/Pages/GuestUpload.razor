@@ -325,12 +325,31 @@
             using var content = new System.Net.Http.MultipartFormDataContent();
             await using var stream = item.File.OpenReadStream(maxAllowedSize: 500L * 1024 * 1024);
             using var sc = new System.Net.Http.StreamContent(stream);
-            sc.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(item.File.ContentType);
-            content.Add(sc, "file", item.FileName);
+
+            // Some mobile browsers (iOS Safari, certain Android) send an empty or
+            // missing content type. Fall back to octet-stream so the backend can
+            // resolve the type from the file extension instead.
+            var rawMime = item.File.ContentType;
+            if (string.IsNullOrWhiteSpace(rawMime))
+                rawMime = "application/octet-stream";
+
+            if (System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(rawMime, out var parsedMime))
+                sc.Headers.ContentType = parsedMime;
+            else
+                sc.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+
+            // Use the full filename so the backend's extension fallback works
+            // when the MIME type is unrecognised.
+            var fileName = string.IsNullOrWhiteSpace(item.File.Name) ? item.FileName : item.File.Name;
+            content.Add(sc, "file", fileName);
 
             var client = HttpFactory.CreateClient("refresh");
-            var resp   = await client.PostAsync(
-                new Uri($"/api/events/{_eventId}/guest-upload", UriKind.Relative), content);
+
+            // Use a generous per-upload timeout — a 500 MB video on a slow mobile
+            // connection can easily exceed the default 100-second HttpClient timeout.
+            using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(15));
+            var resp = await client.PostAsync(
+                new Uri($"/api/events/{_eventId}/guest-upload", UriKind.Relative), content, cts.Token);
 
             if (resp.IsSuccessStatusCode)
             {

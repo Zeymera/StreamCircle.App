@@ -161,12 +161,13 @@ internal static class StreamEndpointBuilder
         var part = form.Files.GetFile("file");
         if (part is null) return TypedResults.BadRequest("No file.");
 
-        var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, part.FileName ?? "", out var meta))
+        var mime     = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
+        var fileName = string.IsNullOrWhiteSpace(part.FileName) ? "" : part.FileName;
+        if (!TryResolveMeta(mime, fileName, out var meta))
             return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
 
         var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
-        if (part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
+        if (part.Length > 0 && part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
 
         var fileId = Guid.CreateVersion7();
         var (ext, streamType, imageType) = meta;
@@ -176,12 +177,15 @@ internal static class StreamEndpointBuilder
         await srcStream.CopyToAsync(data, ct);
         var bytes = data.ToArray();
 
+        if (bytes.LongLength > maxBytes) return TypedResults.BadRequest("File too large.");
+
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
 
+        var entryName = string.IsNullOrWhiteSpace(part.FileName) ? $"{fileId}{ext}" : part.FileName;
         var item = StreamCircleItem.CreateWithId(
-            id: fileId, eventId: eventId, name: part.FileName ?? $"{fileId}{ext}",
+            id: fileId, eventId: eventId, name: entryName,
             storedExtension: ext, container: eventId.ToString(),
-            fileSizeBytes: part.Length, time: time, streamType: streamType,
+            fileSizeBytes: bytes.LongLength, time: time, streamType: streamType,
             imageType: imageType, imageSubType: ImageSubType.Other);
 
         db.StreamCircleItemSet.Add(item);
@@ -190,7 +194,7 @@ internal static class StreamEndpointBuilder
         if (streamType == StreamType.Image)
             _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, ext, mime, logger);
 
-        logger.LogInformation("Uploaded {Name} for event {EventId}.", part.FileName, eventId);
+        logger.LogInformation("Uploaded {Name} for event {EventId}.", entryName, eventId);
         return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
     }
 
@@ -504,11 +508,15 @@ internal static class StreamEndpointBuilder
         if (part is null) return TypedResults.BadRequest("No file.");
 
         var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, part.FileName ?? "", out var meta))
+        // Use filename as fallback when browser sends no/empty filename
+        var fileName = string.IsNullOrWhiteSpace(part.FileName) ? "" : part.FileName;
+        if (!TryResolveMeta(mime, fileName, out var meta))
             return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
 
         var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
-        if (part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
+        // part.Length is -1 on mobile when the browser omits Content-Length for the part.
+        // Reject only when the reported size is known and over the limit.
+        if (part.Length > 0 && part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
 
         var fileId = Guid.CreateVersion7();
         var (ext, streamType, imageType) = meta;
@@ -518,12 +526,16 @@ internal static class StreamEndpointBuilder
         await srcStream.CopyToAsync(data, ct);
         var bytes = data.ToArray();
 
+        // Check actual size now that we have the bytes
+        if (bytes.LongLength > maxBytes) return TypedResults.BadRequest("File too large.");
+
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
 
+        var entryName = string.IsNullOrWhiteSpace(part.FileName) ? $"{fileId}{ext}" : part.FileName;
         var item = StreamCircleItem.CreateWithId(
-            id: fileId, eventId: eventId, name: part.FileName ?? $"{fileId}{ext}",
+            id: fileId, eventId: eventId, name: entryName,
             storedExtension: ext, container: eventId.ToString(),
-            fileSizeBytes: part.Length, time: time, streamType: streamType,
+            fileSizeBytes: bytes.LongLength, time: time, streamType: streamType,
             imageType: imageType, imageSubType: ImageSubType.Other);
 
         if (ev.Status == EventStatus.Waiting)
