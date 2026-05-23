@@ -32,6 +32,7 @@ services:
   init-logs:
     image: busybox:latest
     container_name: sc_init_logs
+    restart: no
     volumes:
       - ${LOGGING_FILEPATH:-./logs}:/logs
     command: >
