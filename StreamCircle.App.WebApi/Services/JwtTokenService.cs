@@ -82,7 +82,7 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
                     ValidateAudience         = true,
                     ValidAudience            = options.Value.Audience,
                     ValidateLifetime         = true,
-                    ClockSkew                = TimeSpan.FromMinutes(5),
+                    ClockSkew                = TimeSpan.FromMinutes(10),
                 }, out _);
 
             if (principal.FindFirstValue("purpose") != "password-reset") return null;
