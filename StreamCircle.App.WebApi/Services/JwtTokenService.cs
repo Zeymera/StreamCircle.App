@@ -75,6 +75,9 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
         {
             // 10-minute ClockSkew tolerance handles server/client timezone differences and minor clock drift.
             // Tokens are generated in UTC but clients may be in different timezones.
+            logger?.LogDebug("Validating password reset token. Issuer={Issuer}, Audience={Audience}, ClockSkew=10min",
+                options.Value.Issuer, options.Value.Audience);
+
             var principal = new JwtSecurityTokenHandler().ValidateToken(token,
                 new TokenValidationParameters
                 {
@@ -86,14 +89,48 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
                     ValidAudience            = options.Value.Audience,
                     ValidateLifetime         = true,
                     ClockSkew                = TimeSpan.FromMinutes(10),
-                }, out _);
+                }, out SecurityToken validatedToken);
 
-            if (principal.FindFirstValue("purpose") != "password-reset") return null;
-            return principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            logger?.LogDebug("Token signature and claims validated successfully. Token expiry: {Expiry}",
+                validatedToken?.ValidTo);
+
+            var purpose = principal.FindFirstValue("purpose");
+            if (purpose != "password-reset")
+            {
+                logger?.LogWarning("Token purpose mismatch. Expected='password-reset', Got='{Purpose}'", purpose ?? "null");
+                return null;
+            }
+
+            var email = principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            logger?.LogInformation("Password reset token validated successfully for email: {Email}", email);
+            return email;
+        }
+        catch (SecurityTokenExpiredException ex)
+        {
+            logger?.LogWarning("Password reset token has expired: {ExpiryTime}", ex.Expires);
+            return null;
+        }
+        catch (SecurityTokenInvalidSignatureException ex)
+        {
+            logger?.LogWarning("Password reset token has invalid signature. Signing key may have changed. Error: {Error}", ex.Message);
+            return null;
+        }
+        catch (SecurityTokenInvalidIssuerException ex)
+        {
+            logger?.LogWarning("Password reset token has invalid issuer. Expected={Expected}, Error={Error}",
+                options.Value.Issuer, ex.Message);
+            return null;
+        }
+        catch (SecurityTokenInvalidAudienceException ex)
+        {
+            logger?.LogWarning("Password reset token has invalid audience. Expected={Expected}, Error={Error}",
+                options.Value.Audience, ex.Message);
+            return null;
         }
         catch (Exception ex)
         {
-            logger?.LogWarning("Password reset token validation failed: {Reason}", ex.Message);
+            logger?.LogWarning("Password reset token validation failed ({ExceptionType}): {Reason}",
+                ex.GetType().Name, ex.Message);
             return null;
         }
     }
