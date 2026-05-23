@@ -9,6 +9,20 @@ internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider ti
 {
     private const string From = "Stream Circle <noreply@streamcircle.app>";
 
+    public Task SendWelcomeEmailAsync(string toEmail, string firstName, string langCode, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = WelcomeEmailTemplate.Build(firstName, langCode);
+
+        var email = OutboxEmail.Create(
+            from: From,
+            to: toEmail,
+            subject: subject,
+            htmlBody: htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
     public Task SendPasswordResetAsync(string toEmail, string firstName, string resetLink, string langCode, CancellationToken ct = default)
     {
         var (subject, htmlBody) = PasswordResetEmailTemplate.Build(firstName, resetLink, langCode);

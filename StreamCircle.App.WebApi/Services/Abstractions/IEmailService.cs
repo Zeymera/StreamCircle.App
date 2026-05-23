@@ -2,6 +2,8 @@ namespace StreamCircle.App.WebApi.Services.Abstractions;
 
 internal interface IEmailService
 {
+    Task SendWelcomeEmailAsync(string toEmail, string firstName, string langCode, CancellationToken ct = default);
+
     Task SendPasswordResetAsync(string toEmail, string firstName, string resetLink, string langCode, CancellationToken ct = default);
 
     Task SendEventShareLinkAsync(string toEmail, string eventName, string eventHeader,
