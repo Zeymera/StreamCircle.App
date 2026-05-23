@@ -28,6 +28,7 @@ services:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapi:${IMAGE_TAG:-latest}
     container_name: sc_webapi
     restart: unless-stopped
+    user: "1001:1001"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:            "*"
@@ -80,6 +81,7 @@ services:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapp:${IMAGE_TAG:-latest}
     container_name: sc_webapp
     restart: unless-stopped
+    user: "1001:1001"
     # No port mapping — only reachable through the YARP gateway
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -125,6 +127,7 @@ services:
     image: ghcr.io/${GITHUB_REPOSITORY}/gateway:${IMAGE_TAG:-latest}
     container_name: sc_gateway
     restart: unless-stopped
+    user: "1001:1001"
     ports:
       - "80:8080"
       - "443:8443"

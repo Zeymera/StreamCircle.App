@@ -27,11 +27,19 @@ public static class FileLoggingExtensions
 
         var logDir = Path.Combine(logBasePath, serviceName);
 
-        // Skip silently in local dev when the volume is not mounted
-        if (!Directory.Exists(logBasePath))
-            return builder;
+        // Skip silently in local dev when the volume is not mounted or inaccessible
+        try
+        {
+            if (!Directory.Exists(logBasePath))
+                return builder;
 
-        Directory.CreateDirectory(logDir);
+            Directory.CreateDirectory(logDir);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Skip silently if we don't have permission to create the directory
+            return builder;
+        }
 
         var filePath = Path.Combine(logDir, $"{serviceName}-.log");
 
