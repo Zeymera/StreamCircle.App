@@ -25,12 +25,35 @@ services:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
 
+  # ── Log Directory Initializer ──────────────────────────────────────────────
+  # Ensures log directories exist with proper permissions before services start.
+  # Runs once and succeeds, then webapi/webapp/gateway depend on it.
+  init-logs:
+    image: busybox:latest
+    container_name: sc_init_logs
+    volumes:
+      - ./logs:/logs
+    command: >
+      sh -c "
+      mkdir -p /logs/webapi /logs/webapp /logs/gateway &&
+      chmod 777 /logs /logs/webapi /logs/webapp /logs/gateway &&
+      echo '[✓] Log directories initialized with permissions 777' &&
+      ls -la /logs/
+      "
+    networks:
+      - backend
+
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapi:${IMAGE_TAG:-latest}
     container_name: sc_webapi
     restart: unless-stopped
     user: "1001:1001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      init-logs:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:            "*"
@@ -59,9 +82,6 @@ services:
       OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
       Resend__ApiKey:       ${RESEND_APIKEY}
-    depends_on:
-      postgres:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
@@ -101,6 +121,8 @@ services:
     depends_on:
       webapi:
         condition: service_healthy
+      init-logs:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/alive"]
       interval: 30s
@@ -146,6 +168,8 @@ services:
         condition: service_healthy
       webapi:
         condition: service_healthy
+      init-logs:
+        condition: service_completed_successfully
     healthcheck:
       # Gateway uses HTTPS; -k skips cert verification for internal Docker checks
       test: ["CMD", "curl", "-fk", "https://localhost:8443/alive"]

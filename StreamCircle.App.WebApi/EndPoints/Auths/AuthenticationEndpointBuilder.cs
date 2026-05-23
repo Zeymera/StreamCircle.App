@@ -335,6 +335,7 @@ internal static class AuthenticationEndpointBuilder
         var logger = loggerFactory.CreateLogger("Auth");
 
         var user = await db.UserSet.AsNoTracking()
+            .Select(s => new { s.Id, s.EmailAddress, s.FirstName, s.LangCode, s.HasPassword })
             .FirstOrDefaultAsync(u => u.EmailAddress == request.EmailAddress, ct);
 
         if (user is not null && user.HasPassword)
