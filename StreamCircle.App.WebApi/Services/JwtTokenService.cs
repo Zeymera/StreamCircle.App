@@ -55,6 +55,7 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
             new Claim("purpose", "password-reset"),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("D")),
         };
+        // Always use UTC time for token expiration. Client timezone differences are handled by ClockSkew tolerance.
         var resetNow = time.GetUtcNow().UtcDateTime;
         var token = new JwtSecurityToken(
             issuer:            options.Value.Issuer,
@@ -72,6 +73,8 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
         try
         {
+            // 10-minute ClockSkew tolerance handles server/client timezone differences and minor clock drift.
+            // Tokens are generated in UTC but clients may be in different timezones.
             var principal = new JwtSecurityTokenHandler().ValidateToken(token,
                 new TokenValidationParameters
                 {

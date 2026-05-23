@@ -44,10 +44,19 @@ ssh -L 18888:localhost:18888 root@46.224.178.161
 
 
 
-  docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT * FROM "Users";' # connect to the postgres
+  docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT * FROM "OutboxEmail";' # connect to the postgres
 
+docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT tablename FROM pg_tables WHERE schemaname = ''public'';'
 
   docker compose down -v # Stop and remove containers, networks, volumes (data will be lost)
 
   # default log path for docker volumes is
-  /var/lib/docker/volumes/streamcircle_app_logs
+server log
+/opt/streamcircle/logs
+  logs
+/Users/hayri/Source/StreamCircle.App/logs/webapi/
+/Users/hayri/Source/StreamCircle.App/logs/webapp/
+/Users/hayri/Source/StreamCircle.App/logs/gateway/
+
+tail -100 ./logs/webapi/webapi-*.log | grep -i "password\|token\|reset"
+
