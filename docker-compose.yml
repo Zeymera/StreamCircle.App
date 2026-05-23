@@ -27,7 +27,8 @@ services:
 
   # ── Log Directory Initializer ──────────────────────────────────────────────
   # Ensures log directories exist with proper permissions before services start.
-  # Runs once and succeeds, then webapi/webapp/gateway depend on it.
+  # Runs as root to create dirs and set ownership to appuser (1001:1001).
+  # Services depend on this completing successfully.
   init-logs:
     image: busybox:latest
     container_name: sc_init_logs
@@ -35,10 +36,16 @@ services:
       - ./logs:/logs
     command: >
       sh -c "
+      echo '[FileLogging] Creating log directories...' &&
       mkdir -p /logs/webapi /logs/webapp /logs/gateway &&
-      chmod 777 /logs /logs/webapi /logs/webapp /logs/gateway &&
-      echo '[✓] Log directories initialized with permissions 777' &&
-      ls -la /logs/
+      echo '[FileLogging] Setting ownership to 1001:1001...' &&
+      chown -R 1001:1001 /logs &&
+      echo '[FileLogging] Setting permissions...' &&
+      chmod -R 755 /logs &&
+      chmod 777 /logs/webapi /logs/webapp /logs/gateway &&
+      echo '[FileLogging] Verifying directory structure:' &&
+      ls -laR /logs &&
+      echo '[✓] Log directories initialized successfully'
       "
     networks:
       - backend
