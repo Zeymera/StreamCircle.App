@@ -18,7 +18,7 @@ public static class FileLoggingExtensions
     /// Rotates daily and on 100 MB file size limit. Keeps last 5 files. No-op when log directory does not exist
     /// (local dev without the volume mounted).
     /// </summary>
-#pragma warning disable CA1806
+#pragma warning disable CA1303 // Do not pass literals as localized parameters - this is diagnostic/debug output
     public static IHostApplicationBuilder AddFileLogging(
         this IHostApplicationBuilder builder, string serviceName)
     {
@@ -84,5 +84,5 @@ public static class FileLoggingExtensions
         Console.WriteLine("[FileLogging] File logging enabled successfully for: " + serviceName);
         return builder;
     }
-#pragma warning restore CA1806
+#pragma warning restore CA1303
 }
