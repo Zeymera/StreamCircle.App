@@ -43,37 +43,37 @@ internal sealed class EmailOutboxProcessorService(
         var resend       = scope.ServiceProvider.GetRequiredService<IResend>();
         var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
-        await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
+        var executionStrategy = dbContext.Database.CreateExecutionStrategy();
+        var emails = new List<OutboxEmail>();
 
-        List<OutboxEmail> emails;
         try
         {
-            emails = await dbContext.OutboxEmailSet
-                .FromSqlRaw(
-                    @"SELECT * FROM ""OutboxEmails"" WHERE ""Status"" = 'Pending' ORDER BY ""CreatedAt"" LIMIT {0} FOR UPDATE SKIP LOCKED",
-                    BatchSize)
-                .ToListAsync(ct);
-
-            logger.LogDebug("Email outbox: found {Count} pending emails.", emails.Count);
-
-            if (emails.Count == 0)
+            await executionStrategy.ExecuteAsync(async () =>
             {
-                await tx.RollbackAsync(ct);
-                return;
-            }
+                var batch = await dbContext.OutboxEmailSet
+                    .FromSqlRaw(
+                        @"SELECT * FROM ""OutboxEmails"" WHERE ""Status"" = 'Pending' ORDER BY ""CreatedAt"" LIMIT {0} FOR UPDATE SKIP LOCKED",
+                        BatchSize)
+                    .ToListAsync(ct);
 
-            var lockTime = timeProvider.GetUtcNow().UtcDateTime;
-            foreach (var e in emails)
-                e.MarkProcessing(lockTime);
+                logger.LogDebug("Email outbox: found {Count} pending emails.", batch.Count);
 
-            await dbContext.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
-            logger.LogInformation("Email outbox: claimed {Count} emails for processing.", emails.Count);
+                if (batch.Count == 0)
+                    return;
+
+                var lockTime = timeProvider.GetUtcNow().UtcDateTime;
+                foreach (var e in batch)
+                    e.MarkProcessing(lockTime);
+
+                await dbContext.SaveChangesAsync(ct);
+
+                emails = batch;
+                logger.LogInformation("Email outbox: claimed {Count} emails for processing.", emails.Count);
+            });
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Email outbox: failed to claim emails — rolling back transaction.");
-            await tx.RollbackAsync(ct);
+            logger.LogError(ex, "Email outbox: failed to claim emails.");
             return;
         }
 

@@ -68,7 +68,7 @@ services:
     labels:
       autoheal: "true"
     volumes:
-      - app_logs:/logs
+      - ./logs/webapi:/logs
     networks:
       - backend
     logging:
@@ -106,7 +106,7 @@ services:
     labels:
       autoheal: "true"
     volumes:
-      - app_logs:/logs
+      - ./logs/webapp:/logs
     networks:
       - backend
     logging:
@@ -130,7 +130,7 @@ services:
       - "443:8443"
     volumes:
       - /etc/ssl/cloudflare:/etc/ssl/cloudflare:ro
-      - app_logs:/logs
+      - ./logs/gateway:/logs
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:           "*"
@@ -210,6 +210,4 @@ networks:
 
 volumes:
   postgres_data:
-    driver: local
-  app_logs:
     driver: local

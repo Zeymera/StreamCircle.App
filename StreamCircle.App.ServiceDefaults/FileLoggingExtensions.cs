@@ -13,17 +13,22 @@ public static class FileLoggingExtensions
         "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}";
 
     /// <summary>
-    /// Adds a rolling file sink that writes to /logs/{serviceName}-.log.
-    /// Max 100 MB per file, last 10 files kept. No-op when /logs does not exist
+    /// Adds a rolling file sink that writes to the configured log directory.
+    /// Reads log path from Logging:FilePath config or LOGGING_FILEPATH env var (defaults to /logs).
+    /// Max 100 MB per file, last 10 files kept. No-op when log directory does not exist
     /// (local dev without the volume mounted).
     /// </summary>
     public static IHostApplicationBuilder AddFileLogging(
         this IHostApplicationBuilder builder, string serviceName)
     {
-        var logDir = Path.Combine("/logs", serviceName);
+        var logBasePath = builder.Configuration["Logging:FilePath"]
+            ?? Environment.GetEnvironmentVariable("LOGGING_FILEPATH")
+            ?? "/logs";
+
+        var logDir = Path.Combine(logBasePath, serviceName);
 
         // Skip silently in local dev when the volume is not mounted
-        if (!Directory.Exists("/logs"))
+        if (!Directory.Exists(logBasePath))
             return builder;
 
         Directory.CreateDirectory(logDir);
