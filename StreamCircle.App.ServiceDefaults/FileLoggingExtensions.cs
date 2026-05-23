@@ -18,6 +18,7 @@ public static class FileLoggingExtensions
     /// Rotates daily and on 100 MB file size limit. Keeps last 5 files. No-op when log directory does not exist
     /// (local dev without the volume mounted).
     /// </summary>
+#pragma warning disable CA1806
     public static IHostApplicationBuilder AddFileLogging(
         this IHostApplicationBuilder builder, string serviceName)
     {
@@ -27,21 +28,39 @@ public static class FileLoggingExtensions
 
         var logDir = Path.Combine(logBasePath, serviceName);
 
+        Console.WriteLine("[FileLogging] Service: " + serviceName);
+        Console.WriteLine("[FileLogging] Base log path: " + logBasePath);
+        Console.WriteLine("[FileLogging] Full log directory: " + logDir);
+        Console.WriteLine("[FileLogging] Base path exists: " + Directory.Exists(logBasePath));
+
         // Skip silently in local dev when the volume is not mounted or inaccessible
         try
         {
             if (!Directory.Exists(logBasePath))
+            {
+                Console.WriteLine("[FileLogging] Base path does not exist, skipping file logging");
                 return builder;
+            }
 
             Directory.CreateDirectory(logDir);
+            Console.WriteLine("[FileLogging] Directory created/verified: " + logDir);
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException ex)
         {
-            // Skip silently if we don't have permission to create the directory
+            Console.WriteLine("[FileLogging] ERROR - Permission denied: " + ex.Message);
+            return builder;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("[FileLogging] ERROR - " + ex.GetType().Name + ": " + ex.Message);
             return builder;
         }
 
-        var filePath = Path.Combine(logDir, $"{serviceName}-.log");
+        var filePath = Path.Combine(logDir, serviceName + "-.log");
+
+        Console.WriteLine("[FileLogging] Log file path: " + filePath);
+        Console.WriteLine("[FileLogging] Max file size: " + (MaxFileSizeBytes / 1024 / 1024) + " MB");
+        Console.WriteLine("[FileLogging] Retained files: " + RetainedFileCount);
 
         var serilogLogger = new LoggerConfiguration()
             .MinimumLevel.Is(builder.Environment.IsDevelopment()
@@ -60,7 +79,10 @@ public static class FileLoggingExtensions
                 shared:                  false)
             .CreateLogger();
 
+        Console.WriteLine("[FileLogging] Serilog configured for service: " + serviceName);
         builder.Logging.AddSerilog(serilogLogger, dispose: true);
+        Console.WriteLine("[FileLogging] File logging enabled successfully for: " + serviceName);
         return builder;
     }
+#pragma warning restore CA1806
 }
