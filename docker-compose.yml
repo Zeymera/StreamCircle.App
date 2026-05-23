@@ -64,6 +64,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:            "*"
+      LOGGING_FILEPATH:        ${LOGGING_FILEPATH:-/logs}
       ConnectionStrings__StreamCircle: >-
         Host=postgres;Port=5432;Database=streamcircle;
         Username=sc_user;Password=${POSTGRES_PASSWORD}
@@ -116,6 +117,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
+      LOGGING_FILEPATH:     /logs
       ApiGateway__BaseUrl:  http://webapi:8080
       DataProtection__Key:  ${DATAPROTECTION_KEY}
       Authentication__Google__ClientId:     ${GOOGLE_CLIENT_ID}
@@ -168,6 +170,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:           "*"
+      LOGGING_FILEPATH:       /logs
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_SERVICE_NAME:           streamcircle-gateway
     depends_on:
