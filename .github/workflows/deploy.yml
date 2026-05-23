@@ -110,6 +110,7 @@ jobs:
           STRIPE_UNLIMITED_PRICE_ID:  ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}          
           R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
           DOMAIN:                     ${{ vars.DOMAIN }}
+          LOGGING_FILEPATH:           ${{ vars.LOGGING_FILEPATH }}
 
 
         run: |
@@ -138,7 +139,8 @@ jobs:
             printf 'STRIPE_UNLIMITED_PRICE_ID=%s\n' "${STRIPE_UNLIMITED_PRICE_ID}"
             printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
-            printf 'RESEND_APIKEY=%s\n'            "${RESEND_APIKEY}"
+            printf 'RESEND_APIKEY=%s\n'             "${RESEND_APIKEY}"
+            printf 'LOGGING_FILEPATH=%s\n'          "${LOGGING_FILEPATH}"
           } > .env
 
       - name: Sync files
@@ -178,10 +180,20 @@ jobs:
             done
             echo "Postgres is healthy."
 
+            # Initialize log directories with proper permissions
+            echo "Initializing log directories..."
+            docker compose up -d init-logs
+            until [ "$(docker inspect --format='{{.State.Status}}' sc_init_logs)" = "exited" ]; do
+              sleep 2
+            done
+            echo "Log directories initialized."
+
+            # Start webapi with migrations
             docker compose up -d --no-deps webapi
             echo "Waiting 20s for migrations..."
             sleep 20
 
+            # Start remaining services
             docker compose up -d --no-deps webapp gateway aspire-dashboard
 
             docker image prune -f
