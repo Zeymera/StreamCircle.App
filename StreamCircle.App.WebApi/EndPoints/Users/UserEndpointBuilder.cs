@@ -152,7 +152,7 @@ internal static class UserEndpointBuilder
 
     // ── POST /api/users/register ──────────────────────────────────────────────
     private static async Task<Results<Created<UserResponse>, Conflict<string>>> Register(
-        RegisterRequest request, AppDbContext db, IEmailService emailService, ILoggerFactory loggerFactory, CancellationToken ct)
+        RegisterRequest request, HttpContext ctx, AppDbContext db, IEmailService emailService, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger      = loggerFactory.CreateLogger("Users");
         var emailExists = await db.UserSet.AnyAsync(u => u.EmailAddress == request.EmailAddress, ct);
@@ -167,9 +167,14 @@ internal static class UserEndpointBuilder
         db.UserSet.Add(user);
         await db.SaveChangesAsync(ct);
 
-        await emailService.SendWelcomeEmailAsync(user.EmailAddress, user.FirstName, user.LangCode, ct);
+        // Build base URL from request (e.g., https://streamcircle.app or https://anindapaylas.tr)
+        var scheme = ctx.Request.Scheme;
+        var host = ctx.Request.Host.ToString();
+        var baseUrl = $"{scheme}://{host}";
 
-        logger.LogInformation("User {UserId} registered successfully. Welcome email queued.", user.Id);
+        await emailService.SendWelcomeEmailAsync(user.EmailAddress, user.FirstName, user.LangCode, baseUrl, ct);
+
+        logger.LogInformation("User {UserId} registered successfully. Welcome email queued to {BaseUrl}.", user.Id, baseUrl);
         return TypedResults.Created($"/api/users/{user.Id}",
             new UserResponse(user.Id, user.EmailAddress, user.DisplayName));
     }

@@ -2,7 +2,7 @@ namespace StreamCircle.App.WebApi.Services.Emails;
 
 internal static class WelcomeEmailTemplate
 {
-    internal static (string Subject, string HtmlBody) Build(string firstName, string langCode)
+    internal static (string Subject, string HtmlBody) Build(string firstName, string langCode, string baseUrl)
     {
         var (subject, greeting, body, subtext, features, buttonText, footer) = langCode switch
         {
@@ -44,7 +44,9 @@ internal static class WelcomeEmailTemplate
             </tr>
             """));
 
-        var dashboardUrl = "https://streamcircle.app/dashboard";
+        // Ensure baseUrl doesn't have trailing slash for consistent URL building
+        var cleanBaseUrl = baseUrl.TrimEnd('/');
+        var dashboardUrl = $"{cleanBaseUrl}/dashboard";
         var html = $"""
             <!DOCTYPE html>
             <html lang="{langCode}">

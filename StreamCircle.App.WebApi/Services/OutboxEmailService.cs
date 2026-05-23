@@ -9,9 +9,9 @@ internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider ti
 {
     private const string From = "Stream Circle <noreply@streamcircle.app>";
 
-    public Task SendWelcomeEmailAsync(string toEmail, string firstName, string langCode, CancellationToken ct = default)
+    public Task SendWelcomeEmailAsync(string toEmail, string firstName, string langCode, string baseUrl, CancellationToken ct = default)
     {
-        var (subject, htmlBody) = WelcomeEmailTemplate.Build(firstName, langCode);
+        var (subject, htmlBody) = WelcomeEmailTemplate.Build(firstName, langCode, baseUrl);
 
         var email = OutboxEmail.Create(
             from: From,
