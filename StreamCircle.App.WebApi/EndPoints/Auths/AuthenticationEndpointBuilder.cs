@@ -342,7 +342,7 @@ internal static class AuthenticationEndpointBuilder
         {
             var token     = tokenService.GeneratePasswordResetToken(user.EmailAddress);
             var baseUrl   = (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
-            var resetLink = $"{baseUrl}/reset-password?token={Uri.EscapeDataString(token)}";
+            var resetLink = $"{baseUrl}/reset-password?token={Uri.EscapeDataString(token)}&lang={Uri.EscapeDataString(user.LangCode)}";
 
             await emailService.SendPasswordResetAsync(user.EmailAddress, user.FirstName, resetLink, user.LangCode, ct);
             logger.LogInformation("Password reset email queued for user {UserId}.", user.Id);
