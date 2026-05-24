@@ -1,3 +1,5 @@
+using StreamCircle.App.Domain.Enums;
+
 namespace StreamCircle.App.Contracts.Events.Responses;
 
 public sealed record EventResponse(
@@ -7,6 +9,7 @@ public sealed record EventResponse(
     DateTime DateTime,
     string? Address,
     string? Description,
+    EventOccasion Occasion,
     string Status,
     int FileCount,
     Uri? QrCodeBase64,

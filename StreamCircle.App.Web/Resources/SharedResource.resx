@@ -441,6 +441,19 @@
   <data name="Event_NamePlaceholder"      xml:space="preserve"><value>e.g. Annual Company Gala</value></data>
   <data name="Event_Header"               xml:space="preserve"><value>Event Header</value></data>
   <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>e.g. Celebrating 10 Years Together</value></data>
+  <data name="Event_Occasion"             xml:space="preserve"><value>Occasion</value></data>
+  <data name="Occasion_Wedding"           xml:space="preserve"><value>Wedding</value></data>
+  <data name="Occasion_Engagement"        xml:space="preserve"><value>Engagement</value></data>
+  <data name="Occasion_Birthday"          xml:space="preserve"><value>Birthday</value></data>
+  <data name="Occasion_Anniversary"       xml:space="preserve"><value>Anniversary</value></data>
+  <data name="Occasion_BabyShower"        xml:space="preserve"><value>Baby Shower</value></data>
+  <data name="Occasion_Graduation"        xml:space="preserve"><value>Graduation</value></data>
+  <data name="Occasion_Party"             xml:space="preserve"><value>Party</value></data>
+  <data name="Occasion_Concert"           xml:space="preserve"><value>Concert</value></data>
+  <data name="Occasion_Festival"          xml:space="preserve"><value>Festival</value></data>
+  <data name="Occasion_Corporate"         xml:space="preserve"><value>Corporate</value></data>
+  <data name="Occasion_Conference"        xml:space="preserve"><value>Conference</value></data>
+  <data name="Occasion_Other"             xml:space="preserve"><value>Other</value></data>
   <data name="Event_DateTime"             xml:space="preserve"><value>Date &amp; Time</value></data>
   <data name="Event_SelectDateTime"       xml:space="preserve"><value>Select date &amp; time</value></data>
   <data name="Event_Date"                 xml:space="preserve"><value>Date</value></data>

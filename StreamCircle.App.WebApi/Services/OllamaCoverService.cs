@@ -4,6 +4,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using SkiaSharp;
 using StreamCircle.App.Domain.AppSettings;
+using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
@@ -65,12 +66,15 @@ internal sealed class OllamaCoverService(
     {
         var addressLine     = string.IsNullOrEmpty(ev.Address)     ? "" : $"Location: {ev.Address}";
         var descriptionLine = string.IsNullOrEmpty(ev.Description) ? "" : $"Description: {ev.Description}";
+        // Skip occasion for "Other" — it carries no semantic hint for the model
+        var occasionLine    = ev.Occasion == EventOccasion.Other   ? "" : $"Occasion: {ev.Occasion}";
         var prompt = $$"""
             You are a creative event designer. Generate a visual theme for an event cover image.
 
             Event name: {{ev.Name}}
             Tagline: {{ev.EventHeader}}
             Date: {{ev.DateTime:dddd, dd MMMM yyyy}}
+            {{occasionLine}}
             {{addressLine}}
             {{descriptionLine}}
 

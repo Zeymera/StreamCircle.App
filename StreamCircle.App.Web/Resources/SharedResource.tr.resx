@@ -428,6 +428,19 @@
   <data name="Event_NamePlaceholder"      xml:space="preserve"><value>örn. Yıllık Şirket Galası</value></data>
   <data name="Event_Header"               xml:space="preserve"><value>Etkinlik Başlığı</value></data>
   <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>örn. 10 Yılı Birlikte Kutluyoruz</value></data>
+  <data name="Event_Occasion"             xml:space="preserve"><value>Tür</value></data>
+  <data name="Occasion_Wedding"           xml:space="preserve"><value>Düğün</value></data>
+  <data name="Occasion_Engagement"        xml:space="preserve"><value>Nişan</value></data>
+  <data name="Occasion_Birthday"          xml:space="preserve"><value>Doğum Günü</value></data>
+  <data name="Occasion_Anniversary"       xml:space="preserve"><value>Yıl Dönümü</value></data>
+  <data name="Occasion_BabyShower"        xml:space="preserve"><value>Baby Shower</value></data>
+  <data name="Occasion_Graduation"        xml:space="preserve"><value>Mezuniyet</value></data>
+  <data name="Occasion_Party"             xml:space="preserve"><value>Parti</value></data>
+  <data name="Occasion_Concert"           xml:space="preserve"><value>Konser</value></data>
+  <data name="Occasion_Festival"          xml:space="preserve"><value>Festival</value></data>
+  <data name="Occasion_Corporate"         xml:space="preserve"><value>Kurumsal</value></data>
+  <data name="Occasion_Conference"        xml:space="preserve"><value>Konferans</value></data>
+  <data name="Occasion_Other"             xml:space="preserve"><value>Diğer</value></data>
   <data name="Event_DateTime"             xml:space="preserve"><value>Tarih ve Saat</value></data>
   <data name="Event_SelectDateTime"       xml:space="preserve"><value>Tarih ve saat seçin</value></data>
   <data name="Event_Date"                 xml:space="preserve"><value>Tarih</value></data>

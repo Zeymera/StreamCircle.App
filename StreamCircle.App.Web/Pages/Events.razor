@@ -217,6 +217,17 @@
             </div>
 
             <div class="space-y-1">
+                <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_Occasion"]</label>
+                <select @bind="_formOccasion"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow">
+                    @foreach (var occ in OccasionsInDisplayOrder)
+                    {
+                        <option value="@occ">@L[$"Occasion_{occ}"]</option>
+                    }
+                </select>
+            </div>
+
+            <div class="space-y-1">
                 <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_DateTime"] *</label>
                 <div class="relative">
                     <button type="button" @onclick="OpenDatePicker"
@@ -625,6 +636,25 @@
     private DateTime _formDateTime  = DateTime.Now.AddDays(7);
     private string _formAddress     = "";
     private string _formDescription = "";
+    private EventOccasion _formOccasion = EventOccasion.Other;
+
+    // Render order for the dropdown — "Other" lives at the bottom so it doesn't
+    // distract users from picking a concrete occasion first.
+    private static readonly EventOccasion[] OccasionsInDisplayOrder =
+    [
+        EventOccasion.Wedding,
+        EventOccasion.Engagement,
+        EventOccasion.Birthday,
+        EventOccasion.Anniversary,
+        EventOccasion.BabyShower,
+        EventOccasion.Graduation,
+        EventOccasion.Party,
+        EventOccasion.Concert,
+        EventOccasion.Festival,
+        EventOccasion.Corporate,
+        EventOccasion.Conference,
+        EventOccasion.Other,
+    ];
     private string _formError       = "";
     private bool   _saving;
     private bool   _generatingCover;
@@ -705,6 +735,7 @@
         _formDateTime    = DateTime.Now.AddDays(7);
         _formAddress     = "";
         _formDescription = "";
+        _formOccasion    = EventOccasion.Other;
         _formError       = "";
         _coverFile    = null;
         _coverPreview = null;
@@ -719,6 +750,7 @@
         _formDateTime    = ev.DateTime.ToLocalTime();
         _formAddress     = ev.Address       ?? "";
         _formDescription = ev.Description   ?? "";
+        _formOccasion    = ev.Occasion;
         _formError       = "";
         _drawerOpen      = true;
     }
@@ -768,7 +800,7 @@
         {
             var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
-                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
             if (updated is not null)
             {
@@ -787,7 +819,7 @@
         {
             var created = await EventApi.CreateAsync(new CreateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
-                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
             if (created is not null)
             {
@@ -823,7 +855,7 @@
         {
             var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
-                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (updated is not null) savedId = _editingId.Value;
             else _formError = L["Event_SaveFailed"];
         }
@@ -831,7 +863,7 @@
         {
             var created = await EventApi.CreateAsync(new CreateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
-                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription)));
+                NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (created is not null)
             {
                 _events  = [created, .. _events];

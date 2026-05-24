@@ -1,3 +1,5 @@
+using StreamCircle.App.Domain.Enums;
+
 namespace StreamCircle.App.Contracts.Events.Responses;
 
 public sealed record EventListItem(
@@ -7,6 +9,7 @@ public sealed record EventListItem(
     DateTime DateTime,
     string? Address,
     string? Description,
+    EventOccasion Occasion,
     string Status,
     int FileCount,
     bool CanBeDeleted,

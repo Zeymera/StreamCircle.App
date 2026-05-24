@@ -177,7 +177,8 @@ internal static class EventEndpointBuilder
         }
 
         var ev = Event.Create(ctx.Id!.Value, request.Name, request.EventHeader,
-            request.DateTime, request.Address, request.Description, fileLimit);
+            request.DateTime, request.Address, request.Description,
+            request.Occasion, fileLimit);
 
         var req         = httpContext.Request;
         var originalUrl = new Uri($"{req.Scheme}://{req.Host}/upload/{ev.Id}");
@@ -279,7 +280,7 @@ internal static class EventEndpointBuilder
             return TypedResults.BadRequest("This event can no longer be edited.");
         }
 
-        ev.Update(request.Name, request.EventHeader, request.DateTime, request.Address, request.Description);
+        ev.Update(request.Name, request.EventHeader, request.DateTime, request.Address, request.Description, request.Occasion);
         await db.SaveChangesAsync(ct);
 
         var fileCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == id, ct);
@@ -713,6 +714,7 @@ internal static class EventEndpointBuilder
         DateTime:       ev.DateTime,
         Address:        ev.Address,
         Description:    ev.Description,
+        Occasion:       ev.Occasion,
         Status:         ev.Status.ToString(),
         FileCount:      fileCount,
         CanBeDeleted:   ev.CanBeDeleted,
@@ -727,6 +729,7 @@ internal static class EventEndpointBuilder
         DateTime:         ev.DateTime,
         Address:          ev.Address,
         Description:      ev.Description,
+        Occasion:         ev.Occasion,
         Status:           ev.Status.ToString(),
         FileCount:        fileCount,
         QrCodeBase64:     qrBase64 != null ? new Uri(qrBase64) : null,

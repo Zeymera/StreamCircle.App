@@ -1,3 +1,5 @@
+using StreamCircle.App.Domain.Enums;
+
 namespace StreamCircle.App.Contracts.Events.Requests;
 
 public sealed record UpdateEventRequest(
@@ -5,4 +7,5 @@ public sealed record UpdateEventRequest(
     string EventHeader,
     DateTime DateTime,
     string? Address,
-    string? Description);
+    string? Description,
+    EventOccasion Occasion = EventOccasion.Other);

@@ -428,6 +428,19 @@
   <data name="Event_NamePlaceholder"      xml:space="preserve"><value>bijv. Jaarlijks bedrijfsgala</value></data>
   <data name="Event_Header"               xml:space="preserve"><value>Evenementkop</value></data>
   <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>bijv. 10 jaar samen vieren</value></data>
+  <data name="Event_Occasion"             xml:space="preserve"><value>Gelegenheid</value></data>
+  <data name="Occasion_Wedding"           xml:space="preserve"><value>Bruiloft</value></data>
+  <data name="Occasion_Engagement"        xml:space="preserve"><value>Verloving</value></data>
+  <data name="Occasion_Birthday"          xml:space="preserve"><value>Verjaardag</value></data>
+  <data name="Occasion_Anniversary"       xml:space="preserve"><value>Jubileum</value></data>
+  <data name="Occasion_BabyShower"        xml:space="preserve"><value>Baby Shower</value></data>
+  <data name="Occasion_Graduation"        xml:space="preserve"><value>Afstuderen</value></data>
+  <data name="Occasion_Party"             xml:space="preserve"><value>Feest</value></data>
+  <data name="Occasion_Concert"           xml:space="preserve"><value>Concert</value></data>
+  <data name="Occasion_Festival"          xml:space="preserve"><value>Festival</value></data>
+  <data name="Occasion_Corporate"         xml:space="preserve"><value>Zakelijk</value></data>
+  <data name="Occasion_Conference"        xml:space="preserve"><value>Conferentie</value></data>
+  <data name="Occasion_Other"             xml:space="preserve"><value>Anders</value></data>
   <data name="Event_DateTime"             xml:space="preserve"><value>Datum en tijd</value></data>
   <data name="Event_SelectDateTime"       xml:space="preserve"><value>Datum en tijd kiezen</value></data>
   <data name="Event_Date"                 xml:space="preserve"><value>Datum</value></data>

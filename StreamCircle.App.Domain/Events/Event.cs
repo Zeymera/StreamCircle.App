@@ -9,7 +9,7 @@ public sealed class Event : AuditableEntity<Guid>
     private Event() { }
 
     private Event(Guid id, int userId, string name, string header,
-        DateTime dateTime, string? address, string? description)
+        DateTime dateTime, string? address, string? description, EventOccasion occasion)
     {
         Id          = id;
         UserId      = userId;
@@ -18,6 +18,7 @@ public sealed class Event : AuditableEntity<Guid>
         DateTime    = dateTime.ToUniversalTime();
         Address     = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        Occasion    = occasion;
         Status      = EventStatus.Waiting;
     }
 
@@ -27,6 +28,7 @@ public sealed class Event : AuditableEntity<Guid>
     public DateTime DateTime { get; private set; }
     public string? Address { get; private set; }
     public string? Description { get; private set; }
+    public EventOccasion Occasion   { get; private set; } = EventOccasion.Other;
     public EventStatus Status      { get; private set; } = EventStatus.Waiting;
     /// <summary>Maximum number of guest uploads. 0 = no limit (legacy / unlimited plan).</summary>
     public int         FileLimit   { get; private set; }
@@ -43,12 +45,13 @@ public sealed class Event : AuditableEntity<Guid>
     public bool CanBeArchived  => Status is not (EventStatus.Archived or EventStatus.Cancelled);
 
     public static Event Create(int userId, string name, string header,
-        DateTime dateTime, string? address, string? description, int fileLimit = 0)
+        DateTime dateTime, string? address, string? description,
+        EventOccasion occasion = EventOccasion.Other, int fileLimit = 0)
     {
         ArgumentNullException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNullOrEmpty(header);
-        
-        var ev = new Event(Guid.CreateVersion7(), userId, name, header, dateTime, address, description)
+
+        var ev = new Event(Guid.CreateVersion7(), userId, name, header, dateTime, address, description, occasion)
         {
             FileLimit = fileLimit
         };
@@ -56,7 +59,7 @@ public sealed class Event : AuditableEntity<Guid>
     }
 
     public void Update(string name, string header, DateTime dateTime,
-        string? address, string? description)
+        string? address, string? description, EventOccasion occasion)
     {
         ArgumentNullException.ThrowIfNullOrEmpty(header);
         ArgumentNullException.ThrowIfNullOrEmpty(name);
@@ -65,6 +68,7 @@ public sealed class Event : AuditableEntity<Guid>
         DateTime    = dateTime.ToUniversalTime();
         Address     = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        Occasion    = occasion;
     }
 
     public void Cancel()   => Status = EventStatus.Cancelled;
