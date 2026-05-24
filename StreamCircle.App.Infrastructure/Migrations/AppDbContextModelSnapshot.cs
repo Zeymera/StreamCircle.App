@@ -326,6 +326,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<Guid?>("DuplicateOfFileId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
@@ -345,6 +348,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<long?>("Phash")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("StoredExtension")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -360,7 +366,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EventId");
+                    b.HasIndex("EventId", "Phash");
 
                     b.ToTable("Streams", (string)null);
                 });

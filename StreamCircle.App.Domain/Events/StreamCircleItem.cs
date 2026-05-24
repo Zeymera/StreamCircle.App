@@ -36,7 +36,18 @@ public sealed class StreamCircleItem : Entity<Guid>
     public ImageType    ImageType       { get; private set; }
     public ImageSubType ImageSubType    { get; private set; }
 
+    /// <summary>DCT-based perceptual hash (64-bit) used for duplicate detection. Null until thumbnail job runs.</summary>
+    public long?        Phash              { get; private set; }
+    /// <summary>If this image is a near-duplicate of another upload in the same event, this points to the earlier one.</summary>
+    public Guid?        DuplicateOfFileId  { get; private set; }
+
     public void IncrementDownloadCount() => DownloadCount++;
+
+    public void SetPerceptualHash(long phash, Guid? duplicateOf)
+    {
+        Phash = phash;
+        DuplicateOfFileId = duplicateOf;
+    }
 
     public static StreamCircleItem Create(Guid eventId, string name, string storedExtension,
         string container, long fileSizeBytes, TimeProvider time,

@@ -104,6 +104,7 @@ builder.Services.AddScoped<IUrlShorterService>(sp =>
     new UrlShorterService(sp.GetRequiredService<ICurrentUserService>(), shortUrlBase));
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
+builder.Services.AddSingleton<IPerceptualHashService, SkiaPerceptualHashService>();
 
 // ── Stripe ────────────────────────────────────────────────────────────────
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));

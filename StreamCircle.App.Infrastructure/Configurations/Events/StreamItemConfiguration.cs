@@ -28,5 +28,11 @@ public sealed class StreamCircleConfiguration : IEntityTypeConfiguration<StreamC
         builder.Property(u => u.StreamType).HasColumnType("int").HasConversion(new EnumToNumberConverter<StreamType, int>());
         builder.Property(u => u.ImageType).HasColumnType("int").HasConversion(new EnumToNumberConverter<ImageType, int>());
         builder.Property(u => u.ImageSubType).HasColumnType("int").HasConversion(new EnumToNumberConverter<ImageSubType, int>());
+
+        // Perceptual hash (64-bit) for duplicate detection. Index by (EventId, Phash)
+        // so per-event duplicate lookups stay cheap as the event grows.
+        builder.Property(u => u.Phash);
+        builder.Property(u => u.DuplicateOfFileId);
+        builder.HasIndex(u => new { u.EventId, u.Phash });
     }
 }

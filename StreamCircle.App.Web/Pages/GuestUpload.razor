@@ -167,7 +167,8 @@
             <div class="columns-2 sm:columns-3 gap-2 space-y-2">
                 @foreach (var item in _feed)
                 {
-                    <div class="break-inside-avoid rounded-xl overflow-hidden bg-surface-container-low shadow-sm">
+                    <div class="break-inside-avoid rounded-xl overflow-hidden bg-surface-container-low shadow-sm cursor-pointer"
+                         @onclick="() => OpenLightbox(item.FileUrl.ToString())">
                         <img src="@item.ThumbnailUrl" alt=""
                              loading="lazy"
                              class="w-full object-cover" />
@@ -218,6 +219,21 @@
     </div>
 </div>
 
+<!-- Lightbox: full-size view of a feed image -->
+@if (_lightboxUrl is not null)
+{
+    <div class="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4"
+         @onclick="CloseLightbox">
+        <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                @onclick="CloseLightbox" @onclick:stopPropagation="true">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <img src="@_lightboxUrl" alt=""
+             class="max-w-full max-h-full rounded-lg object-contain"
+             @onclick:stopPropagation="true" />
+    </div>
+}
+
 <footer class="w-full bg-surface-container-lowest border-t border-outline-variant/30 py-5 flex justify-center items-center">
     <p class="font-caption text-caption text-on-surface-variant flex items-center gap-1.5">
         @L["Upload_PoweredBy"]
@@ -245,6 +261,11 @@
 
     // JS interop: native <input type="file"> elements call back via this reference.
     private DotNetObjectReference<GuestUpload>? _jsRef;
+
+    // Lightbox state for tapping a feed thumbnail to view the original full-size image.
+    private string? _lightboxUrl;
+    private void OpenLightbox(string url) => _lightboxUrl = url;
+    private void CloseLightbox()          => _lightboxUrl = null;
 
     private enum UploadState { Waiting, Uploading, Done, Error }
 

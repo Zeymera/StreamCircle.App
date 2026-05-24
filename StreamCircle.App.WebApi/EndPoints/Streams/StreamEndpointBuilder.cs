@@ -492,6 +492,33 @@ internal static class StreamEndpointBuilder
     }
 
     // ── Background thumbnail generation ──────────────────────────────────────
+    // Hamming distance below this threshold => same image (post-recompression / minor edit).
+    // 5 is the commonly-cited sweet spot for pHash-based duplicate detection.
+    private const int DuplicateHammingThreshold = 5;
+
+    // Loads non-null pHashes for the event and returns the earliest one within the
+    // Hamming distance threshold. Per-event volumes are small (<1000s) so an in-memory
+    // scan after the (EventId, Phash) index lookup is fine for MVP scale.
+    private static async Task<Guid?> FindDuplicateAsync(AppDbContext db, Guid eventId, Guid currentFileId, long phash)
+    {
+        var candidates = await db.StreamCircleItemSet
+            .AsNoTracking()
+            .Where(s => s.EventId == eventId
+                     && s.Id != currentFileId
+                     && s.Phash != null
+                     && s.DuplicateOfFileId == null)
+            .OrderBy(s => s.CreatedAt)
+            .Select(s => new { s.Id, Phash = s.Phash!.Value })
+            .ToListAsync(CancellationToken.None);
+
+        foreach (var c in candidates)
+        {
+            if (IPerceptualHashService.HammingDistance(c.Phash, phash) <= DuplicateHammingThreshold)
+                return c.Id;
+        }
+        return null;
+    }
+
     private static async Task GenerateThumbnailAsync(
         IServiceScopeFactory scopeFactory,
         Guid eventId, Guid fileId, string extension, string mime,
@@ -502,19 +529,42 @@ internal static class StreamEndpointBuilder
             await using var scope   = scopeFactory.CreateAsyncScope();
             var storage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
             var thumbs  = scope.ServiceProvider.GetRequiredService<IThumbnailService>();
+            var phasher = scope.ServiceProvider.GetRequiredService<IPerceptualHashService>();
+            var db      = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             var original = await storage.OpenReadAsync(eventId, fileId, extension, CancellationToken.None);
             if (original is null) return;
 
+            // Buffer once into memory so we can hash AND thumbnail without re-reading R2.
+            // Images here are bounded by MaxImageBytes so it's safe.
+            var buffer = new MemoryStream();
             await using (original)
-            {
-                var thumbnail = await thumbs.GenerateAsync(original, mime, CancellationToken.None);
-                if (thumbnail is null) return;
+                await original.CopyToAsync(buffer, CancellationToken.None);
 
+            // Thumbnail (consumes its own copy of the stream)
+            buffer.Position = 0;
+            var thumbnail = await thumbs.GenerateAsync(buffer, mime, CancellationToken.None);
+            if (thumbnail is not null)
+            {
                 await using (thumbnail)
-                {
                     await storage.SaveThumbnailAsync(eventId, fileId, thumbnail, CancellationToken.None);
-                }
+            }
+
+            // pHash + duplicate detection
+            buffer.Position = 0;
+            var phash = phasher.Compute(buffer);
+            if (phash is not null)
+            {
+                Guid? duplicateOf = await FindDuplicateAsync(db, eventId, fileId, phash.Value);
+                await db.StreamCircleItemSet
+                    .Where(s => s.Id == fileId)
+                    .ExecuteUpdateAsync(s => s
+                        .SetProperty(x => x.Phash, phash)
+                        .SetProperty(x => x.DuplicateOfFileId, duplicateOf), CancellationToken.None);
+
+                if (duplicateOf is not null)
+                    logger.LogInformation("Duplicate detected: {FileId} ≈ {DuplicateOf} (event {EventId}).",
+                        fileId, duplicateOf, eventId);
             }
 
             logger.LogInformation("Thumbnail generated for {FileId}.", fileId);
