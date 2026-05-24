@@ -74,9 +74,9 @@
                             <span class="bg-surface-container text-on-surface-variant font-caption text-caption px-3 py-1 rounded-full">@fmt</span>
                         }
                     </span>
-                    <InputFile id="upload-input" @ref="_inputFile" OnChange="OnFilesSelected" multiple
-                               accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/mpeg,video/x-msvideo"
-                               class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                    <input id="upload-input" type="file" multiple
+                           accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/mpeg,video/x-msvideo"
+                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
                 </label>
 
                 <!-- Camera (mobile only) -->
@@ -92,9 +92,9 @@
                         <span class="font-caption text-caption text-on-surface-variant">@L["Upload_Camera_Subtitle"]</span>
                     </span>
                     <span class="material-symbols-outlined text-on-surface-variant ml-auto">chevron_right</span>
-                    <InputFile id="camera-input" @ref="_cameraInput" OnChange="OnFilesSelected"
-                               accept="image/*" capture="environment"
-                               class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                    <input id="camera-input" type="file"
+                           accept="image/*" capture="environment"
+                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
                 </label>
             </div>
         }
@@ -202,8 +202,8 @@
                           py-3.5 cursor-pointer select-none transition-all duration-150 relative">
                 <span class="material-symbols-outlined text-secondary text-[22px]" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
                 <span class="font-label-md text-label-md text-on-surface">@L["Upload_Camera_Title"]</span>
-                <InputFile OnChange="OnFilesSelected" accept="image/*" capture="environment"
-                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                <input id="bottom-camera-input" type="file" accept="image/*" capture="environment"
+                       class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
             </label>
             <label class="upload-label flex-[2] flex items-center justify-center gap-2
                           bg-primary text-on-primary rounded-xl
@@ -211,8 +211,8 @@
                           py-3.5 cursor-pointer select-none transition-all duration-150 shadow-md relative">
                 <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">upload</span>
                 <span class="font-label-md text-label-md">@L["Upload_Button_Title"]</span>
-                <InputFile OnChange="OnFilesSelected" accept="image/*,video/*" multiple
-                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+                <input id="bottom-upload-input" type="file" accept="image/*,video/*" multiple
+                       class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
             </label>
         </div>
     </div>
@@ -228,31 +228,32 @@
     </p>
 </footer>
 
+@inject IJSRuntime JS
+
 @code {
     [Parameter] public string EventCode { get; set; } = string.Empty;
 
     private StreamCircle.App.Contracts.Events.Responses.EventPublicInfo? _info;
     private Guid _eventId;
 
-    private InputFile? _inputFile;
-    private InputFile? _cameraInput;
-
     private readonly List<UploadQueueItem> _queue = [];
-    private readonly SemaphoreSlim _uploadSemaphore = new(3, 3);
 
     // ── Live feed ─────────────────────────────────────────────────────────────
     private List<StreamCircle.App.Contracts.Files.FeedItem> _feed = [];
     private bool _feedLoaded;
     private System.Threading.Timer? _feedTimer;
 
+    // JS interop: native <input type="file"> elements call back via this reference.
+    private DotNetObjectReference<GuestUpload>? _jsRef;
+
     private enum UploadState { Waiting, Uploading, Done, Error }
 
     private sealed class UploadQueueItem
     {
+        public string TempId     { get; set; } = "";
         public string FileName   { get; set; } = "";
-        public UploadState State { get; set; } = UploadState.Waiting;
+        public UploadState State { get; set; } = UploadState.Uploading;
         public string? Error     { get; set; }
-        public Microsoft.AspNetCore.Components.Forms.IBrowserFile File { get; set; } = default!;
     }
 
     protected override async Task OnInitializedAsync()
@@ -292,85 +293,61 @@
         finally { _feedLoaded = true; }
     }
 
-    public void Dispose() => _feedTimer?.Dispose();
-
-    private async Task OnFilesSelected(InputFileChangeEventArgs e)
+    public void Dispose()
     {
-        var files = e.GetMultipleFiles(50);
-        foreach (var file in files)
-            _queue.Add(new UploadQueueItem { FileName = file.Name, File = file });
-
-        StateHasChanged();
-        await ProcessQueueAsync();
+        _feedTimer?.Dispose();
+        _jsRef?.Dispose();
     }
 
-    private async Task ProcessQueueAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var pending = _queue.Where(q => q.State == UploadState.Waiting).ToList();
-        await Task.WhenAll(pending.Select(UploadOneAsync));
+        if (!firstRender || _eventId == Guid.Empty) return;
 
-        await Task.Delay(3000);
-        _queue.RemoveAll(q => q.State == UploadState.Done);
-        StateHasChanged();
-    }
-
-    private async Task UploadOneAsync(UploadQueueItem item)
-    {
-        await _uploadSemaphore.WaitAsync();
-        try
+        _jsRef = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("scUpload.initGuestUploader", new
         {
-            item.State = UploadState.Uploading;
-            StateHasChanged();
+            dotnetRef = _jsRef,
+            eventId   = _eventId,
+            inputIds  = new[] { "upload-input", "camera-input", "bottom-upload-input", "bottom-camera-input" },
+            maxFiles  = 50,
+        });
+    }
 
-            using var content = new System.Net.Http.MultipartFormDataContent();
-            await using var stream = item.File.OpenReadStream(maxAllowedSize: 500L * 1024 * 1024);
-            using var sc = new System.Net.Http.StreamContent(stream);
+    // ── JS → Blazor callbacks ────────────────────────────────────────────────
+    [JSInvokable]
+    public Task OnFileQueued(string tempId, string fileName)
+    {
+        _queue.Add(new UploadQueueItem { TempId = tempId, FileName = fileName, State = UploadState.Uploading });
+        return InvokeAsync(StateHasChanged);
+    }
 
-            // Some mobile browsers (iOS Safari, certain Android) send an empty or
-            // missing content type. Fall back to octet-stream so the backend can
-            // resolve the type from the file extension instead.
-            var rawMime = item.File.ContentType;
-            if (string.IsNullOrWhiteSpace(rawMime))
-                rawMime = "application/octet-stream";
+    [JSInvokable]
+    public async Task OnFileDone(string tempId)
+    {
+        var item = _queue.FirstOrDefault(q => q.TempId == tempId);
+        if (item is not null) item.State = UploadState.Done;
+        await InvokeAsync(StateHasChanged);
 
-            if (System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(rawMime, out var parsedMime))
-                sc.Headers.ContentType = parsedMime;
-            else
-                sc.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+        // Refresh feed so the new upload shows up immediately, then clear the
+        // success row after a short delay so the queue UI doesn't grow forever.
+        await RefreshFeedAsync();
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(3000);
+            _queue.RemoveAll(q => q.TempId == tempId);
+            await InvokeAsync(StateHasChanged);
+        });
+    }
 
-            // Use the full filename so the backend's extension fallback works
-            // when the MIME type is unrecognised.
-            var fileName = string.IsNullOrWhiteSpace(item.File.Name) ? item.FileName : item.File.Name;
-            content.Add(sc, "file", fileName);
-
-            var client = HttpFactory.CreateClient("refresh");
-
-            // Use a generous per-upload timeout — a 500 MB video on a slow mobile
-            // connection can easily exceed the default 100-second HttpClient timeout.
-            using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(15));
-            var resp = await client.PostAsync(
-                new Uri($"/api/events/{_eventId}/guest-upload", UriKind.Relative), content, cts.Token);
-
-            if (resp.IsSuccessStatusCode)
-            {
-                item.State = UploadState.Done;
-            }
-            else
-            {
-                item.State = UploadState.Error;
-                var body = await resp.Content.ReadAsStringAsync();
-                item.Error = !string.IsNullOrWhiteSpace(body) ? body.Trim('"') : $"HTTP {(int)resp.StatusCode}";
-            }
-        }
-        catch (Exception ex)
+    [JSInvokable]
+    public Task OnFileError(string tempId, string message)
+    {
+        var item = _queue.FirstOrDefault(q => q.TempId == tempId);
+        if (item is not null)
         {
             item.State = UploadState.Error;
-            item.Error = ex.Message;
+            item.Error = string.IsNullOrWhiteSpace(message) ? "upload failed" : message;
         }
-        finally
-        {
-            _uploadSemaphore.Release();
-            StateHasChanged();
-        }
+        return InvokeAsync(StateHasChanged);
     }
 }

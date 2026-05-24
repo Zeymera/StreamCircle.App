@@ -124,10 +124,26 @@ internal static class StreamEndpointBuilder
             .WithName("ServeThumbnail")
             .AllowAnonymous();
 
-        // Anonymous guest upload — for QR-code guests who don't have an account
+        // Anonymous guest upload (legacy multipart) — kept for older clients during rollout
         app.MapPost("/api/events/{eventId:guid}/guest-upload", GuestUpload)
             .WithName("GuestUploadFile")
             .DisableAntiforgery()
+            .AllowAnonymous()
+            .Produces<FileItem>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        // Anonymous presigned-URL flow: browser uploads directly to R2 (no server bandwidth).
+        // Same validation as GuestUpload (event status, file limit, mime/size guards).
+        app.MapPost("/api/events/{eventId:guid}/guest-presign", GuestPresign)
+            .WithName("GuestPresign")
+            .AllowAnonymous()
+            .Produces<PresignResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        app.MapPost("/api/events/{eventId:guid}/guest-confirm/{fileId:guid}", GuestConfirm)
+            .WithName("GuestConfirm")
             .AllowAnonymous()
             .Produces<FileItem>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -626,6 +642,129 @@ internal static class StreamEndpointBuilder
 
         logger.LogInformation("GuestUpload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, bytes.LongLength, fileId, eventId);
+        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
+    }
+
+    // ── POST /api/events/{eventId}/guest-presign ──────────────────────────────
+    // Browser asks for a short-lived R2 PUT URL. File never touches the server.
+    private static async Task<IResult> GuestPresign(
+        Guid eventId,
+        PresignRequest request,
+        AppDbContext db,
+        IFileStorageService storage,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+
+        var ev = await db.EventSet.FirstOrDefaultAsync(e => e.Id == eventId, ct);
+        if (ev is null)
+        {
+            logger.LogWarning("GuestPresign: event {EventId} not found.", eventId);
+            return TypedResults.NotFound();
+        }
+        if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
+        {
+            logger.LogWarning("GuestPresign: event {EventId} rejected — status={Status}.", eventId, ev.Status);
+            return TypedResults.BadRequest("This event is no longer accepting uploads.");
+        }
+
+        if (ev.FileLimit > 0)
+        {
+            var currentCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == eventId, ct);
+            if (currentCount >= ev.FileLimit)
+            {
+                logger.LogWarning("GuestPresign: event {EventId} reached file limit ({Limit}).", eventId, ev.FileLimit);
+                return TypedResults.BadRequest($"This event has reached its upload limit of {ev.FileLimit} files.");
+            }
+        }
+
+        var mime = (request.ContentType ?? "").Split(';')[0].Trim().ToLowerInvariant();
+        if (!TryResolveMeta(mime, request.FileName, out var meta))
+        {
+            logger.LogWarning("GuestPresign: unsupported type '{Mime}' for '{FileName}' event {EventId}.",
+                mime, request.FileName, eventId);
+            return TypedResults.BadRequest($"Unsupported file type '{mime}'.");
+        }
+
+        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        if (request.FileSizeBytes > maxBytes)
+        {
+            logger.LogWarning("GuestPresign: '{FileName}' exceeds limit ({Size} > {Max}) for event {EventId}.",
+                request.FileName, request.FileSizeBytes, maxBytes, eventId);
+            return TypedResults.BadRequest("File exceeds maximum allowed size.");
+        }
+
+        var fileId = Guid.CreateVersion7();
+        var (ext, _, _) = meta;
+        var url = storage.GeneratePresignedUploadUrl(eventId, fileId, ext, mime);
+
+        logger.LogInformation("GuestPresign: URL issued for '{FileName}' ({Mime}, {Size} bytes, fileId={FileId}) event {EventId}.",
+            request.FileName, mime, request.FileSizeBytes, fileId, eventId);
+
+        return TypedResults.Ok(new PresignResponse(fileId, new Uri(url), ext));
+    }
+
+    // ── POST /api/events/{eventId}/guest-confirm/{fileId} ─────────────────────
+    // Browser tells the server the R2 PUT succeeded; create the DB row + thumbnail.
+    private static async Task<IResult> GuestConfirm(
+        Guid eventId,
+        Guid fileId,
+        ConfirmUploadRequest request,
+        AppDbContext db,
+        IFileStorageService storage,
+        IServiceScopeFactory scopeFactory,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+
+        var ev = await db.EventSet.FirstOrDefaultAsync(e => e.Id == eventId, ct);
+        if (ev is null)
+        {
+            logger.LogWarning("GuestConfirm: event {EventId} not found.", eventId);
+            return TypedResults.NotFound();
+        }
+        if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
+        {
+            logger.LogWarning("GuestConfirm: event {EventId} rejected — status={Status}.", eventId, ev.Status);
+            return TypedResults.BadRequest("This event is no longer accepting uploads.");
+        }
+
+        var mime = (request.ContentType ?? "").Split(';')[0].Trim().ToLowerInvariant();
+        if (!TryResolveMeta(mime, request.FileName, out var meta))
+        {
+            logger.LogWarning("GuestConfirm: unsupported type '{Mime}' for '{FileName}' event {EventId}.",
+                mime, request.FileName, eventId);
+            return TypedResults.BadRequest($"Unsupported file type '{mime}'.");
+        }
+
+        var entryName = string.IsNullOrWhiteSpace(request.FileName) ? $"{fileId}{request.StoredExtension}" : request.FileName;
+        var item = StreamCircleItem.CreateWithId(
+            id:              fileId,
+            eventId:         eventId,
+            name:            entryName,
+            storedExtension: request.StoredExtension,
+            container:       eventId.ToString(),
+            fileSizeBytes:   request.FileSizeBytes,
+            time:            time,
+            streamType:      meta.st,
+            imageType:       meta.it,
+            imageSubType:    ImageSubType.Other);
+
+        if (ev.Status == EventStatus.Waiting)
+            ev.Activate();
+
+        db.StreamCircleItemSet.Add(item);
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        if (meta.st == StreamType.Image)
+            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, request.StoredExtension, mime, logger);
+
+        logger.LogInformation("GuestConfirm: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
+            entryName, mime, request.FileSizeBytes, fileId, eventId);
+
         return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
     }
 
