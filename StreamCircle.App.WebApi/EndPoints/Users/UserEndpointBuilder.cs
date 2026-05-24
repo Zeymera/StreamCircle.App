@@ -170,9 +170,17 @@ internal static class UserEndpointBuilder
 
         // Build base URL from X-Original-Host header forwarded by the webapp (e.g.
         // https://streamcircle.app, https://streamcircle.nl, https://anindapaylas.tr).
+        // Take only the FIRST value — if the header is forwarded twice the values come
+        // joined as "value1, value2" which would produce a garbage URL.
         // Falls back to AppSettings:ShortUrlBase if header is missing.
-        var headerHost   = ctx.Request.Headers["X-Original-Host"].ToString();
-        var headerScheme = ctx.Request.Headers["X-Original-Scheme"].ToString();
+        static string FirstValue(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+            var comma = raw.IndexOf(',', StringComparison.Ordinal);
+            return (comma < 0 ? raw : raw[..comma]).Trim();
+        }
+        var headerHost   = FirstValue(ctx.Request.Headers["X-Original-Host"].ToString());
+        var headerScheme = FirstValue(ctx.Request.Headers["X-Original-Scheme"].ToString());
         var baseUrl = (!string.IsNullOrWhiteSpace(headerHost) && !string.IsNullOrWhiteSpace(headerScheme))
             ? $"{headerScheme}://{headerHost}".TrimEnd('/')
             : (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');

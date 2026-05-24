@@ -415,12 +415,23 @@ internal static class AuthenticationEndpointBuilder
     // Falls back to AppSettings:ShortUrlBase, then to the default domain.
     private static string BuildBaseUrl(HttpContext ctx, IConfiguration configuration)
     {
-        var host   = ctx.Request.Headers["X-Original-Host"].ToString();
-        var scheme = ctx.Request.Headers["X-Original-Scheme"].ToString();
+        // Take only the FIRST value of each header. If the webapp ever forwards the
+        // header twice (e.g. AuthApiClient + ApiTokenHandler), HttpClient joins them
+        // as "value1, value2"; building a URL from that produces garbage like
+        // "http, https://streamcircle.app, webapp:8080/reset-password".
+        var host   = FirstHeaderValue(ctx.Request.Headers["X-Original-Host"].ToString());
+        var scheme = FirstHeaderValue(ctx.Request.Headers["X-Original-Scheme"].ToString());
 
         if (!string.IsNullOrWhiteSpace(host) && !string.IsNullOrWhiteSpace(scheme))
             return $"{scheme}://{host}".TrimEnd('/');
 
         return (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
+    }
+
+    private static string FirstHeaderValue(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        var comma = raw.IndexOf(',', StringComparison.Ordinal);
+        return (comma < 0 ? raw : raw[..comma]).Trim();
     }
 }

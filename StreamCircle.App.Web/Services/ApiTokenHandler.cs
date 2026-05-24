@@ -44,8 +44,14 @@ internal sealed class ApiTokenHandler(
         // Forward the original host/scheme so the API can build URLs that point back to
         // the actual domain the user is on (streamcircle.app / streamcircle.nl / anindapaylas.tr).
         // Without this, the API would see "webapi:8080" as the host on internal calls.
+        // Skip when the caller already set these headers (e.g. AuthApiClient passes them
+        // explicitly from NavigationManager.BaseUri because HttpContext isn't reliable in
+        // Blazor InteractiveServer circuit mode). Adding again would produce duplicate
+        // comma-joined values like "streamcircle.app, webapp:8080".
         var ctx = httpContextAccessor.HttpContext;
-        if (ctx is not null && ctx.Request.Host.HasValue)
+        if (ctx is not null
+            && ctx.Request.Host.HasValue
+            && !forwarded.Headers.Contains("X-Original-Host"))
         {
             forwarded.Headers.TryAddWithoutValidation("X-Original-Host",   ctx.Request.Host.ToString());
             forwarded.Headers.TryAddWithoutValidation("X-Original-Scheme", ctx.Request.Scheme);
@@ -71,7 +77,9 @@ internal sealed class ApiTokenHandler(
                 response.Dispose();
                 using var retry = Clone(request);
                 retry.Headers.Authorization = new AuthenticationHeaderValue("Bearer", newJwt);
-                if (ctx is not null && ctx.Request.Host.HasValue)
+                if (ctx is not null
+                    && ctx.Request.Host.HasValue
+                    && !retry.Headers.Contains("X-Original-Host"))
                 {
                     retry.Headers.TryAddWithoutValidation("X-Original-Host",   ctx.Request.Host.ToString());
                     retry.Headers.TryAddWithoutValidation("X-Original-Scheme", ctx.Request.Scheme);
