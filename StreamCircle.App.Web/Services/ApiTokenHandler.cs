@@ -41,6 +41,16 @@ internal sealed class ApiTokenHandler(
         if (jwt is not null)
             forwarded.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jwt);
 
+        // Forward the original host/scheme so the API can build URLs that point back to
+        // the actual domain the user is on (streamcircle.app / streamcircle.nl / anindapaylas.tr).
+        // Without this, the API would see "webapi:8080" as the host on internal calls.
+        var ctx = httpContextAccessor.HttpContext;
+        if (ctx is not null && ctx.Request.Host.HasValue)
+        {
+            forwarded.Headers.TryAddWithoutValidation("X-Original-Host",   ctx.Request.Host.ToString());
+            forwarded.Headers.TryAddWithoutValidation("X-Original-Scheme", ctx.Request.Scheme);
+        }
+
         // "api-transport" is registered with AddHttpClient, so Aspire's service-discovery
         // handler resolves https+http://webapi → real endpoint automatically.
         var response = await clientFactory.CreateClient("api-transport").SendAsync(forwarded, ct);
@@ -61,6 +71,11 @@ internal sealed class ApiTokenHandler(
                 response.Dispose();
                 using var retry = Clone(request);
                 retry.Headers.Authorization = new AuthenticationHeaderValue("Bearer", newJwt);
+                if (ctx is not null && ctx.Request.Host.HasValue)
+                {
+                    retry.Headers.TryAddWithoutValidation("X-Original-Host",   ctx.Request.Host.ToString());
+                    retry.Headers.TryAddWithoutValidation("X-Original-Scheme", ctx.Request.Scheme);
+                }
                 response = await clientFactory.CreateClient("api-transport").SendAsync(retry, ct);
             }
             else
@@ -77,7 +92,6 @@ internal sealed class ApiTokenHandler(
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             logger.LogWarning("API returned 401 after refresh attempt — session invalid, signing out.");
-            var ctx = httpContextAccessor.HttpContext;
             if (ctx is not null)
             {
                 if (!ctx.Response.HasStarted)

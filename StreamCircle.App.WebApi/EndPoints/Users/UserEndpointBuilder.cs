@@ -152,7 +152,8 @@ internal static class UserEndpointBuilder
 
     // ── POST /api/users/register ──────────────────────────────────────────────
     private static async Task<Results<Created<UserResponse>, Conflict<string>>> Register(
-        RegisterRequest request, HttpContext ctx, AppDbContext db, IEmailService emailService, ILoggerFactory loggerFactory, CancellationToken ct)
+        RegisterRequest request, HttpContext ctx, AppDbContext db, IEmailService emailService,
+        IConfiguration configuration, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger      = loggerFactory.CreateLogger("Users");
         var emailExists = await db.UserSet.AnyAsync(u => u.EmailAddress == request.EmailAddress, ct);
@@ -167,10 +168,14 @@ internal static class UserEndpointBuilder
         db.UserSet.Add(user);
         await db.SaveChangesAsync(ct);
 
-        // Build base URL from request (e.g., https://streamcircle.app or https://anindapaylas.tr)
-        var scheme = ctx.Request.Scheme;
-        var host = ctx.Request.Host.ToString();
-        var baseUrl = $"{scheme}://{host}";
+        // Build base URL from X-Original-Host header forwarded by the webapp (e.g.
+        // https://streamcircle.app, https://streamcircle.nl, https://anindapaylas.tr).
+        // Falls back to AppSettings:ShortUrlBase if header is missing.
+        var headerHost   = ctx.Request.Headers["X-Original-Host"].ToString();
+        var headerScheme = ctx.Request.Headers["X-Original-Scheme"].ToString();
+        var baseUrl = (!string.IsNullOrWhiteSpace(headerHost) && !string.IsNullOrWhiteSpace(headerScheme))
+            ? $"{headerScheme}://{headerHost}".TrimEnd('/')
+            : (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
 
         await emailService.SendWelcomeEmailAsync(user.EmailAddress, user.FirstName, user.LangCode, baseUrl, ct);
 

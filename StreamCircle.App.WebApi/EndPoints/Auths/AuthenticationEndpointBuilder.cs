@@ -325,6 +325,7 @@ internal static class AuthenticationEndpointBuilder
     // ── POST /api/auth/forgot-password ────────────────────────────────────────
     private static async Task<Ok<string>> ForgotPassword(
         ForgotPasswordRequest request,
+        HttpContext ctx,
         AppDbContext db,
         JwtTokenService tokenService,
         IEmailService emailService,
@@ -341,11 +342,11 @@ internal static class AuthenticationEndpointBuilder
         if (user is not null && user.HasPassword)
         {
             var token     = tokenService.GeneratePasswordResetToken(user.EmailAddress);
-            var baseUrl   = (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
+            var baseUrl   = BuildBaseUrl(ctx, configuration);
             var resetLink = $"{baseUrl}/reset-password?token={Uri.EscapeDataString(token)}&lang={Uri.EscapeDataString(user.LangCode)}";
 
             await emailService.SendPasswordResetAsync(user.EmailAddress, user.FirstName, resetLink, user.LangCode, ct);
-            logger.LogInformation("Password reset email queued for user {UserId}.", user.Id);
+            logger.LogInformation("Password reset email queued for user {UserId} to {BaseUrl}.", user.Id, baseUrl);
         }
         else
         {
@@ -406,5 +407,20 @@ internal static class AuthenticationEndpointBuilder
         var at = email.IndexOf('@', StringComparison.Ordinal);
         if (at <= 1) return "***";
         return $"{email[0]}***{email[at..]}";
+    }
+
+    // Build the user-facing base URL (e.g. https://streamcircle.app) used for email links.
+    // The webapp service calls the API internally over http://webapi:8080, so the API can't
+    // see the original host. The webapp forwards it via X-Original-Host / X-Original-Scheme.
+    // Falls back to AppSettings:ShortUrlBase, then to the default domain.
+    private static string BuildBaseUrl(HttpContext ctx, IConfiguration configuration)
+    {
+        var host   = ctx.Request.Headers["X-Original-Host"].ToString();
+        var scheme = ctx.Request.Headers["X-Original-Scheme"].ToString();
+
+        if (!string.IsNullOrWhiteSpace(host) && !string.IsNullOrWhiteSpace(scheme))
+            return $"{scheme}://{host}".TrimEnd('/');
+
+        return (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
     }
 }
