@@ -152,22 +152,54 @@ internal static class StreamEndpointBuilder
         var logger = loggerFactory.CreateLogger("Streams");
         var auth   = await currentUser.ResolveAsync(ct);
 
+        logger.LogInformation("Upload: request received for event {EventId} by user {UserId}.",
+            eventId, auth.Id);
+
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (!belongs) return TypedResults.NotFound();
+        if (!belongs)
+        {
+            logger.LogWarning("Upload: event {EventId} not found or not owned by user {UserId}.",
+                eventId, auth.Id);
+            return TypedResults.NotFound();
+        }
 
-        if (!ctx.Request.HasFormContentType) return TypedResults.BadRequest("Multipart expected.");
+        if (!ctx.Request.HasFormContentType)
+        {
+            logger.LogWarning("Upload: non-multipart request rejected for event {EventId}. ContentType={ContentType}.",
+                eventId, ctx.Request.ContentType);
+            return TypedResults.BadRequest("Multipart expected.");
+        }
+
         var form = await ctx.Request.ReadFormAsync(ct);
         var part = form.Files.GetFile("file");
-        if (part is null) return TypedResults.BadRequest("No file.");
+        if (part is null)
+        {
+            logger.LogWarning("Upload: no 'file' part in form for event {EventId}. Form fields: {Fields}.",
+                eventId, string.Join(",", form.Files.Select(f => f.Name)));
+            return TypedResults.BadRequest("No file.");
+        }
 
         var mime     = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
         var fileName = string.IsNullOrWhiteSpace(part.FileName) ? "" : part.FileName;
+
+        logger.LogInformation("Upload: received file '{FileName}' ({Mime}, reported size={Size} bytes) for event {EventId}.",
+            fileName, mime, part.Length, eventId);
+
         if (!TryResolveMeta(mime, fileName, out var meta))
+        {
+            logger.LogWarning("Upload: unsupported file type '{Mime}' for file '{FileName}' event {EventId}.",
+                mime, fileName, eventId);
             return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+        }
 
         var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
-        if (part.Length > 0 && part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
+        if (part.Length > 0 && part.Length > maxBytes)
+        {
+            logger.LogWarning("Upload: file '{FileName}' too large ({Size} bytes > {Max} bytes) for event {EventId}.",
+                fileName, part.Length, maxBytes, eventId);
+            return TypedResults.BadRequest("File too large.");
+        }
 
         var fileId = Guid.CreateVersion7();
         var (ext, streamType, imageType) = meta;
@@ -177,7 +209,12 @@ internal static class StreamEndpointBuilder
         await srcStream.CopyToAsync(data, ct);
         var bytes = data.ToArray();
 
-        if (bytes.LongLength > maxBytes) return TypedResults.BadRequest("File too large.");
+        if (bytes.LongLength > maxBytes)
+        {
+            logger.LogWarning("Upload: file '{FileName}' too large after read ({Size} bytes > {Max} bytes) for event {EventId}.",
+                fileName, bytes.LongLength, maxBytes, eventId);
+            return TypedResults.BadRequest("File too large.");
+        }
 
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
 
@@ -194,7 +231,8 @@ internal static class StreamEndpointBuilder
         if (streamType == StreamType.Image)
             _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, ext, mime, logger);
 
-        logger.LogInformation("Uploaded {Name} for event {EventId}.", entryName, eventId);
+        logger.LogInformation("Upload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
+            entryName, mime, bytes.LongLength, fileId, eventId);
         return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
     }
 
@@ -485,11 +523,21 @@ internal static class StreamEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Streams");
 
+        logger.LogInformation("GuestUpload: request received for event {EventId} from IP {Ip}.",
+            eventId, ctx.Connection.RemoteIpAddress);
+
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == eventId, ct);
-        if (ev is null) return TypedResults.NotFound();
+        if (ev is null)
+        {
+            logger.LogWarning("GuestUpload: event {EventId} not found.", eventId);
+            return TypedResults.NotFound();
+        }
         if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
+        {
+            logger.LogWarning("GuestUpload: event {EventId} rejected — status is {Status}.", eventId, ev.Status);
             return TypedResults.BadRequest("This event is no longer accepting uploads.");
+        }
 
         // Enforce file limit set by the event's plan (0 = unlimited)
         if (ev.FileLimit > 0)
@@ -502,21 +550,45 @@ internal static class StreamEndpointBuilder
             }
         }
 
-        if (!ctx.Request.HasFormContentType) return TypedResults.BadRequest("Multipart expected.");
+        if (!ctx.Request.HasFormContentType)
+        {
+            logger.LogWarning("GuestUpload: non-multipart request rejected for event {EventId}. ContentType={ContentType}.",
+                eventId, ctx.Request.ContentType);
+            return TypedResults.BadRequest("Multipart expected.");
+        }
+
         var form = await ctx.Request.ReadFormAsync(ct);
         var part = form.Files.GetFile("file");
-        if (part is null) return TypedResults.BadRequest("No file.");
+        if (part is null)
+        {
+            logger.LogWarning("GuestUpload: no 'file' part in form for event {EventId}. Form fields: {Fields}.",
+                eventId, string.Join(",", form.Files.Select(f => f.Name)));
+            return TypedResults.BadRequest("No file.");
+        }
 
         var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
         // Use filename as fallback when browser sends no/empty filename
         var fileName = string.IsNullOrWhiteSpace(part.FileName) ? "" : part.FileName;
+
+        logger.LogInformation("GuestUpload: received file '{FileName}' ({Mime}, reported size={Size} bytes) for event {EventId}.",
+            fileName, mime, part.Length, eventId);
+
         if (!TryResolveMeta(mime, fileName, out var meta))
+        {
+            logger.LogWarning("GuestUpload: unsupported file type '{Mime}' for file '{FileName}' event {EventId}.",
+                mime, fileName, eventId);
             return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+        }
 
         var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
         // part.Length is -1 on mobile when the browser omits Content-Length for the part.
         // Reject only when the reported size is known and over the limit.
-        if (part.Length > 0 && part.Length > maxBytes) return TypedResults.BadRequest("File too large.");
+        if (part.Length > 0 && part.Length > maxBytes)
+        {
+            logger.LogWarning("GuestUpload: file '{FileName}' too large ({Size} bytes > {Max} bytes) for event {EventId}.",
+                fileName, part.Length, maxBytes, eventId);
+            return TypedResults.BadRequest("File too large.");
+        }
 
         var fileId = Guid.CreateVersion7();
         var (ext, streamType, imageType) = meta;
@@ -527,7 +599,12 @@ internal static class StreamEndpointBuilder
         var bytes = data.ToArray();
 
         // Check actual size now that we have the bytes
-        if (bytes.LongLength > maxBytes) return TypedResults.BadRequest("File too large.");
+        if (bytes.LongLength > maxBytes)
+        {
+            logger.LogWarning("GuestUpload: file '{FileName}' too large after read ({Size} bytes > {Max} bytes) for event {EventId}.",
+                fileName, bytes.LongLength, maxBytes, eventId);
+            return TypedResults.BadRequest("File too large.");
+        }
 
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
 
@@ -547,7 +624,8 @@ internal static class StreamEndpointBuilder
         if (streamType == StreamType.Image)
             _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, ext, mime, logger);
 
-        logger.LogInformation("Guest uploaded {Name} for event {EventId}.", part.FileName, eventId);
+        logger.LogInformation("GuestUpload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
+            entryName, mime, bytes.LongLength, fileId, eventId);
         return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
     }
 
