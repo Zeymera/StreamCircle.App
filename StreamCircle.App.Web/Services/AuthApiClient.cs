@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
 using StreamCircle.App.Contracts.Users.Requests;
@@ -39,12 +40,26 @@ internal sealed class AuthApiClient(HttpClient client)
         return response.IsSuccessStatusCode;
     }
 
-    public async Task<bool> ForgotPasswordAsync(string email, CancellationToken ct = default)
+    public async Task<bool> ForgotPasswordAsync(string email, string? baseUrl = null, CancellationToken ct = default)
     {
         try
         {
-            var response = await client.PostAsJsonAsync("/api/auth/forgot-password",
-                new ForgotPasswordRequest(email), ct);
+            using var req = new HttpRequestMessage(HttpMethod.Post, "/api/auth/forgot-password")
+            {
+                Content = JsonContent.Create(new ForgotPasswordRequest(email)),
+            };
+
+            // Blazor InteractiveServer button clicks run over SignalR — HttpContext is
+            // not reliably available there, so ApiTokenHandler cannot forward the host.
+            // The Razor page reads NavigationManager.BaseUri (which IS available in
+            // circuit mode) and passes it here so the API can build a correct reset link.
+            if (!string.IsNullOrWhiteSpace(baseUrl) && Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri))
+            {
+                req.Headers.TryAddWithoutValidation("X-Original-Host",   uri.Authority);
+                req.Headers.TryAddWithoutValidation("X-Original-Scheme", uri.Scheme);
+            }
+
+            var response = await client.SendAsync(req, ct);
             return response.IsSuccessStatusCode;
         }
         catch { return false; }
