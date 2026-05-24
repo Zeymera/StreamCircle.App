@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.JSInterop;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -17,6 +18,7 @@ internal sealed class ApiTokenHandler(
     UserStateService userState,
     IHttpClientFactory clientFactory,
     TimeProvider time,
+    IJSRuntime jsRuntime,
     ILogger<ApiTokenHandler> logger) : HttpMessageHandler
 {
     private static readonly TimeSpan _refreshThreshold = TimeSpan.FromMinutes(2);
@@ -93,19 +95,34 @@ internal sealed class ApiTokenHandler(
         }
 
         // If still 401 (refresh failed or retry also rejected), the session is genuinely invalid.
-        // Sign out to clear the stale cookie so the next navigation redirects to /login.
-        // Guard: Blazor streaming SSR may have already started writing the response; once headers
-        // are flushed, SignOutAsync (which sets a Set-Cookie header) would throw
-        // InvalidOperationException: "Headers are read-only, response has already started."
+        // Sign out to clear the stale cookie AND push the user to /login so they don't sit on a
+        // half-broken page. NavigationManager.NavigateTo would throw NavigationException, which
+        // typed API clients silently swallow with `catch { return null; }` — so we use
+        // window.location.assign via IJSRuntime instead. That triggers a real browser navigation
+        // which also discards the now-stale cookie cleanly.
+        // Guard: in SSR / prerender the JS connection isn't established yet; in that case fall back
+        // to ctx.Response.Redirect when HttpContext is available and the response hasn't started.
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
-            logger.LogWarning("API returned 401 after refresh attempt — session invalid, signing out.");
-            if (ctx is not null)
+            logger.LogWarning("API returned 401 after refresh attempt — session invalid, redirecting to /login.");
+
+            if (ctx is not null && !ctx.Response.HasStarted)
             {
-                if (!ctx.Response.HasStarted)
-                    await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-                else
-                    logger.LogDebug("Cannot sign out — response already started; stale cookie will be cleared on next full navigation.");
+                await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                ctx.Response.Redirect("/login");
+            }
+            else
+            {
+                // Circuit mode (or response already streaming): use a client-side redirect.
+                // Best-effort: JS may be unavailable in edge cases (no active circuit).
+                try
+                {
+                    await jsRuntime.InvokeVoidAsync("location.assign", ct, "/login");
+                }
+                catch (Exception ex)
+                {
+                    logger.LogDebug(ex, "Client-side redirect to /login failed; cookie will be cleared on next full navigation.");
+                }
             }
         }
 
