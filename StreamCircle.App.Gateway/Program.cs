@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using StreamCircle.App.Gateway;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +61,7 @@ var app = builder.Build();
 
 app.MapDefaultEndpoints();
 app.UseHttpsRedirection();
+app.UseBotPathFilter();   // drops /wp-admin, /.env, /phpmyadmin, ... before YARP
 app.MapReverseProxy();
 
 app.Run();
