@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.HttpOverrides;
 using MudBlazor.Services;
 using StreamCircle.App.Web.EndPoints;
 using StreamCircle.App.Web.Extensions;
@@ -29,6 +30,24 @@ if (!string.IsNullOrEmpty(dpKey))
 }
 
 builder.Services.SetupAuth(builder.Configuration);
+
+// ── Forwarded headers ─────────────────────────────────────────────────────
+// YARP gateway terminates TLS and forwards X-Forwarded-Proto / X-Forwarded-Host /
+// X-Forwarded-For. By default ASP.NET Core only trusts loopback; clearing
+// KnownNetworks/KnownProxies lets us trust the gateway container too.
+// Safe because the webapp is only reachable through the gateway (no public port).
+// Without this, HttpContext.Request.Host stays "webapp:8080" and Blazor's
+// NavigationManager.BaseUri returns http://webapp:8080/, which then leaks into
+// any Nav.NavigateTo() redirect (e.g. password reset → /culture/set).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto |
+        ForwardedHeaders.XForwardedHost;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // ── Localization ──────────────────────────────────────────────────────────
 builder.Services.AddLocalization();
@@ -83,6 +102,9 @@ var app = builder.Build();
 app.SetupExceptionHandler();
 
 // TLS is terminated by the YARP gateway; webapp is HTTP-only inside Docker.
+// MUST run before any middleware that reads scheme/host (auth, static files,
+// Blazor's NavigationManager) so they see the public URL, not webapp:8080.
+app.UseForwardedHeaders();
 
 app.UseStaticFiles();
 app.UseAntiforgery();
