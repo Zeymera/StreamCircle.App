@@ -78,7 +78,11 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
             logger?.LogDebug("Validating password reset token. Issuer={Issuer}, Audience={Audience}, ClockSkew=10min",
                 options.Value.Issuer, options.Value.Audience);
 
-            var principal = new JwtSecurityTokenHandler().ValidateToken(token,
+            // MapInboundClaims=false keeps the original JWT claim names (e.g. "sub")
+            // instead of remapping them to ClaimTypes.* — matches JWT Bearer auth config
+            // in ConfigureJwtBearerOptions and lets FindFirstValue(Sub) below succeed.
+            var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+            var principal = handler.ValidateToken(token,
                 new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
