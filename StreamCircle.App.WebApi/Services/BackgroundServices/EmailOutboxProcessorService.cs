@@ -10,14 +10,14 @@ internal sealed class EmailOutboxProcessorService(
     ILogger<EmailOutboxProcessorService> logger) : BackgroundService
 {
     private const int BatchSize = 10;
-    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan _interval = TimeSpan.FromSeconds(30);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Run immediately on startup — don't make the first email wait 30 s.
         await SafeProcessAsync(stoppingToken);
 
-        using var timer = new PeriodicTimer(Interval);
+        using var timer = new PeriodicTimer(_interval);
         while (await timer.WaitForNextTickAsync(stoppingToken))
             await SafeProcessAsync(stoppingToken);
     }

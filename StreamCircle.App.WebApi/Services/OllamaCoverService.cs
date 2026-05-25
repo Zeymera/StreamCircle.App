@@ -17,7 +17,7 @@ internal sealed class OllamaCoverService(
     ILogger<OllamaCoverService> logger) : IOllamaCoverService
 {
     private static readonly JsonSerializerOptions _jsonOpts = new(JsonSerializerDefaults.Web);
-    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan _cacheTtl = TimeSpan.FromMinutes(10);
 
     public async Task<(Guid CacheKey, IReadOnlyList<string> OptionsBase64)> GenerateOptionsAsync(
         Event ev, CancellationToken ct = default)
@@ -32,7 +32,7 @@ internal sealed class OllamaCoverService(
         var results = await Task.WhenAll(tasks);
 
         var cacheKey = Guid.NewGuid();
-        cache.Set(cacheKey, results, CacheTtl);
+        cache.Set(cacheKey, results, _cacheTtl);
 
         var previews = results
             .Select(b => $"data:image/jpeg;base64,{Convert.ToBase64String(b)}")

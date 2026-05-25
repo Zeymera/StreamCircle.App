@@ -15,14 +15,14 @@ internal sealed class ArchiveReminderService(
     TimeProvider time,
     ILogger<ArchiveReminderService> logger) : BackgroundService
 {
-    private static readonly TimeSpan PollInterval = TimeSpan.FromHours(12);
+    private static readonly TimeSpan _pollInterval = TimeSpan.FromHours(12);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {
             await SendDueRemindersAsync(stoppingToken);
-            try { await Task.Delay(PollInterval, stoppingToken); }
+            try { await Task.Delay(_pollInterval, stoppingToken); }
             catch (OperationCanceledException) { return; }
         }
     }
