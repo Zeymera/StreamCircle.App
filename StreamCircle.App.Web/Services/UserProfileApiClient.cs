@@ -10,44 +10,32 @@ internal sealed class UserProfileApiClient(HttpClient client)
 
     public async Task<UserProfileResponse?> GetProfileAsync(CancellationToken ct = default)
     {
-        try
-        {
-            var response = await client.GetAsync(MeUri, ct);
-            if (!response.IsSuccessStatusCode) return null;
-            return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
-        }
-        catch { return null; }
+        var response = await client.GetAsync(MeUri, ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
     }
 
     public async Task<UserProfileResponse?> UpdateProfileAsync(
         string? firstName, string? lastName, string? langCode,
         CancellationToken ct = default)
     {
-        try
-        {
-            var response = await client.PutAsJsonAsync(MeUri,
-                new UserUpdateRequest(firstName, lastName, langCode), ct);
-            if (!response.IsSuccessStatusCode) return null;
-            return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
-        }
-        catch { return null; }
+        var response = await client.PutAsJsonAsync(MeUri,
+            new UserUpdateRequest(firstName, lastName, langCode), ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
     }
 
     public async Task<UserProfileResponse?> UploadAvatarAsync(
         Stream imageStream, string fileName, string contentType,
         CancellationToken ct = default)
     {
-        try
-        {
-            using var body = new MultipartFormDataContent();
-            using var sc   = new StreamContent(imageStream);
-            sc.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
-            body.Add(sc, "file", fileName);
+        using var body = new MultipartFormDataContent();
+        using var sc   = new StreamContent(imageStream);
+        sc.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        body.Add(sc, "file", fileName);
 
-            var response = await client.PostAsync(AvatarUri, body, ct);
-            if (!response.IsSuccessStatusCode) return null;
-            return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
-        }
-        catch { return null; }
+        var response = await client.PostAsync(AvatarUri, body, ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
     }
 }

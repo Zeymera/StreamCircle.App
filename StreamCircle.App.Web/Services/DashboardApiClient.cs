@@ -9,23 +9,15 @@ internal sealed class DashboardApiClient(HttpClient client)
 
     public async Task<DashboardStatsResponse?> GetStatsAsync(CancellationToken ct = default)
     {
-        try
-        {
-            var response = await client.GetAsync(StatsUri, ct);
-            if (!response.IsSuccessStatusCode) return null;
-            return await response.Content.ReadFromJsonAsync<DashboardStatsResponse>(ct);
-        }
-        catch { return null; }
+        var response = await client.GetAsync(StatsUri, ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<DashboardStatsResponse>(ct);
     }
 
     public async Task<IReadOnlyList<DashboardEventItem>> GetRecentEventsAsync(CancellationToken ct = default)
     {
-        try
-        {
-            var response = await client.GetAsync(EventsUri, ct);
-            if (!response.IsSuccessStatusCode) return [];
-            return await response.Content.ReadFromJsonAsync<IReadOnlyList<DashboardEventItem>>(ct) ?? [];
-        }
-        catch { return []; }
+        var response = await client.GetAsync(EventsUri, ct);
+        if (!response.IsSuccessStatusCode) return [];
+        return await response.Content.ReadFromJsonAsync<IReadOnlyList<DashboardEventItem>>(ct) ?? [];
     }
 }

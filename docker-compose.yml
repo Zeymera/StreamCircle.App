@@ -53,7 +53,7 @@ services:
 
   # ── Ollama (local LLM for AI cover generation) ─────────────────────────────
   # Runs CPU-only. Model is pulled by ollama-init on first start (~2 GB for
-  # qwen2.5:3b) and persists in the ollama_data volume across restarts.
+  # qwen2.5:0.5b) and persists in the ollama_data volume across restarts.
   # WebApi reaches it via http://ollama:11434 on the backend network — never
   # exposed to the internet.
   ollama:
@@ -90,8 +90,8 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
-        echo '[Ollama] Pulling qwen2.5:3b (one-time, ~2 GB)...' &&
-        ollama pull qwen2.5:3b &&
+        echo '[Ollama] Pulling qwen2.5:0.5b (one-time, ~400 MB)...' &&
+        ollama pull qwen2.5:0.5b &&
         echo '[✓] Ollama model ready.'
     networks:
       - backend
@@ -139,7 +139,7 @@ services:
       AdminPass:            ${ADMIN_PASS}
       Resend__ApiKey:       ${RESEND_APIKEY}
       Ollama__BaseUrl:      http://ollama:11434
-      Ollama__Model:        qwen2.5:3b
+      Ollama__Model:        qwen2.5:0.5b
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s

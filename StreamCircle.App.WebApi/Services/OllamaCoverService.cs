@@ -253,8 +253,8 @@ internal sealed class OllamaCoverService(
     private static SKColor ParseColor(string? hex, SKColor fallback)
     {
         if (string.IsNullOrWhiteSpace(hex)) return fallback;
-        try { return SKColor.Parse(hex.StartsWith('#') ? hex : "#" + hex); }
-        catch { return fallback; }
+        var normalized = hex.StartsWith('#') ? hex : "#" + hex;
+        return SKColor.TryParse(normalized, out var parsed) ? parsed : fallback;
     }
 
     // ── DTOs ──────────────────────────────────────────────────────────────────
