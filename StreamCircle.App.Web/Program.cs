@@ -119,6 +119,7 @@ app.MapAuthEndpoints();
 app.MapContactEndpoints();
 app.MapCultureEndpoints();
 app.MapFileProxyEndpoints();
+app.MapSeoEndpoints();
 app.MapShortUrlEndpoints();
 
 app.MapDefaultEndpoints();
