@@ -213,6 +213,15 @@ jobs:
             # Start remaining services
             docker compose up -d --no-deps webapp gateway aspire-dashboard
 
-            docker image prune -f
+            # Reclaim disk space — disk-full errors during postgres healthcheck
+            # surfaced once because old image layers / build cache / stopped
+            # containers were piling up. Keep last 48h so a quick rollback can
+            # still pull the previous image from the local cache.
+            echo "Pruning Docker artifacts older than 48h..."
+            docker image     prune -af --filter "until=48h" || true
+            docker container prune -f  --filter "until=48h" || true
+            docker builder   prune -af --filter "until=48h" || true
+            docker volume    prune -f                       || true
+            df -h | head -5
             echo "Deploy complete."
           SSH

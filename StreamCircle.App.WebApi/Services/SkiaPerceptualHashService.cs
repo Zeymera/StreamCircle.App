@@ -3,13 +3,54 @@ using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.Services;
 
-// DCT-based perceptual hash (pHash). Standard algorithm:
-//   1. Decode + convert to 32x32 grayscale
-//   2. Apply 2-D Discrete Cosine Transform
-//   3. Keep top-left 8x8 (low-frequency) block, skip the DC coefficient
-//   4. Threshold each coefficient against the median → 1 bit each
-// Two images with Hamming distance <= ~5 bits are typically the same picture,
-// even after recompression or minor edits.
+// ─────────────────────────────────────────────────────────────────────────────
+// IMAGE DUPLICATE DETECTION — how it works end-to-end
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Goal: detect when a guest uploads the same photo twice (or two guests upload
+// the same photo from a shared WhatsApp / screenshot) WITHOUT relying on the
+// raw bytes being identical. Compression, format conversion, and minor edits
+// all change the bytes but leave a perceptually identical image.
+//
+// Approach: 64-bit DCT-based perceptual hash (pHash). Compared with Hamming
+// distance (number of differing bits). Industry standard for this use case;
+// no external service or AI model required.
+//
+// Algorithm (this file):
+//   1. Decode the image and resize to 32×32, converting to grayscale via
+//      Rec. 601 luma (matches what pHash libraries produce). Resizing kills
+//      high-frequency detail so cropped/recompressed copies still match.
+//   2. Apply a 2-D Discrete Cosine Transform — energy concentrates into the
+//      top-left low-frequency coefficients (same idea JPEG uses).
+//   3. Keep only the top-left 8×8 block of DCT coefficients (64 numbers).
+//      Skip the [0,0] DC coefficient because it captures overall brightness
+//      and would dominate the hash.
+//   4. Compute the median of the remaining 63 coefficients, then emit one
+//      bit per cell of the 8×8 block: 1 if coefficient > median, else 0.
+//   5. Pack the 64 bits into a long — that's the perceptual hash.
+//
+// Comparison (in IPerceptualHashService.HammingDistance):
+//   distance = popcount(a XOR b)   — single CPU instruction, free to scale
+//
+// Thresholds (used in StreamEndpointBuilder.FindDuplicateAsync):
+//     0–2 bits → byte-near-identical (re-save of same JPEG)
+//     3–5 bits → same image, recompressed/converted (WhatsApp, format swap)
+//     6–10    → similar but distinct (next frame of same scene)
+//     10+     → unrelated images
+//   We use ≤ 5 — published sweet spot: catches recompression while staying
+//   off false positives between sibling photos.
+//
+// Storage + flow:
+//   • StreamCircleItem.Phash (long?) — the hash
+//   • StreamCircleItem.DuplicateOfFileId (Guid?) — points at the earlier
+//     "original" upload in the same event when this one is a duplicate
+//   • Computed in ThumbnailService's R2-buffered pass so we only read the
+//     image once. After the hash is known, the job scans existing per-event
+//     hashes (index: EventId, Phash) and writes the result via
+//     ExecuteUpdateAsync — no entity materialisation needed.
+//   • Idempotent and silent: we don't reject the upload or notify the user;
+//     the data flag is there for the gallery UI to dedupe / group later.
+// ─────────────────────────────────────────────────────────────────────────────
 internal sealed class SkiaPerceptualHashService(ILogger<SkiaPerceptualHashService> logger) : IPerceptualHashService
 {
     private const int Size      = 32;
