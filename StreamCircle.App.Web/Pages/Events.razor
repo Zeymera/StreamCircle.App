@@ -85,7 +85,7 @@
                                     @L[$"Event_Status_{ev.Status}"]
                                 </span>
                                 <span class="font-caption text-caption text-on-surface-variant">
-                                    @ev.DateTime.ToString("dd MMM yyyy · HH:mm")
+                                    @ev.DateTime.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)
                                 </span>
                             </div>
 
@@ -233,7 +233,7 @@
                     <button type="button" @onclick="OpenDatePicker"
                             class="w-full flex items-center justify-between px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface hover:border-primary/60 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow text-left">
                         <span class="@(_formDateTime == default ? "text-on-surface-variant" : "")">
-                            @(_formDateTime == default ? L["Event_SelectDateTime"] : _formDateTime.ToString("dd MMM yyyy HH:mm"))
+                            @(_formDateTime == default ? L["Event_SelectDateTime"] : _formDateTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture))
                         </span>
                         <span class="material-symbols-outlined text-on-surface-variant text-[20px]">calendar_month</span>
                     </button>
@@ -526,7 +526,7 @@
                     </div>
                 }
                 <p class="font-caption text-caption text-on-surface-variant">
-                    @_qrModal.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm")
+                    @_qrModal.DateTime.ToLocalTime().ToString("f", System.Globalization.CultureInfo.CurrentCulture)
                 </p>
 
                 @if (!string.IsNullOrEmpty(_contentUrl))
@@ -617,7 +617,7 @@
             {
                 <p style="font-size:14px;color:#666;margin:0">📍 @_qrModal.Address</p>
             }
-            <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm")</p>
+            <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToLocalTime().ToString("f", System.Globalization.CultureInfo.CurrentCulture)</p>
             <img src="@_qrBase64" style="width:240px;height:240px;margin-top:8px;" alt="QR Code" />
             <p style="font-size:12px;color:#aaa;margin:8px 0 0;text-align:center">Scan to upload your photos &amp; videos</p>
         </div>

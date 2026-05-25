@@ -51,6 +51,51 @@ services:
     networks:
       - backend
 
+  # ── Ollama (local LLM for AI cover generation) ─────────────────────────────
+  # Runs CPU-only. Model is pulled by ollama-init on first start (~2 GB for
+  # qwen2.5:3b) and persists in the ollama_data volume across restarts.
+  # WebApi reaches it via http://ollama:11434 on the backend network — never
+  # exposed to the internet.
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sc_ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options: { max-size: "50m", max-file: "5" }
+
+  # One-shot: pulls the model into the shared volume so Ollama is ready when
+  # webapi first calls it. Re-runs are no-ops if the model is already present.
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: sc_ollama_init
+    restart: no
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        echo '[Ollama] Pulling qwen2.5:3b (one-time, ~2 GB)...' &&
+        ollama pull qwen2.5:3b &&
+        echo '[✓] Ollama model ready.'
+    networks:
+      - backend
+
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapi:${IMAGE_TAG:-latest}
@@ -62,6 +107,8 @@ services:
         condition: service_healthy
       init-logs:
         condition: service_completed_successfully
+      ollama:
+        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:            "*"
@@ -91,6 +138,8 @@ services:
       OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
       Resend__ApiKey:       ${RESEND_APIKEY}
+      Ollama__BaseUrl:      http://ollama:11434
+      Ollama__Model:        qwen2.5:3b
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
@@ -250,4 +299,6 @@ networks:
 
 volumes:
   postgres_data:
+    driver: local
+  ollama_data:
     driver: local
