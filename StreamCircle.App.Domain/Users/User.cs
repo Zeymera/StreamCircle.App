@@ -2,7 +2,7 @@
 
 namespace StreamCircle.App.Domain.Users;
 
-public sealed class User : AuditableEntity<int>
+public sealed class User : Entity<int>
 {
     public string  EmailAddress  { get; private set; } = string.Empty;
     public string  FirstName     { get; private set; } = string.Empty;

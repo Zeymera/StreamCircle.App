@@ -39,22 +39,6 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor, T
         {
             var type = entry.Entity.GetType();
 
-            if (IsAuditableEntity(type))
-            {
-                if (entry.State == EntityState.Added)
-                {
-                    entry.CurrentValues[nameof(AuditableEntity<>.CreatedAt)] = now;
-                    entry.CurrentValues[nameof(AuditableEntity<>.CreatedBy)] = changedBy;
-                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedAt)] = now;
-                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedBy)] = changedBy;
-                }
-                else if (entry.State == EntityState.Modified)
-                {
-                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedAt)] = now;
-                    entry.CurrentValues[nameof(AuditableEntity<>.UpdatedBy)] = changedBy;
-                }
-            }
-
             if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
             if (!_auditFactoriesLazy.Value.ContainsKey(type)) continue;
 
@@ -202,18 +186,6 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor, T
         httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Name)?.Value
         ?? httpContextAccessor.HttpContext?.User.FindFirst("unique_name")?.Value
         ?? "system";
-
-    private static bool IsAuditableEntity(Type type)
-    {
-        var t = type.BaseType;
-        while (t is not null && t != typeof(object))
-        {
-            if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(AuditableEntity<>)) return true;
-            if (t == typeof(AuditableEntity)) return true;
-            t = t.BaseType;
-        }
-        return false;
-    }
 
     private sealed class PendingAudit
     {

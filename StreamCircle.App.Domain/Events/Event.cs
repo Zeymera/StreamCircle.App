@@ -4,7 +4,7 @@ using StreamCircle.App.Domain.Users;
 
 namespace StreamCircle.App.Domain.Events;
 
-public sealed class Event : AuditableEntity<Guid>
+public sealed class Event : Entity<Guid>
 {
     private Event() { }
 
