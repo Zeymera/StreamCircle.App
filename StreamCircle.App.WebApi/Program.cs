@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.EndPoints.Auths;
+using StreamCircle.App.WebApi.EndPoints.Contacts;
 using StreamCircle.App.WebApi.EndPoints.Dashboard;
 using StreamCircle.App.WebApi.EndPoints.Events;
 using StreamCircle.App.WebApi.EndPoints.Gallery;
@@ -164,6 +165,7 @@ app.MapStreamEndPoints();
 app.MapShortUrlEndPoints();
 app.MapPaymentEndPoints();
 app.MapGalleryEndPoints();
+app.MapContactEndPoints();
 
 // HTTPS redirect only for external (production) traffic.
 // In dev, the webapp calls webapi directly over HTTP (no CRL-check delays on Windows).

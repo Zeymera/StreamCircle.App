@@ -7,7 +7,8 @@ namespace StreamCircle.App.WebApi.Services;
 
 internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider timeProvider) : IEmailService
 {
-    private const string From = "Stream Circle <noreply@streamcircle.app>";
+    private const string From             = "Stream Circle <noreply@streamcircle.app>";
+    private const string ContactRecipient = "support@streamcircle.app";
 
     public Task SendWelcomeEmailAsync(string toEmail, string firstName, string langCode, string baseUrl, CancellationToken ct = default)
     {
@@ -47,6 +48,21 @@ internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider ti
             to: toEmail,
             subject: subject,
             htmlBody: htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
+    public Task SendContactFormAsync(string firstName, string lastName, string fromEmail,
+        string topic, string message, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = ContactFormEmailTemplate.Build(firstName, lastName, fromEmail, topic, message);
+
+        var email = OutboxEmail.Create(
+            from:      From,
+            to:        ContactRecipient,
+            subject:   subject,
+            htmlBody:  htmlBody,
             createdAt: timeProvider.GetUtcNow().UtcDateTime);
 
         return QueueAsync(email, ct);

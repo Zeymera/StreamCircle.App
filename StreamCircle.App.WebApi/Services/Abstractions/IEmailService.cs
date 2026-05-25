@@ -8,4 +8,7 @@ internal interface IEmailService
 
     Task SendEventShareLinkAsync(string toEmail, string eventName, string eventHeader,
         string uploadUrl, string langCode, CancellationToken ct = default);
+
+    Task SendContactFormAsync(string firstName, string lastName, string fromEmail,
+        string topic, string message, CancellationToken ct = default);
 }

@@ -1,11 +1,17 @@
+using StreamCircle.App.Contracts.Contacts;
+
 namespace StreamCircle.App.Web.EndPoints;
 
 internal static class ContactEndpoints
 {
     public static IEndpointRouteBuilder MapContactEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/contact/submit", async (HttpContext ctx) =>
+        app.MapPost("/contact/submit", async (
+            HttpContext ctx,
+            IHttpClientFactory factory,
+            ILoggerFactory loggerFactory) =>
         {
+            var logger    = loggerFactory.CreateLogger("Contact");
             var form      = ctx.Request.Form;
             var firstName = form["firstName"].ToString().Trim();
             var lastName  = form["lastName"].ToString().Trim();
@@ -18,9 +24,19 @@ internal static class ContactEndpoints
                 || string.IsNullOrWhiteSpace(message))
                 return Results.Redirect("/contact?error=missing");
 
-            // TODO: wire up email / ticketing service here
-            await Task.CompletedTask;
+            // Use the "refresh" bare client — anonymous endpoint, no auth needed.
+            var client   = factory.CreateClient("refresh");
+            var response = await client.PostAsJsonAsync(
+                new Uri("/api/contact", UriKind.Relative),
+                new ContactFormRequest(firstName, lastName, email, topic, message));
 
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning("Contact: API returned {Status} for {Email}.", response.StatusCode, email);
+                return Results.Redirect("/contact?error=server");
+            }
+
+            logger.LogInformation("Contact: submission accepted for {Email}.", email);
             return Results.Redirect("/contact?success=true");
         }).AllowAnonymous().DisableAntiforgery();
 
