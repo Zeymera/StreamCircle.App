@@ -34,10 +34,17 @@ internal static class WebApplicationExtension
         var supportedCultures = new[] { new CultureInfo("en"), new CultureInfo("tr"), new CultureInfo("nl") };
         webApplication.UseRequestLocalization(new RequestLocalizationOptions
         {
-            DefaultRequestCulture    = new RequestCulture("en"),
-            SupportedCultures        = supportedCultures,
-            SupportedUICultures      = supportedCultures,
-            RequestCultureProviders  = [new CookieRequestCultureProvider { CookieName = "StreamCircle.Culture" }]
+            DefaultRequestCulture = new RequestCulture("en"),
+            SupportedCultures     = supportedCultures,
+            SupportedUICultures   = supportedCultures,
+            // Order matters: explicit user pick (cookie set via /culture/set) wins,
+            // then the browser's Accept-Language so first-time visitors get their
+            // native date/time formats automatically.
+            RequestCultureProviders =
+            [
+                new CookieRequestCultureProvider { CookieName = "StreamCircle.Culture" },
+                new AcceptLanguageHeaderRequestCultureProvider(),
+            ]
         });
         return webApplication;
 

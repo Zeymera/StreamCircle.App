@@ -1,5 +1,11 @@
+@{
+    // Browser uses lang= to pick native date/time picker locale (12h vs 24h,
+    // dd.MM vs MM/dd, etc.). Pull it from the negotiated culture so first-time
+    // visitors get their browser's defaults via Accept-Language.
+    var pageLang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html class="light" lang="@pageLang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
