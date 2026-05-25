@@ -34,6 +34,10 @@ public sealed class Event : Entity<Guid>
     public int         FileLimit   { get; private set; }
     public byte[]? CoverImageData  { get; private set; }
     public string? CoverContentType { get; private set; }
+    /// <summary>UTC timestamp the event first entered a terminal state (Completed/Cancelled/Archived). Used by the archive-reminder job.</summary>
+    public DateTime? TerminalStatusAt      { get; private set; }
+    /// <summary>UTC timestamp the "your data will be archived" reminder was queued. Null = not yet sent.</summary>
+    public DateTime? ArchiveReminderSentAt { get; private set; }
 
     public ICollection<StreamCircleItem> Streams { get; private set; } = [];
     public User User { get; private set; } = default!;
@@ -71,10 +75,19 @@ public sealed class Event : Entity<Guid>
         Occasion    = occasion;
     }
 
-    public void Cancel()   => Status = EventStatus.Cancelled;
-    public void Activate() => Status = EventStatus.Active;
-    public void Complete() => Status = EventStatus.Completed;
-    public void Archive()  => Status = EventStatus.Archived;
+    public void Cancel()   { Status = EventStatus.Cancelled; MarkTerminalIfNew(); }
+    public void Activate() =>  Status = EventStatus.Active;
+    public void Complete() { Status = EventStatus.Completed; MarkTerminalIfNew(); }
+    public void Archive()  { Status = EventStatus.Archived;  MarkTerminalIfNew(); }
+
+    // First transition into Completed/Cancelled/Archived starts the archive-reminder
+    // clock. Subsequent transitions (e.g. Completed → Archived) don't reset it.
+    private void MarkTerminalIfNew()
+    {
+        TerminalStatusAt ??= DateTime.UtcNow;
+    }
+
+    public void MarkArchiveReminderSent(DateTime utcNow) => ArchiveReminderSentAt = utcNow;
 
     public void SetCover(byte[] data, string contentType)
     {

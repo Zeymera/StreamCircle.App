@@ -87,6 +87,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<DateTime?>("ArchiveReminderSentAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("CoverContentType")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -126,12 +129,17 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<DateTime?>("TerminalStatusAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "ArchiveReminderSentAt", "TerminalStatusAt");
 
                     b.ToTable("Events", (string)null);
                 });

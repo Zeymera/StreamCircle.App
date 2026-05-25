@@ -11,4 +11,8 @@ internal interface IEmailService
 
     Task SendContactFormAsync(string firstName, string lastName, string fromEmail,
         string topic, string message, CancellationToken ct = default);
+
+    Task SendArchiveReminderAsync(string toEmail, string firstName, string eventName,
+        int fileCount, int daysUntilArchive, string dashboardUrl, string langCode,
+        CancellationToken ct = default);
 }

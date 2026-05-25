@@ -85,6 +85,7 @@ builder.Services.AddResend(opts =>
     opts.ApiToken = builder.Configuration["Resend:ApiKey"] ?? "");
 builder.Services.AddTransient<IEmailService, OutboxEmailService>();
 builder.Services.AddHostedService<EmailOutboxProcessorService>();
+builder.Services.AddHostedService<ArchiveReminderService>();
 
 // ── Ollama AI Cover ───────────────────────────────────────────────────────
 builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection("Ollama"));
