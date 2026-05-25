@@ -152,10 +152,19 @@ internal sealed class EventApiClient(HttpClient client)
 
     public async Task<AiCoverOptionsResponse?> GenerateAiCoverOptionsAsync(Guid eventId, CancellationToken ct = default)
     {
-        var response = await client.PostAsync(
-            new Uri($"/api/events/{eventId}/ai-cover", UriKind.Relative), null, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<AiCoverOptionsResponse>(ct);
+        // AI cover generation can legitimately fail (Ollama down, slow CPU,
+        // model not loaded yet). Catch the specific network/timeout exceptions
+        // and return null so the page can show its built-in failure path
+        // instead of bubbling into Blazor's red error banner.
+        try
+        {
+            var response = await client.PostAsync(
+                new Uri($"/api/events/{eventId}/ai-cover", UriKind.Relative), null, ct);
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadFromJsonAsync<AiCoverOptionsResponse>(ct);
+        }
+        catch (HttpRequestException)  { return null; }
+        catch (TaskCanceledException) { return null; }
     }
 
     public async Task<bool> ApplyAiCoverAsync(Guid eventId, string cacheKey, int index, CancellationToken ct = default)

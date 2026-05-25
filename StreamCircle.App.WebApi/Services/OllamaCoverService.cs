@@ -24,12 +24,14 @@ internal sealed class OllamaCoverService(
     {
         logger.LogInformation("Generating 3 AI cover options for event {EventId}.", ev.Id);
 
-        // Run 3 Ollama requests in parallel — each gets its own theme
-        var tasks = Enumerable.Range(0, 3)
-            .Select(_ => GenerateSingleAsync(ev, ct))
-            .ToList();
-
-        var results = await Task.WhenAll(tasks);
+        // Sequential, not parallel: Ollama on this small CPU-only server can only
+        // process one request at a time (OLLAMA_NUM_PARALLEL=1). Firing three at
+        // once just queues them inside Ollama AND chains 3× the per-request
+        // cancellation token timeout — sequential gives the same total throughput
+        // and keeps each individual request well under the timeout.
+        var results = new byte[3][];
+        for (int i = 0; i < 3; i++)
+            results[i] = await GenerateSingleAsync(ev, ct);
 
         var cacheKey = Guid.NewGuid();
         cache.Set(cacheKey, results, _cacheTtl);
@@ -92,8 +94,11 @@ internal sealed class OllamaCoverService(
 
         try
         {
+            // 120 s per cover: 0.5b on CPU is ~5–15 s after warm-up, but the very
+            // first request after a container start still has to load the model
+            // into RAM (~10 s) before inference begins. Bumped from 60 s.
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(60));
+            cts.CancelAfter(TimeSpan.FromSeconds(120));
 
             var body = new { model = options.Value.Model, prompt, stream = false, format = "json" };
             var response = await httpClient.PostAsJsonAsync("/api/generate", body, _jsonOpts, cts.Token);
