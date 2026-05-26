@@ -47,31 +47,32 @@ internal static partial class ShortUrlEndpoints
                 return Results.Redirect("/");
             }
 
-            // If the guest has no culture cookie, auto-set it to the event creator's language
-            // before entering the Blazor upload page. Doing this here (plain HTTP endpoint)
-            // avoids triggering a NavigationException inside Blazor's interactive prerender.
-            var cultureCookie = httpCtx.Request.Cookies["StreamCircle.Culture"];
-            if (string.IsNullOrEmpty(cultureCookie))
+            // QR codes are event-specific: every scan should open the upload
+            // page in the language the host picked when creating the event,
+            // regardless of any prior browsing preference the guest had. The
+            // guest can still switch via the language switcher inside the
+            // upload page if they want.
+            try
             {
-                try
+                var pubResp = await client.GetAsync(new Uri($"/api/events/{eventId}/public", UriKind.Relative), ct);
+                if (pubResp.IsSuccessStatusCode)
                 {
-                    var pubResp = await client.GetAsync(new Uri($"/api/events/{eventId}/public", UriKind.Relative), ct);
-                    if (pubResp.IsSuccessStatusCode)
+                    var info = await pubResp.Content.ReadFromJsonAsync<EventPublicInfo>(ct);
+                    if (!string.IsNullOrEmpty(info?.CreatorLangCode))
                     {
-                        var info = await pubResp.Content.ReadFromJsonAsync<EventPublicInfo>(ct);
-                        if (!string.IsNullOrEmpty(info?.CreatorLangCode))
-                        {
-                            var uploadUrl  = $"/upload/{eventId}";
-                            var cultureUrl = $"/culture/set?culture={Uri.EscapeDataString(info.CreatorLangCode)}&returnUrl={Uri.EscapeDataString(uploadUrl)}";
-                            logger.LogInformation("Short code {Code} → setting culture {Lang} before upload page.", code, info.CreatorLangCode);
-                            return Results.Redirect(cultureUrl);
-                        }
+                        var uploadUrl  = $"/upload/{eventId}";
+                        var cultureUrl = $"/culture/set?culture={Uri.EscapeDataString(info.CreatorLangCode)}&returnUrl={Uri.EscapeDataString(uploadUrl)}";
+                        logger.LogInformation("Short code {Code} → forcing culture {Lang} before upload page.", code, info.CreatorLangCode);
+                        return Results.Redirect(cultureUrl);
                     }
                 }
-                catch { /* non-critical: fall through to normal redirect */ }
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Short code {Code}: failed to read creator language; falling through.", code);
             }
 
-            logger.LogInformation("Short code {Code} resolved to event {EventId}.", code, eventId);
+            logger.LogInformation("Short code {Code} resolved to event {EventId} (creator language unavailable).", code, eventId);
             return Results.Redirect($"/upload/{eventId}");
         }).AllowAnonymous();
 
