@@ -14,6 +14,12 @@ internal static class FileProxyEndpoints
         app.MapGet("/api/files/{fileId:guid}", ProxyFile)
            .AllowAnonymous();
 
+        // GDPR data-export download. The API endpoint (/api/users/me/export)
+        // requires Bearer auth which the browser doesn't have, so the webapp
+        // proxies the request, reading the JWT from the user's auth cookie.
+        app.MapGet("/profile/data-export", ProxyExport)
+           .RequireAuthorization();
+
         return app;
     }
 
@@ -47,5 +53,28 @@ internal static class FileProxyEndpoints
                     ?? fileId.ToString();
         var stream   = await response.Content.ReadAsStreamAsync(ct);
         return Results.Stream(stream, mime, fileDownloadName: fileName, enableRangeProcessing: true);
+    }
+
+    private static async Task<IResult> ProxyExport(
+        HttpContext ctx, IHttpClientFactory factory, CancellationToken ct)
+    {
+        // JWT is stored as a claim on the auth cookie (set by ApiTokenHandler on
+        // login). Pull it out and forward as a Bearer header to the API.
+        var jwt = ctx.User.FindFirst("jwt")?.Value;
+        if (string.IsNullOrEmpty(jwt)) return Results.Unauthorized();
+
+        var client = factory.CreateClient("refresh");
+        using var req = new HttpRequestMessage(HttpMethod.Get,
+            new Uri("/api/users/me/export", UriKind.Relative));
+        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
+
+        var response = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode) return Results.StatusCode((int)response.StatusCode);
+
+        var fileName = response.Content.Headers.ContentDisposition?.FileNameStar
+                    ?? response.Content.Headers.ContentDisposition?.FileName?.Trim('"')
+                    ?? $"streamcircle-export-{DateTime.UtcNow:yyyyMMdd}.json";
+        var stream = await response.Content.ReadAsStreamAsync(ct);
+        return Results.Stream(stream, "application/json", fileDownloadName: fileName);
     }
 }

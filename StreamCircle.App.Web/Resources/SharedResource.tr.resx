@@ -74,6 +74,10 @@
   <data name="Profile_NewPassword"      xml:space="preserve"><value>Yeni Şifre</value></data>
   <data name="Profile_UpdatePassword"   xml:space="preserve"><value>Şifreyi Güncelle</value></data>
   <data name="Profile_ExternalLoginNote" xml:space="preserve"><value>{0} ile giriş yaptınız. Şifre yönetimi {0} hesabınız tarafından yapılmaktadır.</value></data>
+  <data name="Profile_PrivacyTitle"      xml:space="preserve"><value>Gizlilik ve veriler</value></data>
+  <data name="Profile_PrivacyDesc"       xml:space="preserve"><value>Kişisel verilerinizi ve hesabınızı yönetin.</value></data>
+  <data name="Profile_ExportData"        xml:space="preserve"><value>Verilerimi indir</value></data>
+  <data name="Profile_ExportDataDesc"    xml:space="preserve"><value>Profil ve etkinliklerinizin JSON kopyasını alın.</value></data>
   <data name="Nav_SignOut"      xml:space="preserve"><value>Çıkış Yap</value></data>
 
   <data name="Footer_Product"         xml:space="preserve"><value>Ürün</value></data>

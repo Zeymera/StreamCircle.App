@@ -14,6 +14,12 @@ internal static class UserEndpointBuilder
 {
     private const long MaxAvatarBytes = 256 * 1024; // 256 KB
 
+    private static readonly System.Text.Json.JsonSerializerOptions _exportJsonOptions = new()
+    {
+        WriteIndented = true,
+        Encoder       = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
     public static void MapUserEndPoints(this IEndpointRouteBuilder app)
     {
         var users = app.MapGroup("/api/users");
@@ -44,6 +50,12 @@ internal static class UserEndpointBuilder
             .DisableAntiforgery()
             .Produces<UserProfileResponse>()
             .ProducesProblem(400)
+            .ProducesProblem(401);
+
+        users.MapGet("/me/export", ExportMyData)
+            .WithName("ExportUserData")
+            .RequireAuthorization()
+            .Produces(StatusCodes.Status200OK, contentType: "application/json")
             .ProducesProblem(401);
     }
 
@@ -190,6 +202,83 @@ internal static class UserEndpointBuilder
         logger.LogInformation("User {UserId} registered successfully. Welcome email queued to {BaseUrl}.", user.Id, baseUrl);
         return TypedResults.Created($"/api/users/{user.Id}",
             new UserResponse(user.Id, user.EmailAddress, user.DisplayName));
+    }
+
+    // ── GET /api/users/me/export ──────────────────────────────────────────────
+    // GDPR Art. 20 (data portability): the user can download a machine-readable
+    // copy of their personal data. We emit JSON containing the profile + every
+    // event they own + the file metadata. Actual photo bytes aren't included
+    // here — they can be pulled from the gallery's ZIP download.
+    private static async Task<Results<FileContentHttpResult, UnauthorizedHttpResult>> ExportMyData(
+        AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Users");
+        var ctx    = await currentUser.ResolveAsync(ct);
+        if (!ctx.IsAuthenticated)
+        {
+            logger.LogWarning("ExportMyData: unauthorized request.");
+            return TypedResults.Unauthorized();
+        }
+
+        var user = await db.UserSet.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == ctx.Id.Value, ct);
+        if (user is null) return TypedResults.Unauthorized();
+
+        var events = await db.EventSet.AsNoTracking()
+            .Where(e => e.UserId == ctx.Id.Value)
+            .Select(e => new
+            {
+                e.Id,
+                e.Name,
+                e.EventHeader,
+                e.DateTime,
+                e.Address,
+                e.Description,
+                Occasion          = e.Occasion.ToString(),
+                Status            = e.Status.ToString(),
+                e.FileLimit,
+                e.TerminalStatusAt,
+                Files = db.StreamCircleItemSet
+                    .Where(s => s.EventId == e.Id)
+                    .Select(s => new
+                    {
+                        s.Id,
+                        s.Name,
+                        s.StoredExtension,
+                        s.FileSizeBytes,
+                        s.CreatedAt,
+                        StreamType = s.StreamType.ToString(),
+                    })
+                    .ToList(),
+            })
+            .ToListAsync(ct);
+
+        var export = new
+        {
+            ExportedAt = DateTime.UtcNow,
+            Format     = "streamcircle-user-export/v1",
+            Profile = new
+            {
+                user.Id,
+                user.EmailAddress,
+                user.FirstName,
+                user.LastName,
+                user.LangCode,
+                user.AuthProvider,
+                user.LastLoginAt,
+                user.TermsAcceptedAt,
+            },
+            Events = events,
+        };
+
+        var json = System.Text.Json.JsonSerializer.Serialize(export, _exportJsonOptions);
+
+        logger.LogInformation("ExportMyData: served {Bytes} bytes for user {UserId} ({EventCount} events).",
+            json.Length, user.Id, events.Count);
+
+        var bytes    = System.Text.Encoding.UTF8.GetBytes(json);
+        var fileName = $"streamcircle-export-{user.Id}-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json";
+        return TypedResults.File(bytes, "application/json", fileName);
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
