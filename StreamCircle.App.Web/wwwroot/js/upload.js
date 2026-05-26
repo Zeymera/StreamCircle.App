@@ -49,14 +49,25 @@ function putOnce(url, blob, contentType, timeoutMs) {
     });
 }
 
+// Module-level state so Retry can re-run the flow without asking the user to
+// pick the file again. Keyed by tempId → { file, eventId, dotnetRef }.
+const _inFlight = new Map();
+
 // Process a single File from a native <input type="file">: presign → PUT → confirm.
 // dotnetRef is a DotNetObjectReference exposing OnFileQueued / OnFileDone / OnFileError.
-async function processFile(eventId, file, dotnetRef) {
+async function processFile(eventId, file, dotnetRef, existingTempId) {
     // tempId is the browser-side handle Blazor uses to update queue UI before we
-    // know the server-side fileId.
-    const tempId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now() + Math.random());
+    // know the server-side fileId. On retry we keep the same tempId so the
+    // existing queue row updates in place.
+    const tempId = existingTempId
+        || ((crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
-    await dotnetRef.invokeMethodAsync('OnFileQueued', tempId, file.name || 'file');
+    _inFlight.set(tempId, { file, eventId, dotnetRef });
+
+    // Only push a "queued" event on the first attempt; on retry the row exists.
+    if (!existingTempId) {
+        await dotnetRef.invokeMethodAsync('OnFileQueued', tempId, file.name || 'file');
+    }
 
     const contentType = file.type && file.type.length > 0 ? file.type : 'application/octet-stream';
 
@@ -99,10 +110,19 @@ async function processFile(eventId, file, dotnetRef) {
         }
 
         await dotnetRef.invokeMethodAsync('OnFileDone', tempId);
+        _inFlight.delete(tempId);   // success — drop the stored reference
     } catch (e) {
         await dotnetRef.invokeMethodAsync('OnFileError', tempId, e?.message || String(e));
+        // Keep _inFlight entry — Retry needs it.
     }
 }
+
+// Called from Blazor when the user taps the Retry button next to a failed row.
+window.scUpload.retry = function (tempId) {
+    const entry = _inFlight.get(tempId);
+    if (!entry) return;
+    processFile(entry.eventId, entry.file, entry.dotnetRef, tempId);
+};
 
 // Wire up one or more native <input type="file"> elements to the upload flow.
 // opts = { dotnetRef, eventId, inputIds: string[], maxFiles?: number }

@@ -129,7 +129,12 @@
                     }
                     else if (item.State == UploadState.Error)
                     {
-                        <span class="font-caption text-caption text-error">@(item.Error ?? L["Upload_UploadError"])</span>
+                        <span class="font-caption text-caption text-error truncate">@(item.Error ?? L["Upload_UploadError"])</span>
+                        <button @onclick="() => RetryAsync(item.TempId)"
+                                class="flex items-center gap-1 bg-primary/10 text-primary font-label-md text-label-md px-3 py-1.5 rounded-lg hover:bg-primary/20 transition-colors shrink-0">
+                            <span class="material-symbols-outlined text-[16px]">refresh</span>
+                            @L["Upload_Retry"]
+                        </button>
                     }
                 </div>
             }
@@ -370,5 +375,19 @@
             item.Error = string.IsNullOrWhiteSpace(message) ? "upload failed" : message;
         }
         return InvokeAsync(StateHasChanged);
+    }
+
+    // Re-run the presign → PUT → confirm flow for a file that previously errored.
+    // JS keeps the original File object indexed by tempId, so no re-pick is needed.
+    private async Task RetryAsync(string tempId)
+    {
+        var item = _queue.FirstOrDefault(q => q.TempId == tempId);
+        if (item is null) return;
+
+        item.State = UploadState.Uploading;
+        item.Error = null;
+        StateHasChanged();
+
+        await JS.InvokeVoidAsync("scUpload.retry", tempId);
     }
 }

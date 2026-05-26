@@ -524,6 +524,7 @@
   <data name="Upload_Uploading"         xml:space="preserve"><value>Yükleniyor…</value></data>
   <data name="Upload_UploadDone"        xml:space="preserve"><value>Yüklendi</value></data>
   <data name="Upload_UploadError"       xml:space="preserve"><value>Hata</value></data>
+  <data name="Upload_Retry"             xml:space="preserve"><value>Yeniden Dene</value></data>
   <data name="Upload_Queue_Active"      xml:space="preserve"><value>yükleniyor</value></data>
   <data name="Upload_Closed_Title"      xml:space="preserve"><value>Yükleme kapalı</value></data>
   <data name="Upload_Closed_Body"       xml:space="preserve"><value>Bu etkinlik artık yükleme kabul etmiyor.</value></data>
