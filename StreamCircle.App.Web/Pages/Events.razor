@@ -130,6 +130,16 @@
                                 @ev.FileCount @L["Event_Files"]
                             </a>
 
+                            @if (ev.FileCount > 0)
+                            {
+                                <a href="/events/@ev.Id/slideshow"
+                                   class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors"
+                                   title="@L["Files_Slideshow"]">
+                                    <span class="material-symbols-outlined text-[16px]">slideshow</span>
+                                    <span class="hidden md:inline">@L["Files_Slideshow"]</span>
+                                </a>
+                            }
+
                             @if (ev.Status is not ("Cancelled" or "Completed" or "Archived"))
                             {
                                 <button @onclick="() => OpenQrModal(ev)"
