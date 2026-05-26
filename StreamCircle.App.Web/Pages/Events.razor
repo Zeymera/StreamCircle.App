@@ -85,7 +85,7 @@
                                     @L[$"Event_Status_{ev.Status}"]
                                 </span>
                                 <span class="font-caption text-caption text-on-surface-variant">
-                                    @ev.DateTime.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)
+                                    @ev.DateTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture)
                                 </span>
                             </div>
 
@@ -512,7 +512,7 @@
                     </div>
                 }
                 <p class="font-caption text-caption text-on-surface-variant">
-                    @_qrModal.DateTime.ToLocalTime().ToString("f", System.Globalization.CultureInfo.CurrentCulture)
+                    @_qrModal.DateTime.ToString("f", System.Globalization.CultureInfo.CurrentCulture)
                 </p>
 
                 @if (!string.IsNullOrEmpty(_contentUrl))
@@ -603,7 +603,7 @@
             {
                 <p style="font-size:14px;color:#666;margin:0">📍 @_qrModal.Address</p>
             }
-            <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToLocalTime().ToString("f", System.Globalization.CultureInfo.CurrentCulture)</p>
+            <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToString("f", System.Globalization.CultureInfo.CurrentCulture)</p>
             <img src="@_qrBase64" style="width:240px;height:240px;margin-top:8px;" alt="QR Code" />
             <p style="font-size:12px;color:#aaa;margin:8px 0 0;text-align:center">Scan to upload your photos &amp; videos</p>
         </div>
@@ -715,12 +715,11 @@
 
     private void OpenEdit(EventListItem ev)
     {
-        var local        = ev.DateTime.ToLocalTime();
         _editingId       = ev.Id;
         _formName        = ev.Name;
         _formHeader      = ev.EventHeader;
-        _formDate        = local.Date;
-        _formTime        = local.TimeOfDay;
+        _formDate        = ev.DateTime.Date;
+        _formTime        = ev.DateTime.TimeOfDay;
         _formAddress     = ev.Address       ?? "";
         _formDescription = ev.Description   ?? "";
         _formOccasion    = ev.Occasion;
@@ -771,7 +770,7 @@
         if (_editingId.HasValue)
         {
             var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
             if (updated is not null)
@@ -790,7 +789,7 @@
         else
         {
             var created = await EventApi.CreateAsync(new CreateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
             if (created is not null)
@@ -826,7 +825,7 @@
         if (_editingId.HasValue)
         {
             var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (updated is not null) savedId = _editingId.Value;
             else _formError = L["Event_SaveFailed"];
@@ -834,7 +833,7 @@
         else
         {
             var created = await EventApi.CreateAsync(new CreateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (created is not null)
             {

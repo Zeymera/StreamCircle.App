@@ -15,7 +15,7 @@ public sealed class Event : Entity<Guid>
         UserId      = userId;
         Name        = name.Trim();
         EventHeader = header.Trim();
-        DateTime    = dateTime.ToUniversalTime();
+        DateTime    = DateTime.SpecifyKind(dateTime, DateTimeKind.Unspecified);
         Address     = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         Occasion    = occasion;
@@ -69,7 +69,7 @@ public sealed class Event : Entity<Guid>
         ArgumentNullException.ThrowIfNullOrEmpty(name);
         Name        = name.Trim();
         EventHeader = header.Trim();
-        DateTime    = dateTime.ToUniversalTime();
+        DateTime    = DateTime.SpecifyKind(dateTime, DateTimeKind.Unspecified);
         Address     = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         Occasion    = occasion;

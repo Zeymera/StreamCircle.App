@@ -19,7 +19,11 @@ public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(u => u.EventHeader).IsRequired().HasMaxLength(200);
         builder.Property(u => u.Name).IsRequired().HasMaxLength(100);
         builder.Property(u => u.Address).HasMaxLength(150);
-        builder.Property(u => u.DateTime).IsRequired();
+        // Event time is wall-clock at the venue, not an instant on the global
+        // timeline (12:35 in Istanbul == 12:35 in Istanbul, regardless of the
+        // viewer's TZ). Use "timestamp without time zone" so Npgsql doesn't
+        // try to attach UTC semantics to it.
+        builder.Property(u => u.DateTime).IsRequired().HasColumnType("timestamp without time zone");
         builder.Property(u => u.Description).HasMaxLength(500);
         builder.Property(u => u.Status).IsRequired().HasDefaultValue(EventStatus.Waiting);
         builder.Property(u => u.Occasion).IsRequired().HasDefaultValue(EventOccasion.Other);

@@ -98,7 +98,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasColumnType("bytea");
 
                     b.Property<DateTime>("DateTime")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
