@@ -154,6 +154,32 @@ internal static class AuthEndpoints
             return Results.Redirect("/login");
         }).AllowAnonymous();
 
+        // GDPR right-to-erasure: hard-delete the user. Requires a confirm
+        // field == "DELETE" so a random POST can't wipe an account.
+        auth.MapPost("/profile/delete-account", async (HttpContext ctx, IHttpClientFactory clientFactory) =>
+        {
+            var form    = await ctx.Request.ReadFormAsync();
+            var confirm = form["confirm"].ToString();
+            if (!string.Equals(confirm, "DELETE", StringComparison.Ordinal))
+                return Results.Redirect("/profile?error=confirm-missing");
+
+            var jwt = ctx.User.FindFirst("jwt")?.Value;
+            if (string.IsNullOrEmpty(jwt))
+                return Results.Redirect("/login");
+
+            using var req = new HttpRequestMessage(HttpMethod.Delete,
+                new Uri("/api/users/me", UriKind.Relative));
+            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
+
+            var client   = clientFactory.CreateClient("refresh");
+            var response = await client.SendAsync(req);
+            if (!response.IsSuccessStatusCode)
+                return Results.Redirect("/profile?error=delete-failed");
+
+            await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Results.Redirect("/?deleted=true");
+        }).RequireAuthorization().DisableAntiforgery();
+
         return app;
     }
 

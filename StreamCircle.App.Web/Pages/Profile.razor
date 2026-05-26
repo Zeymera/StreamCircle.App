@@ -191,7 +191,57 @@
                         </div>
                         <span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
                     </a>
+
+                    <button type="button" @onclick="() => _showDeleteConfirm = true"
+                            class="w-full flex items-center justify-between gap-3 bg-error/5 hover:bg-error/10 rounded-xl border border-error/30 px-5 py-4 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-error text-[20px]">delete_forever</span>
+                            <div class="text-left">
+                                <p class="font-label-md text-label-md text-error">@L["Profile_DeleteAccount"]</p>
+                                <p class="font-caption text-caption text-on-surface-variant">@L["Profile_DeleteAccountDesc"]</p>
+                            </div>
+                        </div>
+                        <span class="material-symbols-outlined text-error text-[18px]">chevron_right</span>
+                    </button>
                 </div>
+
+                @if (_showDeleteConfirm)
+                {
+                    <div class="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4"
+                         @onclick="() => _showDeleteConfirm = false">
+                        <div class="bg-surface rounded-2xl shadow-2xl max-w-md w-full p-6 md:p-8"
+                             @onclick:stopPropagation="true">
+                            <div class="flex items-start gap-3 mb-4">
+                                <span class="material-symbols-outlined text-error text-[28px] mt-1">warning</span>
+                                <div>
+                                    <h3 class="font-headline-md text-headline-md text-on-surface">@L["Profile_DeleteAccount_Title"]</h3>
+                                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">@L["Profile_DeleteAccount_Warning"]</p>
+                                </div>
+                            </div>
+
+                            <form method="post" action="/profile/delete-account" class="space-y-4">
+                                <div>
+                                    <label class="block font-caption text-caption text-on-surface-variant mb-1">
+                                        @L["Profile_DeleteAccount_TypeToConfirm"]
+                                    </label>
+                                    <input name="confirm" required pattern="DELETE" autocomplete="off"
+                                           placeholder="DELETE"
+                                           class="w-full px-4 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-error focus:border-error outline-none" />
+                                </div>
+                                <div class="flex items-center justify-end gap-2 pt-1">
+                                    <button type="button" @onclick="() => _showDeleteConfirm = false"
+                                            class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-4 py-2 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                                        @L["Event_Cancel"]
+                                    </button>
+                                    <button type="submit"
+                                            class="font-label-md text-label-md bg-error text-on-error px-5 py-2 rounded-lg hover:bg-error/90 transition-colors">
+                                        @L["Profile_DeleteAccount_Confirm"]
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                }
 
             </div>
         }
@@ -214,6 +264,9 @@
     private bool   _changingPwd;
     private string _pwdMessage  = "";
     private bool   _pwdError;
+
+    // Delete-account confirm modal
+    private bool _showDeleteConfirm;
 
     // Profile save
     private bool   _saving;

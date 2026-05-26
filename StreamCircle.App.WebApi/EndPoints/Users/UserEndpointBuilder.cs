@@ -57,6 +57,12 @@ internal static class UserEndpointBuilder
             .RequireAuthorization()
             .Produces(StatusCodes.Status200OK, contentType: "application/json")
             .ProducesProblem(401);
+
+        users.MapDelete("/me", DeleteMe)
+            .WithName("DeleteCurrentUser")
+            .RequireAuthorization()
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(401);
     }
 
     // ── GET /api/users/me ─────────────────────────────────────────────────────
@@ -279,6 +285,61 @@ internal static class UserEndpointBuilder
         var bytes    = System.Text.Encoding.UTF8.GetBytes(json);
         var fileName = $"streamcircle-export-{user.Id}-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json";
         return TypedResults.File(bytes, "application/json", fileName);
+    }
+
+    // ── DELETE /api/users/me ──────────────────────────────────────────────────
+    // GDPR Art. 17 (right to erasure). Hard-deletes the user and every artefact
+    // they own — events, files in R2, short URLs, refresh tokens, audit-log
+    // entries via FK cascade. There is no undo; the caller (webapp) confirms
+    // intent before invoking this.
+    private static async Task<Results<NoContent, UnauthorizedHttpResult>> DeleteMe(
+        AppDbContext db, ICurrentUserService currentUser, IFileStorageService storage,
+        ILoggerFactory loggerFactory, CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Users");
+        var auth   = await currentUser.ResolveAsync(ct);
+        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
+
+        var userId = auth.Id!.Value;
+
+        // Gather event ids first so we know which R2 folders to wipe even if
+        // the DB cascade goes wrong partway through.
+        var eventIds = await db.EventSet.AsNoTracking()
+            .Where(e => e.UserId == userId)
+            .Select(e => e.Id)
+            .ToListAsync(ct);
+
+        // R2 cleanup is fire-and-forget against CancellationToken.None — we
+        // don't want a client-aborted DELETE to leave R2 half-cleaned. Each
+        // folder delete is independent; one failure shouldn't block others.
+        foreach (var eventId in eventIds)
+        {
+            try
+            {
+                await storage.DeleteFolderAsync(eventId, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "DeleteMe: R2 folder cleanup failed for event {EventId} (continuing).", eventId);
+            }
+        }
+
+        // Explicit ordered deletes so we don't have to rely on every FK being
+        // configured for ON DELETE CASCADE. ExecuteDeleteAsync runs as a single
+        // SQL DELETE per call — no entity materialisation.
+        await db.RefreshTokenSet.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.StreamCircleItemSet.Where(s => eventIds.Contains(s.EventId)).ExecuteDeleteAsync(ct);
+        await db.ShortUrlSet.Where(s => eventIds.Contains(s.EventId)).ExecuteDeleteAsync(ct);
+        await db.EventShareSet.Where(s => eventIds.Contains(s.EventId)).ExecuteDeleteAsync(ct);
+        await db.EventPurchaseSet.Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.UserStatsSet.Where(s => s.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.EventSet.Where(e => e.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.UserSet.Where(u => u.Id == userId).ExecuteDeleteAsync(ct);
+
+        logger.LogInformation("DeleteMe: hard-deleted user {UserId} and {EventCount} owned event(s).",
+            userId, eventIds.Count);
+
+        return TypedResults.NoContent();
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
