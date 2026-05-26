@@ -126,7 +126,7 @@
   <data name="Demo_Prev"       xml:space="preserve"><value>Önceki</value></data>
   <data name="Demo_Next"       xml:space="preserve"><value>Sonraki</value></data>
   <data name="Brand_Slogan"           xml:space="preserve"><value>Anında Paylaş</value></data>
-  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 StreamCircle. Anları profesyonel güvenilirlikle yakalıyor.</value></data>
+  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 Stream Circle. Anları profesyonel güvenilirlikle yakalıyor.</value></data>
 
   <data name="Common_Or"          xml:space="preserve"><value>veya</value></data>
   <data name="Common_BackToHome"  xml:space="preserve"><value>Ana sayfaya dön</value></data>
@@ -183,16 +183,16 @@
   <data name="Home_Moderation_Title"        xml:space="preserve"><value>Yönetici moderasyonu</value></data>
   <data name="Home_Moderation_Desc"         xml:space="preserve"><value>Tam kontrolü elinizde tutun. Tek dokunuşla gönderimleri inceleyin ve onaylayın.</value></data>
   <data name="Home_HighRes_Title"           xml:space="preserve"><value>Yüksek çözünürlüklü indirmeler</value></data>
-  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Kaliteden ödün vermeyin. StreamCircle yüklenen dosyaların orijinal çözünürlüğünü korur.</value></data>
-  <data name="Home_Showcase_Title"          xml:space="preserve"><value>StreamCircle Vitrini</value></data>
+  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Kaliteden ödün vermeyin. Stream Circle yüklenen dosyaların orijinal çözünürlüğünü korur.</value></data>
+  <data name="Home_Showcase_Title"          xml:space="preserve"><value>Stream Circle Vitrini</value></data>
   <data name="Home_Showcase_Subtitle"       xml:space="preserve"><value>Mükemmel şekilde yakalanan anlara bir bakış.</value></data>
   <data name="Home_Showcase_ViewAll"        xml:space="preserve"><value>Tüm Galeriyi Gör</value></data>
   <data name="Home_CTA_Title"               xml:space="preserve"><value>Etkinliğinizi yükseltmeye hazır mısınız?</value></data>
-  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>StreamCircle'a güvenen binlerce organizatöre katılın.</value></data>
+  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Stream Circle'a güvenen binlerce organizatöre katılın.</value></data>
   <data name="Home_CTA_Button"              xml:space="preserve"><value>Ücretsiz Başlayın</value></data>
 
   <data name="Login_Title"               xml:space="preserve"><value>Tekrar hoş geldiniz</value></data>
-  <data name="Login_Subtitle"            xml:space="preserve"><value>StreamCircle hesabınıza giriş yapın</value></data>
+  <data name="Login_Subtitle"            xml:space="preserve"><value>Stream Circle hesabınıza giriş yapın</value></data>
   <data name="Login_Email"               xml:space="preserve"><value>E-posta adresi</value></data>
   <data name="Login_Password"            xml:space="preserve"><value>Şifre</value></data>
   <data name="Login_ForgotPassword"      xml:space="preserve"><value>Şifremi unuttum?</value></data>
@@ -298,7 +298,7 @@
   <data name="Support_Cat_Privacy_Desc"             xml:space="preserve"><value>Galeri erişim kontrolleri, veri saklama ve GDPR.</value></data>
   <data name="Support_Cat_Privacy_Count"            xml:space="preserve"><value>7 makale</value></data>
   <data name="Support_Cat_API"                      xml:space="preserve"><value>API ve Entegrasyonlar</value></data>
-  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>StreamCircle'ı araçlarınıza ve iş akışlarınıza bağlayın.</value></data>
+  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Stream Circle'ı araçlarınıza ve iş akışlarınıza bağlayın.</value></data>
   <data name="Support_Cat_API_Count"                xml:space="preserve"><value>10 makale</value></data>
   <data name="Support_Popular_Title"                xml:space="preserve"><value>Popüler makaleler</value></data>
   <data name="Support_FAQ_Title"                    xml:space="preserve"><value>Sıkça sorulan sorular</value></data>
@@ -331,7 +331,7 @@
   <data name="Support_Article5_Cat"   xml:space="preserve"><value>Medya</value></data>
   <data name="Support_Article6"       xml:space="preserve"><value>Özel etkinlikler için galeri şifresi belirleme</value></data>
   <data name="Support_Article6_Cat"   xml:space="preserve"><value>Gizlilik ve Güvenlik</value></data>
-  <data name="Support_Article7"       xml:space="preserve"><value>StreamCircle REST API ile bağlanma</value></data>
+  <data name="Support_Article7"       xml:space="preserve"><value>Stream Circle REST API ile bağlanma</value></data>
   <data name="Support_Article7_Cat"   xml:space="preserve"><value>API ve Entegrasyonlar</value></data>
   <data name="Support_Article8"       xml:space="preserve"><value>Başlangıç'tan Profesyonel'e yükseltme</value></data>
   <data name="Support_Article8_Cat"   xml:space="preserve"><value>Fatura ve Planlar</value></data>

@@ -15,6 +15,8 @@ public sealed class User : Entity<int>
     public string LangCode { get; private set; } = "en";
     public byte[]? AvatarData { get; private set; }
     public string? AvatarContentType { get; private set; }
+    /// <summary>UTC timestamp the user accepted the Terms of Service. Null = legacy user / not yet accepted.</summary>
+    public DateTime? TermsAcceptedAt { get; private set; }
 
     private readonly List<RefreshToken> _refreshTokens = [];
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
@@ -52,11 +54,12 @@ public sealed class User : Entity<int>
         ArgumentNullException.ThrowIfNull(lastName);
         return new()
         {
-            EmailAddress = emailAddress,
-            FirstName    = firstName.Trim(),
-            LastName     = lastName.Trim(),
-            LangCode     = langCode.Trim().ToLowerInvariant(),
-            AuthProvider = authProvider,
+            EmailAddress    = emailAddress,
+            FirstName       = firstName.Trim(),
+            LastName        = lastName.Trim(),
+            LangCode        = langCode.Trim().ToLowerInvariant(),
+            AuthProvider    = authProvider,
+            TermsAcceptedAt = DateTime.UtcNow,
         };
     }
 }

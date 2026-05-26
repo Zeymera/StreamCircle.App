@@ -126,7 +126,7 @@
   <data name="Demo_Prev"       xml:space="preserve"><value>Vorige</value></data>
   <data name="Demo_Next"       xml:space="preserve"><value>Volgende</value></data>
   <data name="Brand_Slogan"           xml:space="preserve"><value>Direct Delen</value></data>
-  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 StreamCircle. Momenten vastleggen met professionele betrouwbaarheid.</value></data>
+  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 Stream Circle. Momenten vastleggen met professionele betrouwbaarheid.</value></data>
 
   <data name="Common_Or"          xml:space="preserve"><value>of</value></data>
   <data name="Common_BackToHome"  xml:space="preserve"><value>Terug naar home</value></data>
@@ -183,16 +183,16 @@
   <data name="Home_Moderation_Title"        xml:space="preserve"><value>Beheerderscontrole</value></data>
   <data name="Home_Moderation_Desc"         xml:space="preserve"><value>Behoudt volledige controle. Bekijk en keur inzendingen goed met één tik voordat ze in de publieke feed verschijnen.</value></data>
   <data name="Home_HighRes_Title"           xml:space="preserve"><value>Hoge resolutie downloads</value></data>
-  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Geen concessies aan kwaliteit. StreamCircle bewaart de originele resolutie van geüploade bestanden.</value></data>
-  <data name="Home_Showcase_Title"          xml:space="preserve"><value>De StreamCircle Galerij</value></data>
+  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Geen concessies aan kwaliteit. Stream Circle bewaart de originele resolutie van geüploade bestanden.</value></data>
+  <data name="Home_Showcase_Title"          xml:space="preserve"><value>De Stream Circle Galerij</value></data>
   <data name="Home_Showcase_Subtitle"       xml:space="preserve"><value>Een glimp van perfect vastgelegde momenten.</value></data>
   <data name="Home_Showcase_ViewAll"        xml:space="preserve"><value>Volledige galerij bekijken</value></data>
   <data name="Home_CTA_Title"               xml:space="preserve"><value>Klaar om uw evenement te upgraden?</value></data>
-  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Sluit u aan bij duizenden planners die StreamCircle vertrouwen.</value></data>
+  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Sluit u aan bij duizenden planners die Stream Circle vertrouwen.</value></data>
   <data name="Home_CTA_Button"              xml:space="preserve"><value>Gratis aan de slag</value></data>
 
   <data name="Login_Title"               xml:space="preserve"><value>Welkom terug</value></data>
-  <data name="Login_Subtitle"            xml:space="preserve"><value>Log in op uw StreamCircle account</value></data>
+  <data name="Login_Subtitle"            xml:space="preserve"><value>Log in op uw Stream Circle account</value></data>
   <data name="Login_Email"               xml:space="preserve"><value>E-mailadres</value></data>
   <data name="Login_Password"            xml:space="preserve"><value>Wachtwoord</value></data>
   <data name="Login_ForgotPassword"      xml:space="preserve"><value>Wachtwoord vergeten?</value></data>
@@ -298,7 +298,7 @@
   <data name="Support_Cat_Privacy_Desc"             xml:space="preserve"><value>Galerijtoegangsbeheer, gegevensretentie en AVG.</value></data>
   <data name="Support_Cat_Privacy_Count"            xml:space="preserve"><value>7 artikelen</value></data>
   <data name="Support_Cat_API"                      xml:space="preserve"><value>API &amp; Integraties</value></data>
-  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Verbind StreamCircle met uw bestaande tools en workflows.</value></data>
+  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Verbind Stream Circle met uw bestaande tools en workflows.</value></data>
   <data name="Support_Cat_API_Count"                xml:space="preserve"><value>10 artikelen</value></data>
   <data name="Support_Popular_Title"                xml:space="preserve"><value>Populaire artikelen</value></data>
   <data name="Support_FAQ_Title"                    xml:space="preserve"><value>Veelgestelde vragen</value></data>
@@ -331,7 +331,7 @@
   <data name="Support_Article5_Cat"   xml:space="preserve"><value>Media</value></data>
   <data name="Support_Article6"       xml:space="preserve"><value>Een galerijwachtwoord instellen voor privé-evenementen</value></data>
   <data name="Support_Article6_Cat"   xml:space="preserve"><value>Privacy &amp; Beveiliging</value></data>
-  <data name="Support_Article7"       xml:space="preserve"><value>Verbinding maken via de StreamCircle REST API</value></data>
+  <data name="Support_Article7"       xml:space="preserve"><value>Verbinding maken via de Stream Circle REST API</value></data>
   <data name="Support_Article7_Cat"   xml:space="preserve"><value>API &amp; Integraties</value></data>
   <data name="Support_Article8"       xml:space="preserve"><value>Upgraden van Starter naar Professioneel</value></data>
   <data name="Support_Article8_Cat"   xml:space="preserve"><value>Facturering &amp; Plannen</value></data>

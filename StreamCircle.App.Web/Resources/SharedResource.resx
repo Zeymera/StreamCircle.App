@@ -128,7 +128,7 @@
   <data name="Demo_Prev"       xml:space="preserve"><value>Previous</value></data>
   <data name="Demo_Next"       xml:space="preserve"><value>Next</value></data>
   <data name="Brand_Slogan"           xml:space="preserve"><value>Share Instantly</value></data>
-  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 StreamCircle. Capturing moments with professional reliability.</value></data>
+  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 Stream Circle. Capturing moments with professional reliability.</value></data>
 
   <!-- Common -->
   <data name="Common_Or"          xml:space="preserve"><value>or</value></data>
@@ -187,17 +187,17 @@
   <data name="Home_Moderation_Title"        xml:space="preserve"><value>Admin moderation</value></data>
   <data name="Home_Moderation_Desc"         xml:space="preserve"><value>Maintain complete control. Review and approve submissions with a single tap before they hit the public feed.</value></data>
   <data name="Home_HighRes_Title"           xml:space="preserve"><value>High-res downloads</value></data>
-  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Never compromise on quality. StreamCircle preserves the original resolution of uploaded files for professional print and marketing.</value></data>
-  <data name="Home_Showcase_Title"          xml:space="preserve"><value>The StreamCircle Showcase</value></data>
+  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Never compromise on quality. Stream Circle preserves the original resolution of uploaded files for professional print and marketing.</value></data>
+  <data name="Home_Showcase_Title"          xml:space="preserve"><value>The Stream Circle Showcase</value></data>
   <data name="Home_Showcase_Subtitle"       xml:space="preserve"><value>A glimpse into moments captured perfectly.</value></data>
   <data name="Home_Showcase_ViewAll"        xml:space="preserve"><value>View Full Gallery</value></data>
   <data name="Home_CTA_Title"               xml:space="preserve"><value>Ready to upgrade your event?</value></data>
-  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Join thousands of planners who trust StreamCircle to capture the moments that matter.</value></data>
+  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Join thousands of planners who trust Stream Circle to capture the moments that matter.</value></data>
   <data name="Home_CTA_Button"              xml:space="preserve"><value>Get Started for Free</value></data>
 
   <!-- Login -->
   <data name="Login_Title"              xml:space="preserve"><value>Welcome back</value></data>
-  <data name="Login_Subtitle"           xml:space="preserve"><value>Sign in to your StreamCircle account</value></data>
+  <data name="Login_Subtitle"           xml:space="preserve"><value>Sign in to your Stream Circle account</value></data>
   <data name="Login_Email"              xml:space="preserve"><value>Email address</value></data>
   <data name="Login_Password"           xml:space="preserve"><value>Password</value></data>
   <data name="Login_ForgotPassword"     xml:space="preserve"><value>Forgot password?</value></data>
@@ -306,7 +306,7 @@
   <data name="Support_Cat_Privacy_Desc"             xml:space="preserve"><value>Gallery access controls, data retention, and GDPR.</value></data>
   <data name="Support_Cat_Privacy_Count"            xml:space="preserve"><value>7 articles</value></data>
   <data name="Support_Cat_API"                      xml:space="preserve"><value>API &amp; Integrations</value></data>
-  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Connect StreamCircle to your existing tools and workflows.</value></data>
+  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Connect Stream Circle to your existing tools and workflows.</value></data>
   <data name="Support_Cat_API_Count"                xml:space="preserve"><value>10 articles</value></data>
   <data name="Support_Popular_Title"                xml:space="preserve"><value>Popular articles</value></data>
   <data name="Support_FAQ_Title"                    xml:space="preserve"><value>Frequently asked questions</value></data>
@@ -339,7 +339,7 @@
   <data name="Support_Article5_Cat"                 xml:space="preserve"><value>Media</value></data>
   <data name="Support_Article6"                     xml:space="preserve"><value>Setting a gallery password for private events</value></data>
   <data name="Support_Article6_Cat"                 xml:space="preserve"><value>Privacy &amp; Security</value></data>
-  <data name="Support_Article7"                     xml:space="preserve"><value>Connecting via the StreamCircle REST API</value></data>
+  <data name="Support_Article7"                     xml:space="preserve"><value>Connecting via the Stream Circle REST API</value></data>
   <data name="Support_Article7_Cat"                 xml:space="preserve"><value>API &amp; Integrations</value></data>
   <data name="Support_Article8"                     xml:space="preserve"><value>Upgrading from Starter to Professional</value></data>
   <data name="Support_Article8_Cat"                 xml:space="preserve"><value>Billing &amp; Plans</value></data>
