@@ -229,39 +229,25 @@
 
             <div class="space-y-1">
                 <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_DateTime"] *</label>
-                <div class="relative">
-                    <button type="button" @onclick="OpenDatePicker"
-                            class="w-full flex items-center justify-between px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface hover:border-primary/60 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow text-left">
-                        <span class="@(_formDateTime == default ? "text-on-surface-variant" : "")">
-                            @(_formDateTime == default ? L["Event_SelectDateTime"] : _formDateTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture))
-                        </span>
-                        <span class="material-symbols-outlined text-on-surface-variant text-[20px]">calendar_month</span>
-                    </button>
-                    @if (_datePickerOpen)
-                    {
-                        <div class="absolute top-full mt-1 left-0 right-0 z-50 bg-surface border border-outline-variant rounded-xl shadow-xl p-4 space-y-3">
-                            <div class="space-y-1">
-                                <label class="font-caption text-caption text-on-surface-variant">@L["Event_Date"]</label>
-                                <input type="date" @bind="_tempDate"
-                                       class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none" />
-                            </div>
-                            <div class="space-y-1">
-                                <label class="font-caption text-caption text-on-surface-variant">@L["Event_Time"]</label>
-                                <input type="time" @bind="_tempTime"
-                                       class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none" />
-                            </div>
-                            <div class="flex items-center justify-end gap-2 pt-1">
-                                <button type="button" @onclick="CancelDatePicker"
-                                        class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-4 py-2 rounded-lg hover:bg-surface-variant/50 transition-colors">
-                                    @L["Event_Cancel"]
-                                </button>
-                                <button type="button" @onclick="ConfirmDatePicker"
-                                        class="font-label-md text-label-md bg-primary text-on-primary px-5 py-2 rounded-lg hover:bg-primary/90 transition-colors">
-                                    OK
-                                </button>
-                            </div>
-                        </div>
-                    }
+                <div class="grid grid-cols-2 gap-2">
+                    <MudDatePicker @bind-Date="_formDate"
+                                   Culture="@System.Globalization.CultureInfo.CurrentCulture"
+                                   DateFormat="@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern"
+                                   Variant="Variant.Outlined"
+                                   PickerVariant="PickerVariant.Dialog"
+                                   Placeholder="@L["Event_Date"]"
+                                   Margin="Margin.Dense"
+                                   Editable="true"
+                                   ShowToolbar="false" />
+                    <MudTimePicker @bind-Time="_formTime"
+                                   Culture="@System.Globalization.CultureInfo.CurrentCulture"
+                                   TimeFormat="@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern"
+                                   Variant="Variant.Outlined"
+                                   PickerVariant="PickerVariant.Dialog"
+                                   Placeholder="@L["Event_Time"]"
+                                   Margin="Margin.Dense"
+                                   Editable="true"
+                                   AmPm="false" />
                 </div>
             </div>
 
@@ -633,10 +619,15 @@
     private Guid?  _editingId;
     private string _formName        = "";
     private string _formHeader      = "";
-    private DateTime _formDateTime  = DateTime.Now.AddDays(7);
+    private DateTime? _formDate     = DateTime.Now.AddDays(7).Date;
+    private TimeSpan? _formTime     = new TimeSpan(19, 0, 0);
     private string _formAddress     = "";
     private string _formDescription = "";
     private EventOccasion _formOccasion = EventOccasion.Other;
+
+    // MudPickers bind to separate Date and Time; combine them when reading.
+    private DateTime FormDateTime =>
+        (_formDate ?? DateTime.Now.AddDays(7).Date).Date + (_formTime ?? TimeSpan.Zero);
 
     // Render order for the dropdown — "Other" lives at the bottom so it doesn't
     // distract users from picking a concrete occasion first.
@@ -663,27 +654,6 @@
     private IReadOnlyList<string>? _aiCoverOptions;
     private string?                _aiCoverCacheKey;
     private int                    _aiCoverSelected = -1;
-
-    // ── Date picker ───────────────────────────────────────────────────────────
-    private bool     _datePickerOpen;
-    private DateOnly _tempDate;
-    private TimeOnly _tempTime;
-
-    private void OpenDatePicker()
-    {
-        var dt = _formDateTime == default ? DateTime.Now.AddDays(7) : _formDateTime;
-        _tempDate       = DateOnly.FromDateTime(dt);
-        _tempTime       = TimeOnly.FromDateTime(dt);
-        _datePickerOpen = true;
-    }
-
-    private void CancelDatePicker() => _datePickerOpen = false;
-
-    private void ConfirmDatePicker()
-    {
-        _formDateTime   = _tempDate.ToDateTime(_tempTime);
-        _datePickerOpen = false;
-    }
 
     // ── Cover photo ───────────────────────────────────────────────────────────
     private Microsoft.AspNetCore.Components.Forms.IBrowserFile? _coverFile;
@@ -732,7 +702,8 @@
         _editingId       = null;
         _formName        = "";
         _formHeader      = "";
-        _formDateTime    = DateTime.Now.AddDays(7);
+        _formDate        = DateTime.Now.AddDays(7).Date;
+        _formTime        = new TimeSpan(19, 0, 0);
         _formAddress     = "";
         _formDescription = "";
         _formOccasion    = EventOccasion.Other;
@@ -744,10 +715,12 @@
 
     private void OpenEdit(EventListItem ev)
     {
+        var local        = ev.DateTime.ToLocalTime();
         _editingId       = ev.Id;
         _formName        = ev.Name;
         _formHeader      = ev.EventHeader;
-        _formDateTime    = ev.DateTime.ToLocalTime();
+        _formDate        = local.Date;
+        _formTime        = local.TimeOfDay;
         _formAddress     = ev.Address       ?? "";
         _formDescription = ev.Description   ?? "";
         _formOccasion    = ev.Occasion;
@@ -758,7 +731,6 @@
     private void CloseDrawer()
     {
         _drawerOpen      = false;
-        _datePickerOpen  = false;
         _coverFile       = null;
         _coverPreview    = null;
         _aiCoverOptions  = null;
@@ -799,7 +771,7 @@
         if (_editingId.HasValue)
         {
             var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
             if (updated is not null)
@@ -818,7 +790,7 @@
         else
         {
             var created = await EventApi.CreateAsync(new CreateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
             if (created is not null)
@@ -854,7 +826,7 @@
         if (_editingId.HasValue)
         {
             var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (updated is not null) savedId = _editingId.Value;
             else _formError = L["Event_SaveFailed"];
@@ -862,7 +834,7 @@
         else
         {
             var created = await EventApi.CreateAsync(new CreateEventRequest(
-                _formName.Trim(), _formHeader.Trim(), _formDateTime.ToUniversalTime(),
+                _formName.Trim(), _formHeader.Trim(), FormDateTime.ToUniversalTime(),
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (created is not null)
             {
