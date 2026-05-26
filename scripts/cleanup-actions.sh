@@ -65,7 +65,11 @@ LIST_ARGS=(--repo "$REPO" --limit 1000 --json databaseId,createdAt,status,conclu
 [[ -n "$STATUS" ]] && LIST_ARGS+=(--status "$STATUS")
 
 # Capture target ids first so we can show a preview and confirm.
-mapfile -t TARGET_IDS < <(gh run list "${LIST_ARGS[@]}" --jq "$JQ_FILTER")
+# mapfile is bash 4+ only; macOS ships 3.2, so use a portable read loop.
+TARGET_IDS=()
+while IFS= read -r LINE; do
+    [[ -n "$LINE" ]] && TARGET_IDS+=("$LINE")
+done < <(gh run list "${LIST_ARGS[@]}" --jq "$JQ_FILTER")
 
 if [[ "${#TARGET_IDS[@]}" -eq 0 ]]; then
     echo "Nothing to delete."
