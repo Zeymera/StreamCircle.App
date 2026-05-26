@@ -88,12 +88,19 @@
                             </InputSelect>
                         </div>
 
-                        <p class="font-caption text-caption text-on-surface-variant">
-                            @L["Register_Terms"]
-                            <a class="text-primary hover:underline" href="#">@L["Register_TermsOfService"]</a>
-                            @L["Register_And"]
-                            <a class="text-primary hover:underline" href="#">@L["Register_PrivacyPolicy"]</a>.
-                        </p>
+                        <div>
+                            <label class="flex items-start gap-2 cursor-pointer">
+                                <InputCheckbox @bind-Value="_model.TermsAccepted"
+                                               class="mt-1 w-4 h-4 accent-primary cursor-pointer" />
+                                <span class="font-caption text-caption text-on-surface-variant">
+                                    @L["Register_Terms"]
+                                    <a class="text-primary hover:underline" href="/privacy-policy" target="_blank" rel="noopener">@L["Register_TermsOfService"]</a>
+                                    @L["Register_And"]
+                                    <a class="text-primary hover:underline" href="/privacy-policy" target="_blank" rel="noopener">@L["Register_PrivacyPolicy"]</a>.
+                                </span>
+                            </label>
+                            <ValidationMessage For="@(() => _model.TermsAccepted)" class="font-caption text-caption text-error mt-1 block" />
+                        </div>
 
                         <button type="submit" disabled="@_loading"
                                 class="w-full bg-primary text-on-primary font-label-md text-label-md py-3.5 rounded-lg hover:bg-primary/90 transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">

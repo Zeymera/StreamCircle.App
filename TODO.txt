@@ -3,8 +3,9 @@
 # Duplicate image ları bulma
 # AI ile kullanıcıya event oluşturmada destek, yazı resim vs üretmek, davetiye hazırlamak, gerekirse email ve whats app ile paylaşmak
 
-
-# streamcircle.app adresini aldıktan sonra
+# Tailwin css prod için warning çöz
+# .Net waring lerinin bir çoğu şuanda göz ardı ediliyor onları çöz
+# 
 
 ### Google Seo için yapılması gerekenler, 
 
@@ -19,7 +20,7 @@ Bundan sonra yapmanız gerekenler:
   - GA4 Admin → Property → Search Console Links → Link → Search Console property seçin
   - Böylece GA'da "Organic Search" kanalından hangi keyword'lar trafik getiriyor görürsünüz
 
-  3. Sitemap gönder (crawling için)
+  3. Sitemap gönder (crawling için) -> COMPLETED
   - https://streamcircle.app/sitemap.xml oluşturmamız gerekiyor
   - Search Console → Sitemaps → URL girin
 

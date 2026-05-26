@@ -219,7 +219,8 @@
   <data name="Register_Password"          xml:space="preserve"><value>Şifre</value></data>
   <data name="Register_Password_Hint"     xml:space="preserve"><value>En az 8 karakter</value></data>
   <data name="Register_Language"          xml:space="preserve"><value>Dil</value></data>
-  <data name="Register_Terms"             xml:space="preserve"><value>Hesap oluşturarak şunları kabul etmiş olursunuz:</value></data>
+  <data name="Register_Terms"             xml:space="preserve"><value>Şunları kabul ediyorum:</value></data>
+  <data name="Register_TermsRequired"     xml:space="preserve"><value>Devam etmek için Kullanım Koşullarını kabul etmelisiniz.</value></data>
   <data name="Register_And"               xml:space="preserve"><value>ve</value></data>
   <data name="Register_TermsOfService"    xml:space="preserve"><value>Kullanım Koşulları</value></data>
   <data name="Register_PrivacyPolicy"     xml:space="preserve"><value>Gizlilik Politikası</value></data>

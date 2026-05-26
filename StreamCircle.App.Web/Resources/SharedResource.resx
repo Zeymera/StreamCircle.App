@@ -225,7 +225,8 @@
   <data name="Register_Password"          xml:space="preserve"><value>Password</value></data>
   <data name="Register_Password_Hint"     xml:space="preserve"><value>Min. 8 characters</value></data>
   <data name="Register_Language"          xml:space="preserve"><value>Language</value></data>
-  <data name="Register_Terms"             xml:space="preserve"><value>By creating an account you agree to our</value></data>
+  <data name="Register_Terms"             xml:space="preserve"><value>I agree to the</value></data>
+  <data name="Register_TermsRequired"     xml:space="preserve"><value>You must accept the Terms of Service to continue.</value></data>
   <data name="Register_And"               xml:space="preserve"><value>and</value></data>
   <data name="Register_TermsOfService"    xml:space="preserve"><value>Terms of Service</value></data>
   <data name="Register_PrivacyPolicy"     xml:space="preserve"><value>Privacy Policy</value></data>

@@ -27,5 +27,9 @@ internal sealed class RegisterFormValidator : AbstractValidator<RegisterFormMode
             .NotEmpty().WithMessage(_ => L["Validation_Required"])
             .MinimumLength(8).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MinLength"], 8))
             .MaximumLength(100).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MaxLength"], 100));
+
+        // Legal: cannot register without accepting the Terms.
+        RuleFor(x => x.TermsAccepted)
+            .Equal(true).WithMessage(_ => L["Register_TermsRequired"]);
     }
 }
