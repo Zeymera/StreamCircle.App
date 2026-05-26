@@ -155,6 +155,10 @@
   <data name="Common_Cancel"     xml:space="preserve"><value>İptal</value></data>
   <data name="Files_DownloadAll"        xml:space="preserve"><value>Tümünü İndir</value></data>
   <data name="Files_Slideshow"          xml:space="preserve"><value>Slayt Gösterisi</value></data>
+  <data name="Files_Duplicate"          xml:space="preserve"><value>Kopya</value></data>
+  <data name="Files_Duplicate_Tooltip"  xml:space="preserve"><value>Daha önce yüklenmiş bir fotoğrafın kopyası gibi görünüyor</value></data>
+  <data name="Files_HideDuplicates"     xml:space="preserve"><value>Kopyaları gizle</value></data>
+  <data name="Files_HideDuplicates_Tooltip" xml:space="preserve"><value>{0} olası kopyayı gizle</value></data>
   <data name="Slideshow_Title"          xml:space="preserve"><value>Slayt Gösterisi</value></data>
   <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>Henüz fotoğraf yok</value></data>
   <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Misafirler yükledikçe fotoğraflar burada görünecek.</value></data>

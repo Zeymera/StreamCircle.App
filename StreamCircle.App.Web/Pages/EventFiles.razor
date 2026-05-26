@@ -279,6 +279,22 @@
 
                 <div class="flex-1"></div>
 
+                @{
+                    var duplicateCount = _files.Count(f => f.DuplicateOfFileId is not null);
+                }
+                @if (duplicateCount > 0)
+                {
+                    <button type="button" @onclick="() => _hideDuplicates = !_hideDuplicates"
+                            class="flex items-center gap-1.5 border font-label-md text-label-md px-4 py-2 rounded-lg transition-colors
+                                   @(_hideDuplicates
+                                       ? "border-primary bg-primary/10 text-primary"
+                                       : "border-outline-variant text-on-surface-variant hover:bg-surface-variant/40")"
+                            title="@string.Format(L["Files_HideDuplicates_Tooltip"], duplicateCount)">
+                        <span class="material-symbols-outlined text-[16px]">@(_hideDuplicates ? "visibility_off" : "filter_alt")</span>
+                        <span class="hidden sm:inline">@L["Files_HideDuplicates"] (@duplicateCount)</span>
+                    </button>
+                }
+
                 <!-- Slideshow -->
                 <a href="/events/@EventId/slideshow"
                    class="flex items-center gap-1.5 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-surface-variant/40 transition-colors">
@@ -323,9 +339,10 @@
             else
             {
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
-                    @foreach (var file in _files)
+                    @foreach (var file in _files.Where(f => !_hideDuplicates || f.DuplicateOfFileId is null))
                     {
-                        var selected = _selected.Contains(file.Id);
+                        var selected     = _selected.Contains(file.Id);
+                        var isDuplicate  = file.DuplicateOfFileId is not null;
                         <div class="relative aspect-square rounded-xl overflow-hidden cursor-pointer
                                     border-2 transition-all duration-150
                                     @(selected ? "border-primary shadow-[0_0_0_2px_rgba(var(--md-sys-color-primary),0.3)]" : "border-transparent hover:border-outline-variant/60")"
@@ -354,6 +371,16 @@
                                        @onchange="() => ToggleSelect(file.Id)"
                                        class="w-4 h-4 accent-primary rounded cursor-pointer shadow" />
                             </div>
+
+                            @if (isDuplicate)
+                            {
+                                <!-- Duplicate badge top-right -->
+                                <div class="absolute top-2 right-2 z-10 flex items-center gap-1 bg-secondary/90 text-on-secondary backdrop-blur px-2 py-0.5 rounded-full shadow"
+                                     title="@L["Files_Duplicate_Tooltip"]">
+                                    <span class="material-symbols-outlined text-[12px]">content_copy</span>
+                                    <span class="font-caption text-[10px] font-semibold">@L["Files_Duplicate"]</span>
+                                </div>
+                            }
 
                             <!-- Hover overlay with filename -->
                             <div class="absolute inset-0 bg-gradient-to-t from-on-surface/50 via-transparent to-transparent
@@ -447,6 +474,7 @@
     private bool              _loading          = true;
     private bool              _showDeleteConfirm = false;
     private bool              _deleting         = false;
+    private bool              _hideDuplicates   = false;
     private int               _page             = 1;
     private const int         PageSize          = 20;
     private int               _totalCount;

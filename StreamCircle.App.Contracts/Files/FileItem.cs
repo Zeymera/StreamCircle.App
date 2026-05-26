@@ -8,4 +8,5 @@ public sealed record FileItem(
     bool   HasThumbnail,
     Uri FileUrl,
     Uri ThumbnailUrl,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    Guid? DuplicateOfFileId = null);

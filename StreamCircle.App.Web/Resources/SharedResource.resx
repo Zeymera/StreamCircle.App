@@ -158,6 +158,10 @@
   <data name="Common_Cancel"     xml:space="preserve"><value>Cancel</value></data>
   <data name="Files_DownloadAll"        xml:space="preserve"><value>Download All</value></data>
   <data name="Files_Slideshow"          xml:space="preserve"><value>Slideshow</value></data>
+  <data name="Files_Duplicate"          xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Files_Duplicate_Tooltip"  xml:space="preserve"><value>Looks like a duplicate of an earlier upload</value></data>
+  <data name="Files_HideDuplicates"     xml:space="preserve"><value>Hide duplicates</value></data>
+  <data name="Files_HideDuplicates_Tooltip" xml:space="preserve"><value>Hide {0} likely duplicate(s)</value></data>
   <data name="Slideshow_Title"          xml:space="preserve"><value>Slideshow</value></data>
   <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>No photos yet</value></data>
   <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Photos will appear here as guests upload them.</value></data>

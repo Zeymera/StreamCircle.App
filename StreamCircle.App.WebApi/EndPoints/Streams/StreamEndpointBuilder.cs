@@ -917,14 +917,15 @@ internal static class StreamEndpointBuilder
 
     // ── Helpers ───────────────────────────────────────────────────────────────
     private static FileItem ToFileItem(StreamCircleItem item) => new(
-        Id:            item.Id,
-        OriginalName:  item.Name,
-        StreamType:    item.StreamType.ToString(),
-        FileSizeBytes: item.FileSizeBytes,
-        HasThumbnail:  item.StreamType == StreamType.Image,
-        FileUrl:       new Uri($"/api/files/{item.Id}"),
-        ThumbnailUrl:  new Uri($"/api/files/{item.Id}/thumbnail"),
-        CreatedAt:     item.CreatedAt);
+        Id:                item.Id,
+        OriginalName:      item.Name,
+        StreamType:        item.StreamType.ToString(),
+        FileSizeBytes:     item.FileSizeBytes,
+        HasThumbnail:      item.StreamType == StreamType.Image,
+        FileUrl:           new Uri($"/api/files/{item.Id}"),
+        ThumbnailUrl:      new Uri($"/api/files/{item.Id}/thumbnail"),
+        CreatedAt:         item.CreatedAt,
+        DuplicateOfFileId: item.DuplicateOfFileId);
 
     private static string MimeFromExtension(string ext) => ext.ToLowerInvariant() switch
     {

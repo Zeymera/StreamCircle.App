@@ -155,6 +155,10 @@
   <data name="Common_Cancel"     xml:space="preserve"><value>Annuleren</value></data>
   <data name="Files_DownloadAll"        xml:space="preserve"><value>Alles downloaden</value></data>
   <data name="Files_Slideshow"          xml:space="preserve"><value>Diavoorstelling</value></data>
+  <data name="Files_Duplicate"          xml:space="preserve"><value>Duplicaat</value></data>
+  <data name="Files_Duplicate_Tooltip"  xml:space="preserve"><value>Lijkt een duplicaat van een eerdere upload</value></data>
+  <data name="Files_HideDuplicates"     xml:space="preserve"><value>Duplicaten verbergen</value></data>
+  <data name="Files_HideDuplicates_Tooltip" xml:space="preserve"><value>{0} mogelijke duplicaten verbergen</value></data>
   <data name="Slideshow_Title"          xml:space="preserve"><value>Diavoorstelling</value></data>
   <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>Nog geen foto's</value></data>
   <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Foto's verschijnen hier zodra gasten ze uploaden.</value></data>
