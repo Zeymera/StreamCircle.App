@@ -154,6 +154,16 @@
   <data name="Common_Delete"      xml:space="preserve"><value>Sil</value></data>
   <data name="Common_Cancel"     xml:space="preserve"><value>İptal</value></data>
   <data name="Files_DownloadAll"        xml:space="preserve"><value>Tümünü İndir</value></data>
+  <data name="Files_Slideshow"          xml:space="preserve"><value>Slayt Gösterisi</value></data>
+  <data name="Slideshow_Title"          xml:space="preserve"><value>Slayt Gösterisi</value></data>
+  <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>Henüz fotoğraf yok</value></data>
+  <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Misafirler yükledikçe fotoğraflar burada görünecek.</value></data>
+  <data name="Slideshow_Play"           xml:space="preserve"><value>Oynat</value></data>
+  <data name="Slideshow_Pause"          xml:space="preserve"><value>Duraklat</value></data>
+  <data name="Slideshow_Prev"           xml:space="preserve"><value>Önceki</value></data>
+  <data name="Slideshow_Next"           xml:space="preserve"><value>Sonraki</value></data>
+  <data name="Slideshow_Fullscreen"     xml:space="preserve"><value>Tam Ekran</value></data>
+  <data name="Slideshow_Exit"           xml:space="preserve"><value>Çıkış</value></data>
   <data name="Analytics_Title"          xml:space="preserve"><value>Analitik</value></data>
   <data name="Analytics_LoadError"      xml:space="preserve"><value>Analitik yüklenemedi. Lütfen tekrar deneyin.</value></data>
   <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Ortalama dosya boyutu</value></data>

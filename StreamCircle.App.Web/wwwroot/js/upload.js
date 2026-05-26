@@ -124,6 +124,19 @@ window.scUpload.retry = function (tempId) {
     processFile(entry.eventId, entry.file, entry.dotnetRef, tempId);
 };
 
+// Slideshow helpers — fullscreen toggle is the only piece that needs JS.
+window.scSlideshow = window.scSlideshow || {};
+window.scSlideshow.toggleFullscreen = function () {
+    if (!document.fullscreenElement) {
+        var el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+};
+
 // Wire up one or more native <input type="file"> elements to the upload flow.
 // opts = { dotnetRef, eventId, inputIds: string[], maxFiles?: number }
 window.scUpload.initGuestUploader = function (opts) {

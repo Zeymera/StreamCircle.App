@@ -157,6 +157,16 @@
   <data name="Common_Delete"      xml:space="preserve"><value>Delete</value></data>
   <data name="Common_Cancel"     xml:space="preserve"><value>Cancel</value></data>
   <data name="Files_DownloadAll"        xml:space="preserve"><value>Download All</value></data>
+  <data name="Files_Slideshow"          xml:space="preserve"><value>Slideshow</value></data>
+  <data name="Slideshow_Title"          xml:space="preserve"><value>Slideshow</value></data>
+  <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>No photos yet</value></data>
+  <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Photos will appear here as guests upload them.</value></data>
+  <data name="Slideshow_Play"           xml:space="preserve"><value>Play</value></data>
+  <data name="Slideshow_Pause"          xml:space="preserve"><value>Pause</value></data>
+  <data name="Slideshow_Prev"           xml:space="preserve"><value>Previous</value></data>
+  <data name="Slideshow_Next"           xml:space="preserve"><value>Next</value></data>
+  <data name="Slideshow_Fullscreen"     xml:space="preserve"><value>Fullscreen</value></data>
+  <data name="Slideshow_Exit"           xml:space="preserve"><value>Exit</value></data>
   <data name="Analytics_Title"          xml:space="preserve"><value>Analytics</value></data>
   <data name="Analytics_LoadError"      xml:space="preserve"><value>Could not load analytics. Please try again.</value></data>
   <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Average file size</value></data>

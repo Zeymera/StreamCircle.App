@@ -154,6 +154,16 @@
   <data name="Common_Delete"      xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Common_Cancel"     xml:space="preserve"><value>Annuleren</value></data>
   <data name="Files_DownloadAll"        xml:space="preserve"><value>Alles downloaden</value></data>
+  <data name="Files_Slideshow"          xml:space="preserve"><value>Diavoorstelling</value></data>
+  <data name="Slideshow_Title"          xml:space="preserve"><value>Diavoorstelling</value></data>
+  <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>Nog geen foto's</value></data>
+  <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Foto's verschijnen hier zodra gasten ze uploaden.</value></data>
+  <data name="Slideshow_Play"           xml:space="preserve"><value>Afspelen</value></data>
+  <data name="Slideshow_Pause"          xml:space="preserve"><value>Pauze</value></data>
+  <data name="Slideshow_Prev"           xml:space="preserve"><value>Vorige</value></data>
+  <data name="Slideshow_Next"           xml:space="preserve"><value>Volgende</value></data>
+  <data name="Slideshow_Fullscreen"     xml:space="preserve"><value>Volledig scherm</value></data>
+  <data name="Slideshow_Exit"           xml:space="preserve"><value>Sluiten</value></data>
   <data name="Analytics_Title"          xml:space="preserve"><value>Analyses</value></data>
   <data name="Analytics_LoadError"      xml:space="preserve"><value>Analyses konden niet worden geladen. Probeer het opnieuw.</value></data>
   <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Gemiddelde bestandsgrootte</value></data>

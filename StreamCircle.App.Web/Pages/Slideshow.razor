@@ -1,0 +1,228 @@
+@page "/events/{EventId:guid}/slideshow"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject EventApiClient EventApi
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@using StreamCircle.App.Contracts.Files
+
+<PageTitle>@L["Slideshow_Title"] – Stream Circle</PageTitle>
+
+@*  Fullscreen, black, projector-friendly. One photo at a time, auto-advances,
+    polls in the background for new uploads so guests' photos appear live. *@
+<div class="fixed inset-0 z-50 bg-black text-white select-none cursor-default"
+     @onmousemove="ShowControls">
+
+    @if (_loading)
+    {
+        <div class="absolute inset-0 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[48px] animate-spin">progress_activity</span>
+        </div>
+    }
+    else if (_photos.Count == 0)
+    {
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[56px] opacity-60">photo_library</span>
+            <p class="font-headline-md text-headline-md">@L["Slideshow_NoPhotos"]</p>
+            <p class="font-body-md text-body-md opacity-70">@L["Slideshow_NoPhotos_Hint"]</p>
+        </div>
+    }
+    else
+    {
+        @* Two stacked <img>s so we can crossfade by toggling opacity. The
+           inactive layer preloads the next photo without flicker. *@
+        @for (int i = 0; i < _photos.Count; i++)
+        {
+            var photo = _photos[i];
+            var isActive = i == _index;
+            <img src="@photo.FileUrl"
+                 alt=""
+                 class="absolute inset-0 m-auto max-w-full max-h-full object-contain transition-opacity duration-700"
+                 style="opacity: @(isActive ? "1" : "0")" />
+        }
+
+        @* Top bar — event name + counter — fades with controls *@
+        <div class="absolute top-0 left-0 right-0 px-6 py-4 bg-gradient-to-b from-black/70 to-transparent
+                    transition-opacity duration-300 @(_controlsVisible ? "opacity-100" : "opacity-0")">
+            <div class="flex items-center justify-between">
+                <p class="font-label-md text-label-md">@_eventName</p>
+                <p class="font-caption text-caption opacity-80">@(_index + 1) / @_photos.Count</p>
+            </div>
+        </div>
+
+        @* Bottom controls bar *@
+        <div class="absolute bottom-0 left-0 right-0 px-6 py-5 bg-gradient-to-t from-black/70 to-transparent
+                    transition-opacity duration-300 @(_controlsVisible ? "opacity-100" : "opacity-0")">
+            <div class="flex items-center justify-center gap-2">
+                <button @onclick="Previous"
+                        class="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                        title="@L["Slideshow_Prev"]">
+                    <span class="material-symbols-outlined text-[22px]">chevron_left</span>
+                </button>
+
+                <button @onclick="TogglePlay"
+                        class="w-12 h-12 flex items-center justify-center rounded-full bg-white text-black hover:bg-white/90 transition-colors"
+                        title="@(_playing ? L["Slideshow_Pause"] : L["Slideshow_Play"])">
+                    <span class="material-symbols-outlined text-[24px]">@(_playing ? "pause" : "play_arrow")</span>
+                </button>
+
+                <button @onclick="Next"
+                        class="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                        title="@L["Slideshow_Next"]">
+                    <span class="material-symbols-outlined text-[22px]">chevron_right</span>
+                </button>
+
+                <div class="mx-3 h-6 w-px bg-white/20"></div>
+
+                <select @bind="_intervalSeconds" @bind:after="OnIntervalChanged"
+                        class="bg-white/10 hover:bg-white/20 text-white border-0 rounded-lg px-3 py-1.5 font-caption text-caption focus:outline-none focus:ring-1 focus:ring-white/40 cursor-pointer">
+                    <option value="3">3s</option>
+                    <option value="5">5s</option>
+                    <option value="8">8s</option>
+                    <option value="15">15s</option>
+                </select>
+
+                <button @onclick="ToggleFullscreen"
+                        class="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                        title="@L["Slideshow_Fullscreen"]">
+                    <span class="material-symbols-outlined text-[22px]">@(_isFullscreen ? "fullscreen_exit" : "fullscreen")</span>
+                </button>
+
+                <button @onclick="Exit"
+                        class="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                        title="@L["Slideshow_Exit"]">
+                    <span class="material-symbols-outlined text-[22px]">close</span>
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid EventId { get; set; }
+
+    private List<FileItem> _photos = [];
+    private string _eventName = "";
+    private bool   _loading   = true;
+
+    private int  _index;
+    private bool _playing = true;
+    private int  _intervalSeconds = 5;
+
+    private bool _controlsVisible  = true;
+    private bool _isFullscreen;
+
+    private System.Threading.Timer? _advanceTimer;
+    private System.Threading.Timer? _pollTimer;
+    private System.Threading.Timer? _hideControlsTimer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEventAsync();
+        await LoadPhotosAsync();
+        _loading = false;
+
+        // Auto-advance and poll-for-new-photos run on separate cadences.
+        StartAdvanceTimer();
+        _pollTimer = new System.Threading.Timer(
+            async _ => await PollNewPhotos(),
+            null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15));
+
+        ScheduleHideControls();
+    }
+
+    private async Task LoadEventAsync()
+    {
+        var ev = await EventApi.GetByIdAsync(EventId);
+        if (ev is not null) _eventName = ev.Name;
+    }
+
+    private async Task LoadPhotosAsync()
+    {
+        // Pull a large page — slideshow makes sense for events with hundreds
+        // of photos at most; pagination would only complicate the loop.
+        var page = await EventApi.GetFilesAsync(EventId, 1, 100);
+        if (page is null) return;
+
+        // Slideshow shows images only (videos need playback controls).
+        _photos = page.Items
+            .Where(f => string.Equals(f.StreamType, "Image", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(f => f.CreatedAt)
+            .ToList();
+    }
+
+    private async Task PollNewPhotos()
+    {
+        var before = _photos.Count;
+        await LoadPhotosAsync();
+        if (_photos.Count > before)
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private void StartAdvanceTimer()
+    {
+        _advanceTimer?.Dispose();
+        if (!_playing) return;
+
+        _advanceTimer = new System.Threading.Timer(
+            _ => InvokeAsync(() => { Next(); StateHasChanged(); }),
+            null,
+            TimeSpan.FromSeconds(_intervalSeconds),
+            TimeSpan.FromSeconds(_intervalSeconds));
+    }
+
+    private void TogglePlay()
+    {
+        _playing = !_playing;
+        if (_playing) StartAdvanceTimer();
+        else _advanceTimer?.Dispose();
+    }
+
+    private void Next()
+    {
+        if (_photos.Count == 0) return;
+        _index = (_index + 1) % _photos.Count;
+    }
+
+    private void Previous()
+    {
+        if (_photos.Count == 0) return;
+        _index = (_index - 1 + _photos.Count) % _photos.Count;
+    }
+
+    private void OnIntervalChanged()
+    {
+        if (_playing) StartAdvanceTimer();
+    }
+
+    private async Task ToggleFullscreen()
+    {
+        _isFullscreen = !_isFullscreen;
+        await JS.InvokeVoidAsync("scSlideshow.toggleFullscreen");
+    }
+
+    private void Exit() => Nav.NavigateTo($"/events/{EventId}/files");
+
+    private void ShowControls()
+    {
+        _controlsVisible = true;
+        ScheduleHideControls();
+    }
+
+    private void ScheduleHideControls()
+    {
+        _hideControlsTimer?.Dispose();
+        _hideControlsTimer = new System.Threading.Timer(
+            _ => InvokeAsync(() => { _controlsVisible = false; StateHasChanged(); }),
+            null, TimeSpan.FromSeconds(3), Timeout.InfiniteTimeSpan);
+    }
+
+    public void Dispose()
+    {
+        _advanceTimer?.Dispose();
+        _pollTimer?.Dispose();
+        _hideControlsTimer?.Dispose();
+    }
+}
