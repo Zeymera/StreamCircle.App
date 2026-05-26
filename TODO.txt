@@ -1,10 +1,10 @@
 # AI ile birlikte smart tagging.
 # AI ile instragram ve linked post ları oluşturulması ve günlük email ile yetkiliye gönderilip otomatik paylaşılması
-# Duplicate image ları bulma
-# AI ile kullanıcıya event oluşturmada destek, yazı resim vs üretmek, davetiye hazırlamak, gerekirse email ve whats app ile paylaşmak
+# Duplicate image ları bulma -> COMPLETED
+# AI ile kullanıcıya event oluşturmada destek, yazı resim vs üretmek, davetiye hazırlamak, gerekirse email ve whats app ile paylaşmak -> COMPLETED
 
 # Tailwin css prod için warning çöz
-# .Net waring lerinin bir çoğu şuanda göz ardı ediliyor onları çöz
+# .Net warning lerinin bir çoğu şuanda göz ardı ediliyor onları çöz
 # 
 
 ### Google Seo için yapılması gerekenler, 

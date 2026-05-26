@@ -1,3 +1,4 @@
+@inject IStringLocalizer<SharedResource> L
 @{
     // Browser uses lang= to pick native date/time picker locale (12h vs 24h,
     // dd.MM vs MM/dd, etc.). Pull it from the negotiated culture so first-time
@@ -118,29 +119,97 @@
     <link rel="icon" type="image/png" href="images/StreamCircleIcon.png" />
     <link rel="apple-touch-icon" href="images/StreamCircleIcon.png" />
 
-    <!-- Google Analytics 4 — replace G-7K478KB3NQ with your Measurement ID -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7K478KB3NQ"></script>
+    <!-- Google Analytics 4 — only loaded after the visitor accepts analytics
+         cookies. Until then, gaPageView is a no-op so we never call gtag. -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-7K478KB3NQ', {
-            // Blazor Server is a SPA — we fire page_view manually on navigation
-            send_page_view: false
-        });
+        window.gaPageView = function () { /* gated by consent — see scConsent below */ };
 
-        // Called from Blazor after each navigation — guarded in case gtag is blocked
-        window.gaPageView = function (url, title) {
-            if (typeof gtag === 'function') {
-                gtag('event', 'page_view', { page_location: url, page_title: title });
-            }
+        // Lazy-load the GA4 tag once the user opts in.
+        window.scLoadAnalytics = function () {
+            if (window.__scGaLoaded) return;
+            window.__scGaLoaded = true;
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=G-7K478KB3NQ';
+            document.head.appendChild(s);
+            gtag('js', new Date());
+            gtag('config', 'G-7K478KB3NQ', { send_page_view: false });
+            window.gaPageView = function (url, title) {
+                if (typeof gtag === 'function') {
+                    gtag('event', 'page_view', { page_location: url, page_title: title });
+                }
+            };
         };
+
+        // Cookie consent. Stored in a first-party cookie 1y, no 3rd party.
+        // 'all' → enable analytics, 'essential' → leave gtag uninstalled.
+        window.scConsent = (function () {
+            var KEY = 'StreamCircle.CookieConsent';
+            function read() {
+                var m = document.cookie.match(/(?:^|; )StreamCircle\.CookieConsent=([^;]+)/);
+                return m ? decodeURIComponent(m[1]) : null;
+            }
+            function write(value) {
+                var oneYear = 365 * 24 * 60 * 60;
+                document.cookie = KEY + '=' + encodeURIComponent(value)
+                    + '; Path=/; Max-Age=' + oneYear + '; SameSite=Lax; Secure';
+            }
+            function hideBanner() {
+                var el = document.getElementById('cookie-consent-banner');
+                if (el) el.classList.add('hidden');
+            }
+            return {
+                current: read,
+                acceptAll: function () { write('all'); hideBanner(); window.scLoadAnalytics(); },
+                essentialOnly: function () { write('essential'); hideBanner(); }
+            };
+        })();
+
+        // On boot: load analytics if already accepted, reveal banner if no choice yet.
+        (function () {
+            var c = window.scConsent.current();
+            if (c === 'all') window.scLoadAnalytics();
+            if (c === null) {
+                document.addEventListener('DOMContentLoaded', function () {
+                    var el = document.getElementById('cookie-consent-banner');
+                    if (el) el.classList.remove('hidden');
+                });
+            }
+        })();
     </script>
 
     <HeadOutlet />
 </head>
 <body class="bg-background text-on-surface font-body-md text-body-md antialiased">
     <Routes @rendermode="@RenderMode.InteractiveServer" />
+
+    <!-- Cookie consent banner — first-visit only. Hidden by default; the inline
+         script in <head> removes the 'hidden' class when no consent cookie is set. -->
+    <div id="cookie-consent-banner" class="hidden fixed bottom-0 left-0 right-0 z-[9998]
+                bg-surface border-t border-outline-variant/40 shadow-lg
+                px-4 py-4 md:px-6">
+        <div class="max-w-container-max mx-auto flex flex-col md:flex-row items-start md:items-center gap-3 md:gap-6">
+            <div class="flex-1">
+                <p class="font-label-md text-label-md text-on-surface mb-1">@L["Cookie_Title"]</p>
+                <p class="font-caption text-caption text-on-surface-variant">
+                    @L["Cookie_Desc"]
+                    <a class="text-primary hover:underline" href="/cookie-policy">@L["Cookie_LearnMore"]</a>
+                </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="window.scConsent.essentialOnly()"
+                        class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-4 py-2 rounded-lg hover:bg-surface-variant/50 transition-colors">
+                    @L["Cookie_Reject"]
+                </button>
+                <button type="button" onclick="window.scConsent.acceptAll()"
+                        class="font-label-md text-label-md bg-primary text-on-primary px-5 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                    @L["Cookie_Accept"]
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Blazor Server reconnect modal — shown when SignalR connection drops -->
     <div id="components-reconnect-modal" class="

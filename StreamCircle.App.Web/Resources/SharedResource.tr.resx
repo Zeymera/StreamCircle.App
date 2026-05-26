@@ -82,6 +82,11 @@
   <data name="Footer_PrivacyPolicy"   xml:space="preserve"><value>Gizlilik Politikası</value></data>
   <data name="Footer_TermsOfService"  xml:space="preserve"><value>Kullanım Koşulları</value></data>
   <data name="Footer_CookiePolicy"   xml:space="preserve"><value>Çerez Politikası</value></data>
+  <data name="Cookie_Title"          xml:space="preserve"><value>Çerez kullanıyoruz</value></data>
+  <data name="Cookie_Desc"           xml:space="preserve"><value>Zorunlu çerezler oturumunuzu açık tutar. İsteğe bağlı analitik çerezler ürünü nasıl kullandığınızı anlamamıza yardımcı olur.</value></data>
+  <data name="Cookie_LearnMore"      xml:space="preserve"><value>Daha fazla bilgi</value></data>
+  <data name="Cookie_Accept"         xml:space="preserve"><value>Tümünü kabul et</value></data>
+  <data name="Cookie_Reject"         xml:space="preserve"><value>Sadece zorunlu</value></data>
   <data name="Footer_DataDeletion"   xml:space="preserve"><value>Veri Silme</value></data>
   <data name="Footer_HelpCenter"      xml:space="preserve"><value>Yardım Merkezi</value></data>
   <data name="Footer_ContactUs"       xml:space="preserve"><value>İletişim</value></data>

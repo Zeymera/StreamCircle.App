@@ -84,6 +84,11 @@
   <data name="Footer_PrivacyPolicy"   xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Footer_TermsOfService"  xml:space="preserve"><value>Terms of Service</value></data>
   <data name="Footer_CookiePolicy"   xml:space="preserve"><value>Cookie Policy</value></data>
+  <data name="Cookie_Title"          xml:space="preserve"><value>We use cookies</value></data>
+  <data name="Cookie_Desc"           xml:space="preserve"><value>Essential cookies keep you signed in. Optional analytics cookies help us understand how the product is used.</value></data>
+  <data name="Cookie_LearnMore"      xml:space="preserve"><value>Learn more</value></data>
+  <data name="Cookie_Accept"         xml:space="preserve"><value>Accept all</value></data>
+  <data name="Cookie_Reject"         xml:space="preserve"><value>Essential only</value></data>
   <data name="Footer_DataDeletion"   xml:space="preserve"><value>Data Deletion</value></data>
   <data name="Footer_HelpCenter"      xml:space="preserve"><value>Help Center</value></data>
   <data name="Footer_ContactUs"       xml:space="preserve"><value>Contact Us</value></data>
