@@ -12,8 +12,8 @@ using StreamCircle.App.Infrastructure;
 namespace StreamCircle.App.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260526070254_AddUserTermsAcceptedAt")]
-    partial class AddUserTermsAcceptedAt
+    [Migration("20260603101615_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -101,7 +101,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasColumnType("bytea");
 
                     b.Property<DateTime>("DateTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)

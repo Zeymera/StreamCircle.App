@@ -254,13 +254,13 @@
 @code {
     [Parameter] public string EventCode { get; set; } = string.Empty;
 
-    private StreamCircle.App.Contracts.Events.Responses.EventPublicInfo? _info;
+    private EventPublicInfo? _info;
     private Guid _eventId;
 
     private readonly List<UploadQueueItem> _queue = [];
 
     // ── Live feed ─────────────────────────────────────────────────────────────
-    private List<StreamCircle.App.Contracts.Files.FeedItem> _feed = [];
+    private List<FeedItem> _feed = [];
     private bool _feedLoaded;
     private System.Threading.Timer? _feedTimer;
 
@@ -291,7 +291,7 @@
             var client   = HttpFactory.CreateClient("refresh");
             var response = await client.GetAsync(new Uri($"/api/events/{_eventId}/public", UriKind.Relative));
             if (response.IsSuccessStatusCode)
-                _info = await response.Content.ReadFromJsonAsync<StreamCircle.App.Contracts.Events.Responses.EventPublicInfo>();
+                _info = await response.Content.ReadFromJsonAsync<EventPublicInfo>();
         }
         catch { /* non-critical */ }
 
@@ -311,7 +311,7 @@
             var response = await client.GetAsync(new Uri($"/api/events/{_eventId}/live-feed", UriKind.Relative));
             if (response.IsSuccessStatusCode)
             {
-                var items = await response.Content.ReadFromJsonAsync<List<StreamCircle.App.Contracts.Files.FeedItem>>();
+                var items = await response.Content.ReadFromJsonAsync<List<FeedItem>>();
                 if (items is not null) _feed = items;
             }
         }

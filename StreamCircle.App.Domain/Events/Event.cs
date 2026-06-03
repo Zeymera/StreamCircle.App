@@ -82,10 +82,7 @@ public sealed class Event : Entity<Guid>
 
     // First transition into Completed/Cancelled/Archived starts the archive-reminder
     // clock. Subsequent transitions (e.g. Completed → Archived) don't reset it.
-    private void MarkTerminalIfNew()
-    {
-        TerminalStatusAt ??= DateTime.UtcNow;
-    }
+    private void MarkTerminalIfNew() => TerminalStatusAt ??= DateTime.UtcNow;
 
     public void MarkArchiveReminderSent(DateTime utcNow) => ArchiveReminderSentAt = utcNow;
 

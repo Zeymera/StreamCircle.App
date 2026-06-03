@@ -7,13 +7,16 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace StreamCircle.App.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
                 name: "audits");
+
+            migrationBuilder.AlterDatabase()
+                .Annotation("Npgsql:PostgresExtension:citext", ",,");
 
             migrationBuilder.CreateTable(
                 name: "EventAudit",
@@ -53,6 +56,28 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "OutboxEmails",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    From = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    To = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Subject = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    HtmlBody = table.Column<string>(type: "text", nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    LockedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ProcessedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ErrorMessage = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                    RetryCount = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OutboxEmails", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "UserAudit",
                 schema: "audits",
                 columns: table => new
@@ -76,7 +101,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    EmailAddress = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    EmailAddress = table.Column<string>(type: "citext", maxLength: 200, nullable: false),
                     FirstName = table.Column<string>(type: "character varying(55)", maxLength: 55, nullable: false),
                     LastName = table.Column<string>(type: "character varying(55)", maxLength: 55, nullable: false),
                     PasswordHash = table.Column<string>(type: "text", nullable: false),
@@ -85,10 +110,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     LangCode = table.Column<string>(type: "character varying(5)", maxLength: 5, nullable: false, defaultValue: "en"),
                     AvatarData = table.Column<byte[]>(type: "bytea", nullable: true),
                     AvatarContentType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<string>(type: "text", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedBy = table.Column<string>(type: "text", nullable: false)
+                    TermsAcceptedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -106,14 +128,13 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     DateTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Address = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
                     Description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Occasion = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     Status = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     FileLimit = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     CoverImageData = table.Column<byte[]>(type: "bytea", nullable: true),
                     CoverContentType = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<string>(type: "text", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedBy = table.Column<string>(type: "text", nullable: false)
+                    TerminalStatusAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ArchiveReminderSentAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -234,7 +255,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     UploadCount = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     StreamType = table.Column<int>(type: "int", nullable: false),
                     ImageType = table.Column<int>(type: "int", nullable: false),
-                    ImageSubType = table.Column<int>(type: "int", nullable: false)
+                    ImageSubType = table.Column<int>(type: "int", nullable: false),
+                    Phash = table.Column<long>(type: "bigint", nullable: true),
+                    DuplicateOfFileId = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -270,6 +293,11 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Events_Status_ArchiveReminderSentAt_TerminalStatusAt",
+                table: "Events",
+                columns: new[] { "Status", "ArchiveReminderSentAt", "TerminalStatusAt" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Events_UserId",
                 table: "Events",
                 column: "UserId");
@@ -284,6 +312,11 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 table: "EventShares",
                 column: "TokenHash",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OutboxEmails_Status_CreatedAt",
+                table: "OutboxEmails",
+                columns: new[] { "Status", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_RefreshTokens_SessionId_RevokedAt_ExpiresAt",
@@ -310,9 +343,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Streams_EventId",
+                name: "IX_Streams_EventId_Phash",
                 table: "Streams",
-                column: "EventId");
+                columns: new[] { "EventId", "Phash" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserAudit_Action_Timestamp",
@@ -345,6 +378,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "EventShares");
+
+            migrationBuilder.DropTable(
+                name: "OutboxEmails");
 
             migrationBuilder.DropTable(
                 name: "RefreshTokens");
