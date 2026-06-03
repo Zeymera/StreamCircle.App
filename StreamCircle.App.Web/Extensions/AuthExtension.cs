@@ -19,6 +19,7 @@ internal static class AuthExtension
          options.Cookie.HttpOnly = true;
          options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
          options.Cookie.SameSite = SameSiteMode.Strict;
+         
      })
      // Temporary cookie that holds external OAuth claims until we exchange them for our session
      .AddCookie("ExternalCookies", options =>
@@ -50,6 +51,12 @@ internal static class AuthExtension
                                 ctx.Identity?.AddClaim(
                                     new System.Security.Claims.Claim("picture", url));
                         }
+                        return Task.CompletedTask;
+                    };
+                    options.Events.OnRedirectToAuthorizationEndpoint = ctx =>
+                    {
+                        Console.WriteLine($"Google redirect URL: {ctx.RedirectUri}");
+                        ctx.Response.Redirect(ctx.RedirectUri);
                         return Task.CompletedTask;
                     };
                 });
