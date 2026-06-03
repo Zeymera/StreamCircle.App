@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http.Extensions;
 
 namespace StreamCircle.App.Web.Extensions;
 
@@ -55,6 +56,8 @@ internal static class AuthExtension
                     };
                     options.Events.OnRedirectToAuthorizationEndpoint = ctx =>
                     {
+                        var httpReq = ctx.HttpContext.Request;
+                        Console.WriteLine($"Request Display URL: {httpReq.GetDisplayUrl()}, Encoded Url: {httpReq.GetEncodedUrl()}");                        
                         Console.WriteLine($"Google redirection is starting: {ctx.RedirectUri}");
                         ctx.Response.Redirect(ctx.RedirectUri);
                         Console.WriteLine($"Google redirection was completed: {ctx.RedirectUri}");
