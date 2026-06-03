@@ -55,8 +55,18 @@ internal static class AuthExtension
                     };
                     options.Events.OnRedirectToAuthorizationEndpoint = ctx =>
                     {
-                        Console.WriteLine($"Google redirect URL: {ctx.RedirectUri}");
+                        Console.WriteLine("Google redirection is starting...");
                         ctx.Response.Redirect(ctx.RedirectUri);
+                        Console.WriteLine("Google redirection was completed...");
+                        return Task.CompletedTask;
+                    };
+
+                    options.Events.OnRemoteFailure = ctx =>
+                    {
+                        Console.WriteLine("Google authentication failed.");
+                        Console.WriteLine($"Error: {ctx.Failure}");
+                        ctx.HandleResponse();
+                        ctx.Response.Redirect("/login?error=external_failure");
                         return Task.CompletedTask;
                     };
                 });

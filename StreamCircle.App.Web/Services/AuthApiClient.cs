@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
 using StreamCircle.App.Contracts.Users.Requests;
