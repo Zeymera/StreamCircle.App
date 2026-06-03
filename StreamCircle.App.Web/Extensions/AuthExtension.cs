@@ -55,9 +55,9 @@ internal static class AuthExtension
                     };
                     options.Events.OnRedirectToAuthorizationEndpoint = ctx =>
                     {
-                        Console.WriteLine("Google redirection is starting...");
+                        Console.WriteLine($"Google redirection is starting: {ctx.RedirectUri}");
                         ctx.Response.Redirect(ctx.RedirectUri);
-                        Console.WriteLine("Google redirection was completed...");
+                        Console.WriteLine($"Google redirection was completed: {ctx.RedirectUri}");
                         return Task.CompletedTask;
                     };
 
