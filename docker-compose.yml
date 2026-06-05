@@ -116,8 +116,8 @@ services:
         condition: service_healthy
       init-logs:
         condition: service_completed_successfully
-      ollama:
-        condition: service_healthy
+      # ollama:
+      #   condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:            "*"
