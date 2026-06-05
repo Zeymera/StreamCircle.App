@@ -2,7 +2,7 @@ services:
 
   # ── PostgreSQL ─────────────────────────────────────────────────────────────
   postgres:
-    image: postgres
+    image: postgres:18.4
     container_name: sc_postgres
     restart: unless-stopped
     environment:
