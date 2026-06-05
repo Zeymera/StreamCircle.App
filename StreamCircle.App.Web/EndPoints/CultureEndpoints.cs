@@ -17,10 +17,7 @@ internal static class CultureEndpoints
                     Expires     = DateTimeOffset.UtcNow.AddYears(1),
                     IsEssential = true,
                     Path        = "/"
-                });
-
-            //// Expire the old ASP.NET default cookie name so it is removed from existing browsers
-            //ctx.Response.Cookies.Delete(".AspNetCore.Culture");
+                });          
 
             var redirect = !string.IsNullOrEmpty(returnUrl)
                            && returnUrl.StartsWith('/')

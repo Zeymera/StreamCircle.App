@@ -261,7 +261,7 @@ internal static class AuthenticationEndpointBuilder
             if (string.IsNullOrEmpty(firstName))
                 firstName = request.Email.Split('@')[0];
 
-            user = User.Create(request.Email, firstName, lastName, authProvider: request.Provider);
+            user = User.Create(request.Email, firstName, lastName, request.Provider, request.Lang, request.TimeZoneId);
             db.UserSet.Add(user);
             await db.SaveChangesAsync(ct);
             logger.LogInformation(

@@ -6,6 +6,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Nav
 @inject AuthApiClient Api
+@inject IJSRuntime JS
 
 <PageTitle>@L["Register_Title"] – Stream Circle</PageTitle>
 
@@ -148,16 +149,18 @@
     private async Task HandleSubmit()
     {
         _serverError = null;
-        _loading = true;
-
+        _loading = true;       
         try
         {
+            var tz = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
             var ok = await Api.RegisterAsync(new RegisterRequest(
                 _model.Email,
                 _model.Password,
                 _model.FirstName,
                 _model.LastName,
-                _model.LangCode));
+                _model.LangCode,
+                "Local",
+                tz));
 
             if (ok)
                 Nav.NavigateTo("/login?registered=true");

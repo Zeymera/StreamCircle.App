@@ -109,7 +109,10 @@ internal static class UserEndpointBuilder
             logger.LogWarning("UpdateMe: user {UserId} not found.", ctx.Id.Value);
             return TypedResults.Unauthorized();
         }
-
+        if(!string.IsNullOrEmpty(request.TimeZoneId) && user.TimeZoneId != request.TimeZoneId)
+        {
+            user.SetTimeZone(request.TimeZoneId);
+        }
         user.UpdateDetails(request.FirstName, request.LastName, request.LangCode);
         await db.SaveChangesAsync(ct);
 
@@ -181,7 +184,7 @@ internal static class UserEndpointBuilder
             return TypedResults.Conflict("An account with this email already exists.");
         }
 
-        var user = User.Create(request.EmailAddress, request.FirstName, request.LastName, request.LangCode);
+        var user = User.Create(request.EmailAddress, request.FirstName, request.LastName, request.AuthProvider, request.LangCode, request.TimeZoneId);
         user.SetPassword(PasswordHasher.Hash(request.Password));
         db.UserSet.Add(user);
         await db.SaveChangesAsync(ct);
@@ -353,5 +356,6 @@ internal static class UserEndpointBuilder
             ? $"data:{u.AvatarContentType};base64,{Convert.ToBase64String(u.AvatarData)}"
             : null,
         HasPassword:  u.HasPassword,
-        AuthProvider: u.AuthProvider);
+        AuthProvider: u.AuthProvider,
+        TimeZoneId: u.TimeZoneId);
 }

@@ -1,5 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -58,504 +117,1468 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Nav_Features"     xml:space="preserve"><value>Özellikler</value></data>
-  <data name="Nav_Pricing"      xml:space="preserve"><value>Fiyatlar</value></data>
-  <data name="Nav_Showcase"     xml:space="preserve"><value>Vitrin</value></data>
-  <data name="Nav_Support"      xml:space="preserve"><value>Destek</value></data>
-  <data name="Nav_Login"        xml:space="preserve"><value>Giriş Yap</value></data>
-  <data name="Nav_GetStarted"   xml:space="preserve"><value>Başlayın</value></data>
-  <data name="Nav_Dashboard"    xml:space="preserve"><value>Panel</value></data>
-  <data name="Nav_Events"       xml:space="preserve"><value>Etkinlikler</value></data>
-  <data name="Nav_MediaLibrary" xml:space="preserve"><value>Medya Kütüphanesi</value></data>
-  <data name="Nav_Analytics"    xml:space="preserve"><value>Analitik</value></data>
-  <data name="Nav_Settings"             xml:space="preserve"><value>Ayarlar</value></data>
-  <data name="Profile_ChangePassword"   xml:space="preserve"><value>Şifre Değiştir</value></data>
-  <data name="Profile_CurrentPassword"  xml:space="preserve"><value>Mevcut Şifre</value></data>
-  <data name="Profile_NewPassword"      xml:space="preserve"><value>Yeni Şifre</value></data>
-  <data name="Profile_UpdatePassword"   xml:space="preserve"><value>Şifreyi Güncelle</value></data>
-  <data name="Profile_ExternalLoginNote" xml:space="preserve"><value>{0} ile giriş yaptınız. Şifre yönetimi {0} hesabınız tarafından yapılmaktadır.</value></data>
-  <data name="Profile_PrivacyTitle"      xml:space="preserve"><value>Gizlilik ve veriler</value></data>
-  <data name="Profile_PrivacyDesc"       xml:space="preserve"><value>Kişisel verilerinizi ve hesabınızı yönetin.</value></data>
-  <data name="Profile_ExportData"        xml:space="preserve"><value>Verilerimi indir</value></data>
-  <data name="Profile_ExportDataDesc"    xml:space="preserve"><value>Profil ve etkinliklerinizin JSON kopyasını alın.</value></data>
-  <data name="Profile_DeleteAccount"        xml:space="preserve"><value>Hesabımı sil</value></data>
-  <data name="Profile_DeleteAccountDesc"    xml:space="preserve"><value>Hesabınızı ve tüm verilerinizi kalıcı olarak silin.</value></data>
-  <data name="Profile_DeleteAccount_Title"  xml:space="preserve"><value>Hesabı sil?</value></data>
-  <data name="Profile_DeleteAccount_Warning" xml:space="preserve"><value>Bu işlem hesabınızı, tüm etkinliklerinizi ve yüklenen tüm fotoğraf/videoları kalıcı olarak siler. Geri alınamaz.</value></data>
-  <data name="Profile_DeleteAccount_TypeToConfirm" xml:space="preserve"><value>Onaylamak için DELETE yazın:</value></data>
-  <data name="Profile_DeleteAccount_Confirm" xml:space="preserve"><value>Kalıcı olarak sil</value></data>
-  <data name="Nav_SignOut"      xml:space="preserve"><value>Çıkış Yap</value></data>
-
-  <data name="Footer_Product"         xml:space="preserve"><value>Ürün</value></data>
-  <data name="Footer_Legal"           xml:space="preserve"><value>Hukuki</value></data>
-  <data name="Footer_Support"         xml:space="preserve"><value>Destek</value></data>
-  <data name="Footer_PrivacyPolicy"   xml:space="preserve"><value>Gizlilik Politikası</value></data>
-  <data name="Footer_TermsOfService"  xml:space="preserve"><value>Kullanım Koşulları</value></data>
-  <data name="Footer_CookiePolicy"   xml:space="preserve"><value>Çerez Politikası</value></data>
-  <data name="Cookie_Title"          xml:space="preserve"><value>Çerez kullanıyoruz</value></data>
-  <data name="Cookie_Desc"           xml:space="preserve"><value>Zorunlu çerezler oturumunuzu açık tutar. İsteğe bağlı analitik çerezler ürünü nasıl kullandığınızı anlamamıza yardımcı olur.</value></data>
-  <data name="Cookie_LearnMore"      xml:space="preserve"><value>Daha fazla bilgi</value></data>
-  <data name="Cookie_Accept"         xml:space="preserve"><value>Tümünü kabul et</value></data>
-  <data name="Cookie_Reject"         xml:space="preserve"><value>Sadece zorunlu</value></data>
-  <data name="Footer_DataDeletion"   xml:space="preserve"><value>Veri Silme</value></data>
-  <data name="Footer_HelpCenter"      xml:space="preserve"><value>Yardım Merkezi</value></data>
-  <data name="Footer_ContactUs"       xml:space="preserve"><value>İletişim</value></data>
-  <data name="Home_GuestBadge"        xml:space="preserve"><value>Hesap gerekmez</value></data>
-  <data name="Home_Guest_Title"       xml:space="preserve"><value>Misafirler anında yükler — uygulama yok, kayıt yok</value></data>
-  <data name="Home_Guest_Desc"        xml:space="preserve"><value>Etkinliğinizde bir QR kodu paylaşın. Herkes telefonuyla tarayıp fotoğrafları doğrudan yükleyebilir — ücretsiz, kayıt gerektirmez.</value></data>
-  <data name="Home_Guest_Step1"       xml:space="preserve"><value>QR kodu tarayın</value></data>
-  <data name="Home_Guest_Step1_Desc"  xml:space="preserve"><value>Kameranızı tutun — hepsi bu kadar</value></data>
-  <data name="Home_Guest_Step2"       xml:space="preserve"><value>Fotoğrafları yükleyin</value></data>
-  <data name="Home_Guest_Step2_Desc"  xml:space="preserve"><value>Tüm dosyalar etkinliğe gider</value></data>
-  <data name="Home_ShareBadge"        xml:space="preserve"><value>Herkesle paylaşın</value></data>
-  <data name="Home_Share_Title"       xml:space="preserve"><value>Tek link. Tüm galeri.</value></data>
-  <data name="Home_Share_Desc"        xml:space="preserve"><value>Özel bir galeri linki oluşturun, WhatsApp veya e-posta ile gönderin. Misafirleriniz tüm fotoğrafları görüntüleyip indirebilir — hesap gerekmez.</value></data>
-  <data name="Home_Share_F1"          xml:space="preserve"><value>Saniyeler içinde WhatsApp veya e-posta ile gönderin</value></data>
-  <data name="Home_Share_F2"          xml:space="preserve"><value>Tam çözünürlükte görüntüleyin ve indirin</value></data>
-  <data name="Home_Share_F3"          xml:space="preserve"><value>İstediğiniz zaman erişimi iptal edin</value></data>
-  <data name="Demo_Title"       xml:space="preserve"><value>Stream Circle Nasıl Çalışır?</value></data>
-  <data name="Demo_Step1_Tab"  xml:space="preserve"><value>Etkinlik Oluştur</value></data>
-  <data name="Demo_Step2_Tab"  xml:space="preserve"><value>QR Kod</value></data>
-  <data name="Demo_Step3_Tab"  xml:space="preserve"><value>Misafir Yükleme</value></data>
-  <data name="Demo_Step4_Tab"  xml:space="preserve"><value>Galeri Paylaş</value></data>
-  <data name="Demo_Step1_Title" xml:space="preserve"><value>Saniyeler içinde etkinliğinizi oluşturun</value></data>
-  <data name="Demo_Step1_Desc"  xml:space="preserve"><value>İsim, tarih ve isteğe bağlı kapak fotoğrafı ekleyin. Etkinliğiniz bir dakikadan kısa sürede hazır.</value></data>
-  <data name="Demo_Step1_F1"   xml:space="preserve"><value>İsim, tarih ve konum</value></data>
-  <data name="Demo_Step1_F2"   xml:space="preserve"><value>İsteğe bağlı kapak fotoğrafı</value></data>
-  <data name="Demo_Step1_F3"   xml:space="preserve"><value>QR kod otomatik oluşturulur</value></data>
-  <data name="Demo_Step2_Title" xml:space="preserve"><value>QR kodu yazdırın veya gösterin</value></data>
-  <data name="Demo_Step2_Desc"  xml:space="preserve"><value>QR kodu masalara, ekranlara veya misafirlerin görebileceği her yere koyun. Tek dokunuş yeterli.</value></data>
-  <data name="Demo_Step2_F1"   xml:space="preserve"><value>Yazdırmaya hazır PDF dahil</value></data>
-  <data name="Demo_Step2_F2"   xml:space="preserve"><value>Her akıllı telefonda çalışır</value></data>
-  <data name="Demo_Step2_F3"   xml:space="preserve"><value>Doğrudan etkinliğinize bağlanır</value></data>
-  <data name="Demo_Step3_Title" xml:space="preserve"><value>Misafirler yükler — hesap gerekmez</value></data>
-  <data name="Demo_Step3_Desc"  xml:space="preserve"><value>QR kodu olan herkes telefonundan doğrudan fotoğraf ve video yükleyebilir. Uygulama indirme veya kayıt zorunlu değil.</value></data>
-  <data name="Demo_Step3_F1"   xml:space="preserve"><value>iPhone ve Android'de çalışır</value></data>
-  <data name="Demo_Step3_F2"   xml:space="preserve"><value>Fotoğraf ve video desteklenir</value></data>
-  <data name="Demo_Step3_F3"   xml:space="preserve"><value>Yüklemeler gerçek zamanlı görünür</value></data>
-  <data name="Demo_Step4_Title" xml:space="preserve"><value>Galeriyi herkesle paylaşın</value></data>
-  <data name="Demo_Step4_Desc"  xml:space="preserve"><value>Özel bir galeri linki oluşturun, WhatsApp veya e-posta ile gönderin. Misafirler tam çözünürlükte görüntüleyip indirebilir.</value></data>
-  <data name="Demo_Step4_F1"   xml:space="preserve"><value>İstediğiniz zaman paylaşılabilir özel link</value></data>
-  <data name="Demo_Step4_F2"   xml:space="preserve"><value>Tam çözünürlükte indirme</value></data>
-  <data name="Demo_Step4_F3"   xml:space="preserve"><value>Erişimi istediğiniz zaman iptal edin</value></data>
-  <data name="Demo_Prev"       xml:space="preserve"><value>Önceki</value></data>
-  <data name="Demo_Next"       xml:space="preserve"><value>Sonraki</value></data>
-  <data name="Brand_Slogan"           xml:space="preserve"><value>Anında Paylaş</value></data>
-  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 Stream Circle. Anları profesyonel güvenilirlikle yakalıyor.</value></data>
-
-  <data name="Common_Or"          xml:space="preserve"><value>veya</value></data>
-  <data name="Common_BackToHome"  xml:space="preserve"><value>Ana sayfaya dön</value></data>
-  <data name="Common_Reload"      xml:space="preserve"><value>Yenile</value></data>
-  <data name="Common_Optional"    xml:space="preserve"><value>isteğe bağlı</value></data>
-  <data name="Common_Search"      xml:space="preserve"><value>Ara</value></data>
-  <data name="Common_Filter"      xml:space="preserve"><value>Filtrele</value></data>
-  <data name="Common_Approve"     xml:space="preserve"><value>Onayla</value></data>
-  <data name="Common_Share"       xml:space="preserve"><value>Paylaş</value></data>
-  <data name="Common_Delete"      xml:space="preserve"><value>Sil</value></data>
-  <data name="Common_Cancel"     xml:space="preserve"><value>İptal</value></data>
-  <data name="Files_DownloadAll"        xml:space="preserve"><value>Tümünü İndir</value></data>
-  <data name="Files_Slideshow"          xml:space="preserve"><value>Slayt Gösterisi</value></data>
-  <data name="Files_Duplicate"          xml:space="preserve"><value>Kopya</value></data>
-  <data name="Files_Duplicate_Tooltip"  xml:space="preserve"><value>Daha önce yüklenmiş bir fotoğrafın kopyası gibi görünüyor</value></data>
-  <data name="Files_HideDuplicates"     xml:space="preserve"><value>Kopyaları gizle</value></data>
-  <data name="Files_HideDuplicates_Tooltip" xml:space="preserve"><value>{0} olası kopyayı gizle</value></data>
-  <data name="Slideshow_Title"          xml:space="preserve"><value>Slayt Gösterisi</value></data>
-  <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>Henüz fotoğraf yok</value></data>
-  <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Misafirler yükledikçe fotoğraflar burada görünecek.</value></data>
-  <data name="Slideshow_Play"           xml:space="preserve"><value>Oynat</value></data>
-  <data name="Slideshow_Pause"          xml:space="preserve"><value>Duraklat</value></data>
-  <data name="Slideshow_Prev"           xml:space="preserve"><value>Önceki</value></data>
-  <data name="Slideshow_Next"           xml:space="preserve"><value>Sonraki</value></data>
-  <data name="Slideshow_Fullscreen"     xml:space="preserve"><value>Tam Ekran</value></data>
-  <data name="Slideshow_Exit"           xml:space="preserve"><value>Çıkış</value></data>
-  <data name="Analytics_Title"          xml:space="preserve"><value>Analitik</value></data>
-  <data name="Analytics_LoadError"      xml:space="preserve"><value>Analitik yüklenemedi. Lütfen tekrar deneyin.</value></data>
-  <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Ortalama dosya boyutu</value></data>
-  <data name="Analytics_LargestFile"   xml:space="preserve"><value>En büyük dosya</value></data>
-  <data name="Analytics_FileBreakdown" xml:space="preserve"><value>Dosya türü dağılımı</value></data>
-  <data name="Analytics_UploadsPerDay" xml:space="preserve"><value>Yüklemeler — son 14 gün</value></data>
-  <data name="Files_DeleteConfirmTitle" xml:space="preserve"><value>Dosyalar silinsin mi?</value></data>
-  <data name="Files_DeleteConfirmBody"  xml:space="preserve"><value>{0} dosyayı kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</value></data>
-  <data name="Common_PoweredBy"   xml:space="preserve"><value>Destekliyor</value></data>
-
-  <data name="Home_Badge"                   xml:space="preserve"><value>Etkinlik fotoğraflarını toplamanın modern yolu</value></data>
-  <data name="Home_Hero_Title1"             xml:space="preserve"><value>Her anı</value></data>
-  <data name="Home_Hero_Title2"             xml:space="preserve"><value>birlikte yakala</value></data>
-  <data name="Home_Hero_Subtitle"           xml:space="preserve"><value>Her anı, herkesin gözünden yakalayın. Misafirlerinizin çektiği fotoğrafları gerçek zamanlı olarak toplayın, düzenleyin ve kolayca paylaşın.</value></data>
-  <data name="Home_GetStarted"              xml:space="preserve"><value>Başlayın</value></data>
-  <data name="Home_ViewDemo"                xml:space="preserve"><value>Demo İzle</value></data>
-  <data name="Home_Gallery_Active"          xml:space="preserve"><value>Galeri Aktif</value></data>
-  <data name="Home_Gallery_PhotoCount"      xml:space="preserve"><value>243 fotoğraf misafirler tarafından yüklendi</value></data>
-  <data name="Home_TrustedBy"               xml:space="preserve"><value>500+ etkinlik organizatörü tarafından güveniliyor</value></data>
-  <data name="Home_EventTypes_Label"        xml:space="preserve"><value>Her etkinlik için mükemmel</value></data>
-  <data name="Home_Event_Wedding"           xml:space="preserve"><value>Düğün</value></data>
-  <data name="Home_Event_Corporate"         xml:space="preserve"><value>Kurumsal</value></data>
-  <data name="Home_Event_Birthday"          xml:space="preserve"><value>Doğum Günü</value></data>
-  <data name="Home_Event_Festival"          xml:space="preserve"><value>Festival</value></data>
-  <data name="Home_Event_Graduation"        xml:space="preserve"><value>Mezuniyet</value></data>
-  <data name="Home_Event_Party"             xml:space="preserve"><value>Parti</value></data>
-  <data name="Home_HowItWorks_Title"        xml:space="preserve"><value>Zahmetsiz anı toplama</value></data>
-  <data name="Home_HowItWorks_Subtitle"     xml:space="preserve"><value>Saniyeler içinde hazırlayın. Gerisini misafirlerinize bırakın. Akıcı platformumuz parmağınızı kıpırdatmadan her açıyı yakalar.</value></data>
-  <data name="Home_Step1_Title"             xml:space="preserve"><value>1. Etkinlik Oluşturun</value></data>
-  <data name="Home_Step1_Desc"              xml:space="preserve"><value>Etkinliğiniz için saniyeler içinde benzersiz bir dijital alan oluşturun. Markalaşmayı özelleştirin, moderasyon kurallarını belirleyin ve galeri erişimini anında tanımlayın.</value></data>
-  <data name="Home_Step2_Title"             xml:space="preserve"><value>2. QR Paylaşın</value></data>
-  <data name="Home_Step2_Desc"              xml:space="preserve"><value>Özel QR kodunuzu masalarda, ekranlarda veya basılı materyallerde gösterin. Misafirler tarayarak doğrudan yükleyin — uygulama gerekmez.</value></data>
-  <data name="Home_Step3_Title"             xml:space="preserve"><value>3. Anıları Toplayın</value></data>
-  <data name="Home_Step3_Desc"              xml:space="preserve"><value>Galerinin gerçek zamanlı dolmasını izleyin. Fotoğrafları anında onaylayın ve canlı slayt gösterisi yayınlayın.</value></data>
-  <data name="Home_Features_Title"          xml:space="preserve"><value>Profesyonel güç. Sezgisel tasarım.</value></data>
-  <data name="Home_Features_Subtitle"       xml:space="preserve"><value>Etkinlik fotoğrafçılığını yönetmek için ihtiyacınız olan her şey, hız ve güvenilirlik için tasarlandı.</value></data>
-  <data name="Home_RealTime_Badge"          xml:space="preserve"><value>Canlı Senkronizasyon</value></data>
-  <data name="Home_RealTime_Title"          xml:space="preserve"><value>Gerçek zamanlı misafir yüklemeleri</value></data>
-  <data name="Home_RealTime_Desc"           xml:space="preserve"><value>Misafirlerinizin gözünden etkinliği deneyimleyin. Yüksek kaliteli anların sürekli güncellenen akışıyla canlı ekranları besleyin.</value></data>
-  <data name="Home_GalleryFeature_Title"    xml:space="preserve"><value>Anında galeriler</value></data>
-  <data name="Home_GalleryFeature_Desc"     xml:space="preserve"><value>Güzel yapılandırılmış ızgaralar otomatik oluşturulur, etkinlik biter bitmez katılımcılarla paylaşmaya hazır.</value></data>
-  <data name="Home_Moderation_Title"        xml:space="preserve"><value>Yönetici moderasyonu</value></data>
-  <data name="Home_Moderation_Desc"         xml:space="preserve"><value>Tam kontrolü elinizde tutun. Tek dokunuşla gönderimleri inceleyin ve onaylayın.</value></data>
-  <data name="Home_HighRes_Title"           xml:space="preserve"><value>Yüksek çözünürlüklü indirmeler</value></data>
-  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Kaliteden ödün vermeyin. Stream Circle yüklenen dosyaların orijinal çözünürlüğünü korur.</value></data>
-  <data name="Home_Showcase_Title"          xml:space="preserve"><value>Stream Circle Vitrini</value></data>
-  <data name="Home_Showcase_Subtitle"       xml:space="preserve"><value>Mükemmel şekilde yakalanan anlara bir bakış.</value></data>
-  <data name="Home_Showcase_ViewAll"        xml:space="preserve"><value>Tüm Galeriyi Gör</value></data>
-  <data name="Home_CTA_Title"               xml:space="preserve"><value>Etkinliğinizi yükseltmeye hazır mısınız?</value></data>
-  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Stream Circle'a güvenen binlerce organizatöre katılın.</value></data>
-  <data name="Home_CTA_Button"              xml:space="preserve"><value>Ücretsiz Başlayın</value></data>
-
-  <data name="Login_Title"               xml:space="preserve"><value>Tekrar hoş geldiniz</value></data>
-  <data name="Login_Subtitle"            xml:space="preserve"><value>Stream Circle hesabınıza giriş yapın</value></data>
-  <data name="Login_Email"               xml:space="preserve"><value>E-posta adresi</value></data>
-  <data name="Login_Password"            xml:space="preserve"><value>Şifre</value></data>
-  <data name="Login_ForgotPassword"      xml:space="preserve"><value>Şifremi unuttum?</value></data>
-  <data name="Login_Button"              xml:space="preserve"><value>Giriş Yap</value></data>
-  <data name="Login_NoAccount"           xml:space="preserve"><value>Hesabınız yok mu?</value></data>
-  <data name="Login_CreateFree"          xml:space="preserve"><value>Ücretsiz oluşturun</value></data>
-  <data name="Login_DontHaveAccount"     xml:space="preserve"><value>Hesabınız yok mu?</value></data>
-  <data name="Login_GetStarted"          xml:space="preserve"><value>Başlayın</value></data>
-  <data name="Login_RegistrationSuccess" xml:space="preserve"><value>Hesap başarıyla oluşturuldu! Artık giriş yapabilirsiniz.</value></data>
-  <data name="Login_Error_Missing"       xml:space="preserve"><value>Lütfen e-posta ve şifrenizi girin.</value></data>
-  <data name="Login_Error_Invalid"       xml:space="preserve"><value>Geçersiz e-posta veya şifre. Lütfen tekrar deneyin.</value></data>
-  <data name="Login_Error_Server"        xml:space="preserve"><value>Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.</value></data>
-  <data name="Login_Error_Default"       xml:space="preserve"><value>Bir şeyler yanlış gitti. Lütfen tekrar deneyin.</value></data>
-  <data name="Login_Error_External"      xml:space="preserve"><value>Harici giriş başarısız oldu. Lütfen tekrar deneyin.</value></data>
-  <data name="Login_SocialSignIn"        xml:space="preserve"><value>Ya da şununla devam edin</value></data>
-  <data name="Login_Google"              xml:space="preserve"><value>Google</value></data>
-  <data name="Login_Facebook"            xml:space="preserve"><value>Facebook</value></data>
-
-  <data name="Register_Title"             xml:space="preserve"><value>Hesabınızı oluşturun</value></data>
-  <data name="Register_Subtitle"          xml:space="preserve"><value>Anıları birlikte yakalamaya başlayın</value></data>
-  <data name="Register_FirstName"         xml:space="preserve"><value>Ad</value></data>
-  <data name="Register_LastName"          xml:space="preserve"><value>Soyad</value></data>
-  <data name="Register_Email"             xml:space="preserve"><value>E-posta adresi</value></data>
-  <data name="Register_Password"          xml:space="preserve"><value>Şifre</value></data>
-  <data name="Register_Password_Hint"     xml:space="preserve"><value>En az 8 karakter</value></data>
-  <data name="Register_Language"          xml:space="preserve"><value>Dil</value></data>
-  <data name="Register_Terms"             xml:space="preserve"><value>Şunları kabul ediyorum:</value></data>
-  <data name="Register_TermsRequired"     xml:space="preserve"><value>Devam etmek için Kullanım Koşullarını kabul etmelisiniz.</value></data>
-  <data name="Register_And"               xml:space="preserve"><value>ve</value></data>
-  <data name="Register_TermsOfService"    xml:space="preserve"><value>Kullanım Koşulları</value></data>
-  <data name="Register_PrivacyPolicy"     xml:space="preserve"><value>Gizlilik Politikası</value></data>
-  <data name="Register_Button"            xml:space="preserve"><value>Hesap Oluştur</value></data>
-  <data name="Register_AlreadyHave"       xml:space="preserve"><value>Zaten hesabınız var mı?</value></data>
-  <data name="Register_SignIn"            xml:space="preserve"><value>Giriş yapın</value></data>
-  <data name="Register_Error_Missing"     xml:space="preserve"><value>Lütfen tüm zorunlu alanları doldurun.</value></data>
-  <data name="Register_Error_Exists"      xml:space="preserve"><value>Bu e-posta adresiyle zaten bir hesap mevcut.</value></data>
-  <data name="Register_Error_Server"      xml:space="preserve"><value>Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.</value></data>
-  <data name="Validation_Required"        xml:space="preserve"><value>Bu alan zorunludur.</value></data>
-  <data name="Validation_Email_Invalid"   xml:space="preserve"><value>Lütfen geçerli bir e-posta adresi girin.</value></data>
-  <data name="Validation_MinLength"       xml:space="preserve"><value>En az {0} karakter olmalıdır.</value></data>
-  <data name="Validation_MaxLength"       xml:space="preserve"><value>En fazla {0} karakter olabilir.</value></data>
-
-  <data name="Pricing_Badge"             xml:space="preserve"><value>Tek ve net fiyat</value></data>
-  <data name="Pricing_Title"             xml:space="preserve"><value>Tek Fiyat. Her Özellik. Bir Etkinlik.</value></data>
-  <data name="Pricing_Subtitle"          xml:space="preserve"><value>Katman yok, gizli ücret yok. Etkinlik başına bir kez ödeyin, her şey dahil.</value></data>
-  <data name="Pricing_PerEvent"          xml:space="preserve"><value>etkinlik başına · tek seferlik ödeme</value></data>
-  <data name="Pricing_Feature1"          xml:space="preserve"><value>Etkinlik başına 500 fotoğraf ve 50 video — hesap gerekmiyor</value></data>
-  <data name="Pricing_Feature2"          xml:space="preserve"><value>Anında QR kodu — yazdırın veya her yerde gösterin</value></data>
-  <data name="Pricing_Feature3"          xml:space="preserve"><value>Özel galeri linki — WhatsApp veya e-posta ile paylaşın</value></data>
-  <data name="Pricing_Feature4"          xml:space="preserve"><value>Tüm misafirler için tam çözünürlüklü indirme</value></data>
-  <data name="Pricing_Feature5"          xml:space="preserve"><value>Gerçek zamanlı analitik — yükleme, indirme, QR tarama sayıları</value></data>
-  <data name="Pricing_Feature6"          xml:space="preserve"><value>3 ay aktif erişim dahil</value></data>
-  <data name="Pricing_CTA"               xml:space="preserve"><value>Hemen Başlayın</value></data>
-  <data name="Pricing_NoCreditCard"      xml:space="preserve"><value>Ücretsiz hesap oluşturun · Etkinlik oluştururken ödeme yapın</value></data>
-  <data name="Pricing_Retention_Title"   xml:space="preserve"><value>3 Aylık Veri Saklama Politikası</value></data>
-  <data name="Pricing_Retention_Desc"    xml:space="preserve"><value>Etkinliğinizden sonra tüm fotoğraflar, videolar ve galeri 3 ay boyunca tam erişilebilir kalır. Bu sürenin ardından verileriniz otomatik olarak arşivlenir ve 30 gün içinde kalıcı olarak silinir.</value></data>
-  <data name="Pricing_Retention_Note"    xml:space="preserve"><value>Verileriniz arşivlenmeden 14 gün önce e-posta ile hatırlatma alırsınız; her şeyi indirmek için zamanınız olur.</value></data>
-  <data name="Pricing_Included_Title"    xml:space="preserve"><value>Her Şey Dahil</value></data>
-  <data name="Pricing_Included_Subtitle" xml:space="preserve"><value>Ek satın almanıza gerek yok. İhtiyacınız olan her şey tek fiyata dahildir.</value></data>
-  <data name="Pricing_Inc1_Title"        xml:space="preserve"><value>QR Kod ve Kısa URL</value></data>
-  <data name="Pricing_Inc1_Desc"         xml:space="preserve"><value>Etkinliğinize özel QR kod. Yazdırın, ekranda gösterin veya dijital olarak paylaşın.</value></data>
-  <data name="Pricing_Inc2_Title"        xml:space="preserve"><value>Hesapsız Misafir Yükleme</value></data>
-  <data name="Pricing_Inc2_Desc"         xml:space="preserve"><value>Misafirler QR kodu tarayıp telefondan doğrudan yükler. Uygulama yok, kayıt yok, zorunluluk yok.</value></data>
-  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>500 Fotoğraf ve 50 Video</value></data>
-  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>Etkinlik başına 500 fotoğraf ve 50 video — her misafirin günü ölümsüzleştirmesi için geniş alan.</value></data>
-  <data name="Pricing_Inc4_Title"        xml:space="preserve"><value>Özel Galeri Paylaşımı</value></data>
-  <data name="Pricing_Inc4_Desc"         xml:space="preserve"><value>Güvenli bir galeri linki oluşturun ve WhatsApp veya e-posta ile gönderin.</value></data>
-  <data name="Pricing_Inc5_Title"        xml:space="preserve"><value>Tam Çözünürlüklü İndirme</value></data>
-  <data name="Pricing_Inc5_Desc"         xml:space="preserve"><value>Misafirler orijinal kalitede dosyaları indirir — sıkıştırılmış önizleme değil.</value></data>
-  <data name="Pricing_Inc6_Title"        xml:space="preserve"><value>Analitik Paneli</value></data>
-  <data name="Pricing_Inc6_Desc"         xml:space="preserve"><value>Toplam yükleme, indirme ve QR tarama sayılarını gerçek zamanlı görün.</value></data>
-  <data name="Pricing_FAQ_Title"         xml:space="preserve"><value>Sıkça Sorulan Sorular</value></data>
-  <data name="Pricing_FAQ1_Q"            xml:space="preserve"><value>Bu gerçekten tek seferlik ödeme mi?</value></data>
-  <data name="Pricing_FAQ1_A"            xml:space="preserve"><value>Evet. Etkinlik başına bir kez ödeme yaparsınız — aylık abonelik yoktur, gizli ücret yoktur. Fiyat 3 aylık tam erişimi kapsar.</value></data>
-  <data name="Pricing_FAQ2_Q"            xml:space="preserve"><value>3 aydan sonra ne olur?</value></data>
-  <data name="Pricing_FAQ2_A"            xml:space="preserve"><value>3 ayın ardından etkinliğiniz arşivlenir. 14 gün öncesinden e-posta hatırlatması alırsınız. Arşivleme sürecinin ardından tüm veriler kalıcı olarak silinir. Fotoğraflarınızı öncesinde indirdiğinizden emin olun.</value></data>
-  <data name="Pricing_FAQ3_Q"            xml:space="preserve"><value>Misafirlerin hesap oluşturması gerekiyor mu?</value></data>
-  <data name="Pricing_FAQ3_A"            xml:space="preserve"><value>Hayır. Misafirler sadece QR kodu tarayıp doğrudan yükler. Uygulama indirme, kayıt veya şifre gerektirmez.</value></data>
-  <data name="Pricing_FAQ4_Q"            xml:space="preserve"><value>Kaç fotoğraf yüklenebilir?</value></data>
-  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>Her etkinlik 500 fotoğraf ve 50 videoya kadar destekler. Tüm günün anılarını saklamak için fazlasıyla yeterli.</value></data>
-  <data name="Pricing_FAQ5_Q"            xml:space="preserve"><value>Birden fazla etkinlik için kullanabilir miyim?</value></data>
-  <data name="Pricing_FAQ5_A"            xml:space="preserve"><value>Her satın alma bir etkinliği kapsar. Birden fazla etkinlik için ayrı satın alma yapılır. Toplu indirimler için bizimle iletişime geçin.</value></data>
-  <data name="Home_Pricing_CTA"          xml:space="preserve"><value>Tüm Fiyatları Gör</value></data>
-
-  <data name="Support_We_Help"                      xml:space="preserve"><value>Yardım etmek için buradayız</value></data>
-  <data name="Support_Hero_Title"                   xml:space="preserve"><value>Size nasıl yardımcı olabiliriz?</value></data>
-  <data name="Support_Hero_Subtitle"                xml:space="preserve"><value>Yardım kategorilerimize göz atın veya aşağıdan konu arayın.</value></data>
-  <data name="Support_Hero_SearchPlaceholder"       xml:space="preserve"><value>Makaleler, konular, SSS arayın...</value></data>
-  <data name="Support_Categories_Title"             xml:space="preserve"><value>Kategoriye göre göz atın</value></data>
-  <data name="Support_Categories_Subtitle"          xml:space="preserve"><value>Konuya göre düzenlenmiş cevaplar bulun.</value></data>
-  <data name="Support_Cat_GettingStarted"           xml:space="preserve"><value>Başlarken</value></data>
-  <data name="Support_Cat_GettingStarted_Desc"      xml:space="preserve"><value>İlk etkinliğinizi oluşturun ve misafirleri dakikalar içinde davet edin.</value></data>
-  <data name="Support_Cat_GettingStarted_Count"     xml:space="preserve"><value>8 makale</value></data>
-  <data name="Support_Cat_ManagingEvents"           xml:space="preserve"><value>Etkinlik Yönetimi</value></data>
-  <data name="Support_Cat_ManagingEvents_Desc"      xml:space="preserve"><value>Ayarları düzenleyin, içeriği yönetin ve erişimi kontrol edin.</value></data>
-  <data name="Support_Cat_ManagingEvents_Count"     xml:space="preserve"><value>12 makale</value></data>
-  <data name="Support_Cat_GuestUploads"             xml:space="preserve"><value>Misafir Yüklemeleri</value></data>
-  <data name="Support_Cat_GuestUploads_Desc"        xml:space="preserve"><value>Misafirlerin QR kodu ile fotoğraf nasıl paylaştığını öğrenin.</value></data>
-  <data name="Support_Cat_GuestUploads_Count"       xml:space="preserve"><value>6 makale</value></data>
-  <data name="Support_Cat_Billing"                  xml:space="preserve"><value>Fatura ve Planlar</value></data>
-  <data name="Support_Cat_Billing_Desc"             xml:space="preserve"><value>Fiyatlandırma, yükseltmeler ve faturaları anlayın.</value></data>
-  <data name="Support_Cat_Billing_Count"            xml:space="preserve"><value>5 makale</value></data>
-  <data name="Support_Cat_Privacy"                  xml:space="preserve"><value>Gizlilik ve Güvenlik</value></data>
-  <data name="Support_Cat_Privacy_Desc"             xml:space="preserve"><value>Galeri erişim kontrolleri, veri saklama ve GDPR.</value></data>
-  <data name="Support_Cat_Privacy_Count"            xml:space="preserve"><value>7 makale</value></data>
-  <data name="Support_Cat_API"                      xml:space="preserve"><value>API ve Entegrasyonlar</value></data>
-  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Stream Circle'ı araçlarınıza ve iş akışlarınıza bağlayın.</value></data>
-  <data name="Support_Cat_API_Count"                xml:space="preserve"><value>10 makale</value></data>
-  <data name="Support_Popular_Title"                xml:space="preserve"><value>Popüler makaleler</value></data>
-  <data name="Support_FAQ_Title"                    xml:space="preserve"><value>Sıkça sorulan sorular</value></data>
-  <data name="Support_FAQ_ContactLink"              xml:space="preserve"><value>Destek ekibimize</value></data>
-  <data name="Support_FAQ_More"                     xml:space="preserve"><value>Aradığınızı bulamadınız mı?</value></data>
-  <data name="Support_FAQ1_Q"                       xml:space="preserve"><value>İlk etkinliğimi nasıl oluştururum?</value></data>
-  <data name="Support_FAQ1_A"                       xml:space="preserve"><value>Kaydolduktan sonra panelinizden 'Yeni Etkinlik'e tıklayın. Bir ad verin, tarihi belirleyin, QR kodunuz anında oluşturulur.</value></data>
-  <data name="Support_FAQ2_Q"                       xml:space="preserve"><value>Misafirlerin yükleme yapabilmek için hesap açmaları gerekiyor mu?</value></data>
-  <data name="Support_FAQ2_A"                       xml:space="preserve"><value>Hayır. Misafirler sadece QR kodu tarar ve doğrudan yükleme sayfasına gider. Hesap veya uygulama gerekmez.</value></data>
-  <data name="Support_FAQ3_Q"                       xml:space="preserve"><value>Fotoğrafları herkese açık görünmeden önce onaylayabilir miyim?</value></data>
-  <data name="Support_FAQ3_A"                       xml:space="preserve"><value>Evet. 'Moderasyon Modu'nu etkinleştirin. Her yükleme onayınız için bir kuyruğa düşer.</value></data>
-  <data name="Support_FAQ4_Q"                       xml:space="preserve"><value>Misafirler etkinlik sonrasında fotoğraflarını nasıl alır?</value></data>
-  <data name="Support_FAQ4_A"                       xml:space="preserve"><value>Etkinlik sona erdikten sonra bir galeri bağlantısını tüm katılımcılarla paylaşabilirsiniz.</value></data>
-  <data name="Support_FAQ5_Q"                       xml:space="preserve"><value>Hangi görüntü formatları destekleniyor?</value></data>
-  <data name="Support_FAQ5_A"                       xml:space="preserve"><value>Dosya başına 50 MB'a kadar JPEG, PNG, HEIC ve WebP. Pro ve Kurumsal planlarda 500 MB'a kadar MP4, MOV.</value></data>
-  <data name="Support_FAQ6_Q"                       xml:space="preserve"><value>Planımı nasıl iptal eder veya değiştiririm?</value></data>
-  <data name="Support_FAQ6_A"                       xml:space="preserve"><value>Hesap Ayarları → Fatura bölümünden aboneliğinizi istediğiniz zaman yönetebilirsiniz.</value></data>
-  <data name="Support_CTA_Title"                    xml:space="preserve"><value>Hâlâ yardıma mı ihtiyacınız var?</value></data>
-  <data name="Support_CTA_Subtitle"                 xml:space="preserve"><value>Destek ekibimiz genellikle 2 iş saati içinde yanıt verir.</value></data>
-  <data name="Support_CTA_Button"                   xml:space="preserve"><value>Destek ile İletişim</value></data>
-  <data name="Support_Article1"       xml:space="preserve"><value>İlk etkinliğinizi 5 dakikada kurun</value></data>
-  <data name="Support_Article1_Cat"   xml:space="preserve"><value>Başlarken</value></data>
-  <data name="Support_Article2"       xml:space="preserve"><value>Etkinlik galeri markanızı özelleştirme</value></data>
-  <data name="Support_Article2_Cat"   xml:space="preserve"><value>Etkinlik Yönetimi</value></data>
-  <data name="Support_Article3"       xml:space="preserve"><value>Misafir QR kodu yüklemeleri nasıl çalışır</value></data>
-  <data name="Support_Article3_Cat"   xml:space="preserve"><value>Misafir Yüklemeleri</value></data>
-  <data name="Support_Article4"       xml:space="preserve"><value>Moderasyon modunu etkinleştirme ve kullanma</value></data>
-  <data name="Support_Article4_Cat"   xml:space="preserve"><value>Etkinlik Yönetimi</value></data>
-  <data name="Support_Article5"       xml:space="preserve"><value>Yüksek çözünürlüklü fotoğraf paketlerini indirme</value></data>
-  <data name="Support_Article5_Cat"   xml:space="preserve"><value>Medya</value></data>
-  <data name="Support_Article6"       xml:space="preserve"><value>Özel etkinlikler için galeri şifresi belirleme</value></data>
-  <data name="Support_Article6_Cat"   xml:space="preserve"><value>Gizlilik ve Güvenlik</value></data>
-  <data name="Support_Article7"       xml:space="preserve"><value>Stream Circle REST API ile bağlanma</value></data>
-  <data name="Support_Article7_Cat"   xml:space="preserve"><value>API ve Entegrasyonlar</value></data>
-  <data name="Support_Article8"       xml:space="preserve"><value>Başlangıç'tan Profesyonel'e yükseltme</value></data>
-  <data name="Support_Article8_Cat"   xml:space="preserve"><value>Fatura ve Planlar</value></data>
-
-  <data name="Contact_Badge"                        xml:space="preserve"><value>İletişime geçin</value></data>
-  <data name="Contact_Hero_Title"                   xml:space="preserve"><value>Sizden haber almaktan mutluluk duyarız</value></data>
-  <data name="Contact_Hero_Subtitle"                xml:space="preserve"><value>Bir sorunuz, geri bildiriminiz veya ortaklık talebiniz mi var? Formu doldurun, 2 iş saati içinde geri döneceğiz.</value></data>
-  <data name="Contact_Info_Title"                   xml:space="preserve"><value>İletişim bilgileri</value></data>
-  <data name="Contact_Info_Email_Label"             xml:space="preserve"><value>E-posta</value></data>
-  <data name="Contact_Info_Response_Label"          xml:space="preserve"><value>Yanıt süresi</value></data>
-  <data name="Contact_Info_Response_Value"          xml:space="preserve"><value>2 iş saati içinde</value></data>
-  <data name="Contact_Info_Response_Hours"          xml:space="preserve"><value>Pzt–Cum, 09:00–18:00 UTC</value></data>
-  <data name="Contact_Info_Help_Label"              xml:space="preserve"><value>Yardım Merkezi</value></data>
-  <data name="Contact_Info_Help_Link"               xml:space="preserve"><value>Makale ve SSS'lere göz atın</value></data>
-  <data name="Contact_AvgResponse_Title"            xml:space="preserve"><value>Ortalama yanıt süreleri</value></data>
-  <data name="Contact_AvgResponse_General"          xml:space="preserve"><value>Genel sorular</value></data>
-  <data name="Contact_AvgResponse_General_Time"     xml:space="preserve"><value>&lt; 2 saat</value></data>
-  <data name="Contact_AvgResponse_Technical"        xml:space="preserve"><value>Teknik destek</value></data>
-  <data name="Contact_AvgResponse_Technical_Time"   xml:space="preserve"><value>&lt; 4 saat</value></data>
-  <data name="Contact_AvgResponse_Enterprise"       xml:space="preserve"><value>Kurumsal ve satış</value></data>
-  <data name="Contact_AvgResponse_Enterprise_Time"  xml:space="preserve"><value>Aynı gün</value></data>
-  <data name="Contact_Form_Title"                   xml:space="preserve"><value>Mesaj gönderin</value></data>
-  <data name="Contact_Form_Subtitle"                xml:space="preserve"><value>* ile işaretli tüm alanlar zorunludur.</value></data>
-  <data name="Contact_FirstName"                    xml:space="preserve"><value>Ad</value></data>
-  <data name="Contact_LastName"                     xml:space="preserve"><value>Soyad</value></data>
-  <data name="Contact_Email"                        xml:space="preserve"><value>E-posta adresi</value></data>
-  <data name="Contact_Topic"                        xml:space="preserve"><value>Konu</value></data>
-  <data name="Contact_Message"                      xml:space="preserve"><value>Mesaj</value></data>
-  <data name="Contact_Topic_Placeholder"            xml:space="preserve"><value>Bir konu seçin...</value></data>
-  <data name="Contact_Topic_General"                xml:space="preserve"><value>Genel soru</value></data>
-  <data name="Contact_Topic_Technical"              xml:space="preserve"><value>Teknik destek</value></data>
-  <data name="Contact_Topic_Billing"                xml:space="preserve"><value>Fatura ve planlar</value></data>
-  <data name="Contact_Topic_Enterprise"             xml:space="preserve"><value>Kurumsal ve satış</value></data>
-  <data name="Contact_Topic_Partnership"            xml:space="preserve"><value>Ortaklık</value></data>
-  <data name="Contact_Topic_Other"                  xml:space="preserve"><value>Diğer</value></data>
-  <data name="Contact_Submit"                       xml:space="preserve"><value>Mesaj Gönder</value></data>
-  <data name="Contact_Success_Title"                xml:space="preserve"><value>Mesajınız gönderildi!</value></data>
-  <data name="Contact_Success_Message"              xml:space="preserve"><value>Bize ulaştığınız için teşekkürler. 2 iş saati içinde geri döneceğiz.</value></data>
-  <data name="Contact_Success_BackToHome"           xml:space="preserve"><value>Ana sayfaya dön</value></data>
-  <data name="Contact_Error_Missing"                xml:space="preserve"><value>Lütfen tüm zorunlu alanları doldurun.</value></data>
-  <data name="Contact_Error_Server"                 xml:space="preserve"><value>Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.</value></data>
-  <data name="Contact_Error_Default"                xml:space="preserve"><value>Bir şeyler yanlış gitti. Lütfen tekrar deneyin.</value></data>
-
-  <data name="ForgotPwd_Title"              xml:space="preserve"><value>Şifrenizi mi unuttunuz?</value></data>
-  <data name="ForgotPwd_Subtitle"           xml:space="preserve"><value>E-posta adresinizi girin, size sıfırlama bağlantısı gönderelim.</value></data>
-  <data name="ForgotPwd_Email"              xml:space="preserve"><value>E-posta adresi</value></data>
-  <data name="ForgotPwd_Button"             xml:space="preserve"><value>Sıfırlama Bağlantısı Gönder</value></data>
-  <data name="ForgotPwd_BackToLogin"        xml:space="preserve"><value>Girişe dön</value></data>
-  <data name="ForgotPwd_SentTitle"          xml:space="preserve"><value>E-postanızı kontrol edin</value></data>
-  <data name="ForgotPwd_SentDesc"           xml:space="preserve"><value>Bu adres kayıtlıysa sıfırlama bağlantısı gönderildi. Gelen kutunuzu kontrol edin, bir dakika sürebilir.</value></data>
-  <data name="ForgotPwd_Error_EmailRequired" xml:space="preserve"><value>Lütfen e-posta adresinizi girin.</value></data>
-  <data name="ForgotPwd_Error_Server"       xml:space="preserve"><value>Bir şeyler yanlış gitti. Lütfen daha sonra tekrar deneyin.</value></data>
-
-  <data name="ResetPwd_Title"              xml:space="preserve"><value>Yeni şifre belirle</value></data>
-  <data name="ResetPwd_Subtitle"           xml:space="preserve"><value>Yeni şifreniz en az 8 karakter olmalıdır.</value></data>
-  <data name="ResetPwd_NewPassword"        xml:space="preserve"><value>Yeni şifre</value></data>
-  <data name="ResetPwd_ConfirmPassword"    xml:space="preserve"><value>Yeni şifreyi onayla</value></data>
-  <data name="ResetPwd_Button"             xml:space="preserve"><value>Şifreyi Sıfırla</value></data>
-  <data name="ResetPwd_InvalidTitle"       xml:space="preserve"><value>Geçersiz sıfırlama bağlantısı</value></data>
-  <data name="ResetPwd_InvalidDesc"        xml:space="preserve"><value>Bu sıfırlama bağlantısı eksik, geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value></data>
-  <data name="ResetPwd_RequestNew"         xml:space="preserve"><value>Yeni bağlantı iste</value></data>
-  <data name="ResetPwd_DoneTitle"          xml:space="preserve"><value>Şifre güncellendi!</value></data>
-  <data name="ResetPwd_DoneDesc"           xml:space="preserve"><value>Şifreniz değiştirildi. Artık yeni şifrenizle giriş yapabilirsiniz.</value></data>
-  <data name="ResetPwd_GoToLogin"          xml:space="preserve"><value>Girişe git</value></data>
-  <data name="ResetPwd_Error_Required"     xml:space="preserve"><value>Lütfen her iki şifre alanını da doldurun.</value></data>
-  <data name="ResetPwd_Error_Mismatch"     xml:space="preserve"><value>Şifreler eşleşmiyor.</value></data>
-  <data name="ResetPwd_Error_TooShort"     xml:space="preserve"><value>Şifre en az 8 karakter olmalıdır.</value></data>
-  <data name="ResetPwd_Error_Invalid"      xml:space="preserve"><value>Sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value></data>
-
-  <data name="Dashboard_Overview"            xml:space="preserve"><value>Genel Bakış</value></data>
-  <data name="Dashboard_TotalPhotos"         xml:space="preserve"><value>Toplam Fotoğraf</value></data>
-  <data name="Dashboard_ActiveEvents"        xml:space="preserve"><value>Aktif Etkinlikler</value></data>
-  <data name="Dashboard_StorageUsed"         xml:space="preserve"><value>Kullanılan Depolama</value></data>
-  <data name="Dashboard_ActiveEvents_Desc"   xml:space="preserve"><value>Şu anda 3 şehirde canlı</value></data>
-  <data name="Dashboard_TrendingUp"          xml:space="preserve"><value>Bu ay +%12</value></data>
-  <data name="Dashboard_RecentUploads"       xml:space="preserve"><value>Son Yüklemeler</value></data>
-  <data name="Dashboard_Search_Placeholder"  xml:space="preserve"><value>Fotoğraf ara...</value></data>
-  <data name="Dashboard_Filter"              xml:space="preserve"><value>Filtrele</value></data>
-  <data name="Dashboard_Approve"             xml:space="preserve"><value>Onayla</value></data>
-  <data name="Dashboard_Share"               xml:space="preserve"><value>Paylaş</value></data>
-  <data name="Dashboard_Delete"              xml:space="preserve"><value>Sil</value></data>
-  <data name="Dashboard_TotalEvents"        xml:space="preserve"><value>Toplam Etkinlik</value></data>
-  <data name="Dashboard_ViewAll"            xml:space="preserve"><value>Tümünü Gör</value></data>
-  <data name="Dashboard_OpenShortUrl"       xml:space="preserve"><value>Misafir yükleme sayfasını aç</value></data>
-  <data name="Dashboard_RecentEvents"       xml:space="preserve"><value>Son Etkinlikler</value></data>
-  <data name="Dashboard_NoEvents"           xml:space="preserve"><value>Henüz etkinlik yok. Başlamak için ilk etkinliğini oluştur.</value></data>
-  <data name="Dashboard_CreateEvent"        xml:space="preserve"><value>Etkinlik Oluştur</value></data>
-
-  <data name="Event_NewEvent"             xml:space="preserve"><value>Yeni Etkinlik</value></data>
-  <data name="Event_EditEvent"            xml:space="preserve"><value>Etkinliği Düzenle</value></data>
-  <data name="Event_NoEventsTitle"        xml:space="preserve"><value>Henüz etkinlik yok</value></data>
-  <data name="Event_NoEventsDesc"         xml:space="preserve"><value>İlk etkinliğinizi oluşturun ve anıları toplamaya başlayın.</value></data>
-  <data name="Event_Name"                 xml:space="preserve"><value>Etkinlik Adı</value></data>
-  <data name="Event_NamePlaceholder"      xml:space="preserve"><value>örn. Yıllık Şirket Galası</value></data>
-  <data name="Event_Header"               xml:space="preserve"><value>Etkinlik Başlığı</value></data>
-  <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>örn. 10 Yılı Birlikte Kutluyoruz</value></data>
-  <data name="Event_Occasion"             xml:space="preserve"><value>Tür</value></data>
-  <data name="Occasion_Wedding"           xml:space="preserve"><value>Düğün</value></data>
-  <data name="Occasion_Engagement"        xml:space="preserve"><value>Nişan</value></data>
-  <data name="Occasion_Birthday"          xml:space="preserve"><value>Doğum Günü</value></data>
-  <data name="Occasion_Anniversary"       xml:space="preserve"><value>Yıl Dönümü</value></data>
-  <data name="Occasion_BabyShower"        xml:space="preserve"><value>Baby Shower</value></data>
-  <data name="Occasion_Graduation"        xml:space="preserve"><value>Mezuniyet</value></data>
-  <data name="Occasion_Party"             xml:space="preserve"><value>Parti</value></data>
-  <data name="Occasion_Concert"           xml:space="preserve"><value>Konser</value></data>
-  <data name="Occasion_Festival"          xml:space="preserve"><value>Festival</value></data>
-  <data name="Occasion_Corporate"         xml:space="preserve"><value>Kurumsal</value></data>
-  <data name="Occasion_Conference"        xml:space="preserve"><value>Konferans</value></data>
-  <data name="Occasion_Other"             xml:space="preserve"><value>Diğer</value></data>
-  <data name="Event_DateTime"             xml:space="preserve"><value>Tarih ve Saat</value></data>
-  <data name="Event_SelectDateTime"       xml:space="preserve"><value>Tarih ve saat seçin</value></data>
-  <data name="Event_Date"                 xml:space="preserve"><value>Tarih</value></data>
-  <data name="Event_Time"                 xml:space="preserve"><value>Saat</value></data>
-  <data name="Event_Address"              xml:space="preserve"><value>Konum</value></data>
-  <data name="Event_AddressPlaceholder"   xml:space="preserve"><value>örn. Grand Ballroom, İstanbul</value></data>
-  <data name="Event_Description"          xml:space="preserve"><value>Açıklama</value></data>
-  <data name="Event_DescriptionPlaceholder" xml:space="preserve"><value>Misafirlere neler bekleyeceğini anlatın…</value></data>
-  <data name="Event_Files"                xml:space="preserve"><value>dosya</value></data>
-  <data name="Event_Edit"                 xml:space="preserve"><value>Düzenle</value></data>
-  <data name="Event_ViewQr"               xml:space="preserve"><value>QR Görüntüle</value></data>
-  <data name="Event_QrUrl"               xml:space="preserve"><value>Kısa URL</value></data>
-  <data name="Event_BrandedQr"           xml:space="preserve"><value>Marka renkleri</value></data>
-  <data name="Event_CopyUrl"             xml:space="preserve"><value>Bağlantıyı kopyala</value></data>
-  <data name="Event_MailtoSubject"       xml:space="preserve"><value>Fotoğraflarınızı yükleyin</value></data>
-  <data name="Event_MailtoBody"          xml:space="preserve"><value>Merhaba! Aşağıdaki bağlantıyı kullanarak etkinliğe fotoğraf ve videolarınızı yükleyebilirsiniz.</value></data>
-  <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
-  <data name="Event_ShareEmail"          xml:space="preserve"><value>E-posta</value></data>
-  <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>E-posta adresini girin…</value></data>
-  <data name="Event_ShareEmailSend"      xml:space="preserve"><value>Gönder</value></data>
-  <data name="Event_ShareEmailSent"      xml:space="preserve"><value>E-posta başarıyla gönderildi!</value></data>
-  <data name="Event_ShareEmailFailed"    xml:space="preserve"><value>E-posta gönderilemedi. Lütfen tekrar deneyin.</value></data>
-  <data name="Event_Print"                xml:space="preserve"><value>Yazdır</value></data>
-  <data name="Event_Download"             xml:space="preserve"><value>İndir</value></data>
-  <data name="Event_Delete"               xml:space="preserve"><value>Sil</value></data>
-  <data name="Event_Cancel"               xml:space="preserve"><value>İptal</value></data>
-  <data name="Event_Back"                 xml:space="preserve"><value>Geri</value></data>
-  <data name="Event_ConfirmCancel"        xml:space="preserve"><value>Etkinliği İptal Et</value></data>
-  <data name="Event_Create"               xml:space="preserve"><value>Oluştur</value></data>
-  <data name="Event_SaveChanges"          xml:space="preserve"><value>Değişiklikleri Kaydet</value></data>
-  <data name="Event_SaveAndGenerateCover" xml:space="preserve"><value>Kaydet &amp; Kapak Oluştur</value></data>
-  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Kapaklar oluşturuluyor…</value></data>
-  <data name="Event_ChooseCover"          xml:space="preserve"><value>Bir kapak seçin</value></data>
-  <data name="Event_Regenerate"           xml:space="preserve"><value>Yeniden oluştur</value></data>
-  <data name="Event_ApplyCover"           xml:space="preserve"><value>Uygula</value></data>
-  <data name="Event_Skip"                 xml:space="preserve"><value>Atla</value></data>
-  <data name="Event_DeleteConfirmTitle"   xml:space="preserve"><value>Etkinliği Sil</value></data>
-  <data name="Event_DeleteConfirmBody"    xml:space="preserve"><value>"{0}" etkinliğini kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</value></data>
-  <data name="Event_CancelConfirmTitle"   xml:space="preserve"><value>Etkinliği İptal Et</value></data>
-  <data name="Event_CancelConfirmBody"    xml:space="preserve"><value>"{0}" etkinliğini iptal etmek istediğinize emin misiniz? Misafirler artık fotoğraf yükleyemeyecek.</value></data>
-  <data name="Event_ValidationNameHeader" xml:space="preserve"><value>Etkinlik adı ve başlığı zorunludur.</value></data>
-  <data name="Event_SaveFailed"           xml:space="preserve"><value>Etkinlik kaydedilemedi. Lütfen tekrar deneyin.</value></data>
-  <data name="Event_Status_Waiting"       xml:space="preserve"><value>Bekliyor</value></data>
-  <data name="Event_Status_Active"        xml:space="preserve"><value>Aktif</value></data>
-  <data name="Event_Status_Completed"     xml:space="preserve"><value>Tamamlandı</value></data>
-  <data name="Event_Status_Cancelled"     xml:space="preserve"><value>İptal Edildi</value></data>
-  <data name="Event_Status_Archived"     xml:space="preserve"><value>Arşivlendi</value></data>
-  <data name="Event_Archive"             xml:space="preserve"><value>Arşivle</value></data>
-  <data name="Event_ArchiveConfirmTitle" xml:space="preserve"><value>Etkinliği Arşivle</value></data>
-  <data name="Event_ArchiveConfirmBody"  xml:space="preserve"><value>"{0}" etkinliğini arşivlemek istediğinizden emin misiniz? Salt okunur moda geçecektir.</value></data>
-  <data name="Event_ConfirmArchive"      xml:space="preserve"><value>Arşivle</value></data>
-  <data name="Event_CoverPhoto"          xml:space="preserve"><value>Kapak Fotoğrafı</value></data>
-  <data name="Event_SelectCoverPhoto"    xml:space="preserve"><value>Kapak fotoğrafı seçin</value></data>
-  <data name="Event_DropFilesHere"       xml:space="preserve"><value>Dosyaları buraya sürükleyin</value></data>
-  <data name="Event_SupportedFormats"    xml:space="preserve"><value>JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV desteklenir</value></data>
-  <data name="Event_BrowseFiles"         xml:space="preserve"><value>Dosya Seç</value></data>
-  <data name="Event_Uploading"           xml:space="preserve"><value>Yükleniyor</value></data>
-  <data name="Event_Active"              xml:space="preserve"><value>aktif</value></data>
-  <data name="Event_Selected"            xml:space="preserve"><value>seçili</value></data>
-  <data name="Event_SelectAll"           xml:space="preserve"><value>Tümünü seç</value></data>
-  <data name="Event_NoFilesYet"          xml:space="preserve"><value>Henüz dosya yok.</value></data>
-  <data name="Stats_TotalFiles"          xml:space="preserve"><value>Toplam Dosya</value></data>
-  <data name="Stats_Images"              xml:space="preserve"><value>Görseller</value></data>
-  <data name="Stats_Videos"              xml:space="preserve"><value>Videolar</value></data>
-  <data name="Stats_TotalSize"           xml:space="preserve"><value>Toplam Boyut</value></data>
-  <data name="Stats_Downloads"           xml:space="preserve"><value>İndirmeler</value></data>
-  <data name="Stats_QrScans"             xml:space="preserve"><value>QR Tarama</value></data>
-
-  <data name="Upload_LiveEvent"         xml:space="preserve"><value>Canlı Etkinlik</value></data>
-  <data name="Upload_Title"             xml:space="preserve"><value>Etkinliğe Hoş Geldiniz!</value></data>
-  <data name="Upload_Subtitle"          xml:space="preserve"><value>Sihrini yakalamaya yardım edin. Bir fotoğraf veya video çekip doğrudan canlı galeriye paylaşın.</value></data>
-  <data name="Upload_Button_Title"      xml:space="preserve"><value>Fotoğraf ve Video Yükle</value></data>
-  <data name="Upload_Button_Subtitle"   xml:space="preserve"><value>Kitaplığınızdan seçmek için dokunun</value></data>
-  <data name="Upload_Camera_Title"      xml:space="preserve"><value>Kamera Aç</value></data>
-  <data name="Upload_Camera_Subtitle"   xml:space="preserve"><value>Şimdi yeni bir fotoğraf çek</value></data>
-  <data name="Upload_LiveFeed"          xml:space="preserve"><value>Canlı Akış</value></data>
-  <data name="Upload_UpdatingLive"      xml:space="preserve"><value>Canlı güncelleniyor</value></data>
-  <data name="Upload_JustNow"           xml:space="preserve"><value>Az önce</value></data>
-  <data name="Upload_PoweredBy"         xml:space="preserve"><value>Destekliyor</value></data>
-  <data name="Upload_NoPhotosYet"       xml:space="preserve"><value>Henüz fotoğraf yok — ilk yükleyen sen ol!</value></data>
-  <data name="Upload_Uploading"         xml:space="preserve"><value>Yükleniyor…</value></data>
-  <data name="Upload_UploadDone"        xml:space="preserve"><value>Yüklendi</value></data>
-  <data name="Upload_UploadError"       xml:space="preserve"><value>Hata</value></data>
-  <data name="Upload_Retry"             xml:space="preserve"><value>Yeniden Dene</value></data>
-  <data name="Upload_Queue_Active"      xml:space="preserve"><value>yükleniyor</value></data>
-  <data name="Upload_Closed_Title"      xml:space="preserve"><value>Yükleme kapalı</value></data>
-  <data name="Upload_Closed_Body"       xml:space="preserve"><value>Bu etkinlik artık yükleme kabul etmiyor.</value></data>
+  <data name="Nav_Features" xml:space="preserve">
+    <value>Özellikler</value>
+  </data>
+  <data name="Nav_Pricing" xml:space="preserve">
+    <value>Fiyatlar</value>
+  </data>
+  <data name="Nav_Showcase" xml:space="preserve">
+    <value>Vitrin</value>
+  </data>
+  <data name="Nav_Support" xml:space="preserve">
+    <value>Destek</value>
+  </data>
+  <data name="Nav_Login" xml:space="preserve">
+    <value>Giriş Yap</value>
+  </data>
+  <data name="Nav_GetStarted" xml:space="preserve">
+    <value>Başlayın</value>
+  </data>
+  <data name="Nav_Dashboard" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Nav_Events" xml:space="preserve">
+    <value>Etkinlikler</value>
+  </data>
+  <data name="Nav_MediaLibrary" xml:space="preserve">
+    <value>Medya Kütüphanesi</value>
+  </data>
+  <data name="Nav_Analytics" xml:space="preserve">
+    <value>Analitik</value>
+  </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Profile_ChangePassword" xml:space="preserve">
+    <value>Şifre Değiştir</value>
+  </data>
+  <data name="Profile_CurrentPassword" xml:space="preserve">
+    <value>Mevcut Şifre</value>
+  </data>
+  <data name="Profile_NewPassword" xml:space="preserve">
+    <value>Yeni Şifre</value>
+  </data>
+  <data name="Profile_UpdatePassword" xml:space="preserve">
+    <value>Şifreyi Güncelle</value>
+  </data>
+  <data name="Profile_ExternalLoginNote" xml:space="preserve">
+    <value>{0} ile giriş yaptınız. Şifre yönetimi {0} hesabınız tarafından yapılmaktadır.</value>
+  </data>
+  <data name="Profile_PrivacyTitle" xml:space="preserve">
+    <value>Gizlilik ve veriler</value>
+  </data>
+  <data name="Profile_PrivacyDesc" xml:space="preserve">
+    <value>Kişisel verilerinizi ve hesabınızı yönetin.</value>
+  </data>
+  <data name="Profile_ExportData" xml:space="preserve">
+    <value>Verilerimi indir</value>
+  </data>
+  <data name="Profile_ExportDataDesc" xml:space="preserve">
+    <value>Profil ve etkinliklerinizin JSON kopyasını alın.</value>
+  </data>
+  <data name="Profile_DeleteAccount" xml:space="preserve">
+    <value>Hesabımı sil</value>
+  </data>
+  <data name="Profile_DeleteAccountDesc" xml:space="preserve">
+    <value>Hesabınızı ve tüm verilerinizi kalıcı olarak silin.</value>
+  </data>
+  <data name="Profile_DeleteAccount_Title" xml:space="preserve">
+    <value>Hesabı sil?</value>
+  </data>
+  <data name="Profile_DeleteAccount_Warning" xml:space="preserve">
+    <value>Bu işlem hesabınızı, tüm etkinliklerinizi ve yüklenen tüm fotoğraf/videoları kalıcı olarak siler. Geri alınamaz.</value>
+  </data>
+  <data name="Profile_DeleteAccount_TypeToConfirm" xml:space="preserve">
+    <value>Onaylamak için DELETE yazın:</value>
+  </data>
+  <data name="Profile_DeleteAccount_Confirm" xml:space="preserve">
+    <value>Kalıcı olarak sil</value>
+  </data>
+  <data name="Nav_SignOut" xml:space="preserve">
+    <value>Çıkış Yap</value>
+  </data>
+  <data name="Footer_Product" xml:space="preserve">
+    <value>Ürün</value>
+  </data>
+  <data name="Footer_Legal" xml:space="preserve">
+    <value>Hukuki</value>
+  </data>
+  <data name="Footer_Support" xml:space="preserve">
+    <value>Destek</value>
+  </data>
+  <data name="Footer_PrivacyPolicy" xml:space="preserve">
+    <value>Gizlilik Politikası</value>
+  </data>
+  <data name="Footer_TermsOfService" xml:space="preserve">
+    <value>Kullanım Koşulları</value>
+  </data>
+  <data name="Footer_CookiePolicy" xml:space="preserve">
+    <value>Çerez Politikası</value>
+  </data>
+  <data name="Cookie_Title" xml:space="preserve">
+    <value>Çerez kullanıyoruz</value>
+  </data>
+  <data name="Cookie_Desc" xml:space="preserve">
+    <value>Zorunlu çerezler oturumunuzu açık tutar. İsteğe bağlı analitik çerezler ürünü nasıl kullandığınızı anlamamıza yardımcı olur.</value>
+  </data>
+  <data name="Cookie_LearnMore" xml:space="preserve">
+    <value>Daha fazla bilgi</value>
+  </data>
+  <data name="Cookie_Accept" xml:space="preserve">
+    <value>Tümünü kabul et</value>
+  </data>
+  <data name="Cookie_Reject" xml:space="preserve">
+    <value>Sadece zorunlu</value>
+  </data>
+  <data name="Footer_DataDeletion" xml:space="preserve">
+    <value>Veri Silme</value>
+  </data>
+  <data name="Footer_HelpCenter" xml:space="preserve">
+    <value>Yardım Merkezi</value>
+  </data>
+  <data name="Footer_ContactUs" xml:space="preserve">
+    <value>İletişim</value>
+  </data>
+  <data name="Home_GuestBadge" xml:space="preserve">
+    <value>Hesap gerekmez</value>
+  </data>
+  <data name="Home_Guest_Title" xml:space="preserve">
+    <value>Misafirler anında yükler — uygulama yok, kayıt yok</value>
+  </data>
+  <data name="Home_Guest_Desc" xml:space="preserve">
+    <value>Etkinliğinizde bir QR kodu paylaşın. Herkes telefonuyla tarayıp fotoğrafları doğrudan yükleyebilir — ücretsiz, kayıt gerektirmez.</value>
+  </data>
+  <data name="Home_Guest_Step1" xml:space="preserve">
+    <value>QR kodu tarayın</value>
+  </data>
+  <data name="Home_Guest_Step1_Desc" xml:space="preserve">
+    <value>Kameranızı tutun — hepsi bu kadar</value>
+  </data>
+  <data name="Home_Guest_Step2" xml:space="preserve">
+    <value>Fotoğrafları yükleyin</value>
+  </data>
+  <data name="Home_Guest_Step2_Desc" xml:space="preserve">
+    <value>Tüm dosyalar etkinliğe gider</value>
+  </data>
+  <data name="Home_ShareBadge" xml:space="preserve">
+    <value>Herkesle paylaşın</value>
+  </data>
+  <data name="Home_Share_Title" xml:space="preserve">
+    <value>Tek link. Tüm galeri.</value>
+  </data>
+  <data name="Home_Share_Desc" xml:space="preserve">
+    <value>Özel bir galeri linki oluşturun, WhatsApp veya e-posta ile gönderin. Misafirleriniz tüm fotoğrafları görüntüleyip indirebilir — hesap gerekmez.</value>
+  </data>
+  <data name="Home_Share_F1" xml:space="preserve">
+    <value>Saniyeler içinde WhatsApp veya e-posta ile gönderin</value>
+  </data>
+  <data name="Home_Share_F2" xml:space="preserve">
+    <value>Tam çözünürlükte görüntüleyin ve indirin</value>
+  </data>
+  <data name="Home_Share_F3" xml:space="preserve">
+    <value>İstediğiniz zaman erişimi iptal edin</value>
+  </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>Stream Circle Nasıl Çalışır?</value>
+  </data>
+  <data name="Demo_Step1_Tab" xml:space="preserve">
+    <value>Etkinlik Oluştur</value>
+  </data>
+  <data name="Demo_Step2_Tab" xml:space="preserve">
+    <value>QR Kod</value>
+  </data>
+  <data name="Demo_Step3_Tab" xml:space="preserve">
+    <value>Misafir Yükleme</value>
+  </data>
+  <data name="Demo_Step4_Tab" xml:space="preserve">
+    <value>Galeri Paylaş</value>
+  </data>
+  <data name="Demo_Step1_Title" xml:space="preserve">
+    <value>Saniyeler içinde etkinliğinizi oluşturun</value>
+  </data>
+  <data name="Demo_Step1_Desc" xml:space="preserve">
+    <value>İsim, tarih ve isteğe bağlı kapak fotoğrafı ekleyin. Etkinliğiniz bir dakikadan kısa sürede hazır.</value>
+  </data>
+  <data name="Demo_Step1_F1" xml:space="preserve">
+    <value>İsim, tarih ve konum</value>
+  </data>
+  <data name="Demo_Step1_F2" xml:space="preserve">
+    <value>İsteğe bağlı kapak fotoğrafı</value>
+  </data>
+  <data name="Demo_Step1_F3" xml:space="preserve">
+    <value>QR kod otomatik oluşturulur</value>
+  </data>
+  <data name="Demo_Step2_Title" xml:space="preserve">
+    <value>QR kodu yazdırın veya gösterin</value>
+  </data>
+  <data name="Demo_Step2_Desc" xml:space="preserve">
+    <value>QR kodu masalara, ekranlara veya misafirlerin görebileceği her yere koyun. Tek dokunuş yeterli.</value>
+  </data>
+  <data name="Demo_Step2_F1" xml:space="preserve">
+    <value>Yazdırmaya hazır PDF dahil</value>
+  </data>
+  <data name="Demo_Step2_F2" xml:space="preserve">
+    <value>Her akıllı telefonda çalışır</value>
+  </data>
+  <data name="Demo_Step2_F3" xml:space="preserve">
+    <value>Doğrudan etkinliğinize bağlanır</value>
+  </data>
+  <data name="Demo_Step3_Title" xml:space="preserve">
+    <value>Misafirler yükler — hesap gerekmez</value>
+  </data>
+  <data name="Demo_Step3_Desc" xml:space="preserve">
+    <value>QR kodu olan herkes telefonundan doğrudan fotoğraf ve video yükleyebilir. Uygulama indirme veya kayıt zorunlu değil.</value>
+  </data>
+  <data name="Demo_Step3_F1" xml:space="preserve">
+    <value>iPhone ve Android'de çalışır</value>
+  </data>
+  <data name="Demo_Step3_F2" xml:space="preserve">
+    <value>Fotoğraf ve video desteklenir</value>
+  </data>
+  <data name="Demo_Step3_F3" xml:space="preserve">
+    <value>Yüklemeler gerçek zamanlı görünür</value>
+  </data>
+  <data name="Demo_Step4_Title" xml:space="preserve">
+    <value>Galeriyi herkesle paylaşın</value>
+  </data>
+  <data name="Demo_Step4_Desc" xml:space="preserve">
+    <value>Özel bir galeri linki oluşturun, WhatsApp veya e-posta ile gönderin. Misafirler tam çözünürlükte görüntüleyip indirebilir.</value>
+  </data>
+  <data name="Demo_Step4_F1" xml:space="preserve">
+    <value>İstediğiniz zaman paylaşılabilir özel link</value>
+  </data>
+  <data name="Demo_Step4_F2" xml:space="preserve">
+    <value>Tam çözünürlükte indirme</value>
+  </data>
+  <data name="Demo_Step4_F3" xml:space="preserve">
+    <value>Erişimi istediğiniz zaman iptal edin</value>
+  </data>
+  <data name="Demo_Prev" xml:space="preserve">
+    <value>Önceki</value>
+  </data>
+  <data name="Demo_Next" xml:space="preserve">
+    <value>Sonraki</value>
+  </data>
+  <data name="Brand_Slogan" xml:space="preserve">
+    <value>Anında Paylaş</value>
+  </data>
+  <data name="Footer_Tagline" xml:space="preserve">
+    <value>© 2025 Stream Circle. Anları profesyonel güvenilirlikle yakalıyor.</value>
+  </data>
+  <data name="Common_Or" xml:space="preserve">
+    <value>veya</value>
+  </data>
+  <data name="Common_BackToHome" xml:space="preserve">
+    <value>Ana sayfaya dön</value>
+  </data>
+  <data name="Common_Reload" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="Common_Optional" xml:space="preserve">
+    <value>isteğe bağlı</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Ara</value>
+  </data>
+  <data name="Common_Filter" xml:space="preserve">
+    <value>Filtrele</value>
+  </data>
+  <data name="Common_Approve" xml:space="preserve">
+    <value>Onayla</value>
+  </data>
+  <data name="Common_Share" xml:space="preserve">
+    <value>Paylaş</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Files_DownloadAll" xml:space="preserve">
+    <value>Tümünü İndir</value>
+  </data>
+  <data name="Files_Slideshow" xml:space="preserve">
+    <value>Slayt Gösterisi</value>
+  </data>
+  <data name="Files_Duplicate" xml:space="preserve">
+    <value>Kopya</value>
+  </data>
+  <data name="Files_Duplicate_Tooltip" xml:space="preserve">
+    <value>Daha önce yüklenmiş bir fotoğrafın kopyası gibi görünüyor</value>
+  </data>
+  <data name="Files_HideDuplicates" xml:space="preserve">
+    <value>Kopyaları gizle</value>
+  </data>
+  <data name="Files_HideDuplicates_Tooltip" xml:space="preserve">
+    <value>{0} olası kopyayı gizle</value>
+  </data>
+  <data name="Slideshow_Title" xml:space="preserve">
+    <value>Slayt Gösterisi</value>
+  </data>
+  <data name="Slideshow_NoPhotos" xml:space="preserve">
+    <value>Henüz fotoğraf yok</value>
+  </data>
+  <data name="Slideshow_NoPhotos_Hint" xml:space="preserve">
+    <value>Misafirler yükledikçe fotoğraflar burada görünecek.</value>
+  </data>
+  <data name="Slideshow_Play" xml:space="preserve">
+    <value>Oynat</value>
+  </data>
+  <data name="Slideshow_Pause" xml:space="preserve">
+    <value>Duraklat</value>
+  </data>
+  <data name="Slideshow_Prev" xml:space="preserve">
+    <value>Önceki</value>
+  </data>
+  <data name="Slideshow_Next" xml:space="preserve">
+    <value>Sonraki</value>
+  </data>
+  <data name="Slideshow_Fullscreen" xml:space="preserve">
+    <value>Tam Ekran</value>
+  </data>
+  <data name="Slideshow_Exit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Analytics_Title" xml:space="preserve">
+    <value>Analitik</value>
+  </data>
+  <data name="Analytics_LoadError" xml:space="preserve">
+    <value>Analitik yüklenemedi. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="Analytics_AvgFileSize" xml:space="preserve">
+    <value>Ortalama dosya boyutu</value>
+  </data>
+  <data name="Analytics_LargestFile" xml:space="preserve">
+    <value>En büyük dosya</value>
+  </data>
+  <data name="Analytics_FileBreakdown" xml:space="preserve">
+    <value>Dosya türü dağılımı</value>
+  </data>
+  <data name="Analytics_UploadsPerDay" xml:space="preserve">
+    <value>Yüklemeler — son 14 gün</value>
+  </data>
+  <data name="Files_DeleteConfirmTitle" xml:space="preserve">
+    <value>Dosyalar silinsin mi?</value>
+  </data>
+  <data name="Files_DeleteConfirmBody" xml:space="preserve">
+    <value>{0} dosyayı kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Common_PoweredBy" xml:space="preserve">
+    <value>Destekliyor</value>
+  </data>
+  <data name="Home_Badge" xml:space="preserve">
+    <value>Etkinlik fotoğraflarını toplamanın modern yolu</value>
+  </data>
+  <data name="Home_Hero_Title1" xml:space="preserve">
+    <value>Her anı</value>
+  </data>
+  <data name="Home_Hero_Title2" xml:space="preserve">
+    <value>birlikte yakala</value>
+  </data>
+  <data name="Home_Hero_Subtitle" xml:space="preserve">
+    <value>Her anı, herkesin gözünden yakalayın. Misafirlerinizin çektiği fotoğrafları gerçek zamanlı olarak toplayın, düzenleyin ve kolayca paylaşın.</value>
+  </data>
+  <data name="Home_GetStarted" xml:space="preserve">
+    <value>Başlayın</value>
+  </data>
+  <data name="Home_ViewDemo" xml:space="preserve">
+    <value>Demo İzle</value>
+  </data>
+  <data name="Home_Gallery_Active" xml:space="preserve">
+    <value>Galeri Aktif</value>
+  </data>
+  <data name="Home_Gallery_PhotoCount" xml:space="preserve">
+    <value>243 fotoğraf misafirler tarafından yüklendi</value>
+  </data>
+  <data name="Home_TrustedBy" xml:space="preserve">
+    <value>500+ etkinlik organizatörü tarafından güveniliyor</value>
+  </data>
+  <data name="Home_EventTypes_Label" xml:space="preserve">
+    <value>Her etkinlik için mükemmel</value>
+  </data>
+  <data name="Home_Event_Wedding" xml:space="preserve">
+    <value>Düğün</value>
+  </data>
+  <data name="Home_Event_Corporate" xml:space="preserve">
+    <value>Kurumsal</value>
+  </data>
+  <data name="Home_Event_Birthday" xml:space="preserve">
+    <value>Doğum Günü</value>
+  </data>
+  <data name="Home_Event_Festival" xml:space="preserve">
+    <value>Festival</value>
+  </data>
+  <data name="Home_Event_Graduation" xml:space="preserve">
+    <value>Mezuniyet</value>
+  </data>
+  <data name="Home_Event_Party" xml:space="preserve">
+    <value>Parti</value>
+  </data>
+  <data name="Home_HowItWorks_Title" xml:space="preserve">
+    <value>Zahmetsiz anı toplama</value>
+  </data>
+  <data name="Home_HowItWorks_Subtitle" xml:space="preserve">
+    <value>Saniyeler içinde hazırlayın. Gerisini misafirlerinize bırakın. Akıcı platformumuz parmağınızı kıpırdatmadan her açıyı yakalar.</value>
+  </data>
+  <data name="Home_Step1_Title" xml:space="preserve">
+    <value>1. Etkinlik Oluşturun</value>
+  </data>
+  <data name="Home_Step1_Desc" xml:space="preserve">
+    <value>Etkinliğiniz için saniyeler içinde benzersiz bir dijital alan oluşturun. Markalaşmayı özelleştirin, moderasyon kurallarını belirleyin ve galeri erişimini anında tanımlayın.</value>
+  </data>
+  <data name="Home_Step2_Title" xml:space="preserve">
+    <value>2. QR Paylaşın</value>
+  </data>
+  <data name="Home_Step2_Desc" xml:space="preserve">
+    <value>Özel QR kodunuzu masalarda, ekranlarda veya basılı materyallerde gösterin. Misafirler tarayarak doğrudan yükleyin — uygulama gerekmez.</value>
+  </data>
+  <data name="Home_Step3_Title" xml:space="preserve">
+    <value>3. Anıları Toplayın</value>
+  </data>
+  <data name="Home_Step3_Desc" xml:space="preserve">
+    <value>Galerinin gerçek zamanlı dolmasını izleyin. Fotoğrafları anında onaylayın ve canlı slayt gösterisi yayınlayın.</value>
+  </data>
+  <data name="Home_Features_Title" xml:space="preserve">
+    <value>Profesyonel güç. Sezgisel tasarım.</value>
+  </data>
+  <data name="Home_Features_Subtitle" xml:space="preserve">
+    <value>Etkinlik fotoğrafçılığını yönetmek için ihtiyacınız olan her şey, hız ve güvenilirlik için tasarlandı.</value>
+  </data>
+  <data name="Home_RealTime_Badge" xml:space="preserve">
+    <value>Canlı Senkronizasyon</value>
+  </data>
+  <data name="Home_RealTime_Title" xml:space="preserve">
+    <value>Gerçek zamanlı misafir yüklemeleri</value>
+  </data>
+  <data name="Home_RealTime_Desc" xml:space="preserve">
+    <value>Misafirlerinizin gözünden etkinliği deneyimleyin. Yüksek kaliteli anların sürekli güncellenen akışıyla canlı ekranları besleyin.</value>
+  </data>
+  <data name="Home_GalleryFeature_Title" xml:space="preserve">
+    <value>Anında galeriler</value>
+  </data>
+  <data name="Home_GalleryFeature_Desc" xml:space="preserve">
+    <value>Güzel yapılandırılmış ızgaralar otomatik oluşturulur, etkinlik biter bitmez katılımcılarla paylaşmaya hazır.</value>
+  </data>
+  <data name="Home_Moderation_Title" xml:space="preserve">
+    <value>Yönetici moderasyonu</value>
+  </data>
+  <data name="Home_Moderation_Desc" xml:space="preserve">
+    <value>Tam kontrolü elinizde tutun. Tek dokunuşla gönderimleri inceleyin ve onaylayın.</value>
+  </data>
+  <data name="Home_HighRes_Title" xml:space="preserve">
+    <value>Yüksek çözünürlüklü indirmeler</value>
+  </data>
+  <data name="Home_HighRes_Desc" xml:space="preserve">
+    <value>Kaliteden ödün vermeyin. Stream Circle yüklenen dosyaların orijinal çözünürlüğünü korur.</value>
+  </data>
+  <data name="Home_Showcase_Title" xml:space="preserve">
+    <value>Stream Circle Vitrini</value>
+  </data>
+  <data name="Home_Showcase_Subtitle" xml:space="preserve">
+    <value>Mükemmel şekilde yakalanan anlara bir bakış.</value>
+  </data>
+  <data name="Home_Showcase_ViewAll" xml:space="preserve">
+    <value>Tüm Galeriyi Gör</value>
+  </data>
+  <data name="Home_CTA_Title" xml:space="preserve">
+    <value>Etkinliğinizi yükseltmeye hazır mısınız?</value>
+  </data>
+  <data name="Home_CTA_Subtitle" xml:space="preserve">
+    <value>Stream Circle'a güvenen binlerce organizatöre katılın.</value>
+  </data>
+  <data name="Home_CTA_Button" xml:space="preserve">
+    <value>Ücretsiz Başlayın</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Tekrar hoş geldiniz</value>
+  </data>
+  <data name="Login_Subtitle" xml:space="preserve">
+    <value>Stream Circle hesabınıza giriş yapın</value>
+  </data>
+  <data name="Login_Email" xml:space="preserve">
+    <value>E-posta adresi</value>
+  </data>
+  <data name="Login_Password" xml:space="preserve">
+    <value>Şifre</value>
+  </data>
+  <data name="Login_ForgotPassword" xml:space="preserve">
+    <value>Şifremi unuttum?</value>
+  </data>
+  <data name="Login_Button" xml:space="preserve">
+    <value>Giriş Yap</value>
+  </data>
+  <data name="Login_NoAccount" xml:space="preserve">
+    <value>Hesabınız yok mu?</value>
+  </data>
+  <data name="Login_CreateFree" xml:space="preserve">
+    <value>Ücretsiz oluşturun</value>
+  </data>
+  <data name="Login_DontHaveAccount" xml:space="preserve">
+    <value>Hesabınız yok mu?</value>
+  </data>
+  <data name="Login_GetStarted" xml:space="preserve">
+    <value>Başlayın</value>
+  </data>
+  <data name="Login_RegistrationSuccess" xml:space="preserve">
+    <value>Hesap başarıyla oluşturuldu! Artık giriş yapabilirsiniz.</value>
+  </data>
+  <data name="Login_Error_Missing" xml:space="preserve">
+    <value>Lütfen e-posta ve şifrenizi girin.</value>
+  </data>
+  <data name="Login_Error_Invalid" xml:space="preserve">
+    <value>Geçersiz e-posta veya şifre. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="Login_Error_Server" xml:space="preserve">
+    <value>Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="Login_Error_Default" xml:space="preserve">
+    <value>Bir şeyler yanlış gitti. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="Login_Error_External" xml:space="preserve">
+    <value>Harici giriş başarısız oldu. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="Login_SocialSignIn" xml:space="preserve">
+    <value>Ya da şununla devam edin</value>
+  </data>
+  <data name="Login_Google" xml:space="preserve">
+    <value>Google</value>
+  </data>
+  <data name="Login_Facebook" xml:space="preserve">
+    <value>Facebook</value>
+  </data>
+  <data name="Register_Title" xml:space="preserve">
+    <value>Hesabınızı oluşturun</value>
+  </data>
+  <data name="Register_Subtitle" xml:space="preserve">
+    <value>Anıları birlikte yakalamaya başlayın</value>
+  </data>
+  <data name="Register_FirstName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Register_LastName" xml:space="preserve">
+    <value>Soyad</value>
+  </data>
+  <data name="Register_Email" xml:space="preserve">
+    <value>E-posta adresi</value>
+  </data>
+  <data name="Register_Password" xml:space="preserve">
+    <value>Şifre</value>
+  </data>
+  <data name="Register_Password_Hint" xml:space="preserve">
+    <value>En az 8 karakter</value>
+  </data>
+  <data name="Register_Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Register_Terms" xml:space="preserve">
+    <value>Şunları kabul ediyorum:</value>
+  </data>
+  <data name="Register_TermsRequired" xml:space="preserve">
+    <value>Devam etmek için Kullanım Koşullarını kabul etmelisiniz.</value>
+  </data>
+  <data name="Register_And" xml:space="preserve">
+    <value>ve</value>
+  </data>
+  <data name="Register_TermsOfService" xml:space="preserve">
+    <value>Kullanım Koşulları</value>
+  </data>
+  <data name="Register_PrivacyPolicy" xml:space="preserve">
+    <value>Gizlilik Politikası</value>
+  </data>
+  <data name="Register_Button" xml:space="preserve">
+    <value>Hesap Oluştur</value>
+  </data>
+  <data name="Register_AlreadyHave" xml:space="preserve">
+    <value>Zaten hesabınız var mı?</value>
+  </data>
+  <data name="Register_SignIn" xml:space="preserve">
+    <value>Giriş yapın</value>
+  </data>
+  <data name="Register_Error_Missing" xml:space="preserve">
+    <value>Lütfen tüm zorunlu alanları doldurun.</value>
+  </data>
+  <data name="Register_Error_Exists" xml:space="preserve">
+    <value>Bu e-posta adresiyle zaten bir hesap mevcut.</value>
+  </data>
+  <data name="Register_Error_Server" xml:space="preserve">
+    <value>Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="Validation_Required" xml:space="preserve">
+    <value>Bu alan zorunludur.</value>
+  </data>
+  <data name="Validation_Email_Invalid" xml:space="preserve">
+    <value>Lütfen geçerli bir e-posta adresi girin.</value>
+  </data>
+  <data name="Validation_MinLength" xml:space="preserve">
+    <value>En az {0} karakter olmalıdır.</value>
+  </data>
+  <data name="Validation_MaxLength" xml:space="preserve">
+    <value>En fazla {0} karakter olabilir.</value>
+  </data>
+  <data name="Pricing_Badge" xml:space="preserve">
+    <value>Tek ve net fiyat</value>
+  </data>
+  <data name="Pricing_Title" xml:space="preserve">
+    <value>Tek Fiyat. Her Özellik. Bir Etkinlik.</value>
+  </data>
+  <data name="Pricing_Subtitle" xml:space="preserve">
+    <value>Katman yok, gizli ücret yok. Etkinlik başına bir kez ödeyin, her şey dahil.</value>
+  </data>
+  <data name="Pricing_PerEvent" xml:space="preserve">
+    <value>etkinlik başına · tek seferlik ödeme</value>
+  </data>
+  <data name="Pricing_Feature1" xml:space="preserve">
+    <value>Etkinlik başına 500 fotoğraf ve 50 video — hesap gerekmiyor</value>
+  </data>
+  <data name="Pricing_Feature2" xml:space="preserve">
+    <value>Anında QR kodu — yazdırın veya her yerde gösterin</value>
+  </data>
+  <data name="Pricing_Feature3" xml:space="preserve">
+    <value>Özel galeri linki — WhatsApp veya e-posta ile paylaşın</value>
+  </data>
+  <data name="Pricing_Feature4" xml:space="preserve">
+    <value>Tüm misafirler için tam çözünürlüklü indirme</value>
+  </data>
+  <data name="Pricing_Feature5" xml:space="preserve">
+    <value>Gerçek zamanlı analitik — yükleme, indirme, QR tarama sayıları</value>
+  </data>
+  <data name="Pricing_Feature6" xml:space="preserve">
+    <value>3 ay aktif erişim dahil</value>
+  </data>
+  <data name="Pricing_CTA" xml:space="preserve">
+    <value>Hemen Başlayın</value>
+  </data>
+  <data name="Pricing_NoCreditCard" xml:space="preserve">
+    <value>Ücretsiz hesap oluşturun · Etkinlik oluştururken ödeme yapın</value>
+  </data>
+  <data name="Pricing_Retention_Title" xml:space="preserve">
+    <value>3 Aylık Veri Saklama Politikası</value>
+  </data>
+  <data name="Pricing_Retention_Desc" xml:space="preserve">
+    <value>Etkinliğinizden sonra tüm fotoğraflar, videolar ve galeri 3 ay boyunca tam erişilebilir kalır. Bu sürenin ardından verileriniz otomatik olarak arşivlenir ve 30 gün içinde kalıcı olarak silinir.</value>
+  </data>
+  <data name="Pricing_Retention_Note" xml:space="preserve">
+    <value>Verileriniz arşivlenmeden 14 gün önce e-posta ile hatırlatma alırsınız; her şeyi indirmek için zamanınız olur.</value>
+  </data>
+  <data name="Pricing_Included_Title" xml:space="preserve">
+    <value>Her Şey Dahil</value>
+  </data>
+  <data name="Pricing_Included_Subtitle" xml:space="preserve">
+    <value>Ek satın almanıza gerek yok. İhtiyacınız olan her şey tek fiyata dahildir.</value>
+  </data>
+  <data name="Pricing_Inc1_Title" xml:space="preserve">
+    <value>QR Kod ve Kısa URL</value>
+  </data>
+  <data name="Pricing_Inc1_Desc" xml:space="preserve">
+    <value>Etkinliğinize özel QR kod. Yazdırın, ekranda gösterin veya dijital olarak paylaşın.</value>
+  </data>
+  <data name="Pricing_Inc2_Title" xml:space="preserve">
+    <value>Hesapsız Misafir Yükleme</value>
+  </data>
+  <data name="Pricing_Inc2_Desc" xml:space="preserve">
+    <value>Misafirler QR kodu tarayıp telefondan doğrudan yükler. Uygulama yok, kayıt yok, zorunluluk yok.</value>
+  </data>
+  <data name="Pricing_Inc3_Title" xml:space="preserve">
+    <value>500 Fotoğraf ve 50 Video</value>
+  </data>
+  <data name="Pricing_Inc3_Desc" xml:space="preserve">
+    <value>Etkinlik başına 500 fotoğraf ve 50 video — her misafirin günü ölümsüzleştirmesi için geniş alan.</value>
+  </data>
+  <data name="Pricing_Inc4_Title" xml:space="preserve">
+    <value>Özel Galeri Paylaşımı</value>
+  </data>
+  <data name="Pricing_Inc4_Desc" xml:space="preserve">
+    <value>Güvenli bir galeri linki oluşturun ve WhatsApp veya e-posta ile gönderin.</value>
+  </data>
+  <data name="Pricing_Inc5_Title" xml:space="preserve">
+    <value>Tam Çözünürlüklü İndirme</value>
+  </data>
+  <data name="Pricing_Inc5_Desc" xml:space="preserve">
+    <value>Misafirler orijinal kalitede dosyaları indirir — sıkıştırılmış önizleme değil.</value>
+  </data>
+  <data name="Pricing_Inc6_Title" xml:space="preserve">
+    <value>Analitik Paneli</value>
+  </data>
+  <data name="Pricing_Inc6_Desc" xml:space="preserve">
+    <value>Toplam yükleme, indirme ve QR tarama sayılarını gerçek zamanlı görün.</value>
+  </data>
+  <data name="Pricing_FAQ_Title" xml:space="preserve">
+    <value>Sıkça Sorulan Sorular</value>
+  </data>
+  <data name="Pricing_FAQ1_Q" xml:space="preserve">
+    <value>Bu gerçekten tek seferlik ödeme mi?</value>
+  </data>
+  <data name="Pricing_FAQ1_A" xml:space="preserve">
+    <value>Evet. Etkinlik başına bir kez ödeme yaparsınız — aylık abonelik yoktur, gizli ücret yoktur. Fiyat 3 aylık tam erişimi kapsar.</value>
+  </data>
+  <data name="Pricing_FAQ2_Q" xml:space="preserve">
+    <value>3 aydan sonra ne olur?</value>
+  </data>
+  <data name="Pricing_FAQ2_A" xml:space="preserve">
+    <value>3 ayın ardından etkinliğiniz arşivlenir. 14 gün öncesinden e-posta hatırlatması alırsınız. Arşivleme sürecinin ardından tüm veriler kalıcı olarak silinir. Fotoğraflarınızı öncesinde indirdiğinizden emin olun.</value>
+  </data>
+  <data name="Pricing_FAQ3_Q" xml:space="preserve">
+    <value>Misafirlerin hesap oluşturması gerekiyor mu?</value>
+  </data>
+  <data name="Pricing_FAQ3_A" xml:space="preserve">
+    <value>Hayır. Misafirler sadece QR kodu tarayıp doğrudan yükler. Uygulama indirme, kayıt veya şifre gerektirmez.</value>
+  </data>
+  <data name="Pricing_FAQ4_Q" xml:space="preserve">
+    <value>Kaç fotoğraf yüklenebilir?</value>
+  </data>
+  <data name="Pricing_FAQ4_A" xml:space="preserve">
+    <value>Her etkinlik 500 fotoğraf ve 50 videoya kadar destekler. Tüm günün anılarını saklamak için fazlasıyla yeterli.</value>
+  </data>
+  <data name="Pricing_FAQ5_Q" xml:space="preserve">
+    <value>Birden fazla etkinlik için kullanabilir miyim?</value>
+  </data>
+  <data name="Pricing_FAQ5_A" xml:space="preserve">
+    <value>Her satın alma bir etkinliği kapsar. Birden fazla etkinlik için ayrı satın alma yapılır. Toplu indirimler için bizimle iletişime geçin.</value>
+  </data>
+  <data name="Home_Pricing_CTA" xml:space="preserve">
+    <value>Tüm Fiyatları Gör</value>
+  </data>
+  <data name="Support_We_Help" xml:space="preserve">
+    <value>Yardım etmek için buradayız</value>
+  </data>
+  <data name="Support_Hero_Title" xml:space="preserve">
+    <value>Size nasıl yardımcı olabiliriz?</value>
+  </data>
+  <data name="Support_Hero_Subtitle" xml:space="preserve">
+    <value>Yardım kategorilerimize göz atın veya aşağıdan konu arayın.</value>
+  </data>
+  <data name="Support_Hero_SearchPlaceholder" xml:space="preserve">
+    <value>Makaleler, konular, SSS arayın...</value>
+  </data>
+  <data name="Support_Categories_Title" xml:space="preserve">
+    <value>Kategoriye göre göz atın</value>
+  </data>
+  <data name="Support_Categories_Subtitle" xml:space="preserve">
+    <value>Konuya göre düzenlenmiş cevaplar bulun.</value>
+  </data>
+  <data name="Support_Cat_GettingStarted" xml:space="preserve">
+    <value>Başlarken</value>
+  </data>
+  <data name="Support_Cat_GettingStarted_Desc" xml:space="preserve">
+    <value>İlk etkinliğinizi oluşturun ve misafirleri dakikalar içinde davet edin.</value>
+  </data>
+  <data name="Support_Cat_GettingStarted_Count" xml:space="preserve">
+    <value>8 makale</value>
+  </data>
+  <data name="Support_Cat_ManagingEvents" xml:space="preserve">
+    <value>Etkinlik Yönetimi</value>
+  </data>
+  <data name="Support_Cat_ManagingEvents_Desc" xml:space="preserve">
+    <value>Ayarları düzenleyin, içeriği yönetin ve erişimi kontrol edin.</value>
+  </data>
+  <data name="Support_Cat_ManagingEvents_Count" xml:space="preserve">
+    <value>12 makale</value>
+  </data>
+  <data name="Support_Cat_GuestUploads" xml:space="preserve">
+    <value>Misafir Yüklemeleri</value>
+  </data>
+  <data name="Support_Cat_GuestUploads_Desc" xml:space="preserve">
+    <value>Misafirlerin QR kodu ile fotoğraf nasıl paylaştığını öğrenin.</value>
+  </data>
+  <data name="Support_Cat_GuestUploads_Count" xml:space="preserve">
+    <value>6 makale</value>
+  </data>
+  <data name="Support_Cat_Billing" xml:space="preserve">
+    <value>Fatura ve Planlar</value>
+  </data>
+  <data name="Support_Cat_Billing_Desc" xml:space="preserve">
+    <value>Fiyatlandırma, yükseltmeler ve faturaları anlayın.</value>
+  </data>
+  <data name="Support_Cat_Billing_Count" xml:space="preserve">
+    <value>5 makale</value>
+  </data>
+  <data name="Support_Cat_Privacy" xml:space="preserve">
+    <value>Gizlilik ve Güvenlik</value>
+  </data>
+  <data name="Support_Cat_Privacy_Desc" xml:space="preserve">
+    <value>Galeri erişim kontrolleri, veri saklama ve GDPR.</value>
+  </data>
+  <data name="Support_Cat_Privacy_Count" xml:space="preserve">
+    <value>7 makale</value>
+  </data>
+  <data name="Support_Cat_API" xml:space="preserve">
+    <value>API ve Entegrasyonlar</value>
+  </data>
+  <data name="Support_Cat_API_Desc" xml:space="preserve">
+    <value>Stream Circle'ı araçlarınıza ve iş akışlarınıza bağlayın.</value>
+  </data>
+  <data name="Support_Cat_API_Count" xml:space="preserve">
+    <value>10 makale</value>
+  </data>
+  <data name="Support_Popular_Title" xml:space="preserve">
+    <value>Popüler makaleler</value>
+  </data>
+  <data name="Support_FAQ_Title" xml:space="preserve">
+    <value>Sıkça sorulan sorular</value>
+  </data>
+  <data name="Support_FAQ_ContactLink" xml:space="preserve">
+    <value>Destek ekibimize</value>
+  </data>
+  <data name="Support_FAQ_More" xml:space="preserve">
+    <value>Aradığınızı bulamadınız mı?</value>
+  </data>
+  <data name="Support_FAQ1_Q" xml:space="preserve">
+    <value>İlk etkinliğimi nasıl oluştururum?</value>
+  </data>
+  <data name="Support_FAQ1_A" xml:space="preserve">
+    <value>Kaydolduktan sonra panelinizden 'Yeni Etkinlik'e tıklayın. Bir ad verin, tarihi belirleyin, QR kodunuz anında oluşturulur.</value>
+  </data>
+  <data name="Support_FAQ2_Q" xml:space="preserve">
+    <value>Misafirlerin yükleme yapabilmek için hesap açmaları gerekiyor mu?</value>
+  </data>
+  <data name="Support_FAQ2_A" xml:space="preserve">
+    <value>Hayır. Misafirler sadece QR kodu tarar ve doğrudan yükleme sayfasına gider. Hesap veya uygulama gerekmez.</value>
+  </data>
+  <data name="Support_FAQ3_Q" xml:space="preserve">
+    <value>Fotoğrafları herkese açık görünmeden önce onaylayabilir miyim?</value>
+  </data>
+  <data name="Support_FAQ3_A" xml:space="preserve">
+    <value>Evet. 'Moderasyon Modu'nu etkinleştirin. Her yükleme onayınız için bir kuyruğa düşer.</value>
+  </data>
+  <data name="Support_FAQ4_Q" xml:space="preserve">
+    <value>Misafirler etkinlik sonrasında fotoğraflarını nasıl alır?</value>
+  </data>
+  <data name="Support_FAQ4_A" xml:space="preserve">
+    <value>Etkinlik sona erdikten sonra bir galeri bağlantısını tüm katılımcılarla paylaşabilirsiniz.</value>
+  </data>
+  <data name="Support_FAQ5_Q" xml:space="preserve">
+    <value>Hangi görüntü formatları destekleniyor?</value>
+  </data>
+  <data name="Support_FAQ5_A" xml:space="preserve">
+    <value>Dosya başına 50 MB'a kadar JPEG, PNG, HEIC ve WebP. Pro ve Kurumsal planlarda 500 MB'a kadar MP4, MOV.</value>
+  </data>
+  <data name="Support_FAQ6_Q" xml:space="preserve">
+    <value>Planımı nasıl iptal eder veya değiştiririm?</value>
+  </data>
+  <data name="Support_FAQ6_A" xml:space="preserve">
+    <value>Hesap Ayarları → Fatura bölümünden aboneliğinizi istediğiniz zaman yönetebilirsiniz.</value>
+  </data>
+  <data name="Support_CTA_Title" xml:space="preserve">
+    <value>Hâlâ yardıma mı ihtiyacınız var?</value>
+  </data>
+  <data name="Support_CTA_Subtitle" xml:space="preserve">
+    <value>Destek ekibimiz genellikle 2 iş saati içinde yanıt verir.</value>
+  </data>
+  <data name="Support_CTA_Button" xml:space="preserve">
+    <value>Destek ile İletişim</value>
+  </data>
+  <data name="Support_Article1" xml:space="preserve">
+    <value>İlk etkinliğinizi 5 dakikada kurun</value>
+  </data>
+  <data name="Support_Article1_Cat" xml:space="preserve">
+    <value>Başlarken</value>
+  </data>
+  <data name="Support_Article2" xml:space="preserve">
+    <value>Etkinlik galeri markanızı özelleştirme</value>
+  </data>
+  <data name="Support_Article2_Cat" xml:space="preserve">
+    <value>Etkinlik Yönetimi</value>
+  </data>
+  <data name="Support_Article3" xml:space="preserve">
+    <value>Misafir QR kodu yüklemeleri nasıl çalışır</value>
+  </data>
+  <data name="Support_Article3_Cat" xml:space="preserve">
+    <value>Misafir Yüklemeleri</value>
+  </data>
+  <data name="Support_Article4" xml:space="preserve">
+    <value>Moderasyon modunu etkinleştirme ve kullanma</value>
+  </data>
+  <data name="Support_Article4_Cat" xml:space="preserve">
+    <value>Etkinlik Yönetimi</value>
+  </data>
+  <data name="Support_Article5" xml:space="preserve">
+    <value>Yüksek çözünürlüklü fotoğraf paketlerini indirme</value>
+  </data>
+  <data name="Support_Article5_Cat" xml:space="preserve">
+    <value>Medya</value>
+  </data>
+  <data name="Support_Article6" xml:space="preserve">
+    <value>Özel etkinlikler için galeri şifresi belirleme</value>
+  </data>
+  <data name="Support_Article6_Cat" xml:space="preserve">
+    <value>Gizlilik ve Güvenlik</value>
+  </data>
+  <data name="Support_Article7" xml:space="preserve">
+    <value>Stream Circle REST API ile bağlanma</value>
+  </data>
+  <data name="Support_Article7_Cat" xml:space="preserve">
+    <value>API ve Entegrasyonlar</value>
+  </data>
+  <data name="Support_Article8" xml:space="preserve">
+    <value>Başlangıç'tan Profesyonel'e yükseltme</value>
+  </data>
+  <data name="Support_Article8_Cat" xml:space="preserve">
+    <value>Fatura ve Planlar</value>
+  </data>
+  <data name="Contact_Badge" xml:space="preserve">
+    <value>İletişime geçin</value>
+  </data>
+  <data name="Contact_Hero_Title" xml:space="preserve">
+    <value>Sizden haber almaktan mutluluk duyarız</value>
+  </data>
+  <data name="Contact_Hero_Subtitle" xml:space="preserve">
+    <value>Bir sorunuz, geri bildiriminiz veya ortaklık talebiniz mi var? Formu doldurun, 2 iş saati içinde geri döneceğiz.</value>
+  </data>
+  <data name="Contact_Info_Title" xml:space="preserve">
+    <value>İletişim bilgileri</value>
+  </data>
+  <data name="Contact_Info_Email_Label" xml:space="preserve">
+    <value>E-posta</value>
+  </data>
+  <data name="Contact_Info_Response_Label" xml:space="preserve">
+    <value>Yanıt süresi</value>
+  </data>
+  <data name="Contact_Info_Response_Value" xml:space="preserve">
+    <value>2 iş saati içinde</value>
+  </data>
+  <data name="Contact_Info_Response_Hours" xml:space="preserve">
+    <value>Pzt–Cum, 09:00–18:00 UTC</value>
+  </data>
+  <data name="Contact_Info_Help_Label" xml:space="preserve">
+    <value>Yardım Merkezi</value>
+  </data>
+  <data name="Contact_Info_Help_Link" xml:space="preserve">
+    <value>Makale ve SSS'lere göz atın</value>
+  </data>
+  <data name="Contact_AvgResponse_Title" xml:space="preserve">
+    <value>Ortalama yanıt süreleri</value>
+  </data>
+  <data name="Contact_AvgResponse_General" xml:space="preserve">
+    <value>Genel sorular</value>
+  </data>
+  <data name="Contact_AvgResponse_General_Time" xml:space="preserve">
+    <value>&lt; 2 saat</value>
+  </data>
+  <data name="Contact_AvgResponse_Technical" xml:space="preserve">
+    <value>Teknik destek</value>
+  </data>
+  <data name="Contact_AvgResponse_Technical_Time" xml:space="preserve">
+    <value>&lt; 4 saat</value>
+  </data>
+  <data name="Contact_AvgResponse_Enterprise" xml:space="preserve">
+    <value>Kurumsal ve satış</value>
+  </data>
+  <data name="Contact_AvgResponse_Enterprise_Time" xml:space="preserve">
+    <value>Aynı gün</value>
+  </data>
+  <data name="Contact_Form_Title" xml:space="preserve">
+    <value>Mesaj gönderin</value>
+  </data>
+  <data name="Contact_Form_Subtitle" xml:space="preserve">
+    <value>* ile işaretli tüm alanlar zorunludur.</value>
+  </data>
+  <data name="Contact_FirstName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Contact_LastName" xml:space="preserve">
+    <value>Soyad</value>
+  </data>
+  <data name="Contact_Email" xml:space="preserve">
+    <value>E-posta adresi</value>
+  </data>
+  <data name="Contact_Topic" xml:space="preserve">
+    <value>Konu</value>
+  </data>
+  <data name="Contact_Message" xml:space="preserve">
+    <value>Mesaj</value>
+  </data>
+  <data name="Contact_Topic_Placeholder" xml:space="preserve">
+    <value>Bir konu seçin...</value>
+  </data>
+  <data name="Contact_Topic_General" xml:space="preserve">
+    <value>Genel soru</value>
+  </data>
+  <data name="Contact_Topic_Technical" xml:space="preserve">
+    <value>Teknik destek</value>
+  </data>
+  <data name="Contact_Topic_Billing" xml:space="preserve">
+    <value>Fatura ve planlar</value>
+  </data>
+  <data name="Contact_Topic_Enterprise" xml:space="preserve">
+    <value>Kurumsal ve satış</value>
+  </data>
+  <data name="Contact_Topic_Partnership" xml:space="preserve">
+    <value>Ortaklık</value>
+  </data>
+  <data name="Contact_Topic_Other" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="Contact_Submit" xml:space="preserve">
+    <value>Mesaj Gönder</value>
+  </data>
+  <data name="Contact_Success_Title" xml:space="preserve">
+    <value>Mesajınız gönderildi!</value>
+  </data>
+  <data name="Contact_Success_Message" xml:space="preserve">
+    <value>Bize ulaştığınız için teşekkürler. 2 iş saati içinde geri döneceğiz.</value>
+  </data>
+  <data name="Contact_Success_BackToHome" xml:space="preserve">
+    <value>Ana sayfaya dön</value>
+  </data>
+  <data name="Contact_Error_Missing" xml:space="preserve">
+    <value>Lütfen tüm zorunlu alanları doldurun.</value>
+  </data>
+  <data name="Contact_Error_Server" xml:space="preserve">
+    <value>Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="Contact_Error_Default" xml:space="preserve">
+    <value>Bir şeyler yanlış gitti. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="ForgotPwd_Title" xml:space="preserve">
+    <value>Şifrenizi mi unuttunuz?</value>
+  </data>
+  <data name="ForgotPwd_Subtitle" xml:space="preserve">
+    <value>E-posta adresinizi girin, size sıfırlama bağlantısı gönderelim.</value>
+  </data>
+  <data name="ForgotPwd_Email" xml:space="preserve">
+    <value>E-posta adresi</value>
+  </data>
+  <data name="ForgotPwd_Button" xml:space="preserve">
+    <value>Sıfırlama Bağlantısı Gönder</value>
+  </data>
+  <data name="ForgotPwd_BackToLogin" xml:space="preserve">
+    <value>Girişe dön</value>
+  </data>
+  <data name="ForgotPwd_SentTitle" xml:space="preserve">
+    <value>E-postanızı kontrol edin</value>
+  </data>
+  <data name="ForgotPwd_SentDesc" xml:space="preserve">
+    <value>Bu adres kayıtlıysa sıfırlama bağlantısı gönderildi. Gelen kutunuzu kontrol edin, bir dakika sürebilir.</value>
+  </data>
+  <data name="ForgotPwd_Error_EmailRequired" xml:space="preserve">
+    <value>Lütfen e-posta adresinizi girin.</value>
+  </data>
+  <data name="ForgotPwd_Error_Server" xml:space="preserve">
+    <value>Bir şeyler yanlış gitti. Lütfen daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="ResetPwd_Title" xml:space="preserve">
+    <value>Yeni şifre belirle</value>
+  </data>
+  <data name="ResetPwd_Subtitle" xml:space="preserve">
+    <value>Yeni şifreniz en az 8 karakter olmalıdır.</value>
+  </data>
+  <data name="ResetPwd_NewPassword" xml:space="preserve">
+    <value>Yeni şifre</value>
+  </data>
+  <data name="ResetPwd_ConfirmPassword" xml:space="preserve">
+    <value>Yeni şifreyi onayla</value>
+  </data>
+  <data name="ResetPwd_Button" xml:space="preserve">
+    <value>Şifreyi Sıfırla</value>
+  </data>
+  <data name="ResetPwd_InvalidTitle" xml:space="preserve">
+    <value>Geçersiz sıfırlama bağlantısı</value>
+  </data>
+  <data name="ResetPwd_InvalidDesc" xml:space="preserve">
+    <value>Bu sıfırlama bağlantısı eksik, geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value>
+  </data>
+  <data name="ResetPwd_RequestNew" xml:space="preserve">
+    <value>Yeni bağlantı iste</value>
+  </data>
+  <data name="ResetPwd_DoneTitle" xml:space="preserve">
+    <value>Şifre güncellendi!</value>
+  </data>
+  <data name="ResetPwd_DoneDesc" xml:space="preserve">
+    <value>Şifreniz değiştirildi. Artık yeni şifrenizle giriş yapabilirsiniz.</value>
+  </data>
+  <data name="ResetPwd_GoToLogin" xml:space="preserve">
+    <value>Girişe git</value>
+  </data>
+  <data name="ResetPwd_Error_Required" xml:space="preserve">
+    <value>Lütfen her iki şifre alanını da doldurun.</value>
+  </data>
+  <data name="ResetPwd_Error_Mismatch" xml:space="preserve">
+    <value>Şifreler eşleşmiyor.</value>
+  </data>
+  <data name="ResetPwd_Error_TooShort" xml:space="preserve">
+    <value>Şifre en az 8 karakter olmalıdır.</value>
+  </data>
+  <data name="ResetPwd_Error_Invalid" xml:space="preserve">
+    <value>Sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value>
+  </data>
+  <data name="Dashboard_Overview" xml:space="preserve">
+    <value>Genel Bakış</value>
+  </data>
+  <data name="Dashboard_TotalPhotos" xml:space="preserve">
+    <value>Toplam Fotoğraf</value>
+  </data>
+  <data name="Dashboard_ActiveEvents" xml:space="preserve">
+    <value>Aktif Etkinlikler</value>
+  </data>
+  <data name="Dashboard_StorageUsed" xml:space="preserve">
+    <value>Kullanılan Depolama</value>
+  </data>
+  <data name="Dashboard_ActiveEvents_Desc" xml:space="preserve">
+    <value>Şu anda 3 şehirde canlı</value>
+  </data>
+  <data name="Dashboard_TrendingUp" xml:space="preserve">
+    <value>Bu ay +%12</value>
+  </data>
+  <data name="Dashboard_RecentUploads" xml:space="preserve">
+    <value>Son Yüklemeler</value>
+  </data>
+  <data name="Dashboard_Search_Placeholder" xml:space="preserve">
+    <value>Fotoğraf ara...</value>
+  </data>
+  <data name="Dashboard_Filter" xml:space="preserve">
+    <value>Filtrele</value>
+  </data>
+  <data name="Dashboard_Approve" xml:space="preserve">
+    <value>Onayla</value>
+  </data>
+  <data name="Dashboard_Share" xml:space="preserve">
+    <value>Paylaş</value>
+  </data>
+  <data name="Dashboard_Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Dashboard_TotalEvents" xml:space="preserve">
+    <value>Toplam Etkinlik</value>
+  </data>
+  <data name="Dashboard_ViewAll" xml:space="preserve">
+    <value>Tümünü Gör</value>
+  </data>
+  <data name="Dashboard_OpenShortUrl" xml:space="preserve">
+    <value>Misafir yükleme sayfasını aç</value>
+  </data>
+  <data name="Dashboard_RecentEvents" xml:space="preserve">
+    <value>Son Etkinlikler</value>
+  </data>
+  <data name="Dashboard_NoEvents" xml:space="preserve">
+    <value>Henüz etkinlik yok. Başlamak için ilk etkinliğini oluştur.</value>
+  </data>
+  <data name="Dashboard_CreateEvent" xml:space="preserve">
+    <value>Etkinlik Oluştur</value>
+  </data>
+  <data name="Event_NewEvent" xml:space="preserve">
+    <value>Yeni Etkinlik</value>
+  </data>
+  <data name="Event_EditEvent" xml:space="preserve">
+    <value>Etkinliği Düzenle</value>
+  </data>
+  <data name="Event_NoEventsTitle" xml:space="preserve">
+    <value>Henüz etkinlik yok</value>
+  </data>
+  <data name="Event_NoEventsDesc" xml:space="preserve">
+    <value>İlk etkinliğinizi oluşturun ve anıları toplamaya başlayın.</value>
+  </data>
+  <data name="Event_Name" xml:space="preserve">
+    <value>Etkinlik Adı</value>
+  </data>
+  <data name="Event_NamePlaceholder" xml:space="preserve">
+    <value>örn. Yıllık Şirket Galası</value>
+  </data>
+  <data name="Event_Header" xml:space="preserve">
+    <value>Etkinlik Başlığı</value>
+  </data>
+  <data name="Event_HeaderPlaceholder" xml:space="preserve">
+    <value>örn. 10 Yılı Birlikte Kutluyoruz</value>
+  </data>
+  <data name="Event_Occasion" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Occasion_Wedding" xml:space="preserve">
+    <value>Düğün</value>
+  </data>
+  <data name="Occasion_Engagement" xml:space="preserve">
+    <value>Nişan</value>
+  </data>
+  <data name="Occasion_Birthday" xml:space="preserve">
+    <value>Doğum Günü</value>
+  </data>
+  <data name="Occasion_Anniversary" xml:space="preserve">
+    <value>Yıl Dönümü</value>
+  </data>
+  <data name="Occasion_BabyShower" xml:space="preserve">
+    <value>Baby Shower</value>
+  </data>
+  <data name="Occasion_Graduation" xml:space="preserve">
+    <value>Mezuniyet</value>
+  </data>
+  <data name="Occasion_Party" xml:space="preserve">
+    <value>Parti</value>
+  </data>
+  <data name="Occasion_Concert" xml:space="preserve">
+    <value>Konser</value>
+  </data>
+  <data name="Occasion_Festival" xml:space="preserve">
+    <value>Festival</value>
+  </data>
+  <data name="Occasion_Corporate" xml:space="preserve">
+    <value>Kurumsal</value>
+  </data>
+  <data name="Occasion_Conference" xml:space="preserve">
+    <value>Konferans</value>
+  </data>
+  <data name="Occasion_Other" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="Event_DateTime" xml:space="preserve">
+    <value>Tarih ve Saat</value>
+  </data>
+  <data name="Event_SelectDateTime" xml:space="preserve">
+    <value>Tarih ve saat seçin</value>
+  </data>
+  <data name="Event_Date" xml:space="preserve">
+    <value>Tarih</value>
+  </data>
+  <data name="Event_Time" xml:space="preserve">
+    <value>Saat</value>
+  </data>
+  <data name="Event_Address" xml:space="preserve">
+    <value>Konum</value>
+  </data>
+  <data name="Event_AddressPlaceholder" xml:space="preserve">
+    <value>örn. Grand Ballroom, İstanbul</value>
+  </data>
+  <data name="Event_Description" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
+  <data name="Event_DescriptionPlaceholder" xml:space="preserve">
+    <value>Misafirlere neler bekleyeceğini anlatın…</value>
+  </data>
+  <data name="Event_Files" xml:space="preserve">
+    <value>dosya</value>
+  </data>
+  <data name="Event_Edit" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Event_ViewQr" xml:space="preserve">
+    <value>QR Görüntüle</value>
+  </data>
+  <data name="Event_QrUrl" xml:space="preserve">
+    <value>Kısa URL</value>
+  </data>
+  <data name="Event_BrandedQr" xml:space="preserve">
+    <value>Marka renkleri</value>
+  </data>
+  <data name="Event_CopyUrl" xml:space="preserve">
+    <value>Bağlantıyı kopyala</value>
+  </data>
+  <data name="Event_MailtoSubject" xml:space="preserve">
+    <value>Fotoğraflarınızı yükleyin</value>
+  </data>
+  <data name="Event_MailtoBody" xml:space="preserve">
+    <value>Merhaba! Aşağıdaki bağlantıyı kullanarak etkinliğe fotoğraf ve videolarınızı yükleyebilirsiniz.</value>
+  </data>
+  <data name="Event_ShareWhatsApp" xml:space="preserve">
+    <value>WhatsApp</value>
+  </data>
+  <data name="Event_ShareEmail" xml:space="preserve">
+    <value>E-posta</value>
+  </data>
+  <data name="Event_ShareEmailPlaceholder" xml:space="preserve">
+    <value>E-posta adresini girin…</value>
+  </data>
+  <data name="Event_ShareEmailSend" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
+  <data name="Event_ShareEmailSent" xml:space="preserve">
+    <value>E-posta başarıyla gönderildi!</value>
+  </data>
+  <data name="Event_ShareEmailFailed" xml:space="preserve">
+    <value>E-posta gönderilemedi. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="Event_Print" xml:space="preserve">
+    <value>Yazdır</value>
+  </data>
+  <data name="Event_Download" xml:space="preserve">
+    <value>İndir</value>
+  </data>
+  <data name="Event_Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Event_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Event_Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="Event_ConfirmCancel" xml:space="preserve">
+    <value>Etkinliği İptal Et</value>
+  </data>
+  <data name="Event_Create" xml:space="preserve">
+    <value>Oluştur</value>
+  </data>
+  <data name="Event_SaveChanges" xml:space="preserve">
+    <value>Değişiklikleri Kaydet</value>
+  </data>
+  <data name="Event_SaveAndGenerateCover" xml:space="preserve">
+    <value>Kaydet &amp; Kapak Oluştur</value>
+  </data>
+  <data name="Event_GeneratingCover" xml:space="preserve">
+    <value>Kapaklar oluşturuluyor…</value>
+  </data>
+  <data name="Event_ChooseCover" xml:space="preserve">
+    <value>Bir kapak seçin</value>
+  </data>
+  <data name="Event_Regenerate" xml:space="preserve">
+    <value>Yeniden oluştur</value>
+  </data>
+  <data name="Event_ApplyCover" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="Event_Skip" xml:space="preserve">
+    <value>Atla</value>
+  </data>
+  <data name="Event_DeleteConfirmTitle" xml:space="preserve">
+    <value>Etkinliği Sil</value>
+  </data>
+  <data name="Event_DeleteConfirmBody" xml:space="preserve">
+    <value>"{0}" etkinliğini kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Event_CancelConfirmTitle" xml:space="preserve">
+    <value>Etkinliği İptal Et</value>
+  </data>
+  <data name="Event_CancelConfirmBody" xml:space="preserve">
+    <value>"{0}" etkinliğini iptal etmek istediğinize emin misiniz? Misafirler artık fotoğraf yükleyemeyecek.</value>
+  </data>
+  <data name="Event_ValidationNameHeader" xml:space="preserve">
+    <value>Etkinlik adı ve başlığı zorunludur.</value>
+  </data>
+  <data name="Event_SaveFailed" xml:space="preserve">
+    <value>Etkinlik kaydedilemedi. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="Event_Status_Waiting" xml:space="preserve">
+    <value>Bekliyor</value>
+  </data>
+  <data name="Event_Status_Active" xml:space="preserve">
+    <value>Aktif</value>
+  </data>
+  <data name="Event_Status_Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+  </data>
+  <data name="Event_Status_Cancelled" xml:space="preserve">
+    <value>İptal Edildi</value>
+  </data>
+  <data name="Event_Status_Archived" xml:space="preserve">
+    <value>Arşivlendi</value>
+  </data>
+  <data name="Event_Archive" xml:space="preserve">
+    <value>Arşivle</value>
+  </data>
+  <data name="Event_ArchiveConfirmTitle" xml:space="preserve">
+    <value>Etkinliği Arşivle</value>
+  </data>
+  <data name="Event_ArchiveConfirmBody" xml:space="preserve">
+    <value>"{0}" etkinliğini arşivlemek istediğinizden emin misiniz? Salt okunur moda geçecektir.</value>
+  </data>
+  <data name="Event_ConfirmArchive" xml:space="preserve">
+    <value>Arşivle</value>
+  </data>
+  <data name="Event_CoverPhoto" xml:space="preserve">
+    <value>Kapak Fotoğrafı</value>
+  </data>
+  <data name="Event_SelectCoverPhoto" xml:space="preserve">
+    <value>Kapak fotoğrafı seçin</value>
+  </data>
+  <data name="Event_DropFilesHere" xml:space="preserve">
+    <value>Dosyaları buraya sürükleyin</value>
+  </data>
+  <data name="Event_SupportedFormats" xml:space="preserve">
+    <value>JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV desteklenir</value>
+  </data>
+  <data name="Event_BrowseFiles" xml:space="preserve">
+    <value>Dosya Seç</value>
+  </data>
+  <data name="Event_Uploading" xml:space="preserve">
+    <value>Yükleniyor</value>
+  </data>
+  <data name="Event_Active" xml:space="preserve">
+    <value>aktif</value>
+  </data>
+  <data name="Event_Selected" xml:space="preserve">
+    <value>seçili</value>
+  </data>
+  <data name="Event_SelectAll" xml:space="preserve">
+    <value>Tümünü seç</value>
+  </data>
+  <data name="Event_NoFilesYet" xml:space="preserve">
+    <value>Henüz dosya yok.</value>
+  </data>
+  <data name="Stats_TotalFiles" xml:space="preserve">
+    <value>Toplam Dosya</value>
+  </data>
+  <data name="Stats_Images" xml:space="preserve">
+    <value>Görseller</value>
+  </data>
+  <data name="Stats_Videos" xml:space="preserve">
+    <value>Videolar</value>
+  </data>
+  <data name="Stats_TotalSize" xml:space="preserve">
+    <value>Toplam Boyut</value>
+  </data>
+  <data name="Stats_Downloads" xml:space="preserve">
+    <value>İndirmeler</value>
+  </data>
+  <data name="Stats_QrScans" xml:space="preserve">
+    <value>QR Tarama</value>
+  </data>
+  <data name="Upload_LiveEvent" xml:space="preserve">
+    <value>Canlı Etkinlik</value>
+  </data>
+  <data name="Upload_Title" xml:space="preserve">
+    <value>Etkinliğe Hoş Geldiniz!</value>
+  </data>
+  <data name="Upload_Subtitle" xml:space="preserve">
+    <value>Sihrini yakalamaya yardım edin. Bir fotoğraf veya video çekip doğrudan canlı galeriye paylaşın.</value>
+  </data>
+  <data name="Upload_Button_Title" xml:space="preserve">
+    <value>Fotoğraf ve Video Yükle</value>
+  </data>
+  <data name="Upload_Button_Subtitle" xml:space="preserve">
+    <value>Kitaplığınızdan seçmek için dokunun</value>
+  </data>
+  <data name="Upload_Camera_Title" xml:space="preserve">
+    <value>Kamera Aç</value>
+  </data>
+  <data name="Upload_Camera_Subtitle" xml:space="preserve">
+    <value>Şimdi yeni bir fotoğraf çek</value>
+  </data>
+  <data name="Upload_LiveFeed" xml:space="preserve">
+    <value>Canlı Akış</value>
+  </data>
+  <data name="Upload_UpdatingLive" xml:space="preserve">
+    <value>Canlı güncelleniyor</value>
+  </data>
+  <data name="Upload_JustNow" xml:space="preserve">
+    <value>Az önce</value>
+  </data>
+  <data name="Upload_PoweredBy" xml:space="preserve">
+    <value>Destekliyor</value>
+  </data>
+  <data name="Upload_NoPhotosYet" xml:space="preserve">
+    <value>Henüz fotoğraf yok — ilk yükleyen sen ol!</value>
+  </data>
+  <data name="Upload_Uploading" xml:space="preserve">
+    <value>Yükleniyor…</value>
+  </data>
+  <data name="Upload_UploadDone" xml:space="preserve">
+    <value>Yüklendi</value>
+  </data>
+  <data name="Upload_UploadError" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="Upload_Retry" xml:space="preserve">
+    <value>Yeniden Dene</value>
+  </data>
+  <data name="Upload_Queue_Active" xml:space="preserve">
+    <value>yükleniyor</value>
+  </data>
+  <data name="Upload_Closed_Title" xml:space="preserve">
+    <value>Yükleme kapalı</value>
+  </data>
+  <data name="Upload_Closed_Body" xml:space="preserve">
+    <value>Bu etkinlik artık yükleme kabul etmiyor.</value>
+  </data>
+  <data name="Ask_AI" xml:space="preserve">
+    <value>AI Sor</value>
+  </data>
 </root>

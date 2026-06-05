@@ -7,6 +7,7 @@ using StreamCircle.App.Web.EndPoints;
 using StreamCircle.App.Web.Extensions;
 using StreamCircle.App.Web.Models;
 using StreamCircle.App.Web.Services;
+using StreamCircle.App.Web.Shared;
 using StreamCircle.App.Web.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,7 +29,6 @@ if (!string.IsNullOrEmpty(dpKey))
         opts.XmlRepository = new FixedKeyXmlRepository(dpKey));
     dp.DisableAutomaticKeyGeneration();
 }
-
 builder.Services.SetupAuth(builder.Configuration);
 
 // ── Forwarded headers ─────────────────────────────────────────────────────
@@ -51,7 +51,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 // ── Localization ──────────────────────────────────────────────────────────
 builder.Services.AddLocalization();
-
 // ── Blazor ────────────────────────────────────────────────────────────────
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents(options =>

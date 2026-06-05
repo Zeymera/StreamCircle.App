@@ -139,7 +139,13 @@
                                     <span class="hidden md:inline">@L["Files_Slideshow"]</span>
                                 </a>
                             }
-
+                           @* <MudButton StartIcon="@Icons.Material.Filled.AutoAwesome"
+                           Variant="Variant.Text"
+                           Size="Size.Small"
+                           Class="px-3 py-1"
+                           OnClick="() => GenerateAiCoverAsync(ev.Id)">
+                                @L["Ask_AI"]
+                            </MudButton>                             *@
                             @if (ev.Status is not ("Cancelled" or "Completed" or "Archived"))
                             {
                                 <button @onclick="() => OpenQrModal(ev)"
@@ -366,20 +372,7 @@
                     class="flex items-center gap-2 border border-primary text-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary/10 disabled:opacity-50 transition-colors">
                 @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
                 @(_editingId.HasValue ? L["Event_SaveChanges"] : L["Event_Create"])
-            </button>
-            <button @onclick="SaveWithAiCoverAsync" disabled="@(_saving || _generatingCover)"
-                    class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
-                @if (_generatingCover)
-                {
-                    <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
-                    @L["Event_GeneratingCover"]
-                }
-                else
-                {
-                    <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
-                    @L["Event_SaveAndGenerateCover"]
-                }
-            </button>
+            </button>            
         </div>
     </aside>
 }
@@ -816,6 +809,11 @@
         }
 
         _saving = false;
+    }
+
+    private async Task GenerateAiCoverAsync(Guid eventId)
+    {        
+        var result = await EventApi.GenerateAiCoverOptionsAsync(eventId);      
     }
 
     // ── Save & Generate AI Cover ──────────────────────────────────────────────

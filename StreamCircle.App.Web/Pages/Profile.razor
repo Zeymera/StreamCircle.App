@@ -299,12 +299,12 @@
             _infoError = true;
             return;
         }
-
+        var tz = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
         _saving = true;
         _infoMessage = "";
         var result = await ProfileApi.UpdateProfileAsync(
             _firstName.Trim(), _lastName.Trim(),
-            _langCode);
+            _langCode, tz, default);
         _saving = false;
 
         if (result is not null)

@@ -62,16 +62,17 @@ internal static class AuthEndpoints
             var email       = form["email"].ToString().Trim();
             var password    = form["password"].ToString();
             var lang        = form["langCode"].ToString();
+            var timeZoneId  = form["timeZoneId"].ToString();
 
             if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)
                 || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
                 return Results.Redirect("/register?error=missing");
 
             try
-            {
+            {                
                 var ok = await api.RegisterAsync(new RegisterRequest(
                     email, password, firstName, lastName,
-                    string.IsNullOrWhiteSpace(lang) ? "en" : lang));
+                    string.IsNullOrWhiteSpace(lang) ? "en" : lang, "Local" ,timeZoneId));
 
                 if (!ok) return Results.Redirect("/register?error=exists");
             }
@@ -93,7 +94,7 @@ internal static class AuthEndpoints
             return Results.Challenge(props, [provider]);
         }).AllowAnonymous();
 
-        auth.MapGet("/external/callback", async (HttpContext ctx, AuthApiClient api, string? returnUrl) =>
+        auth.MapGet("/external/callback", async (HttpContext ctx, AuthApiClient api, string ? returnUrl) =>
         {
             var result = await ctx.AuthenticateAsync(ExternalScheme.Name);
             if (!result.Succeeded)
@@ -121,9 +122,20 @@ internal static class AuthEndpoints
                          ?? principal?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/uri")?.Value;
 
             var provider = result.Properties?.Items[".AuthScheme"] ?? "unknown";
-
+            var timeZoneId = "UTC";
+            if(ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.UserPreferences"))
+            {
+                timeZoneId = ctx.Request.Cookies["StreamCircle.UserPreferences"];
+            }
+            var lang = "en";
+            if(ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.Culture"))
+            {
+                var culteCookieValue = ctx.Request.Cookies["StreamCircle.Culture"];
+                //c=tr|uic=tr
+                lang = culteCookieValue!.Split("|")[0].Split("=")[1];
+            }
             LoginResponse? response;
-            try { response = await api.ExternalLoginAsync(provider, email, displayName, avatarUrl); }
+            try { response = await api.ExternalLoginAsync(provider, email, displayName, avatarUrl, lang, timeZoneId); }
             catch { return Results.Redirect("/login?error=server"); }
 
             if (response is null)
@@ -146,11 +158,18 @@ internal static class AuthEndpoints
             {
                 // Use the dedicated refresh client (no AuthTokenHandler) to reach the logout endpoint
                 var client = clientFactory.CreateClient("refresh");
-                await client.PostAsJsonAsync("/api/auth/logout",
-                    new LogoutRequest(refreshToken));
+                await client.PostAsJsonAsync("/api/auth/logout", new LogoutRequest(refreshToken));
             }
 
             await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.UserPreferences"))
+            {
+                ctx.Response.Cookies.Delete("StreamCircle.UserPreferences");
+            }
+            if (ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.Culture"))
+            {
+                ctx.Response.Cookies.Delete("StreamCircle.Culture");
+            }
             return Results.Redirect("/login");
         }).AllowAnonymous();
 

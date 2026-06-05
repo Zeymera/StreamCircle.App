@@ -1,7 +1,11 @@
+using Microsoft.Extensions.DependencyInjection;
+using System.Net.Http.Json;
+using static System.Net.WebRequestMethods;
+
 var builder = DistributedApplication.CreateBuilder(args);
 // infrastructure
 var postgres = builder.AddPostgres("postgres")
-    .WithPgAdmin()
+    .WithHostPort(5050)
     .AddDatabase("StreamCircle");
 
 var jwtSigningKey = builder.AddParameter("jwt-signing-key", secret: true);
@@ -20,9 +24,16 @@ var stripeUnlimitedPriceId = builder.AddParameter("stripe-unlimited-price-id", s
 var dpKey       = builder.AddParameter("dp-key",        secret: true);
 var resendApiKey = builder.AddParameter("resend-apikey", secret: true);
 
+var ollama = builder.AddOllama("ollama")
+    .WithBindMount("./ollama-data", "/root/.ollama");
+
+var ollamaModel = ollama.AddModel("qwen2.5:3b");
+
 // backend
 var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithReference(postgres)
+    .WithReference(ollama)
+    .WithReference(ollamaModel)
     .WaitFor(postgres)
     .WithEnvironment("JwtSetting__SigningKey", jwtSigningKey)
     .WithEnvironment("R2__AccessKeyId", r2AccessKeyId)
@@ -56,6 +67,7 @@ builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
     // In production, ApiGateway__BaseUrl is set to http://webapi:8080 via docker-compose.
     .WithEnvironment("ApiGateway__BaseUrl", webapi.GetEndpoint("http"))
     .WithExternalHttpEndpoints();
+
 
 
 builder.Build().Run();

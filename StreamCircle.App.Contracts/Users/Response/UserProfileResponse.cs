@@ -8,4 +8,5 @@ public sealed record UserProfileResponse(
     string  LangCode,
     string? AvatarBase64,
     bool    HasPassword,
-    string  AuthProvider);
+    string  AuthProvider,
+    string? TimeZoneId);

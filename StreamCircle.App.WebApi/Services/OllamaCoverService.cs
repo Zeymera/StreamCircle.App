@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using SkiaSharp;
@@ -7,6 +5,9 @@ using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using Stripe.Forwarding;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace StreamCircle.App.WebApi.Services;
 
@@ -65,33 +66,66 @@ internal sealed class OllamaCoverService(
     // ── Ollama ────────────────────────────────────────────────────────────────
 
     private async Task<CoverTheme> GetThemeAsync(Event ev, CancellationToken ct)
-    {
-        var addressLine     = string.IsNullOrEmpty(ev.Address)     ? "" : $"Location: {ev.Address}";
+    {        
         var descriptionLine = string.IsNullOrEmpty(ev.Description) ? "" : $"Description: {ev.Description}";
         // Skip occasion for "Other" — it carries no semantic hint for the model
         var occasionLine    = ev.Occasion == EventOccasion.Other   ? "" : $"Occasion: {ev.Occasion}";
+        //var prompt = $$"""
+        //    You are a creative event designer. Generate a visual theme for an event cover image.
+
+        //    Event name: {{ev.Name}}
+        //    Tagline: {{ev.EventHeader}}
+        //    Date: {{ev.DateTime:dddd, dd MMMM yyyy}}
+        //    {{occasionLine}}            
+        //    {{descriptionLine}}
+
+        //    Respond ONLY with valid JSON in exactly this format, no explanation:
+        //    {
+        //      "gradient_start": "#hexcolor",
+        //      "gradient_end": "#hexcolor",
+        //      "accent_color": "#hexcolor",
+        //      "tagline": "short creative phrase max 8 words"
+        //    }
+
+        //    Pick colors that match the event mood (festive, professional, romantic, etc.).
+        //    Use hex colors only. Make the gradient have good contrast with white text.
+        //    """;
         var prompt = $$"""
-            You are a creative event designer. Generate a visual theme for an event cover image.
+                            You are an expert UI/UX and visual brand designer.
 
-            Event name: {{ev.Name}}
-            Tagline: {{ev.EventHeader}}
-            Date: {{ev.DateTime:dddd, dd MMMM yyyy}}
-            {{occasionLine}}
-            {{addressLine}}
-            {{descriptionLine}}
+        Your task is to generate a visual theme for an event cover image.
 
-            Respond ONLY with valid JSON in exactly this format, no explanation:
-            {
-              "gradient_start": "#hexcolor",
-              "gradient_end": "#hexcolor",
-              "accent_color": "#hexcolor",
-              "tagline": "short creative phrase max 8 words"
-            }
+        STRICT RULES:
+        - Output ONLY valid JSON
+        - No explanations
+        - No markdown
+        - No extra text before or after JSON
+        - Use only double quotes in JSON
+        - Always return valid hex colors (#RRGGBB)
 
-            Pick colors that match the event mood (festive, professional, romantic, etc.).
-            Use hex colors only. Make the gradient have good contrast with white text.
-            """;
+        JSON SCHEMA (must follow exactly):
+        {
+          "style": "short visual style description",
+          "colors": ["#hex", "#hex"],
+          "accent": "#hex",
+          "image_prompt": "detailed image generation prompt for SDXL/Flux",
+          "tagline": "short catchy phrase (max 6 words)"
+        }
 
+        DESIGN RULES:
+        - Colors must match event mood
+        - Ensure good contrast between background and text
+        - Prefer modern, vibrant, summer-inspired palettes if relevant
+        - Image prompt must describe a realistic cover image (not abstract text)
+        - Keep style concise (max 6-10 words)
+
+        ---
+
+        EVENT INPUT:
+        Name: 2026 Yaz Merhaba Partisi
+        Description: Uzun güzel bir yaz partisi olacak. Plajda, güneşin altında, bol müzikli ve eğlenceli bir gün geçireceğiz. Herkes davetli!
+        Type: Summer beach corporate party
+        """;
         try
         {
             // 120 s per cover: 0.5b on CPU is ~5–15 s after warm-up, but the very
@@ -100,8 +134,23 @@ internal sealed class OllamaCoverService(
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(120));
 
-            var body = new { model = options.Value.Model, prompt, stream = false, format = "json" };
-            var response = await httpClient.PostAsJsonAsync("/api/generate", body, _jsonOpts, cts.Token);
+            var body = new
+            {
+                model = options.Value.Model,
+                messages = new[] {
+                new { role = "system",
+                                content = """
+                    You are a strict JSON generator.
+                    Return ONLY valid JSON. No explanations.
+                    """ },
+                    new{ role = "user", content = prompt }
+                    }
+                ,
+                stream = false,
+                format = "json"
+            };
+            var getResponse = await httpClient.GetFromJsonAsync<OllamaTagsResponse>("/api/tags", ct);
+            var response = await httpClient.PostAsJsonAsync("/api/chat", body, _jsonOpts, cts.Token);
             response.EnsureSuccessStatusCode();
 
             var raw = await response.Content.ReadFromJsonAsync<OllamaGenerateResponse>(_jsonOpts, cts.Token);
@@ -267,6 +316,8 @@ internal sealed class OllamaCoverService(
     private sealed record OllamaGenerateResponse(
         [property: JsonPropertyName("response")] string? Response);
 
+    private sealed record OllamaTagsResponse(
+        [property: JsonPropertyName("tags")] string[] Tags);
     private sealed record CoverTheme(
         [property: JsonPropertyName("gradient_start")] string GradientStart,
         [property: JsonPropertyName("gradient_end")]   string GradientEnd,

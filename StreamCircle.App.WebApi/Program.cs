@@ -90,9 +90,9 @@ builder.Services.AddHostedService<ArchiveReminderService>();
 // ── Ollama AI Cover ───────────────────────────────────────────────────────
 builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection("Ollama"));
 builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =>
-{
-    var baseUrl = builder.Configuration["Ollama:BaseUrl"] ?? "http://localhost:11434";
-    client.BaseAddress = new Uri(baseUrl);
+{    
+    var baseUrl = builder.Configuration["OLLAMA_URI"];
+    client.BaseAddress = new Uri(baseUrl!);
     client.Timeout     = TimeSpan.FromSeconds(120);
 });
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();

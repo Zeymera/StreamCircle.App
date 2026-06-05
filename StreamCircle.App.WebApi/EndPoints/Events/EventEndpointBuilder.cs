@@ -110,6 +110,13 @@ internal static class EventEndpointBuilder
             .Produces<EventPublicInfo>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .AllowAnonymous();
+
+
+        events.MapPost("/{id:guid}/ai-cover-anonymous", GenerateAiCover2)
+           .WithName("GenerateEventAiCoverAnonymous")
+           .Produces<AiCoverOptionsResponse>()
+           .ProducesProblem(StatusCodes.Status404NotFound)
+           .AllowAnonymous();
     }
 
     // ── GET /api/events ───────────────────────────────────────────────────────
@@ -177,7 +184,7 @@ internal static class EventEndpointBuilder
         }
 
         var ev = Event.Create(ctx.Id!.Value, request.Name, request.EventHeader,
-            request.DateTime, request.Address, request.Description,
+            request.DateTime.ToUniversalTime(), request.Address, request.Description,
             request.Occasion, fileLimit);
 
         var req         = httpContext.Request;
@@ -607,6 +614,18 @@ internal static class EventEndpointBuilder
     }
 
     // ── POST /api/events/{id}/ai-cover ───────────────────────────────────────
+
+    private static async Task<IResult> GenerateAiCover2(
+        Guid id,
+        IOllamaCoverService coverService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var (cacheKey, options) = await coverService.GenerateOptionsAsync(Event.Create(1, "2026 Yaz Merhaba Partisi", "2026 Yaza Merhaba",
+            DateTime.Now.AddDays(20), null, "Uzun güzel bir yaz partisi olacak. Plajda, güneşin altında, bol müzikli ve eğlenceli bir gün geçireceğiz. Herkes davetli!", EventOccasion.Corporate)
+            ,ct);
+        return TypedResults.Ok(new AiCoverOptionsResponse(cacheKey.ToString(), options));
+    }
     private static async Task<IResult> GenerateAiCover(
         Guid id,
         AppDbContext db,

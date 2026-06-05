@@ -41,8 +41,7 @@
         var cultureCookie = HttpCtx.HttpContext?.Request.Cookies["StreamCircle.Culture"];
         if (!string.IsNullOrEmpty(cultureCookie))
         {
-            var provider = Microsoft.AspNetCore.Localization.CookieRequestCultureProvider
-                .ParseCookieValue(cultureCookie);
+            var provider = Microsoft.AspNetCore.Localization.CookieRequestCultureProvider.ParseCookieValue(cultureCookie);
             var code = provider?.Cultures.FirstOrDefault().Value ?? "en";
             _current = _languages.FirstOrDefault(l => l.Code == code, _languages[0]);
         }

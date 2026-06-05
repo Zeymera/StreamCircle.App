@@ -460,6 +460,10 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Property<DateTime?>("TermsAcceptedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("TimeZoneId")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EmailAddress")

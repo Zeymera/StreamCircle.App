@@ -37,11 +37,16 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
                .HasMaxLength(30)
                .HasDefaultValue("Local");
 
+        builder.Property(p => p.TimeZoneId).HasMaxLength(120);
+
         builder.Property(u => u.AvatarData);
         builder.Property(u => u.AvatarContentType).HasMaxLength(50);
 
+
+
         builder.HasIndex(u => u.EmailAddress)
               .IsUnique();
+
 
 
         builder.Ignore(f => f.DisplayName);

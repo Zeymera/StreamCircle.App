@@ -4,4 +4,6 @@ public sealed record ExternalLoginRequest(
     string  Provider,
     string  Email,
     string? DisplayName,
-    Uri? AvatarUrl = null);
+    Uri? AvatarUrl = null,
+    string? Lang = null,
+    string? TimeZoneId = null);

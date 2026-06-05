@@ -1,5 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -58,504 +117,1468 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Nav_Features"     xml:space="preserve"><value>Functies</value></data>
-  <data name="Nav_Pricing"      xml:space="preserve"><value>Prijzen</value></data>
-  <data name="Nav_Showcase"     xml:space="preserve"><value>Galerij</value></data>
-  <data name="Nav_Support"      xml:space="preserve"><value>Ondersteuning</value></data>
-  <data name="Nav_Login"        xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Nav_GetStarted"   xml:space="preserve"><value>Aan de slag</value></data>
-  <data name="Nav_Dashboard"    xml:space="preserve"><value>Dashboard</value></data>
-  <data name="Nav_Events"       xml:space="preserve"><value>Evenementen</value></data>
-  <data name="Nav_MediaLibrary" xml:space="preserve"><value>Mediabibliotheek</value></data>
-  <data name="Nav_Analytics"    xml:space="preserve"><value>Analyses</value></data>
-  <data name="Nav_Settings"             xml:space="preserve"><value>Instellingen</value></data>
-  <data name="Profile_ChangePassword"   xml:space="preserve"><value>Wachtwoord wijzigen</value></data>
-  <data name="Profile_CurrentPassword"  xml:space="preserve"><value>Huidig wachtwoord</value></data>
-  <data name="Profile_NewPassword"      xml:space="preserve"><value>Nieuw wachtwoord</value></data>
-  <data name="Profile_UpdatePassword"   xml:space="preserve"><value>Wachtwoord bijwerken</value></data>
-  <data name="Profile_ExternalLoginNote" xml:space="preserve"><value>U bent ingelogd via {0}. Wachtwoordbeheer wordt verzorgd door uw {0}-account.</value></data>
-  <data name="Profile_PrivacyTitle"      xml:space="preserve"><value>Privacy &amp; gegevens</value></data>
-  <data name="Profile_PrivacyDesc"       xml:space="preserve"><value>Beheer uw persoonsgegevens en account.</value></data>
-  <data name="Profile_ExportData"        xml:space="preserve"><value>Mijn gegevens downloaden</value></data>
-  <data name="Profile_ExportDataDesc"    xml:space="preserve"><value>Krijg een JSON-kopie van uw profiel en evenementen.</value></data>
-  <data name="Profile_DeleteAccount"        xml:space="preserve"><value>Mijn account verwijderen</value></data>
-  <data name="Profile_DeleteAccountDesc"    xml:space="preserve"><value>Verwijder uw account en alle gegevens permanent.</value></data>
-  <data name="Profile_DeleteAccount_Title"  xml:space="preserve"><value>Account verwijderen?</value></data>
-  <data name="Profile_DeleteAccount_Warning" xml:space="preserve"><value>Dit verwijdert uw account, al uw evenementen en elke geüploade foto of video permanent. Dit kan niet ongedaan worden gemaakt.</value></data>
-  <data name="Profile_DeleteAccount_TypeToConfirm" xml:space="preserve"><value>Typ DELETE om te bevestigen:</value></data>
-  <data name="Profile_DeleteAccount_Confirm" xml:space="preserve"><value>Permanent verwijderen</value></data>
-  <data name="Nav_SignOut"      xml:space="preserve"><value>Uitloggen</value></data>
-
-  <data name="Footer_Product"         xml:space="preserve"><value>Product</value></data>
-  <data name="Footer_Legal"           xml:space="preserve"><value>Juridisch</value></data>
-  <data name="Footer_Support"         xml:space="preserve"><value>Ondersteuning</value></data>
-  <data name="Footer_PrivacyPolicy"   xml:space="preserve"><value>Privacybeleid</value></data>
-  <data name="Footer_TermsOfService"  xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
-  <data name="Footer_CookiePolicy"   xml:space="preserve"><value>Cookiebeleid</value></data>
-  <data name="Cookie_Title"          xml:space="preserve"><value>We gebruiken cookies</value></data>
-  <data name="Cookie_Desc"           xml:space="preserve"><value>Noodzakelijke cookies houden u ingelogd. Optionele analyse-cookies helpen ons begrijpen hoe het product wordt gebruikt.</value></data>
-  <data name="Cookie_LearnMore"      xml:space="preserve"><value>Meer info</value></data>
-  <data name="Cookie_Accept"         xml:space="preserve"><value>Alles accepteren</value></data>
-  <data name="Cookie_Reject"         xml:space="preserve"><value>Alleen noodzakelijk</value></data>
-  <data name="Footer_DataDeletion"   xml:space="preserve"><value>Gegevensverwijdering</value></data>
-  <data name="Footer_HelpCenter"      xml:space="preserve"><value>Helpcentrum</value></data>
-  <data name="Footer_ContactUs"       xml:space="preserve"><value>Neem contact op</value></data>
-  <data name="Home_GuestBadge"        xml:space="preserve"><value>Geen account nodig</value></data>
-  <data name="Home_Guest_Title"       xml:space="preserve"><value>Gasten uploaden direct — geen app, geen registratie</value></data>
-  <data name="Home_Guest_Desc"        xml:space="preserve"><value>Deel een QR-code op uw evenement. Iedereen kan scannen en foto's uploaden vanaf hun telefoon — gratis, zonder registratie.</value></data>
-  <data name="Home_Guest_Step1"       xml:space="preserve"><value>Scan de QR-code</value></data>
-  <data name="Home_Guest_Step1_Desc"  xml:space="preserve"><value>Richt uw camera — dat is alles</value></data>
-  <data name="Home_Guest_Step2"       xml:space="preserve"><value>Upload uw foto's</value></data>
-  <data name="Home_Guest_Step2_Desc"  xml:space="preserve"><value>Alle bestanden gaan direct naar het evenement</value></data>
-  <data name="Home_ShareBadge"        xml:space="preserve"><value>Deel met iedereen</value></data>
-  <data name="Home_Share_Title"       xml:space="preserve"><value>Één link. Uw hele galerij.</value></data>
-  <data name="Home_Share_Desc"        xml:space="preserve"><value>Maak een privélink aan en stuur deze via WhatsApp of e-mail. Uw gasten kunnen alle foto's bekijken en downloaden — zonder account.</value></data>
-  <data name="Home_Share_F1"          xml:space="preserve"><value>Verstuur via WhatsApp of e-mail in seconden</value></data>
-  <data name="Home_Share_F2"          xml:space="preserve"><value>Bekijk en download in volledige resolutie</value></data>
-  <data name="Home_Share_F3"          xml:space="preserve"><value>Trek toegang altijd in</value></data>
-  <data name="Demo_Title"       xml:space="preserve"><value>Hoe Stream Circle Werkt</value></data>
-  <data name="Demo_Step1_Tab"  xml:space="preserve"><value>Evenement aanmaken</value></data>
-  <data name="Demo_Step2_Tab"  xml:space="preserve"><value>QR-code</value></data>
-  <data name="Demo_Step3_Tab"  xml:space="preserve"><value>Gast uploadt</value></data>
-  <data name="Demo_Step4_Tab"  xml:space="preserve"><value>Galerij delen</value></data>
-  <data name="Demo_Step1_Title" xml:space="preserve"><value>Maak uw evenement in seconden aan</value></data>
-  <data name="Demo_Step1_Desc"  xml:space="preserve"><value>Voeg een naam, datum en optionele omslagfoto toe. Uw evenement is in minder dan een minuut klaar.</value></data>
-  <data name="Demo_Step1_F1"   xml:space="preserve"><value>Naam, datum en locatie</value></data>
-  <data name="Demo_Step1_F2"   xml:space="preserve"><value>Optionele omslagfoto</value></data>
-  <data name="Demo_Step1_F3"   xml:space="preserve"><value>Unieke QR-code direct gegenereerd</value></data>
-  <data name="Demo_Step2_Title" xml:space="preserve"><value>Druk de QR-code af of toon hem</value></data>
-  <data name="Demo_Step2_Desc"  xml:space="preserve"><value>Plaats de QR-code op tafels, schermen of overal waar gasten hem kunnen zien. Één tik is genoeg.</value></data>
-  <data name="Demo_Step2_F1"   xml:space="preserve"><value>Afdrukklare PDF inbegrepen</value></data>
-  <data name="Demo_Step2_F2"   xml:space="preserve"><value>Werkt op elke smartphone</value></data>
-  <data name="Demo_Step2_F3"   xml:space="preserve"><value>Linkt direct naar uw evenement</value></data>
-  <data name="Demo_Step3_Title" xml:space="preserve"><value>Gasten uploaden — geen account nodig</value></data>
-  <data name="Demo_Step3_Desc"  xml:space="preserve"><value>Iedereen met de QR-code kan foto's en video's uploaden vanaf zijn telefoon. Geen app, geen registratie.</value></data>
-  <data name="Demo_Step3_F1"   xml:space="preserve"><value>Werkt op iPhone en Android</value></data>
-  <data name="Demo_Step3_F2"   xml:space="preserve"><value>Foto's en video's ondersteund</value></data>
-  <data name="Demo_Step3_F3"   xml:space="preserve"><value>Uploads verschijnen in realtime</value></data>
-  <data name="Demo_Step4_Title" xml:space="preserve"><value>Deel uw galerij met iedereen</value></data>
-  <data name="Demo_Step4_Desc"  xml:space="preserve"><value>Maak een privélink aan en stuur deze via WhatsApp of e-mail. Gasten kunnen alles bekijken en downloaden in volledige resolutie.</value></data>
-  <data name="Demo_Step4_F1"   xml:space="preserve"><value>Privélink, altijd deelbaar</value></data>
-  <data name="Demo_Step4_F2"   xml:space="preserve"><value>Downloads in volledige resolutie</value></data>
-  <data name="Demo_Step4_F3"   xml:space="preserve"><value>Trek toegang in wanneer u wilt</value></data>
-  <data name="Demo_Prev"       xml:space="preserve"><value>Vorige</value></data>
-  <data name="Demo_Next"       xml:space="preserve"><value>Volgende</value></data>
-  <data name="Brand_Slogan"           xml:space="preserve"><value>Direct Delen</value></data>
-  <data name="Footer_Tagline"         xml:space="preserve"><value>© 2025 Stream Circle. Momenten vastleggen met professionele betrouwbaarheid.</value></data>
-
-  <data name="Common_Or"          xml:space="preserve"><value>of</value></data>
-  <data name="Common_BackToHome"  xml:space="preserve"><value>Terug naar home</value></data>
-  <data name="Common_Reload"      xml:space="preserve"><value>Herladen</value></data>
-  <data name="Common_Optional"    xml:space="preserve"><value>optioneel</value></data>
-  <data name="Common_Search"      xml:space="preserve"><value>Zoeken</value></data>
-  <data name="Common_Filter"      xml:space="preserve"><value>Filter</value></data>
-  <data name="Common_Approve"     xml:space="preserve"><value>Goedkeuren</value></data>
-  <data name="Common_Share"       xml:space="preserve"><value>Delen</value></data>
-  <data name="Common_Delete"      xml:space="preserve"><value>Verwijderen</value></data>
-  <data name="Common_Cancel"     xml:space="preserve"><value>Annuleren</value></data>
-  <data name="Files_DownloadAll"        xml:space="preserve"><value>Alles downloaden</value></data>
-  <data name="Files_Slideshow"          xml:space="preserve"><value>Diavoorstelling</value></data>
-  <data name="Files_Duplicate"          xml:space="preserve"><value>Duplicaat</value></data>
-  <data name="Files_Duplicate_Tooltip"  xml:space="preserve"><value>Lijkt een duplicaat van een eerdere upload</value></data>
-  <data name="Files_HideDuplicates"     xml:space="preserve"><value>Duplicaten verbergen</value></data>
-  <data name="Files_HideDuplicates_Tooltip" xml:space="preserve"><value>{0} mogelijke duplicaten verbergen</value></data>
-  <data name="Slideshow_Title"          xml:space="preserve"><value>Diavoorstelling</value></data>
-  <data name="Slideshow_NoPhotos"       xml:space="preserve"><value>Nog geen foto's</value></data>
-  <data name="Slideshow_NoPhotos_Hint"  xml:space="preserve"><value>Foto's verschijnen hier zodra gasten ze uploaden.</value></data>
-  <data name="Slideshow_Play"           xml:space="preserve"><value>Afspelen</value></data>
-  <data name="Slideshow_Pause"          xml:space="preserve"><value>Pauze</value></data>
-  <data name="Slideshow_Prev"           xml:space="preserve"><value>Vorige</value></data>
-  <data name="Slideshow_Next"           xml:space="preserve"><value>Volgende</value></data>
-  <data name="Slideshow_Fullscreen"     xml:space="preserve"><value>Volledig scherm</value></data>
-  <data name="Slideshow_Exit"           xml:space="preserve"><value>Sluiten</value></data>
-  <data name="Analytics_Title"          xml:space="preserve"><value>Analyses</value></data>
-  <data name="Analytics_LoadError"      xml:space="preserve"><value>Analyses konden niet worden geladen. Probeer het opnieuw.</value></data>
-  <data name="Analytics_AvgFileSize"    xml:space="preserve"><value>Gemiddelde bestandsgrootte</value></data>
-  <data name="Analytics_LargestFile"   xml:space="preserve"><value>Grootste bestand</value></data>
-  <data name="Analytics_FileBreakdown" xml:space="preserve"><value>Bestandstype verdeling</value></data>
-  <data name="Analytics_UploadsPerDay" xml:space="preserve"><value>Uploads — laatste 14 dagen</value></data>
-  <data name="Files_DeleteConfirmTitle" xml:space="preserve"><value>Bestanden verwijderen?</value></data>
-  <data name="Files_DeleteConfirmBody"  xml:space="preserve"><value>Weet u zeker dat u {0} bestand(en) definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</value></data>
-  <data name="Common_PoweredBy"   xml:space="preserve"><value>Mogelijk gemaakt door</value></data>
-
-  <data name="Home_Badge"                   xml:space="preserve"><value>De moderne manier om evenementfoto's te verzamelen</value></data>
-  <data name="Home_Hero_Title1"             xml:space="preserve"><value>Leg elk moment</value></data>
-  <data name="Home_Hero_Title2"             xml:space="preserve"><value>samen vast</value></data>
-  <data name="Home_Hero_Subtitle"           xml:space="preserve"><value>Elk moment, door elke lens. Verzamel, beheer en deel de foto's van uw gasten in realtime — moeiteloos.</value></data>
-  <data name="Home_GetStarted"              xml:space="preserve"><value>Aan de slag</value></data>
-  <data name="Home_ViewDemo"                xml:space="preserve"><value>Demo bekijken</value></data>
-  <data name="Home_Gallery_Active"          xml:space="preserve"><value>Galerij actief</value></data>
-  <data name="Home_Gallery_PhotoCount"      xml:space="preserve"><value>243 foto's geüpload door gasten</value></data>
-  <data name="Home_TrustedBy"               xml:space="preserve"><value>Vertrouwd door 500+ evenementenplanners</value></data>
-  <data name="Home_EventTypes_Label"        xml:space="preserve"><value>Perfect voor elke gelegenheid</value></data>
-  <data name="Home_Event_Wedding"           xml:space="preserve"><value>Bruiloft</value></data>
-  <data name="Home_Event_Corporate"         xml:space="preserve"><value>Bedrijf</value></data>
-  <data name="Home_Event_Birthday"          xml:space="preserve"><value>Verjaardag</value></data>
-  <data name="Home_Event_Festival"          xml:space="preserve"><value>Festival</value></data>
-  <data name="Home_Event_Graduation"        xml:space="preserve"><value>Afstuderen</value></data>
-  <data name="Home_Event_Party"             xml:space="preserve"><value>Feest</value></data>
-  <data name="Home_HowItWorks_Title"        xml:space="preserve"><value>Moeiteloze herinneringen verzamelen</value></data>
-  <data name="Home_HowItWorks_Subtitle"     xml:space="preserve"><value>In seconden opgezet. Laat uw gasten de rest doen. Ons platform zorgt dat elke hoek wordt vastgelegd.</value></data>
-  <data name="Home_Step1_Title"             xml:space="preserve"><value>1. Evenement aanmaken</value></data>
-  <data name="Home_Step1_Desc"              xml:space="preserve"><value>Maak in seconden een unieke digitale ruimte. Pas branding aan, stel moderatieregels in en definieer galerietoegang.</value></data>
-  <data name="Home_Step2_Title"             xml:space="preserve"><value>2. QR delen</value></data>
-  <data name="Home_Step2_Desc"              xml:space="preserve"><value>Toon uw QR-code op tafels, schermen of gedrukt materiaal. Gasten scannen om direct te uploaden — geen app vereist.</value></data>
-  <data name="Home_Step3_Title"             xml:space="preserve"><value>3. Herinneringen verzamelen</value></data>
-  <data name="Home_Step3_Desc"              xml:space="preserve"><value>Zie hoe uw galerij in realtime gevuld wordt. Keur foto's goed en projecteer een live diashow.</value></data>
-  <data name="Home_Features_Title"          xml:space="preserve"><value>Professionele kracht. Intuïtief ontwerp.</value></data>
-  <data name="Home_Features_Subtitle"       xml:space="preserve"><value>Alles wat u nodig hebt voor evenementfotografie, ontworpen voor snelheid en betrouwbaarheid.</value></data>
-  <data name="Home_RealTime_Badge"          xml:space="preserve"><value>Live Sync</value></data>
-  <data name="Home_RealTime_Title"          xml:space="preserve"><value>Realtime uploads door gasten</value></data>
-  <data name="Home_RealTime_Desc"           xml:space="preserve"><value>Beleef het evenement door de ogen van uw gasten terwijl foto's direct op het dashboard verschijnen.</value></data>
-  <data name="Home_GalleryFeature_Title"    xml:space="preserve"><value>Directe galerijen</value></data>
-  <data name="Home_GalleryFeature_Desc"     xml:space="preserve"><value>Prachtig gestructureerde rasters worden automatisch gegenereerd, klaar om te delen zodra het evenement eindigt.</value></data>
-  <data name="Home_Moderation_Title"        xml:space="preserve"><value>Beheerderscontrole</value></data>
-  <data name="Home_Moderation_Desc"         xml:space="preserve"><value>Behoudt volledige controle. Bekijk en keur inzendingen goed met één tik voordat ze in de publieke feed verschijnen.</value></data>
-  <data name="Home_HighRes_Title"           xml:space="preserve"><value>Hoge resolutie downloads</value></data>
-  <data name="Home_HighRes_Desc"            xml:space="preserve"><value>Geen concessies aan kwaliteit. Stream Circle bewaart de originele resolutie van geüploade bestanden.</value></data>
-  <data name="Home_Showcase_Title"          xml:space="preserve"><value>De Stream Circle Galerij</value></data>
-  <data name="Home_Showcase_Subtitle"       xml:space="preserve"><value>Een glimp van perfect vastgelegde momenten.</value></data>
-  <data name="Home_Showcase_ViewAll"        xml:space="preserve"><value>Volledige galerij bekijken</value></data>
-  <data name="Home_CTA_Title"               xml:space="preserve"><value>Klaar om uw evenement te upgraden?</value></data>
-  <data name="Home_CTA_Subtitle"            xml:space="preserve"><value>Sluit u aan bij duizenden planners die Stream Circle vertrouwen.</value></data>
-  <data name="Home_CTA_Button"              xml:space="preserve"><value>Gratis aan de slag</value></data>
-
-  <data name="Login_Title"               xml:space="preserve"><value>Welkom terug</value></data>
-  <data name="Login_Subtitle"            xml:space="preserve"><value>Log in op uw Stream Circle account</value></data>
-  <data name="Login_Email"               xml:space="preserve"><value>E-mailadres</value></data>
-  <data name="Login_Password"            xml:space="preserve"><value>Wachtwoord</value></data>
-  <data name="Login_ForgotPassword"      xml:space="preserve"><value>Wachtwoord vergeten?</value></data>
-  <data name="Login_Button"              xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Login_NoAccount"           xml:space="preserve"><value>Nog geen account?</value></data>
-  <data name="Login_CreateFree"          xml:space="preserve"><value>Gratis aanmaken</value></data>
-  <data name="Login_DontHaveAccount"     xml:space="preserve"><value>Nog geen account?</value></data>
-  <data name="Login_GetStarted"          xml:space="preserve"><value>Aan de slag</value></data>
-  <data name="Login_RegistrationSuccess" xml:space="preserve"><value>Account succesvol aangemaakt! U kunt nu inloggen.</value></data>
-  <data name="Login_Error_Missing"       xml:space="preserve"><value>Voer uw e-mailadres en wachtwoord in.</value></data>
-  <data name="Login_Error_Invalid"       xml:space="preserve"><value>Ongeldig e-mailadres of wachtwoord. Probeer het opnieuw.</value></data>
-  <data name="Login_Error_Server"        xml:space="preserve"><value>Er is een serverfout opgetreden. Probeer het later opnieuw.</value></data>
-  <data name="Login_Error_Default"       xml:space="preserve"><value>Er is iets misgegaan. Probeer het opnieuw.</value></data>
-  <data name="Login_Error_External"      xml:space="preserve"><value>Extern inloggen mislukt. Probeer het opnieuw.</value></data>
-  <data name="Login_SocialSignIn"        xml:space="preserve"><value>Of doorgaan met</value></data>
-  <data name="Login_Google"              xml:space="preserve"><value>Google</value></data>
-  <data name="Login_Facebook"            xml:space="preserve"><value>Facebook</value></data>
-
-  <data name="Register_Title"             xml:space="preserve"><value>Maak uw account aan</value></data>
-  <data name="Register_Subtitle"          xml:space="preserve"><value>Begin samen herinneringen vast te leggen</value></data>
-  <data name="Register_FirstName"         xml:space="preserve"><value>Voornaam</value></data>
-  <data name="Register_LastName"          xml:space="preserve"><value>Achternaam</value></data>
-  <data name="Register_Email"             xml:space="preserve"><value>E-mailadres</value></data>
-  <data name="Register_Password"          xml:space="preserve"><value>Wachtwoord</value></data>
-  <data name="Register_Password_Hint"     xml:space="preserve"><value>Min. 8 tekens</value></data>
-  <data name="Register_Language"          xml:space="preserve"><value>Taal</value></data>
-  <data name="Register_Terms"             xml:space="preserve"><value>Ik ga akkoord met de</value></data>
-  <data name="Register_TermsRequired"     xml:space="preserve"><value>U moet de Gebruiksvoorwaarden accepteren om door te gaan.</value></data>
-  <data name="Register_And"               xml:space="preserve"><value>en</value></data>
-  <data name="Register_TermsOfService"    xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
-  <data name="Register_PrivacyPolicy"     xml:space="preserve"><value>Privacybeleid</value></data>
-  <data name="Register_Button"            xml:space="preserve"><value>Account aanmaken</value></data>
-  <data name="Register_AlreadyHave"       xml:space="preserve"><value>Heeft u al een account?</value></data>
-  <data name="Register_SignIn"            xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Register_Error_Missing"     xml:space="preserve"><value>Vul alle verplichte velden in.</value></data>
-  <data name="Register_Error_Exists"      xml:space="preserve"><value>Er bestaat al een account met dit e-mailadres.</value></data>
-  <data name="Register_Error_Server"      xml:space="preserve"><value>Er is een serverfout opgetreden. Probeer het later opnieuw.</value></data>
-  <data name="Validation_Required"        xml:space="preserve"><value>Dit veld is verplicht.</value></data>
-  <data name="Validation_Email_Invalid"   xml:space="preserve"><value>Voer een geldig e-mailadres in.</value></data>
-  <data name="Validation_MinLength"       xml:space="preserve"><value>Moet minimaal {0} tekens bevatten.</value></data>
-  <data name="Validation_MaxLength"       xml:space="preserve"><value>Mag maximaal {0} tekens bevatten.</value></data>
-
-  <data name="Pricing_Badge"             xml:space="preserve"><value>Één eenvoudige prijs</value></data>
-  <data name="Pricing_Title"             xml:space="preserve"><value>Één prijs. Alle functies. Één evenement.</value></data>
-  <data name="Pricing_Subtitle"          xml:space="preserve"><value>Geen niveaus, geen verborgen kosten. Betaal eenmalig per evenement en krijg alles — van QR-code tot galerij delen.</value></data>
-  <data name="Pricing_PerEvent"          xml:space="preserve"><value>per evenement · eenmalige betaling</value></data>
-  <data name="Pricing_Feature1"          xml:space="preserve"><value>Tot 500 foto's en 50 video's per evenement — geen account nodig</value></data>
-  <data name="Pricing_Feature2"          xml:space="preserve"><value>Directe QR-code — druk af of toon overal</value></data>
-  <data name="Pricing_Feature3"          xml:space="preserve"><value>Privélink voor galerij — deel via WhatsApp of e-mail</value></data>
-  <data name="Pricing_Feature4"          xml:space="preserve"><value>Downloads in volledige resolutie voor alle gasten</value></data>
-  <data name="Pricing_Feature5"          xml:space="preserve"><value>Realtime analytics — uploads, downloads, QR-scans</value></data>
-  <data name="Pricing_Feature6"          xml:space="preserve"><value>3 maanden actieve toegang inbegrepen</value></data>
-  <data name="Pricing_CTA"               xml:space="preserve"><value>Nu aan de slag</value></data>
-  <data name="Pricing_NoCreditCard"      xml:space="preserve"><value>Maak gratis een account aan · Betaal bij het aanmaken van uw evenement</value></data>
-  <data name="Pricing_Retention_Title"   xml:space="preserve"><value>Bewaarbeleid van 3 maanden</value></data>
-  <data name="Pricing_Retention_Desc"    xml:space="preserve"><value>Na uw evenement blijven alle foto's, video's en de galerij gedurende 3 maanden volledig toegankelijk. Na deze periode worden uw gegevens automatisch gearchiveerd en binnen 30 dagen permanent verwijderd.</value></data>
-  <data name="Pricing_Retention_Note"    xml:space="preserve"><value>U ontvangt 14 dagen voor archivering een e-mailherinnering, zodat u alles kunt downloaden.</value></data>
-  <data name="Pricing_Included_Title"    xml:space="preserve"><value>Alles Inbegrepen</value></data>
-  <data name="Pricing_Included_Subtitle" xml:space="preserve"><value>Niets extra's te kopen. Alles wat u nodig heeft zit in de ene prijs.</value></data>
-  <data name="Pricing_Inc1_Title"        xml:space="preserve"><value>QR-code en korte URL</value></data>
-  <data name="Pricing_Inc1_Desc"         xml:space="preserve"><value>Unieke QR-code voor uw evenement. Druk af, toon op schermen of deel digitaal.</value></data>
-  <data name="Pricing_Inc2_Title"        xml:space="preserve"><value>Gasten uploaden — geen account</value></data>
-  <data name="Pricing_Inc2_Desc"         xml:space="preserve"><value>Gasten scannen de QR-code en uploaden direct vanaf hun telefoon. Geen app, geen registratie.</value></data>
-  <data name="Pricing_Inc3_Title"        xml:space="preserve"><value>500 foto's en 50 video's</value></data>
-  <data name="Pricing_Inc3_Desc"         xml:space="preserve"><value>Tot 500 foto's en 50 video's per evenement — ruim voldoende voor elke gast om de dag vast te leggen.</value></data>
-  <data name="Pricing_Inc4_Title"        xml:space="preserve"><value>Privé galerij delen</value></data>
-  <data name="Pricing_Inc4_Desc"         xml:space="preserve"><value>Maak een beveiligde galerij-link en stuur deze via WhatsApp of e-mail.</value></data>
-  <data name="Pricing_Inc5_Title"        xml:space="preserve"><value>Downloads in volledige resolutie</value></data>
-  <data name="Pricing_Inc5_Desc"         xml:space="preserve"><value>Gasten downloaden bestanden in originele kwaliteit — geen gecomprimeerde voorbeelden.</value></data>
-  <data name="Pricing_Inc6_Title"        xml:space="preserve"><value>Analysedashboard</value></data>
-  <data name="Pricing_Inc6_Desc"         xml:space="preserve"><value>Bekijk totale uploads, downloads en QR-scans in realtime.</value></data>
-  <data name="Pricing_FAQ_Title"         xml:space="preserve"><value>Veelgestelde vragen</value></data>
-  <data name="Pricing_FAQ1_Q"            xml:space="preserve"><value>Is dit echt een eenmalige betaling?</value></data>
-  <data name="Pricing_FAQ1_A"            xml:space="preserve"><value>Ja. U betaalt eenmalig per evenement — geen maandelijks abonnement, geen verborgen kosten. De prijs dekt de volledige actieve periode van 3 maanden.</value></data>
-  <data name="Pricing_FAQ2_Q"            xml:space="preserve"><value>Wat gebeurt er na 3 maanden?</value></data>
-  <data name="Pricing_FAQ2_A"            xml:space="preserve"><value>Na 3 maanden wordt uw evenement gearchiveerd. U ontvangt 14 dagen van tevoren een e-mailherinnering. Na de archiveringsperiode worden alle gegevens permanent verwijderd. Zorg dat u uw foto's download voordat dit gebeurt.</value></data>
-  <data name="Pricing_FAQ3_Q"            xml:space="preserve"><value>Moeten gasten een account aanmaken?</value></data>
-  <data name="Pricing_FAQ3_A"            xml:space="preserve"><value>Nee. Gasten scannen de QR-code en uploaden direct. Geen app-download, geen registratie, geen wachtwoorden.</value></data>
-  <data name="Pricing_FAQ4_Q"            xml:space="preserve"><value>Hoeveel foto's kunnen gasten uploaden?</value></data>
-  <data name="Pricing_FAQ4_A"            xml:space="preserve"><value>Elk evenement ondersteunt tot 500 foto's en 50 video's — meer dan genoeg voor een dag vol herinneringen.</value></data>
-  <data name="Pricing_FAQ5_Q"            xml:space="preserve"><value>Kan ik dit voor meerdere evenementen gebruiken?</value></data>
-  <data name="Pricing_FAQ5_A"            xml:space="preserve"><value>Elke aankoop geldt voor één evenement. Voor meerdere evenementen koopt u per stuk. Neem contact met ons op voor volumekortingen.</value></data>
-  <data name="Home_Pricing_CTA"          xml:space="preserve"><value>Bekijk Alle Prijzen</value></data>
-
-  <data name="Support_We_Help"                      xml:space="preserve"><value>We staan voor u klaar</value></data>
-  <data name="Support_Hero_Title"                   xml:space="preserve"><value>Hoe kunnen we u helpen?</value></data>
-  <data name="Support_Hero_Subtitle"                xml:space="preserve"><value>Blader door onze helpcategorieën of zoek hieronder naar een onderwerp.</value></data>
-  <data name="Support_Hero_SearchPlaceholder"       xml:space="preserve"><value>Zoek artikelen, onderwerpen, FAQ's…</value></data>
-  <data name="Support_Categories_Title"             xml:space="preserve"><value>Blader op categorie</value></data>
-  <data name="Support_Categories_Subtitle"          xml:space="preserve"><value>Vind antwoorden georganiseerd per onderwerp.</value></data>
-  <data name="Support_Cat_GettingStarted"           xml:space="preserve"><value>Aan de slag</value></data>
-  <data name="Support_Cat_GettingStarted_Desc"      xml:space="preserve"><value>Stel uw eerste evenement in en nodig gasten uit in minuten.</value></data>
-  <data name="Support_Cat_GettingStarted_Count"     xml:space="preserve"><value>8 artikelen</value></data>
-  <data name="Support_Cat_ManagingEvents"           xml:space="preserve"><value>Evenementen beheren</value></data>
-  <data name="Support_Cat_ManagingEvents_Desc"      xml:space="preserve"><value>Instellingen bewerken, inhoud modereren en toegang beheren.</value></data>
-  <data name="Support_Cat_ManagingEvents_Count"     xml:space="preserve"><value>12 artikelen</value></data>
-  <data name="Support_Cat_GuestUploads"             xml:space="preserve"><value>Gastuploads</value></data>
-  <data name="Support_Cat_GuestUploads_Desc"        xml:space="preserve"><value>Hoe gasten foto's delen via QR-code — geen app vereist.</value></data>
-  <data name="Support_Cat_GuestUploads_Count"       xml:space="preserve"><value>6 artikelen</value></data>
-  <data name="Support_Cat_Billing"                  xml:space="preserve"><value>Facturering &amp; Plannen</value></data>
-  <data name="Support_Cat_Billing_Desc"             xml:space="preserve"><value>Begrijp prijzen, upgrades en facturen.</value></data>
-  <data name="Support_Cat_Billing_Count"            xml:space="preserve"><value>5 artikelen</value></data>
-  <data name="Support_Cat_Privacy"                  xml:space="preserve"><value>Privacy &amp; Beveiliging</value></data>
-  <data name="Support_Cat_Privacy_Desc"             xml:space="preserve"><value>Galerijtoegangsbeheer, gegevensretentie en AVG.</value></data>
-  <data name="Support_Cat_Privacy_Count"            xml:space="preserve"><value>7 artikelen</value></data>
-  <data name="Support_Cat_API"                      xml:space="preserve"><value>API &amp; Integraties</value></data>
-  <data name="Support_Cat_API_Desc"                 xml:space="preserve"><value>Verbind Stream Circle met uw bestaande tools en workflows.</value></data>
-  <data name="Support_Cat_API_Count"                xml:space="preserve"><value>10 artikelen</value></data>
-  <data name="Support_Popular_Title"                xml:space="preserve"><value>Populaire artikelen</value></data>
-  <data name="Support_FAQ_Title"                    xml:space="preserve"><value>Veelgestelde vragen</value></data>
-  <data name="Support_FAQ_ContactLink"              xml:space="preserve"><value>rechtstreeks met ons team</value></data>
-  <data name="Support_FAQ_More"                     xml:space="preserve"><value>Kunt u het niet vinden?</value></data>
-  <data name="Support_FAQ1_Q"                       xml:space="preserve"><value>Hoe maak ik mijn eerste evenement aan?</value></data>
-  <data name="Support_FAQ1_A"                       xml:space="preserve"><value>Na het aanmelden klikt u op 'Nieuw evenement'. Geef het een naam, stel de datum in en uw QR-code wordt direct gegenereerd.</value></data>
-  <data name="Support_FAQ2_Q"                       xml:space="preserve"><value>Moeten gasten een account aanmaken om te uploaden?</value></data>
-  <data name="Support_FAQ2_A"                       xml:space="preserve"><value>Nee. Gasten scannen de QR-code en worden direct naar de uploadpagina gebracht. Geen account, geen app.</value></data>
-  <data name="Support_FAQ3_Q"                       xml:space="preserve"><value>Kan ik foto's modereren voordat ze openbaar verschijnen?</value></data>
-  <data name="Support_FAQ3_A"                       xml:space="preserve"><value>Ja. Schakel 'Moderatiemodus' in. Elke upload komt in een wachtrij voor goedkeuring.</value></data>
-  <data name="Support_FAQ4_Q"                       xml:space="preserve"><value>Hoe ontvangen gasten hun foto's na het evenement?</value></data>
-  <data name="Support_FAQ4_A"                       xml:space="preserve"><value>Deel een galerij-link met alle deelnemers na afloop van het evenement.</value></data>
-  <data name="Support_FAQ5_Q"                       xml:space="preserve"><value>Welke afbeeldingsformaten worden ondersteund?</value></data>
-  <data name="Support_FAQ5_A"                       xml:space="preserve"><value>JPEG, PNG, HEIC en WebP tot 50 MB. Video's tot 500 MB (MP4, MOV) op Pro en Enterprise.</value></data>
-  <data name="Support_FAQ6_Q"                       xml:space="preserve"><value>Hoe annuleer of wijzig ik mijn plan?</value></data>
-  <data name="Support_FAQ6_A"                       xml:space="preserve"><value>Beheer uw abonnement via Accountinstellingen → Facturering.</value></data>
-  <data name="Support_CTA_Title"                    xml:space="preserve"><value>Heeft u nog hulp nodig?</value></data>
-  <data name="Support_CTA_Subtitle"                 xml:space="preserve"><value>Ons ondersteuningsteam reageert doorgaans binnen 2 werkuren.</value></data>
-  <data name="Support_CTA_Button"                   xml:space="preserve"><value>Contact opnemen</value></data>
-  <data name="Support_Article1"       xml:space="preserve"><value>Uw eerste evenement in minder dan 5 minuten instellen</value></data>
-  <data name="Support_Article1_Cat"   xml:space="preserve"><value>Aan de slag</value></data>
-  <data name="Support_Article2"       xml:space="preserve"><value>Uw evenementgalerij-branding aanpassen</value></data>
-  <data name="Support_Article2_Cat"   xml:space="preserve"><value>Evenementen beheren</value></data>
-  <data name="Support_Article3"       xml:space="preserve"><value>Hoe gastuploads via QR-code werken</value></data>
-  <data name="Support_Article3_Cat"   xml:space="preserve"><value>Gastuploads</value></data>
-  <data name="Support_Article4"       xml:space="preserve"><value>Moderatiemodus inschakelen en gebruiken</value></data>
-  <data name="Support_Article4_Cat"   xml:space="preserve"><value>Evenementen beheren</value></data>
-  <data name="Support_Article5"       xml:space="preserve"><value>Hoge resolutie fotobundels downloaden</value></data>
-  <data name="Support_Article5_Cat"   xml:space="preserve"><value>Media</value></data>
-  <data name="Support_Article6"       xml:space="preserve"><value>Een galerijwachtwoord instellen voor privé-evenementen</value></data>
-  <data name="Support_Article6_Cat"   xml:space="preserve"><value>Privacy &amp; Beveiliging</value></data>
-  <data name="Support_Article7"       xml:space="preserve"><value>Verbinding maken via de Stream Circle REST API</value></data>
-  <data name="Support_Article7_Cat"   xml:space="preserve"><value>API &amp; Integraties</value></data>
-  <data name="Support_Article8"       xml:space="preserve"><value>Upgraden van Starter naar Professioneel</value></data>
-  <data name="Support_Article8_Cat"   xml:space="preserve"><value>Facturering &amp; Plannen</value></data>
-
-  <data name="Contact_Badge"                        xml:space="preserve"><value>Neem contact op</value></data>
-  <data name="Contact_Hero_Title"                   xml:space="preserve"><value>We horen graag van u</value></data>
-  <data name="Contact_Hero_Subtitle"                xml:space="preserve"><value>Heeft u een vraag, feedback of een partnerschapsverzoek? Vul het formulier in en we nemen binnen 2 werkuren contact op.</value></data>
-  <data name="Contact_Info_Title"                   xml:space="preserve"><value>Contactinformatie</value></data>
-  <data name="Contact_Info_Email_Label"             xml:space="preserve"><value>E-mail</value></data>
-  <data name="Contact_Info_Response_Label"          xml:space="preserve"><value>Reactietijd</value></data>
-  <data name="Contact_Info_Response_Value"          xml:space="preserve"><value>Binnen 2 werkuren</value></data>
-  <data name="Contact_Info_Response_Hours"          xml:space="preserve"><value>Ma–Vr, 09:00–18:00 UTC</value></data>
-  <data name="Contact_Info_Help_Label"              xml:space="preserve"><value>Helpcentrum</value></data>
-  <data name="Contact_Info_Help_Link"               xml:space="preserve"><value>Blader door artikelen en FAQ's</value></data>
-  <data name="Contact_AvgResponse_Title"            xml:space="preserve"><value>Gemiddelde reactietijden</value></data>
-  <data name="Contact_AvgResponse_General"          xml:space="preserve"><value>Algemene vragen</value></data>
-  <data name="Contact_AvgResponse_General_Time"     xml:space="preserve"><value>&lt; 2 uur</value></data>
-  <data name="Contact_AvgResponse_Technical"        xml:space="preserve"><value>Technische ondersteuning</value></data>
-  <data name="Contact_AvgResponse_Technical_Time"   xml:space="preserve"><value>&lt; 4 uur</value></data>
-  <data name="Contact_AvgResponse_Enterprise"       xml:space="preserve"><value>Enterprise &amp; verkoop</value></data>
-  <data name="Contact_AvgResponse_Enterprise_Time"  xml:space="preserve"><value>Dezelfde dag</value></data>
-  <data name="Contact_Form_Title"                   xml:space="preserve"><value>Stuur een bericht</value></data>
-  <data name="Contact_Form_Subtitle"                xml:space="preserve"><value>Alle velden gemarkeerd met * zijn verplicht.</value></data>
-  <data name="Contact_FirstName"                    xml:space="preserve"><value>Voornaam</value></data>
-  <data name="Contact_LastName"                     xml:space="preserve"><value>Achternaam</value></data>
-  <data name="Contact_Email"                        xml:space="preserve"><value>E-mailadres</value></data>
-  <data name="Contact_Topic"                        xml:space="preserve"><value>Onderwerp</value></data>
-  <data name="Contact_Message"                      xml:space="preserve"><value>Bericht</value></data>
-  <data name="Contact_Topic_Placeholder"            xml:space="preserve"><value>Selecteer een onderwerp…</value></data>
-  <data name="Contact_Topic_General"                xml:space="preserve"><value>Algemene vraag</value></data>
-  <data name="Contact_Topic_Technical"              xml:space="preserve"><value>Technische ondersteuning</value></data>
-  <data name="Contact_Topic_Billing"                xml:space="preserve"><value>Facturering &amp; plannen</value></data>
-  <data name="Contact_Topic_Enterprise"             xml:space="preserve"><value>Enterprise &amp; verkoop</value></data>
-  <data name="Contact_Topic_Partnership"            xml:space="preserve"><value>Partnerschap</value></data>
-  <data name="Contact_Topic_Other"                  xml:space="preserve"><value>Anders</value></data>
-  <data name="Contact_Submit"                       xml:space="preserve"><value>Bericht verzenden</value></data>
-  <data name="Contact_Success_Title"                xml:space="preserve"><value>Bericht verzonden!</value></data>
-  <data name="Contact_Success_Message"              xml:space="preserve"><value>Bedankt voor uw bericht. We nemen binnen 2 werkuren contact op.</value></data>
-  <data name="Contact_Success_BackToHome"           xml:space="preserve"><value>Terug naar home</value></data>
-  <data name="Contact_Error_Missing"                xml:space="preserve"><value>Vul alle verplichte velden in.</value></data>
-  <data name="Contact_Error_Server"                 xml:space="preserve"><value>Er is een serverfout opgetreden. Probeer het later opnieuw.</value></data>
-  <data name="Contact_Error_Default"                xml:space="preserve"><value>Er is iets misgegaan. Probeer het opnieuw.</value></data>
-
-  <data name="ForgotPwd_Title"              xml:space="preserve"><value>Wachtwoord vergeten?</value></data>
-  <data name="ForgotPwd_Subtitle"           xml:space="preserve"><value>Voer uw e-mailadres in en we sturen u een herstelkoppeling.</value></data>
-  <data name="ForgotPwd_Email"              xml:space="preserve"><value>E-mailadres</value></data>
-  <data name="ForgotPwd_Button"             xml:space="preserve"><value>Herstelkoppeling verzenden</value></data>
-  <data name="ForgotPwd_BackToLogin"        xml:space="preserve"><value>Terug naar inloggen</value></data>
-  <data name="ForgotPwd_SentTitle"          xml:space="preserve"><value>Controleer uw e-mail</value></data>
-  <data name="ForgotPwd_SentDesc"           xml:space="preserve"><value>Als dat adres is geregistreerd, is er een herstelkoppeling onderweg. Controleer uw inbox — het kan even duren.</value></data>
-  <data name="ForgotPwd_Error_EmailRequired" xml:space="preserve"><value>Voer uw e-mailadres in.</value></data>
-  <data name="ForgotPwd_Error_Server"       xml:space="preserve"><value>Er is iets misgegaan. Probeer het later opnieuw.</value></data>
-
-  <data name="ResetPwd_Title"              xml:space="preserve"><value>Nieuw wachtwoord instellen</value></data>
-  <data name="ResetPwd_Subtitle"           xml:space="preserve"><value>Uw nieuwe wachtwoord moet minimaal 8 tekens bevatten.</value></data>
-  <data name="ResetPwd_NewPassword"        xml:space="preserve"><value>Nieuw wachtwoord</value></data>
-  <data name="ResetPwd_ConfirmPassword"    xml:space="preserve"><value>Bevestig nieuw wachtwoord</value></data>
-  <data name="ResetPwd_Button"             xml:space="preserve"><value>Wachtwoord resetten</value></data>
-  <data name="ResetPwd_InvalidTitle"       xml:space="preserve"><value>Ongeldige herstelkoppeling</value></data>
-  <data name="ResetPwd_InvalidDesc"        xml:space="preserve"><value>Deze herstelkoppeling ontbreekt, is ongeldig of verlopen. Vraag een nieuwe aan.</value></data>
-  <data name="ResetPwd_RequestNew"         xml:space="preserve"><value>Nieuwe koppeling aanvragen</value></data>
-  <data name="ResetPwd_DoneTitle"          xml:space="preserve"><value>Wachtwoord bijgewerkt!</value></data>
-  <data name="ResetPwd_DoneDesc"           xml:space="preserve"><value>Uw wachtwoord is gewijzigd. U kunt nu inloggen met uw nieuwe wachtwoord.</value></data>
-  <data name="ResetPwd_GoToLogin"          xml:space="preserve"><value>Ga naar inloggen</value></data>
-  <data name="ResetPwd_Error_Required"     xml:space="preserve"><value>Vul beide wachtwoordvelden in.</value></data>
-  <data name="ResetPwd_Error_Mismatch"     xml:space="preserve"><value>Wachtwoorden komen niet overeen.</value></data>
-  <data name="ResetPwd_Error_TooShort"     xml:space="preserve"><value>Wachtwoord moet minimaal 8 tekens bevatten.</value></data>
-  <data name="ResetPwd_Error_Invalid"      xml:space="preserve"><value>De herstelkoppeling is ongeldig of verlopen. Vraag een nieuwe aan.</value></data>
-
-  <data name="Dashboard_Overview"            xml:space="preserve"><value>Overzicht</value></data>
-  <data name="Dashboard_TotalPhotos"         xml:space="preserve"><value>Totaal foto's</value></data>
-  <data name="Dashboard_ActiveEvents"        xml:space="preserve"><value>Actieve evenementen</value></data>
-  <data name="Dashboard_StorageUsed"         xml:space="preserve"><value>Gebruikte opslag</value></data>
-  <data name="Dashboard_ActiveEvents_Desc"   xml:space="preserve"><value>Momenteel live in 3 steden</value></data>
-  <data name="Dashboard_TrendingUp"          xml:space="preserve"><value>+12% deze maand</value></data>
-  <data name="Dashboard_RecentUploads"       xml:space="preserve"><value>Recente uploads</value></data>
-  <data name="Dashboard_Search_Placeholder"  xml:space="preserve"><value>Foto's zoeken...</value></data>
-  <data name="Dashboard_Filter"              xml:space="preserve"><value>Filter</value></data>
-  <data name="Dashboard_Approve"             xml:space="preserve"><value>Goedkeuren</value></data>
-  <data name="Dashboard_Share"               xml:space="preserve"><value>Delen</value></data>
-  <data name="Dashboard_Delete"              xml:space="preserve"><value>Verwijderen</value></data>
-  <data name="Dashboard_TotalEvents"        xml:space="preserve"><value>Totaal evenementen</value></data>
-  <data name="Dashboard_ViewAll"            xml:space="preserve"><value>Alles bekijken</value></data>
-  <data name="Dashboard_OpenShortUrl"       xml:space="preserve"><value>Gastuploadpagina openen</value></data>
-  <data name="Dashboard_RecentEvents"       xml:space="preserve"><value>Recente evenementen</value></data>
-  <data name="Dashboard_NoEvents"           xml:space="preserve"><value>Nog geen evenementen. Maak je eerste evenement aan om te beginnen.</value></data>
-  <data name="Dashboard_CreateEvent"        xml:space="preserve"><value>Evenement aanmaken</value></data>
-
-  <data name="Event_NewEvent"             xml:space="preserve"><value>Nieuw evenement</value></data>
-  <data name="Event_EditEvent"            xml:space="preserve"><value>Evenement bewerken</value></data>
-  <data name="Event_NoEventsTitle"        xml:space="preserve"><value>Nog geen evenementen</value></data>
-  <data name="Event_NoEventsDesc"         xml:space="preserve"><value>Maak uw eerste evenement aan en begin met het verzamelen van herinneringen.</value></data>
-  <data name="Event_Name"                 xml:space="preserve"><value>Evenementnaam</value></data>
-  <data name="Event_NamePlaceholder"      xml:space="preserve"><value>bijv. Jaarlijks bedrijfsgala</value></data>
-  <data name="Event_Header"               xml:space="preserve"><value>Evenementkop</value></data>
-  <data name="Event_HeaderPlaceholder"    xml:space="preserve"><value>bijv. 10 jaar samen vieren</value></data>
-  <data name="Event_Occasion"             xml:space="preserve"><value>Gelegenheid</value></data>
-  <data name="Occasion_Wedding"           xml:space="preserve"><value>Bruiloft</value></data>
-  <data name="Occasion_Engagement"        xml:space="preserve"><value>Verloving</value></data>
-  <data name="Occasion_Birthday"          xml:space="preserve"><value>Verjaardag</value></data>
-  <data name="Occasion_Anniversary"       xml:space="preserve"><value>Jubileum</value></data>
-  <data name="Occasion_BabyShower"        xml:space="preserve"><value>Baby Shower</value></data>
-  <data name="Occasion_Graduation"        xml:space="preserve"><value>Afstuderen</value></data>
-  <data name="Occasion_Party"             xml:space="preserve"><value>Feest</value></data>
-  <data name="Occasion_Concert"           xml:space="preserve"><value>Concert</value></data>
-  <data name="Occasion_Festival"          xml:space="preserve"><value>Festival</value></data>
-  <data name="Occasion_Corporate"         xml:space="preserve"><value>Zakelijk</value></data>
-  <data name="Occasion_Conference"        xml:space="preserve"><value>Conferentie</value></data>
-  <data name="Occasion_Other"             xml:space="preserve"><value>Anders</value></data>
-  <data name="Event_DateTime"             xml:space="preserve"><value>Datum en tijd</value></data>
-  <data name="Event_SelectDateTime"       xml:space="preserve"><value>Datum en tijd kiezen</value></data>
-  <data name="Event_Date"                 xml:space="preserve"><value>Datum</value></data>
-  <data name="Event_Time"                 xml:space="preserve"><value>Tijd</value></data>
-  <data name="Event_Address"              xml:space="preserve"><value>Locatie</value></data>
-  <data name="Event_AddressPlaceholder"   xml:space="preserve"><value>bijv. Grand Ballroom, Amsterdam</value></data>
-  <data name="Event_Description"          xml:space="preserve"><value>Beschrijving</value></data>
-  <data name="Event_DescriptionPlaceholder" xml:space="preserve"><value>Vertel gasten wat ze kunnen verwachten…</value></data>
-  <data name="Event_Files"                xml:space="preserve"><value>bestanden</value></data>
-  <data name="Event_Edit"                 xml:space="preserve"><value>Bewerken</value></data>
-  <data name="Event_ViewQr"               xml:space="preserve"><value>QR bekijken</value></data>
-  <data name="Event_QrUrl"               xml:space="preserve"><value>Korte URL</value></data>
-  <data name="Event_BrandedQr"           xml:space="preserve"><value>Merkleuren</value></data>
-  <data name="Event_CopyUrl"             xml:space="preserve"><value>Link kopiëren</value></data>
-  <data name="Event_MailtoSubject"       xml:space="preserve"><value>Upload uw foto's</value></data>
-  <data name="Event_MailtoBody"          xml:space="preserve"><value>Hoi! Gebruik de onderstaande link om uw foto's en video's naar het evenement te uploaden.</value></data>
-  <data name="Event_ShareWhatsApp"       xml:space="preserve"><value>WhatsApp</value></data>
-  <data name="Event_ShareEmail"          xml:space="preserve"><value>E-mail</value></data>
-  <data name="Event_ShareEmailPlaceholder" xml:space="preserve"><value>Voer e-mailadres in…</value></data>
-  <data name="Event_ShareEmailSend"      xml:space="preserve"><value>Versturen</value></data>
-  <data name="Event_ShareEmailSent"      xml:space="preserve"><value>E-mail succesvol verzonden!</value></data>
-  <data name="Event_ShareEmailFailed"    xml:space="preserve"><value>E-mail verzenden mislukt. Probeer het opnieuw.</value></data>
-  <data name="Event_Print"                xml:space="preserve"><value>Afdrukken</value></data>
-  <data name="Event_Download"             xml:space="preserve"><value>Downloaden</value></data>
-  <data name="Event_Delete"               xml:space="preserve"><value>Verwijderen</value></data>
-  <data name="Event_Cancel"               xml:space="preserve"><value>Annuleren</value></data>
-  <data name="Event_Back"                 xml:space="preserve"><value>Terug</value></data>
-  <data name="Event_ConfirmCancel"        xml:space="preserve"><value>Evenement annuleren</value></data>
-  <data name="Event_Create"               xml:space="preserve"><value>Aanmaken</value></data>
-  <data name="Event_SaveChanges"          xml:space="preserve"><value>Wijzigingen opslaan</value></data>
-  <data name="Event_SaveAndGenerateCover" xml:space="preserve"><value>Opslaan &amp; Omslag genereren</value></data>
-  <data name="Event_GeneratingCover"      xml:space="preserve"><value>Omslagen genereren…</value></data>
-  <data name="Event_ChooseCover"          xml:space="preserve"><value>Kies een omslag</value></data>
-  <data name="Event_Regenerate"           xml:space="preserve"><value>Opnieuw genereren</value></data>
-  <data name="Event_ApplyCover"           xml:space="preserve"><value>Toepassen</value></data>
-  <data name="Event_Skip"                 xml:space="preserve"><value>Overslaan</value></data>
-  <data name="Event_DeleteConfirmTitle"   xml:space="preserve"><value>Evenement verwijderen</value></data>
-  <data name="Event_DeleteConfirmBody"    xml:space="preserve"><value>Weet u zeker dat u "{0}" permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.</value></data>
-  <data name="Event_CancelConfirmTitle"   xml:space="preserve"><value>Evenement annuleren</value></data>
-  <data name="Event_CancelConfirmBody"    xml:space="preserve"><value>Weet u zeker dat u "{0}" wilt annuleren? Gasten kunnen dan geen foto's meer uploaden.</value></data>
-  <data name="Event_ValidationNameHeader" xml:space="preserve"><value>Evenementnaam en -kop zijn verplicht.</value></data>
-  <data name="Event_SaveFailed"           xml:space="preserve"><value>Het evenement kon niet worden opgeslagen. Probeer het opnieuw.</value></data>
-  <data name="Event_Status_Waiting"       xml:space="preserve"><value>In afwachting</value></data>
-  <data name="Event_Status_Active"        xml:space="preserve"><value>Actief</value></data>
-  <data name="Event_Status_Completed"     xml:space="preserve"><value>Voltooid</value></data>
-  <data name="Event_Status_Cancelled"     xml:space="preserve"><value>Geannuleerd</value></data>
-  <data name="Event_Status_Archived"     xml:space="preserve"><value>Gearchiveerd</value></data>
-  <data name="Event_Archive"             xml:space="preserve"><value>Archiveren</value></data>
-  <data name="Event_ArchiveConfirmTitle" xml:space="preserve"><value>Evenement archiveren</value></data>
-  <data name="Event_ArchiveConfirmBody"  xml:space="preserve"><value>Weet u zeker dat u "{0}" wilt archiveren? Het wordt alleen-lezen.</value></data>
-  <data name="Event_ConfirmArchive"      xml:space="preserve"><value>Archiveren</value></data>
-  <data name="Event_CoverPhoto"          xml:space="preserve"><value>Omslagfoto</value></data>
-  <data name="Event_SelectCoverPhoto"    xml:space="preserve"><value>Selecteer een omslagfoto</value></data>
-  <data name="Event_DropFilesHere"       xml:space="preserve"><value>Sleep bestanden hierheen</value></data>
-  <data name="Event_SupportedFormats"    xml:space="preserve"><value>Ondersteunt JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV</value></data>
-  <data name="Event_BrowseFiles"         xml:space="preserve"><value>Bestanden kiezen</value></data>
-  <data name="Event_Uploading"           xml:space="preserve"><value>Uploaden</value></data>
-  <data name="Event_Active"              xml:space="preserve"><value>actief</value></data>
-  <data name="Event_Selected"            xml:space="preserve"><value>geselecteerd</value></data>
-  <data name="Event_SelectAll"           xml:space="preserve"><value>Alles selecteren</value></data>
-  <data name="Event_NoFilesYet"          xml:space="preserve"><value>Nog geen bestanden.</value></data>
-  <data name="Stats_TotalFiles"          xml:space="preserve"><value>Totaal bestanden</value></data>
-  <data name="Stats_Images"              xml:space="preserve"><value>Afbeeldingen</value></data>
-  <data name="Stats_Videos"              xml:space="preserve"><value>Video's</value></data>
-  <data name="Stats_TotalSize"           xml:space="preserve"><value>Totale grootte</value></data>
-  <data name="Stats_Downloads"           xml:space="preserve"><value>Downloads</value></data>
-  <data name="Stats_QrScans"             xml:space="preserve"><value>QR Scans</value></data>
-
-  <data name="Upload_LiveEvent"         xml:space="preserve"><value>Live evenement</value></data>
-  <data name="Upload_Title"             xml:space="preserve"><value>Welkom bij het evenement!</value></data>
-  <data name="Upload_Subtitle"          xml:space="preserve"><value>Help ons de magie vast te leggen. Maak een foto of video en deel die direct met de live galerij.</value></data>
-  <data name="Upload_Button_Title"      xml:space="preserve"><value>Foto's &amp; video's uploaden</value></data>
-  <data name="Upload_Button_Subtitle"   xml:space="preserve"><value>Tik hier om bestanden te kiezen</value></data>
-  <data name="Upload_Camera_Title"      xml:space="preserve"><value>Camera openen</value></data>
-  <data name="Upload_Camera_Subtitle"   xml:space="preserve"><value>Maak nu een nieuwe foto</value></data>
-  <data name="Upload_LiveFeed"          xml:space="preserve"><value>Live feed</value></data>
-  <data name="Upload_UpdatingLive"      xml:space="preserve"><value>Live bijwerken</value></data>
-  <data name="Upload_JustNow"           xml:space="preserve"><value>Zojuist</value></data>
-  <data name="Upload_PoweredBy"         xml:space="preserve"><value>Mogelijk gemaakt door</value></data>
-  <data name="Upload_NoPhotosYet"       xml:space="preserve"><value>Nog geen foto's — wees de eerste!</value></data>
-  <data name="Upload_Uploading"         xml:space="preserve"><value>Uploaden…</value></data>
-  <data name="Upload_UploadDone"        xml:space="preserve"><value>Geüpload</value></data>
-  <data name="Upload_UploadError"       xml:space="preserve"><value>Mislukt</value></data>
-  <data name="Upload_Retry"             xml:space="preserve"><value>Opnieuw proberen</value></data>
-  <data name="Upload_Queue_Active"      xml:space="preserve"><value>uploaden</value></data>
-  <data name="Upload_Closed_Title"      xml:space="preserve"><value>Uploaden gesloten</value></data>
-  <data name="Upload_Closed_Body"       xml:space="preserve"><value>Dit evenement accepteert geen uploads meer.</value></data>
+  <data name="Nav_Features" xml:space="preserve">
+    <value>Functies</value>
+  </data>
+  <data name="Nav_Pricing" xml:space="preserve">
+    <value>Prijzen</value>
+  </data>
+  <data name="Nav_Showcase" xml:space="preserve">
+    <value>Galerij</value>
+  </data>
+  <data name="Nav_Support" xml:space="preserve">
+    <value>Ondersteuning</value>
+  </data>
+  <data name="Nav_Login" xml:space="preserve">
+    <value>Inloggen</value>
+  </data>
+  <data name="Nav_GetStarted" xml:space="preserve">
+    <value>Aan de slag</value>
+  </data>
+  <data name="Nav_Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Nav_Events" xml:space="preserve">
+    <value>Evenementen</value>
+  </data>
+  <data name="Nav_MediaLibrary" xml:space="preserve">
+    <value>Mediabibliotheek</value>
+  </data>
+  <data name="Nav_Analytics" xml:space="preserve">
+    <value>Analyses</value>
+  </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Profile_ChangePassword" xml:space="preserve">
+    <value>Wachtwoord wijzigen</value>
+  </data>
+  <data name="Profile_CurrentPassword" xml:space="preserve">
+    <value>Huidig wachtwoord</value>
+  </data>
+  <data name="Profile_NewPassword" xml:space="preserve">
+    <value>Nieuw wachtwoord</value>
+  </data>
+  <data name="Profile_UpdatePassword" xml:space="preserve">
+    <value>Wachtwoord bijwerken</value>
+  </data>
+  <data name="Profile_ExternalLoginNote" xml:space="preserve">
+    <value>U bent ingelogd via {0}. Wachtwoordbeheer wordt verzorgd door uw {0}-account.</value>
+  </data>
+  <data name="Profile_PrivacyTitle" xml:space="preserve">
+    <value>Privacy &amp; gegevens</value>
+  </data>
+  <data name="Profile_PrivacyDesc" xml:space="preserve">
+    <value>Beheer uw persoonsgegevens en account.</value>
+  </data>
+  <data name="Profile_ExportData" xml:space="preserve">
+    <value>Mijn gegevens downloaden</value>
+  </data>
+  <data name="Profile_ExportDataDesc" xml:space="preserve">
+    <value>Krijg een JSON-kopie van uw profiel en evenementen.</value>
+  </data>
+  <data name="Profile_DeleteAccount" xml:space="preserve">
+    <value>Mijn account verwijderen</value>
+  </data>
+  <data name="Profile_DeleteAccountDesc" xml:space="preserve">
+    <value>Verwijder uw account en alle gegevens permanent.</value>
+  </data>
+  <data name="Profile_DeleteAccount_Title" xml:space="preserve">
+    <value>Account verwijderen?</value>
+  </data>
+  <data name="Profile_DeleteAccount_Warning" xml:space="preserve">
+    <value>Dit verwijdert uw account, al uw evenementen en elke geüploade foto of video permanent. Dit kan niet ongedaan worden gemaakt.</value>
+  </data>
+  <data name="Profile_DeleteAccount_TypeToConfirm" xml:space="preserve">
+    <value>Typ DELETE om te bevestigen:</value>
+  </data>
+  <data name="Profile_DeleteAccount_Confirm" xml:space="preserve">
+    <value>Permanent verwijderen</value>
+  </data>
+  <data name="Nav_SignOut" xml:space="preserve">
+    <value>Uitloggen</value>
+  </data>
+  <data name="Footer_Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Footer_Legal" xml:space="preserve">
+    <value>Juridisch</value>
+  </data>
+  <data name="Footer_Support" xml:space="preserve">
+    <value>Ondersteuning</value>
+  </data>
+  <data name="Footer_PrivacyPolicy" xml:space="preserve">
+    <value>Privacybeleid</value>
+  </data>
+  <data name="Footer_TermsOfService" xml:space="preserve">
+    <value>Gebruiksvoorwaarden</value>
+  </data>
+  <data name="Footer_CookiePolicy" xml:space="preserve">
+    <value>Cookiebeleid</value>
+  </data>
+  <data name="Cookie_Title" xml:space="preserve">
+    <value>We gebruiken cookies</value>
+  </data>
+  <data name="Cookie_Desc" xml:space="preserve">
+    <value>Noodzakelijke cookies houden u ingelogd. Optionele analyse-cookies helpen ons begrijpen hoe het product wordt gebruikt.</value>
+  </data>
+  <data name="Cookie_LearnMore" xml:space="preserve">
+    <value>Meer info</value>
+  </data>
+  <data name="Cookie_Accept" xml:space="preserve">
+    <value>Alles accepteren</value>
+  </data>
+  <data name="Cookie_Reject" xml:space="preserve">
+    <value>Alleen noodzakelijk</value>
+  </data>
+  <data name="Footer_DataDeletion" xml:space="preserve">
+    <value>Gegevensverwijdering</value>
+  </data>
+  <data name="Footer_HelpCenter" xml:space="preserve">
+    <value>Helpcentrum</value>
+  </data>
+  <data name="Footer_ContactUs" xml:space="preserve">
+    <value>Neem contact op</value>
+  </data>
+  <data name="Home_GuestBadge" xml:space="preserve">
+    <value>Geen account nodig</value>
+  </data>
+  <data name="Home_Guest_Title" xml:space="preserve">
+    <value>Gasten uploaden direct — geen app, geen registratie</value>
+  </data>
+  <data name="Home_Guest_Desc" xml:space="preserve">
+    <value>Deel een QR-code op uw evenement. Iedereen kan scannen en foto's uploaden vanaf hun telefoon — gratis, zonder registratie.</value>
+  </data>
+  <data name="Home_Guest_Step1" xml:space="preserve">
+    <value>Scan de QR-code</value>
+  </data>
+  <data name="Home_Guest_Step1_Desc" xml:space="preserve">
+    <value>Richt uw camera — dat is alles</value>
+  </data>
+  <data name="Home_Guest_Step2" xml:space="preserve">
+    <value>Upload uw foto's</value>
+  </data>
+  <data name="Home_Guest_Step2_Desc" xml:space="preserve">
+    <value>Alle bestanden gaan direct naar het evenement</value>
+  </data>
+  <data name="Home_ShareBadge" xml:space="preserve">
+    <value>Deel met iedereen</value>
+  </data>
+  <data name="Home_Share_Title" xml:space="preserve">
+    <value>Één link. Uw hele galerij.</value>
+  </data>
+  <data name="Home_Share_Desc" xml:space="preserve">
+    <value>Maak een privélink aan en stuur deze via WhatsApp of e-mail. Uw gasten kunnen alle foto's bekijken en downloaden — zonder account.</value>
+  </data>
+  <data name="Home_Share_F1" xml:space="preserve">
+    <value>Verstuur via WhatsApp of e-mail in seconden</value>
+  </data>
+  <data name="Home_Share_F2" xml:space="preserve">
+    <value>Bekijk en download in volledige resolutie</value>
+  </data>
+  <data name="Home_Share_F3" xml:space="preserve">
+    <value>Trek toegang altijd in</value>
+  </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>Hoe Stream Circle Werkt</value>
+  </data>
+  <data name="Demo_Step1_Tab" xml:space="preserve">
+    <value>Evenement aanmaken</value>
+  </data>
+  <data name="Demo_Step2_Tab" xml:space="preserve">
+    <value>QR-code</value>
+  </data>
+  <data name="Demo_Step3_Tab" xml:space="preserve">
+    <value>Gast uploadt</value>
+  </data>
+  <data name="Demo_Step4_Tab" xml:space="preserve">
+    <value>Galerij delen</value>
+  </data>
+  <data name="Demo_Step1_Title" xml:space="preserve">
+    <value>Maak uw evenement in seconden aan</value>
+  </data>
+  <data name="Demo_Step1_Desc" xml:space="preserve">
+    <value>Voeg een naam, datum en optionele omslagfoto toe. Uw evenement is in minder dan een minuut klaar.</value>
+  </data>
+  <data name="Demo_Step1_F1" xml:space="preserve">
+    <value>Naam, datum en locatie</value>
+  </data>
+  <data name="Demo_Step1_F2" xml:space="preserve">
+    <value>Optionele omslagfoto</value>
+  </data>
+  <data name="Demo_Step1_F3" xml:space="preserve">
+    <value>Unieke QR-code direct gegenereerd</value>
+  </data>
+  <data name="Demo_Step2_Title" xml:space="preserve">
+    <value>Druk de QR-code af of toon hem</value>
+  </data>
+  <data name="Demo_Step2_Desc" xml:space="preserve">
+    <value>Plaats de QR-code op tafels, schermen of overal waar gasten hem kunnen zien. Één tik is genoeg.</value>
+  </data>
+  <data name="Demo_Step2_F1" xml:space="preserve">
+    <value>Afdrukklare PDF inbegrepen</value>
+  </data>
+  <data name="Demo_Step2_F2" xml:space="preserve">
+    <value>Werkt op elke smartphone</value>
+  </data>
+  <data name="Demo_Step2_F3" xml:space="preserve">
+    <value>Linkt direct naar uw evenement</value>
+  </data>
+  <data name="Demo_Step3_Title" xml:space="preserve">
+    <value>Gasten uploaden — geen account nodig</value>
+  </data>
+  <data name="Demo_Step3_Desc" xml:space="preserve">
+    <value>Iedereen met de QR-code kan foto's en video's uploaden vanaf zijn telefoon. Geen app, geen registratie.</value>
+  </data>
+  <data name="Demo_Step3_F1" xml:space="preserve">
+    <value>Werkt op iPhone en Android</value>
+  </data>
+  <data name="Demo_Step3_F2" xml:space="preserve">
+    <value>Foto's en video's ondersteund</value>
+  </data>
+  <data name="Demo_Step3_F3" xml:space="preserve">
+    <value>Uploads verschijnen in realtime</value>
+  </data>
+  <data name="Demo_Step4_Title" xml:space="preserve">
+    <value>Deel uw galerij met iedereen</value>
+  </data>
+  <data name="Demo_Step4_Desc" xml:space="preserve">
+    <value>Maak een privélink aan en stuur deze via WhatsApp of e-mail. Gasten kunnen alles bekijken en downloaden in volledige resolutie.</value>
+  </data>
+  <data name="Demo_Step4_F1" xml:space="preserve">
+    <value>Privélink, altijd deelbaar</value>
+  </data>
+  <data name="Demo_Step4_F2" xml:space="preserve">
+    <value>Downloads in volledige resolutie</value>
+  </data>
+  <data name="Demo_Step4_F3" xml:space="preserve">
+    <value>Trek toegang in wanneer u wilt</value>
+  </data>
+  <data name="Demo_Prev" xml:space="preserve">
+    <value>Vorige</value>
+  </data>
+  <data name="Demo_Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="Brand_Slogan" xml:space="preserve">
+    <value>Direct Delen</value>
+  </data>
+  <data name="Footer_Tagline" xml:space="preserve">
+    <value>© 2025 Stream Circle. Momenten vastleggen met professionele betrouwbaarheid.</value>
+  </data>
+  <data name="Common_Or" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="Common_BackToHome" xml:space="preserve">
+    <value>Terug naar home</value>
+  </data>
+  <data name="Common_Reload" xml:space="preserve">
+    <value>Herladen</value>
+  </data>
+  <data name="Common_Optional" xml:space="preserve">
+    <value>optioneel</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="Common_Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Common_Approve" xml:space="preserve">
+    <value>Goedkeuren</value>
+  </data>
+  <data name="Common_Share" xml:space="preserve">
+    <value>Delen</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Files_DownloadAll" xml:space="preserve">
+    <value>Alles downloaden</value>
+  </data>
+  <data name="Files_Slideshow" xml:space="preserve">
+    <value>Diavoorstelling</value>
+  </data>
+  <data name="Files_Duplicate" xml:space="preserve">
+    <value>Duplicaat</value>
+  </data>
+  <data name="Files_Duplicate_Tooltip" xml:space="preserve">
+    <value>Lijkt een duplicaat van een eerdere upload</value>
+  </data>
+  <data name="Files_HideDuplicates" xml:space="preserve">
+    <value>Duplicaten verbergen</value>
+  </data>
+  <data name="Files_HideDuplicates_Tooltip" xml:space="preserve">
+    <value>{0} mogelijke duplicaten verbergen</value>
+  </data>
+  <data name="Slideshow_Title" xml:space="preserve">
+    <value>Diavoorstelling</value>
+  </data>
+  <data name="Slideshow_NoPhotos" xml:space="preserve">
+    <value>Nog geen foto's</value>
+  </data>
+  <data name="Slideshow_NoPhotos_Hint" xml:space="preserve">
+    <value>Foto's verschijnen hier zodra gasten ze uploaden.</value>
+  </data>
+  <data name="Slideshow_Play" xml:space="preserve">
+    <value>Afspelen</value>
+  </data>
+  <data name="Slideshow_Pause" xml:space="preserve">
+    <value>Pauze</value>
+  </data>
+  <data name="Slideshow_Prev" xml:space="preserve">
+    <value>Vorige</value>
+  </data>
+  <data name="Slideshow_Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="Slideshow_Fullscreen" xml:space="preserve">
+    <value>Volledig scherm</value>
+  </data>
+  <data name="Slideshow_Exit" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Analytics_Title" xml:space="preserve">
+    <value>Analyses</value>
+  </data>
+  <data name="Analytics_LoadError" xml:space="preserve">
+    <value>Analyses konden niet worden geladen. Probeer het opnieuw.</value>
+  </data>
+  <data name="Analytics_AvgFileSize" xml:space="preserve">
+    <value>Gemiddelde bestandsgrootte</value>
+  </data>
+  <data name="Analytics_LargestFile" xml:space="preserve">
+    <value>Grootste bestand</value>
+  </data>
+  <data name="Analytics_FileBreakdown" xml:space="preserve">
+    <value>Bestandstype verdeling</value>
+  </data>
+  <data name="Analytics_UploadsPerDay" xml:space="preserve">
+    <value>Uploads — laatste 14 dagen</value>
+  </data>
+  <data name="Files_DeleteConfirmTitle" xml:space="preserve">
+    <value>Bestanden verwijderen?</value>
+  </data>
+  <data name="Files_DeleteConfirmBody" xml:space="preserve">
+    <value>Weet u zeker dat u {0} bestand(en) definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</value>
+  </data>
+  <data name="Common_PoweredBy" xml:space="preserve">
+    <value>Mogelijk gemaakt door</value>
+  </data>
+  <data name="Home_Badge" xml:space="preserve">
+    <value>De moderne manier om evenementfoto's te verzamelen</value>
+  </data>
+  <data name="Home_Hero_Title1" xml:space="preserve">
+    <value>Leg elk moment</value>
+  </data>
+  <data name="Home_Hero_Title2" xml:space="preserve">
+    <value>samen vast</value>
+  </data>
+  <data name="Home_Hero_Subtitle" xml:space="preserve">
+    <value>Elk moment, door elke lens. Verzamel, beheer en deel de foto's van uw gasten in realtime — moeiteloos.</value>
+  </data>
+  <data name="Home_GetStarted" xml:space="preserve">
+    <value>Aan de slag</value>
+  </data>
+  <data name="Home_ViewDemo" xml:space="preserve">
+    <value>Demo bekijken</value>
+  </data>
+  <data name="Home_Gallery_Active" xml:space="preserve">
+    <value>Galerij actief</value>
+  </data>
+  <data name="Home_Gallery_PhotoCount" xml:space="preserve">
+    <value>243 foto's geüpload door gasten</value>
+  </data>
+  <data name="Home_TrustedBy" xml:space="preserve">
+    <value>Vertrouwd door 500+ evenementenplanners</value>
+  </data>
+  <data name="Home_EventTypes_Label" xml:space="preserve">
+    <value>Perfect voor elke gelegenheid</value>
+  </data>
+  <data name="Home_Event_Wedding" xml:space="preserve">
+    <value>Bruiloft</value>
+  </data>
+  <data name="Home_Event_Corporate" xml:space="preserve">
+    <value>Bedrijf</value>
+  </data>
+  <data name="Home_Event_Birthday" xml:space="preserve">
+    <value>Verjaardag</value>
+  </data>
+  <data name="Home_Event_Festival" xml:space="preserve">
+    <value>Festival</value>
+  </data>
+  <data name="Home_Event_Graduation" xml:space="preserve">
+    <value>Afstuderen</value>
+  </data>
+  <data name="Home_Event_Party" xml:space="preserve">
+    <value>Feest</value>
+  </data>
+  <data name="Home_HowItWorks_Title" xml:space="preserve">
+    <value>Moeiteloze herinneringen verzamelen</value>
+  </data>
+  <data name="Home_HowItWorks_Subtitle" xml:space="preserve">
+    <value>In seconden opgezet. Laat uw gasten de rest doen. Ons platform zorgt dat elke hoek wordt vastgelegd.</value>
+  </data>
+  <data name="Home_Step1_Title" xml:space="preserve">
+    <value>1. Evenement aanmaken</value>
+  </data>
+  <data name="Home_Step1_Desc" xml:space="preserve">
+    <value>Maak in seconden een unieke digitale ruimte. Pas branding aan, stel moderatieregels in en definieer galerietoegang.</value>
+  </data>
+  <data name="Home_Step2_Title" xml:space="preserve">
+    <value>2. QR delen</value>
+  </data>
+  <data name="Home_Step2_Desc" xml:space="preserve">
+    <value>Toon uw QR-code op tafels, schermen of gedrukt materiaal. Gasten scannen om direct te uploaden — geen app vereist.</value>
+  </data>
+  <data name="Home_Step3_Title" xml:space="preserve">
+    <value>3. Herinneringen verzamelen</value>
+  </data>
+  <data name="Home_Step3_Desc" xml:space="preserve">
+    <value>Zie hoe uw galerij in realtime gevuld wordt. Keur foto's goed en projecteer een live diashow.</value>
+  </data>
+  <data name="Home_Features_Title" xml:space="preserve">
+    <value>Professionele kracht. Intuïtief ontwerp.</value>
+  </data>
+  <data name="Home_Features_Subtitle" xml:space="preserve">
+    <value>Alles wat u nodig hebt voor evenementfotografie, ontworpen voor snelheid en betrouwbaarheid.</value>
+  </data>
+  <data name="Home_RealTime_Badge" xml:space="preserve">
+    <value>Live Sync</value>
+  </data>
+  <data name="Home_RealTime_Title" xml:space="preserve">
+    <value>Realtime uploads door gasten</value>
+  </data>
+  <data name="Home_RealTime_Desc" xml:space="preserve">
+    <value>Beleef het evenement door de ogen van uw gasten terwijl foto's direct op het dashboard verschijnen.</value>
+  </data>
+  <data name="Home_GalleryFeature_Title" xml:space="preserve">
+    <value>Directe galerijen</value>
+  </data>
+  <data name="Home_GalleryFeature_Desc" xml:space="preserve">
+    <value>Prachtig gestructureerde rasters worden automatisch gegenereerd, klaar om te delen zodra het evenement eindigt.</value>
+  </data>
+  <data name="Home_Moderation_Title" xml:space="preserve">
+    <value>Beheerderscontrole</value>
+  </data>
+  <data name="Home_Moderation_Desc" xml:space="preserve">
+    <value>Behoudt volledige controle. Bekijk en keur inzendingen goed met één tik voordat ze in de publieke feed verschijnen.</value>
+  </data>
+  <data name="Home_HighRes_Title" xml:space="preserve">
+    <value>Hoge resolutie downloads</value>
+  </data>
+  <data name="Home_HighRes_Desc" xml:space="preserve">
+    <value>Geen concessies aan kwaliteit. Stream Circle bewaart de originele resolutie van geüploade bestanden.</value>
+  </data>
+  <data name="Home_Showcase_Title" xml:space="preserve">
+    <value>De Stream Circle Galerij</value>
+  </data>
+  <data name="Home_Showcase_Subtitle" xml:space="preserve">
+    <value>Een glimp van perfect vastgelegde momenten.</value>
+  </data>
+  <data name="Home_Showcase_ViewAll" xml:space="preserve">
+    <value>Volledige galerij bekijken</value>
+  </data>
+  <data name="Home_CTA_Title" xml:space="preserve">
+    <value>Klaar om uw evenement te upgraden?</value>
+  </data>
+  <data name="Home_CTA_Subtitle" xml:space="preserve">
+    <value>Sluit u aan bij duizenden planners die Stream Circle vertrouwen.</value>
+  </data>
+  <data name="Home_CTA_Button" xml:space="preserve">
+    <value>Gratis aan de slag</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Welkom terug</value>
+  </data>
+  <data name="Login_Subtitle" xml:space="preserve">
+    <value>Log in op uw Stream Circle account</value>
+  </data>
+  <data name="Login_Email" xml:space="preserve">
+    <value>E-mailadres</value>
+  </data>
+  <data name="Login_Password" xml:space="preserve">
+    <value>Wachtwoord</value>
+  </data>
+  <data name="Login_ForgotPassword" xml:space="preserve">
+    <value>Wachtwoord vergeten?</value>
+  </data>
+  <data name="Login_Button" xml:space="preserve">
+    <value>Inloggen</value>
+  </data>
+  <data name="Login_NoAccount" xml:space="preserve">
+    <value>Nog geen account?</value>
+  </data>
+  <data name="Login_CreateFree" xml:space="preserve">
+    <value>Gratis aanmaken</value>
+  </data>
+  <data name="Login_DontHaveAccount" xml:space="preserve">
+    <value>Nog geen account?</value>
+  </data>
+  <data name="Login_GetStarted" xml:space="preserve">
+    <value>Aan de slag</value>
+  </data>
+  <data name="Login_RegistrationSuccess" xml:space="preserve">
+    <value>Account succesvol aangemaakt! U kunt nu inloggen.</value>
+  </data>
+  <data name="Login_Error_Missing" xml:space="preserve">
+    <value>Voer uw e-mailadres en wachtwoord in.</value>
+  </data>
+  <data name="Login_Error_Invalid" xml:space="preserve">
+    <value>Ongeldig e-mailadres of wachtwoord. Probeer het opnieuw.</value>
+  </data>
+  <data name="Login_Error_Server" xml:space="preserve">
+    <value>Er is een serverfout opgetreden. Probeer het later opnieuw.</value>
+  </data>
+  <data name="Login_Error_Default" xml:space="preserve">
+    <value>Er is iets misgegaan. Probeer het opnieuw.</value>
+  </data>
+  <data name="Login_Error_External" xml:space="preserve">
+    <value>Extern inloggen mislukt. Probeer het opnieuw.</value>
+  </data>
+  <data name="Login_SocialSignIn" xml:space="preserve">
+    <value>Of doorgaan met</value>
+  </data>
+  <data name="Login_Google" xml:space="preserve">
+    <value>Google</value>
+  </data>
+  <data name="Login_Facebook" xml:space="preserve">
+    <value>Facebook</value>
+  </data>
+  <data name="Register_Title" xml:space="preserve">
+    <value>Maak uw account aan</value>
+  </data>
+  <data name="Register_Subtitle" xml:space="preserve">
+    <value>Begin samen herinneringen vast te leggen</value>
+  </data>
+  <data name="Register_FirstName" xml:space="preserve">
+    <value>Voornaam</value>
+  </data>
+  <data name="Register_LastName" xml:space="preserve">
+    <value>Achternaam</value>
+  </data>
+  <data name="Register_Email" xml:space="preserve">
+    <value>E-mailadres</value>
+  </data>
+  <data name="Register_Password" xml:space="preserve">
+    <value>Wachtwoord</value>
+  </data>
+  <data name="Register_Password_Hint" xml:space="preserve">
+    <value>Min. 8 tekens</value>
+  </data>
+  <data name="Register_Language" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="Register_Terms" xml:space="preserve">
+    <value>Ik ga akkoord met de</value>
+  </data>
+  <data name="Register_TermsRequired" xml:space="preserve">
+    <value>U moet de Gebruiksvoorwaarden accepteren om door te gaan.</value>
+  </data>
+  <data name="Register_And" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="Register_TermsOfService" xml:space="preserve">
+    <value>Gebruiksvoorwaarden</value>
+  </data>
+  <data name="Register_PrivacyPolicy" xml:space="preserve">
+    <value>Privacybeleid</value>
+  </data>
+  <data name="Register_Button" xml:space="preserve">
+    <value>Account aanmaken</value>
+  </data>
+  <data name="Register_AlreadyHave" xml:space="preserve">
+    <value>Heeft u al een account?</value>
+  </data>
+  <data name="Register_SignIn" xml:space="preserve">
+    <value>Inloggen</value>
+  </data>
+  <data name="Register_Error_Missing" xml:space="preserve">
+    <value>Vul alle verplichte velden in.</value>
+  </data>
+  <data name="Register_Error_Exists" xml:space="preserve">
+    <value>Er bestaat al een account met dit e-mailadres.</value>
+  </data>
+  <data name="Register_Error_Server" xml:space="preserve">
+    <value>Er is een serverfout opgetreden. Probeer het later opnieuw.</value>
+  </data>
+  <data name="Validation_Required" xml:space="preserve">
+    <value>Dit veld is verplicht.</value>
+  </data>
+  <data name="Validation_Email_Invalid" xml:space="preserve">
+    <value>Voer een geldig e-mailadres in.</value>
+  </data>
+  <data name="Validation_MinLength" xml:space="preserve">
+    <value>Moet minimaal {0} tekens bevatten.</value>
+  </data>
+  <data name="Validation_MaxLength" xml:space="preserve">
+    <value>Mag maximaal {0} tekens bevatten.</value>
+  </data>
+  <data name="Pricing_Badge" xml:space="preserve">
+    <value>Één eenvoudige prijs</value>
+  </data>
+  <data name="Pricing_Title" xml:space="preserve">
+    <value>Één prijs. Alle functies. Één evenement.</value>
+  </data>
+  <data name="Pricing_Subtitle" xml:space="preserve">
+    <value>Geen niveaus, geen verborgen kosten. Betaal eenmalig per evenement en krijg alles — van QR-code tot galerij delen.</value>
+  </data>
+  <data name="Pricing_PerEvent" xml:space="preserve">
+    <value>per evenement · eenmalige betaling</value>
+  </data>
+  <data name="Pricing_Feature1" xml:space="preserve">
+    <value>Tot 500 foto's en 50 video's per evenement — geen account nodig</value>
+  </data>
+  <data name="Pricing_Feature2" xml:space="preserve">
+    <value>Directe QR-code — druk af of toon overal</value>
+  </data>
+  <data name="Pricing_Feature3" xml:space="preserve">
+    <value>Privélink voor galerij — deel via WhatsApp of e-mail</value>
+  </data>
+  <data name="Pricing_Feature4" xml:space="preserve">
+    <value>Downloads in volledige resolutie voor alle gasten</value>
+  </data>
+  <data name="Pricing_Feature5" xml:space="preserve">
+    <value>Realtime analytics — uploads, downloads, QR-scans</value>
+  </data>
+  <data name="Pricing_Feature6" xml:space="preserve">
+    <value>3 maanden actieve toegang inbegrepen</value>
+  </data>
+  <data name="Pricing_CTA" xml:space="preserve">
+    <value>Nu aan de slag</value>
+  </data>
+  <data name="Pricing_NoCreditCard" xml:space="preserve">
+    <value>Maak gratis een account aan · Betaal bij het aanmaken van uw evenement</value>
+  </data>
+  <data name="Pricing_Retention_Title" xml:space="preserve">
+    <value>Bewaarbeleid van 3 maanden</value>
+  </data>
+  <data name="Pricing_Retention_Desc" xml:space="preserve">
+    <value>Na uw evenement blijven alle foto's, video's en de galerij gedurende 3 maanden volledig toegankelijk. Na deze periode worden uw gegevens automatisch gearchiveerd en binnen 30 dagen permanent verwijderd.</value>
+  </data>
+  <data name="Pricing_Retention_Note" xml:space="preserve">
+    <value>U ontvangt 14 dagen voor archivering een e-mailherinnering, zodat u alles kunt downloaden.</value>
+  </data>
+  <data name="Pricing_Included_Title" xml:space="preserve">
+    <value>Alles Inbegrepen</value>
+  </data>
+  <data name="Pricing_Included_Subtitle" xml:space="preserve">
+    <value>Niets extra's te kopen. Alles wat u nodig heeft zit in de ene prijs.</value>
+  </data>
+  <data name="Pricing_Inc1_Title" xml:space="preserve">
+    <value>QR-code en korte URL</value>
+  </data>
+  <data name="Pricing_Inc1_Desc" xml:space="preserve">
+    <value>Unieke QR-code voor uw evenement. Druk af, toon op schermen of deel digitaal.</value>
+  </data>
+  <data name="Pricing_Inc2_Title" xml:space="preserve">
+    <value>Gasten uploaden — geen account</value>
+  </data>
+  <data name="Pricing_Inc2_Desc" xml:space="preserve">
+    <value>Gasten scannen de QR-code en uploaden direct vanaf hun telefoon. Geen app, geen registratie.</value>
+  </data>
+  <data name="Pricing_Inc3_Title" xml:space="preserve">
+    <value>500 foto's en 50 video's</value>
+  </data>
+  <data name="Pricing_Inc3_Desc" xml:space="preserve">
+    <value>Tot 500 foto's en 50 video's per evenement — ruim voldoende voor elke gast om de dag vast te leggen.</value>
+  </data>
+  <data name="Pricing_Inc4_Title" xml:space="preserve">
+    <value>Privé galerij delen</value>
+  </data>
+  <data name="Pricing_Inc4_Desc" xml:space="preserve">
+    <value>Maak een beveiligde galerij-link en stuur deze via WhatsApp of e-mail.</value>
+  </data>
+  <data name="Pricing_Inc5_Title" xml:space="preserve">
+    <value>Downloads in volledige resolutie</value>
+  </data>
+  <data name="Pricing_Inc5_Desc" xml:space="preserve">
+    <value>Gasten downloaden bestanden in originele kwaliteit — geen gecomprimeerde voorbeelden.</value>
+  </data>
+  <data name="Pricing_Inc6_Title" xml:space="preserve">
+    <value>Analysedashboard</value>
+  </data>
+  <data name="Pricing_Inc6_Desc" xml:space="preserve">
+    <value>Bekijk totale uploads, downloads en QR-scans in realtime.</value>
+  </data>
+  <data name="Pricing_FAQ_Title" xml:space="preserve">
+    <value>Veelgestelde vragen</value>
+  </data>
+  <data name="Pricing_FAQ1_Q" xml:space="preserve">
+    <value>Is dit echt een eenmalige betaling?</value>
+  </data>
+  <data name="Pricing_FAQ1_A" xml:space="preserve">
+    <value>Ja. U betaalt eenmalig per evenement — geen maandelijks abonnement, geen verborgen kosten. De prijs dekt de volledige actieve periode van 3 maanden.</value>
+  </data>
+  <data name="Pricing_FAQ2_Q" xml:space="preserve">
+    <value>Wat gebeurt er na 3 maanden?</value>
+  </data>
+  <data name="Pricing_FAQ2_A" xml:space="preserve">
+    <value>Na 3 maanden wordt uw evenement gearchiveerd. U ontvangt 14 dagen van tevoren een e-mailherinnering. Na de archiveringsperiode worden alle gegevens permanent verwijderd. Zorg dat u uw foto's download voordat dit gebeurt.</value>
+  </data>
+  <data name="Pricing_FAQ3_Q" xml:space="preserve">
+    <value>Moeten gasten een account aanmaken?</value>
+  </data>
+  <data name="Pricing_FAQ3_A" xml:space="preserve">
+    <value>Nee. Gasten scannen de QR-code en uploaden direct. Geen app-download, geen registratie, geen wachtwoorden.</value>
+  </data>
+  <data name="Pricing_FAQ4_Q" xml:space="preserve">
+    <value>Hoeveel foto's kunnen gasten uploaden?</value>
+  </data>
+  <data name="Pricing_FAQ4_A" xml:space="preserve">
+    <value>Elk evenement ondersteunt tot 500 foto's en 50 video's — meer dan genoeg voor een dag vol herinneringen.</value>
+  </data>
+  <data name="Pricing_FAQ5_Q" xml:space="preserve">
+    <value>Kan ik dit voor meerdere evenementen gebruiken?</value>
+  </data>
+  <data name="Pricing_FAQ5_A" xml:space="preserve">
+    <value>Elke aankoop geldt voor één evenement. Voor meerdere evenementen koopt u per stuk. Neem contact met ons op voor volumekortingen.</value>
+  </data>
+  <data name="Home_Pricing_CTA" xml:space="preserve">
+    <value>Bekijk Alle Prijzen</value>
+  </data>
+  <data name="Support_We_Help" xml:space="preserve">
+    <value>We staan voor u klaar</value>
+  </data>
+  <data name="Support_Hero_Title" xml:space="preserve">
+    <value>Hoe kunnen we u helpen?</value>
+  </data>
+  <data name="Support_Hero_Subtitle" xml:space="preserve">
+    <value>Blader door onze helpcategorieën of zoek hieronder naar een onderwerp.</value>
+  </data>
+  <data name="Support_Hero_SearchPlaceholder" xml:space="preserve">
+    <value>Zoek artikelen, onderwerpen, FAQ's…</value>
+  </data>
+  <data name="Support_Categories_Title" xml:space="preserve">
+    <value>Blader op categorie</value>
+  </data>
+  <data name="Support_Categories_Subtitle" xml:space="preserve">
+    <value>Vind antwoorden georganiseerd per onderwerp.</value>
+  </data>
+  <data name="Support_Cat_GettingStarted" xml:space="preserve">
+    <value>Aan de slag</value>
+  </data>
+  <data name="Support_Cat_GettingStarted_Desc" xml:space="preserve">
+    <value>Stel uw eerste evenement in en nodig gasten uit in minuten.</value>
+  </data>
+  <data name="Support_Cat_GettingStarted_Count" xml:space="preserve">
+    <value>8 artikelen</value>
+  </data>
+  <data name="Support_Cat_ManagingEvents" xml:space="preserve">
+    <value>Evenementen beheren</value>
+  </data>
+  <data name="Support_Cat_ManagingEvents_Desc" xml:space="preserve">
+    <value>Instellingen bewerken, inhoud modereren en toegang beheren.</value>
+  </data>
+  <data name="Support_Cat_ManagingEvents_Count" xml:space="preserve">
+    <value>12 artikelen</value>
+  </data>
+  <data name="Support_Cat_GuestUploads" xml:space="preserve">
+    <value>Gastuploads</value>
+  </data>
+  <data name="Support_Cat_GuestUploads_Desc" xml:space="preserve">
+    <value>Hoe gasten foto's delen via QR-code — geen app vereist.</value>
+  </data>
+  <data name="Support_Cat_GuestUploads_Count" xml:space="preserve">
+    <value>6 artikelen</value>
+  </data>
+  <data name="Support_Cat_Billing" xml:space="preserve">
+    <value>Facturering &amp; Plannen</value>
+  </data>
+  <data name="Support_Cat_Billing_Desc" xml:space="preserve">
+    <value>Begrijp prijzen, upgrades en facturen.</value>
+  </data>
+  <data name="Support_Cat_Billing_Count" xml:space="preserve">
+    <value>5 artikelen</value>
+  </data>
+  <data name="Support_Cat_Privacy" xml:space="preserve">
+    <value>Privacy &amp; Beveiliging</value>
+  </data>
+  <data name="Support_Cat_Privacy_Desc" xml:space="preserve">
+    <value>Galerijtoegangsbeheer, gegevensretentie en AVG.</value>
+  </data>
+  <data name="Support_Cat_Privacy_Count" xml:space="preserve">
+    <value>7 artikelen</value>
+  </data>
+  <data name="Support_Cat_API" xml:space="preserve">
+    <value>API &amp; Integraties</value>
+  </data>
+  <data name="Support_Cat_API_Desc" xml:space="preserve">
+    <value>Verbind Stream Circle met uw bestaande tools en workflows.</value>
+  </data>
+  <data name="Support_Cat_API_Count" xml:space="preserve">
+    <value>10 artikelen</value>
+  </data>
+  <data name="Support_Popular_Title" xml:space="preserve">
+    <value>Populaire artikelen</value>
+  </data>
+  <data name="Support_FAQ_Title" xml:space="preserve">
+    <value>Veelgestelde vragen</value>
+  </data>
+  <data name="Support_FAQ_ContactLink" xml:space="preserve">
+    <value>rechtstreeks met ons team</value>
+  </data>
+  <data name="Support_FAQ_More" xml:space="preserve">
+    <value>Kunt u het niet vinden?</value>
+  </data>
+  <data name="Support_FAQ1_Q" xml:space="preserve">
+    <value>Hoe maak ik mijn eerste evenement aan?</value>
+  </data>
+  <data name="Support_FAQ1_A" xml:space="preserve">
+    <value>Na het aanmelden klikt u op 'Nieuw evenement'. Geef het een naam, stel de datum in en uw QR-code wordt direct gegenereerd.</value>
+  </data>
+  <data name="Support_FAQ2_Q" xml:space="preserve">
+    <value>Moeten gasten een account aanmaken om te uploaden?</value>
+  </data>
+  <data name="Support_FAQ2_A" xml:space="preserve">
+    <value>Nee. Gasten scannen de QR-code en worden direct naar de uploadpagina gebracht. Geen account, geen app.</value>
+  </data>
+  <data name="Support_FAQ3_Q" xml:space="preserve">
+    <value>Kan ik foto's modereren voordat ze openbaar verschijnen?</value>
+  </data>
+  <data name="Support_FAQ3_A" xml:space="preserve">
+    <value>Ja. Schakel 'Moderatiemodus' in. Elke upload komt in een wachtrij voor goedkeuring.</value>
+  </data>
+  <data name="Support_FAQ4_Q" xml:space="preserve">
+    <value>Hoe ontvangen gasten hun foto's na het evenement?</value>
+  </data>
+  <data name="Support_FAQ4_A" xml:space="preserve">
+    <value>Deel een galerij-link met alle deelnemers na afloop van het evenement.</value>
+  </data>
+  <data name="Support_FAQ5_Q" xml:space="preserve">
+    <value>Welke afbeeldingsformaten worden ondersteund?</value>
+  </data>
+  <data name="Support_FAQ5_A" xml:space="preserve">
+    <value>JPEG, PNG, HEIC en WebP tot 50 MB. Video's tot 500 MB (MP4, MOV) op Pro en Enterprise.</value>
+  </data>
+  <data name="Support_FAQ6_Q" xml:space="preserve">
+    <value>Hoe annuleer of wijzig ik mijn plan?</value>
+  </data>
+  <data name="Support_FAQ6_A" xml:space="preserve">
+    <value>Beheer uw abonnement via Accountinstellingen → Facturering.</value>
+  </data>
+  <data name="Support_CTA_Title" xml:space="preserve">
+    <value>Heeft u nog hulp nodig?</value>
+  </data>
+  <data name="Support_CTA_Subtitle" xml:space="preserve">
+    <value>Ons ondersteuningsteam reageert doorgaans binnen 2 werkuren.</value>
+  </data>
+  <data name="Support_CTA_Button" xml:space="preserve">
+    <value>Contact opnemen</value>
+  </data>
+  <data name="Support_Article1" xml:space="preserve">
+    <value>Uw eerste evenement in minder dan 5 minuten instellen</value>
+  </data>
+  <data name="Support_Article1_Cat" xml:space="preserve">
+    <value>Aan de slag</value>
+  </data>
+  <data name="Support_Article2" xml:space="preserve">
+    <value>Uw evenementgalerij-branding aanpassen</value>
+  </data>
+  <data name="Support_Article2_Cat" xml:space="preserve">
+    <value>Evenementen beheren</value>
+  </data>
+  <data name="Support_Article3" xml:space="preserve">
+    <value>Hoe gastuploads via QR-code werken</value>
+  </data>
+  <data name="Support_Article3_Cat" xml:space="preserve">
+    <value>Gastuploads</value>
+  </data>
+  <data name="Support_Article4" xml:space="preserve">
+    <value>Moderatiemodus inschakelen en gebruiken</value>
+  </data>
+  <data name="Support_Article4_Cat" xml:space="preserve">
+    <value>Evenementen beheren</value>
+  </data>
+  <data name="Support_Article5" xml:space="preserve">
+    <value>Hoge resolutie fotobundels downloaden</value>
+  </data>
+  <data name="Support_Article5_Cat" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Support_Article6" xml:space="preserve">
+    <value>Een galerijwachtwoord instellen voor privé-evenementen</value>
+  </data>
+  <data name="Support_Article6_Cat" xml:space="preserve">
+    <value>Privacy &amp; Beveiliging</value>
+  </data>
+  <data name="Support_Article7" xml:space="preserve">
+    <value>Verbinding maken via de Stream Circle REST API</value>
+  </data>
+  <data name="Support_Article7_Cat" xml:space="preserve">
+    <value>API &amp; Integraties</value>
+  </data>
+  <data name="Support_Article8" xml:space="preserve">
+    <value>Upgraden van Starter naar Professioneel</value>
+  </data>
+  <data name="Support_Article8_Cat" xml:space="preserve">
+    <value>Facturering &amp; Plannen</value>
+  </data>
+  <data name="Contact_Badge" xml:space="preserve">
+    <value>Neem contact op</value>
+  </data>
+  <data name="Contact_Hero_Title" xml:space="preserve">
+    <value>We horen graag van u</value>
+  </data>
+  <data name="Contact_Hero_Subtitle" xml:space="preserve">
+    <value>Heeft u een vraag, feedback of een partnerschapsverzoek? Vul het formulier in en we nemen binnen 2 werkuren contact op.</value>
+  </data>
+  <data name="Contact_Info_Title" xml:space="preserve">
+    <value>Contactinformatie</value>
+  </data>
+  <data name="Contact_Info_Email_Label" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="Contact_Info_Response_Label" xml:space="preserve">
+    <value>Reactietijd</value>
+  </data>
+  <data name="Contact_Info_Response_Value" xml:space="preserve">
+    <value>Binnen 2 werkuren</value>
+  </data>
+  <data name="Contact_Info_Response_Hours" xml:space="preserve">
+    <value>Ma–Vr, 09:00–18:00 UTC</value>
+  </data>
+  <data name="Contact_Info_Help_Label" xml:space="preserve">
+    <value>Helpcentrum</value>
+  </data>
+  <data name="Contact_Info_Help_Link" xml:space="preserve">
+    <value>Blader door artikelen en FAQ's</value>
+  </data>
+  <data name="Contact_AvgResponse_Title" xml:space="preserve">
+    <value>Gemiddelde reactietijden</value>
+  </data>
+  <data name="Contact_AvgResponse_General" xml:space="preserve">
+    <value>Algemene vragen</value>
+  </data>
+  <data name="Contact_AvgResponse_General_Time" xml:space="preserve">
+    <value>&lt; 2 uur</value>
+  </data>
+  <data name="Contact_AvgResponse_Technical" xml:space="preserve">
+    <value>Technische ondersteuning</value>
+  </data>
+  <data name="Contact_AvgResponse_Technical_Time" xml:space="preserve">
+    <value>&lt; 4 uur</value>
+  </data>
+  <data name="Contact_AvgResponse_Enterprise" xml:space="preserve">
+    <value>Enterprise &amp; verkoop</value>
+  </data>
+  <data name="Contact_AvgResponse_Enterprise_Time" xml:space="preserve">
+    <value>Dezelfde dag</value>
+  </data>
+  <data name="Contact_Form_Title" xml:space="preserve">
+    <value>Stuur een bericht</value>
+  </data>
+  <data name="Contact_Form_Subtitle" xml:space="preserve">
+    <value>Alle velden gemarkeerd met * zijn verplicht.</value>
+  </data>
+  <data name="Contact_FirstName" xml:space="preserve">
+    <value>Voornaam</value>
+  </data>
+  <data name="Contact_LastName" xml:space="preserve">
+    <value>Achternaam</value>
+  </data>
+  <data name="Contact_Email" xml:space="preserve">
+    <value>E-mailadres</value>
+  </data>
+  <data name="Contact_Topic" xml:space="preserve">
+    <value>Onderwerp</value>
+  </data>
+  <data name="Contact_Message" xml:space="preserve">
+    <value>Bericht</value>
+  </data>
+  <data name="Contact_Topic_Placeholder" xml:space="preserve">
+    <value>Selecteer een onderwerp…</value>
+  </data>
+  <data name="Contact_Topic_General" xml:space="preserve">
+    <value>Algemene vraag</value>
+  </data>
+  <data name="Contact_Topic_Technical" xml:space="preserve">
+    <value>Technische ondersteuning</value>
+  </data>
+  <data name="Contact_Topic_Billing" xml:space="preserve">
+    <value>Facturering &amp; plannen</value>
+  </data>
+  <data name="Contact_Topic_Enterprise" xml:space="preserve">
+    <value>Enterprise &amp; verkoop</value>
+  </data>
+  <data name="Contact_Topic_Partnership" xml:space="preserve">
+    <value>Partnerschap</value>
+  </data>
+  <data name="Contact_Topic_Other" xml:space="preserve">
+    <value>Anders</value>
+  </data>
+  <data name="Contact_Submit" xml:space="preserve">
+    <value>Bericht verzenden</value>
+  </data>
+  <data name="Contact_Success_Title" xml:space="preserve">
+    <value>Bericht verzonden!</value>
+  </data>
+  <data name="Contact_Success_Message" xml:space="preserve">
+    <value>Bedankt voor uw bericht. We nemen binnen 2 werkuren contact op.</value>
+  </data>
+  <data name="Contact_Success_BackToHome" xml:space="preserve">
+    <value>Terug naar home</value>
+  </data>
+  <data name="Contact_Error_Missing" xml:space="preserve">
+    <value>Vul alle verplichte velden in.</value>
+  </data>
+  <data name="Contact_Error_Server" xml:space="preserve">
+    <value>Er is een serverfout opgetreden. Probeer het later opnieuw.</value>
+  </data>
+  <data name="Contact_Error_Default" xml:space="preserve">
+    <value>Er is iets misgegaan. Probeer het opnieuw.</value>
+  </data>
+  <data name="ForgotPwd_Title" xml:space="preserve">
+    <value>Wachtwoord vergeten?</value>
+  </data>
+  <data name="ForgotPwd_Subtitle" xml:space="preserve">
+    <value>Voer uw e-mailadres in en we sturen u een herstelkoppeling.</value>
+  </data>
+  <data name="ForgotPwd_Email" xml:space="preserve">
+    <value>E-mailadres</value>
+  </data>
+  <data name="ForgotPwd_Button" xml:space="preserve">
+    <value>Herstelkoppeling verzenden</value>
+  </data>
+  <data name="ForgotPwd_BackToLogin" xml:space="preserve">
+    <value>Terug naar inloggen</value>
+  </data>
+  <data name="ForgotPwd_SentTitle" xml:space="preserve">
+    <value>Controleer uw e-mail</value>
+  </data>
+  <data name="ForgotPwd_SentDesc" xml:space="preserve">
+    <value>Als dat adres is geregistreerd, is er een herstelkoppeling onderweg. Controleer uw inbox — het kan even duren.</value>
+  </data>
+  <data name="ForgotPwd_Error_EmailRequired" xml:space="preserve">
+    <value>Voer uw e-mailadres in.</value>
+  </data>
+  <data name="ForgotPwd_Error_Server" xml:space="preserve">
+    <value>Er is iets misgegaan. Probeer het later opnieuw.</value>
+  </data>
+  <data name="ResetPwd_Title" xml:space="preserve">
+    <value>Nieuw wachtwoord instellen</value>
+  </data>
+  <data name="ResetPwd_Subtitle" xml:space="preserve">
+    <value>Uw nieuwe wachtwoord moet minimaal 8 tekens bevatten.</value>
+  </data>
+  <data name="ResetPwd_NewPassword" xml:space="preserve">
+    <value>Nieuw wachtwoord</value>
+  </data>
+  <data name="ResetPwd_ConfirmPassword" xml:space="preserve">
+    <value>Bevestig nieuw wachtwoord</value>
+  </data>
+  <data name="ResetPwd_Button" xml:space="preserve">
+    <value>Wachtwoord resetten</value>
+  </data>
+  <data name="ResetPwd_InvalidTitle" xml:space="preserve">
+    <value>Ongeldige herstelkoppeling</value>
+  </data>
+  <data name="ResetPwd_InvalidDesc" xml:space="preserve">
+    <value>Deze herstelkoppeling ontbreekt, is ongeldig of verlopen. Vraag een nieuwe aan.</value>
+  </data>
+  <data name="ResetPwd_RequestNew" xml:space="preserve">
+    <value>Nieuwe koppeling aanvragen</value>
+  </data>
+  <data name="ResetPwd_DoneTitle" xml:space="preserve">
+    <value>Wachtwoord bijgewerkt!</value>
+  </data>
+  <data name="ResetPwd_DoneDesc" xml:space="preserve">
+    <value>Uw wachtwoord is gewijzigd. U kunt nu inloggen met uw nieuwe wachtwoord.</value>
+  </data>
+  <data name="ResetPwd_GoToLogin" xml:space="preserve">
+    <value>Ga naar inloggen</value>
+  </data>
+  <data name="ResetPwd_Error_Required" xml:space="preserve">
+    <value>Vul beide wachtwoordvelden in.</value>
+  </data>
+  <data name="ResetPwd_Error_Mismatch" xml:space="preserve">
+    <value>Wachtwoorden komen niet overeen.</value>
+  </data>
+  <data name="ResetPwd_Error_TooShort" xml:space="preserve">
+    <value>Wachtwoord moet minimaal 8 tekens bevatten.</value>
+  </data>
+  <data name="ResetPwd_Error_Invalid" xml:space="preserve">
+    <value>De herstelkoppeling is ongeldig of verlopen. Vraag een nieuwe aan.</value>
+  </data>
+  <data name="Dashboard_Overview" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="Dashboard_TotalPhotos" xml:space="preserve">
+    <value>Totaal foto's</value>
+  </data>
+  <data name="Dashboard_ActiveEvents" xml:space="preserve">
+    <value>Actieve evenementen</value>
+  </data>
+  <data name="Dashboard_StorageUsed" xml:space="preserve">
+    <value>Gebruikte opslag</value>
+  </data>
+  <data name="Dashboard_ActiveEvents_Desc" xml:space="preserve">
+    <value>Momenteel live in 3 steden</value>
+  </data>
+  <data name="Dashboard_TrendingUp" xml:space="preserve">
+    <value>+12% deze maand</value>
+  </data>
+  <data name="Dashboard_RecentUploads" xml:space="preserve">
+    <value>Recente uploads</value>
+  </data>
+  <data name="Dashboard_Search_Placeholder" xml:space="preserve">
+    <value>Foto's zoeken...</value>
+  </data>
+  <data name="Dashboard_Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Dashboard_Approve" xml:space="preserve">
+    <value>Goedkeuren</value>
+  </data>
+  <data name="Dashboard_Share" xml:space="preserve">
+    <value>Delen</value>
+  </data>
+  <data name="Dashboard_Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Dashboard_TotalEvents" xml:space="preserve">
+    <value>Totaal evenementen</value>
+  </data>
+  <data name="Dashboard_ViewAll" xml:space="preserve">
+    <value>Alles bekijken</value>
+  </data>
+  <data name="Dashboard_OpenShortUrl" xml:space="preserve">
+    <value>Gastuploadpagina openen</value>
+  </data>
+  <data name="Dashboard_RecentEvents" xml:space="preserve">
+    <value>Recente evenementen</value>
+  </data>
+  <data name="Dashboard_NoEvents" xml:space="preserve">
+    <value>Nog geen evenementen. Maak je eerste evenement aan om te beginnen.</value>
+  </data>
+  <data name="Dashboard_CreateEvent" xml:space="preserve">
+    <value>Evenement aanmaken</value>
+  </data>
+  <data name="Event_NewEvent" xml:space="preserve">
+    <value>Nieuw evenement</value>
+  </data>
+  <data name="Event_EditEvent" xml:space="preserve">
+    <value>Evenement bewerken</value>
+  </data>
+  <data name="Event_NoEventsTitle" xml:space="preserve">
+    <value>Nog geen evenementen</value>
+  </data>
+  <data name="Event_NoEventsDesc" xml:space="preserve">
+    <value>Maak uw eerste evenement aan en begin met het verzamelen van herinneringen.</value>
+  </data>
+  <data name="Event_Name" xml:space="preserve">
+    <value>Evenementnaam</value>
+  </data>
+  <data name="Event_NamePlaceholder" xml:space="preserve">
+    <value>bijv. Jaarlijks bedrijfsgala</value>
+  </data>
+  <data name="Event_Header" xml:space="preserve">
+    <value>Evenementkop</value>
+  </data>
+  <data name="Event_HeaderPlaceholder" xml:space="preserve">
+    <value>bijv. 10 jaar samen vieren</value>
+  </data>
+  <data name="Event_Occasion" xml:space="preserve">
+    <value>Gelegenheid</value>
+  </data>
+  <data name="Occasion_Wedding" xml:space="preserve">
+    <value>Bruiloft</value>
+  </data>
+  <data name="Occasion_Engagement" xml:space="preserve">
+    <value>Verloving</value>
+  </data>
+  <data name="Occasion_Birthday" xml:space="preserve">
+    <value>Verjaardag</value>
+  </data>
+  <data name="Occasion_Anniversary" xml:space="preserve">
+    <value>Jubileum</value>
+  </data>
+  <data name="Occasion_BabyShower" xml:space="preserve">
+    <value>Baby Shower</value>
+  </data>
+  <data name="Occasion_Graduation" xml:space="preserve">
+    <value>Afstuderen</value>
+  </data>
+  <data name="Occasion_Party" xml:space="preserve">
+    <value>Feest</value>
+  </data>
+  <data name="Occasion_Concert" xml:space="preserve">
+    <value>Concert</value>
+  </data>
+  <data name="Occasion_Festival" xml:space="preserve">
+    <value>Festival</value>
+  </data>
+  <data name="Occasion_Corporate" xml:space="preserve">
+    <value>Zakelijk</value>
+  </data>
+  <data name="Occasion_Conference" xml:space="preserve">
+    <value>Conferentie</value>
+  </data>
+  <data name="Occasion_Other" xml:space="preserve">
+    <value>Anders</value>
+  </data>
+  <data name="Event_DateTime" xml:space="preserve">
+    <value>Datum en tijd</value>
+  </data>
+  <data name="Event_SelectDateTime" xml:space="preserve">
+    <value>Datum en tijd kiezen</value>
+  </data>
+  <data name="Event_Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="Event_Time" xml:space="preserve">
+    <value>Tijd</value>
+  </data>
+  <data name="Event_Address" xml:space="preserve">
+    <value>Locatie</value>
+  </data>
+  <data name="Event_AddressPlaceholder" xml:space="preserve">
+    <value>bijv. Grand Ballroom, Amsterdam</value>
+  </data>
+  <data name="Event_Description" xml:space="preserve">
+    <value>Beschrijving</value>
+  </data>
+  <data name="Event_DescriptionPlaceholder" xml:space="preserve">
+    <value>Vertel gasten wat ze kunnen verwachten…</value>
+  </data>
+  <data name="Event_Files" xml:space="preserve">
+    <value>bestanden</value>
+  </data>
+  <data name="Event_Edit" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
+  <data name="Event_ViewQr" xml:space="preserve">
+    <value>QR bekijken</value>
+  </data>
+  <data name="Event_QrUrl" xml:space="preserve">
+    <value>Korte URL</value>
+  </data>
+  <data name="Event_BrandedQr" xml:space="preserve">
+    <value>Merkleuren</value>
+  </data>
+  <data name="Event_CopyUrl" xml:space="preserve">
+    <value>Link kopiëren</value>
+  </data>
+  <data name="Event_MailtoSubject" xml:space="preserve">
+    <value>Upload uw foto's</value>
+  </data>
+  <data name="Event_MailtoBody" xml:space="preserve">
+    <value>Hoi! Gebruik de onderstaande link om uw foto's en video's naar het evenement te uploaden.</value>
+  </data>
+  <data name="Event_ShareWhatsApp" xml:space="preserve">
+    <value>WhatsApp</value>
+  </data>
+  <data name="Event_ShareEmail" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="Event_ShareEmailPlaceholder" xml:space="preserve">
+    <value>Voer e-mailadres in…</value>
+  </data>
+  <data name="Event_ShareEmailSend" xml:space="preserve">
+    <value>Versturen</value>
+  </data>
+  <data name="Event_ShareEmailSent" xml:space="preserve">
+    <value>E-mail succesvol verzonden!</value>
+  </data>
+  <data name="Event_ShareEmailFailed" xml:space="preserve">
+    <value>E-mail verzenden mislukt. Probeer het opnieuw.</value>
+  </data>
+  <data name="Event_Print" xml:space="preserve">
+    <value>Afdrukken</value>
+  </data>
+  <data name="Event_Download" xml:space="preserve">
+    <value>Downloaden</value>
+  </data>
+  <data name="Event_Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Event_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Event_Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="Event_ConfirmCancel" xml:space="preserve">
+    <value>Evenement annuleren</value>
+  </data>
+  <data name="Event_Create" xml:space="preserve">
+    <value>Aanmaken</value>
+  </data>
+  <data name="Event_SaveChanges" xml:space="preserve">
+    <value>Wijzigingen opslaan</value>
+  </data>
+  <data name="Event_SaveAndGenerateCover" xml:space="preserve">
+    <value>Opslaan &amp; Omslag genereren</value>
+  </data>
+  <data name="Event_GeneratingCover" xml:space="preserve">
+    <value>Omslagen genereren…</value>
+  </data>
+  <data name="Event_ChooseCover" xml:space="preserve">
+    <value>Kies een omslag</value>
+  </data>
+  <data name="Event_Regenerate" xml:space="preserve">
+    <value>Opnieuw genereren</value>
+  </data>
+  <data name="Event_ApplyCover" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="Event_Skip" xml:space="preserve">
+    <value>Overslaan</value>
+  </data>
+  <data name="Event_DeleteConfirmTitle" xml:space="preserve">
+    <value>Evenement verwijderen</value>
+  </data>
+  <data name="Event_DeleteConfirmBody" xml:space="preserve">
+    <value>Weet u zeker dat u "{0}" permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.</value>
+  </data>
+  <data name="Event_CancelConfirmTitle" xml:space="preserve">
+    <value>Evenement annuleren</value>
+  </data>
+  <data name="Event_CancelConfirmBody" xml:space="preserve">
+    <value>Weet u zeker dat u "{0}" wilt annuleren? Gasten kunnen dan geen foto's meer uploaden.</value>
+  </data>
+  <data name="Event_ValidationNameHeader" xml:space="preserve">
+    <value>Evenementnaam en -kop zijn verplicht.</value>
+  </data>
+  <data name="Event_SaveFailed" xml:space="preserve">
+    <value>Het evenement kon niet worden opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="Event_Status_Waiting" xml:space="preserve">
+    <value>In afwachting</value>
+  </data>
+  <data name="Event_Status_Active" xml:space="preserve">
+    <value>Actief</value>
+  </data>
+  <data name="Event_Status_Completed" xml:space="preserve">
+    <value>Voltooid</value>
+  </data>
+  <data name="Event_Status_Cancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+  </data>
+  <data name="Event_Status_Archived" xml:space="preserve">
+    <value>Gearchiveerd</value>
+  </data>
+  <data name="Event_Archive" xml:space="preserve">
+    <value>Archiveren</value>
+  </data>
+  <data name="Event_ArchiveConfirmTitle" xml:space="preserve">
+    <value>Evenement archiveren</value>
+  </data>
+  <data name="Event_ArchiveConfirmBody" xml:space="preserve">
+    <value>Weet u zeker dat u "{0}" wilt archiveren? Het wordt alleen-lezen.</value>
+  </data>
+  <data name="Event_ConfirmArchive" xml:space="preserve">
+    <value>Archiveren</value>
+  </data>
+  <data name="Event_CoverPhoto" xml:space="preserve">
+    <value>Omslagfoto</value>
+  </data>
+  <data name="Event_SelectCoverPhoto" xml:space="preserve">
+    <value>Selecteer een omslagfoto</value>
+  </data>
+  <data name="Event_DropFilesHere" xml:space="preserve">
+    <value>Sleep bestanden hierheen</value>
+  </data>
+  <data name="Event_SupportedFormats" xml:space="preserve">
+    <value>Ondersteunt JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV</value>
+  </data>
+  <data name="Event_BrowseFiles" xml:space="preserve">
+    <value>Bestanden kiezen</value>
+  </data>
+  <data name="Event_Uploading" xml:space="preserve">
+    <value>Uploaden</value>
+  </data>
+  <data name="Event_Active" xml:space="preserve">
+    <value>actief</value>
+  </data>
+  <data name="Event_Selected" xml:space="preserve">
+    <value>geselecteerd</value>
+  </data>
+  <data name="Event_SelectAll" xml:space="preserve">
+    <value>Alles selecteren</value>
+  </data>
+  <data name="Event_NoFilesYet" xml:space="preserve">
+    <value>Nog geen bestanden.</value>
+  </data>
+  <data name="Stats_TotalFiles" xml:space="preserve">
+    <value>Totaal bestanden</value>
+  </data>
+  <data name="Stats_Images" xml:space="preserve">
+    <value>Afbeeldingen</value>
+  </data>
+  <data name="Stats_Videos" xml:space="preserve">
+    <value>Video's</value>
+  </data>
+  <data name="Stats_TotalSize" xml:space="preserve">
+    <value>Totale grootte</value>
+  </data>
+  <data name="Stats_Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Stats_QrScans" xml:space="preserve">
+    <value>QR Scans</value>
+  </data>
+  <data name="Upload_LiveEvent" xml:space="preserve">
+    <value>Live evenement</value>
+  </data>
+  <data name="Upload_Title" xml:space="preserve">
+    <value>Welkom bij het evenement!</value>
+  </data>
+  <data name="Upload_Subtitle" xml:space="preserve">
+    <value>Help ons de magie vast te leggen. Maak een foto of video en deel die direct met de live galerij.</value>
+  </data>
+  <data name="Upload_Button_Title" xml:space="preserve">
+    <value>Foto's &amp; video's uploaden</value>
+  </data>
+  <data name="Upload_Button_Subtitle" xml:space="preserve">
+    <value>Tik hier om bestanden te kiezen</value>
+  </data>
+  <data name="Upload_Camera_Title" xml:space="preserve">
+    <value>Camera openen</value>
+  </data>
+  <data name="Upload_Camera_Subtitle" xml:space="preserve">
+    <value>Maak nu een nieuwe foto</value>
+  </data>
+  <data name="Upload_LiveFeed" xml:space="preserve">
+    <value>Live feed</value>
+  </data>
+  <data name="Upload_UpdatingLive" xml:space="preserve">
+    <value>Live bijwerken</value>
+  </data>
+  <data name="Upload_JustNow" xml:space="preserve">
+    <value>Zojuist</value>
+  </data>
+  <data name="Upload_PoweredBy" xml:space="preserve">
+    <value>Mogelijk gemaakt door</value>
+  </data>
+  <data name="Upload_NoPhotosYet" xml:space="preserve">
+    <value>Nog geen foto's — wees de eerste!</value>
+  </data>
+  <data name="Upload_Uploading" xml:space="preserve">
+    <value>Uploaden…</value>
+  </data>
+  <data name="Upload_UploadDone" xml:space="preserve">
+    <value>Geüpload</value>
+  </data>
+  <data name="Upload_UploadError" xml:space="preserve">
+    <value>Mislukt</value>
+  </data>
+  <data name="Upload_Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="Upload_Queue_Active" xml:space="preserve">
+    <value>uploaden</value>
+  </data>
+  <data name="Upload_Closed_Title" xml:space="preserve">
+    <value>Uploaden gesloten</value>
+  </data>
+  <data name="Upload_Closed_Body" xml:space="preserve">
+    <value>Dit evenement accepteert geen uploads meer.</value>
+  </data>
+  <data name="Ask_AI" xml:space="preserve">
+    <value>Vraag AI</value>
+  </data>
 </root>

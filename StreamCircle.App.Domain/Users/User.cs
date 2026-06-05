@@ -15,8 +15,9 @@ public sealed class User : Entity<int>
     public string LangCode { get; private set; } = "en";
     public byte[]? AvatarData { get; private set; }
     public string? AvatarContentType { get; private set; }
-    /// <summary>UTC timestamp the user accepted the Terms of Service. Null = legacy user / not yet accepted.</summary>
     public DateTime? TermsAcceptedAt { get; private set; }
+
+    public string? TimeZoneId { get; private set; }
 
     private readonly List<RefreshToken> _refreshTokens = [];
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
@@ -44,8 +45,10 @@ public sealed class User : Entity<int>
         AvatarContentType = null;
     }
 
+    public void SetTimeZone(string timeZoneId) => TimeZoneId = timeZoneId;
+
     public static User Create(string emailAddress, string firstName, string lastName,
-        string langCode = "en", string authProvider = "Local")
+        string authProvider = "Local", string? langCode = "en", string? timeZoneId = null)
     {
         ArgumentNullException.ThrowIfNull(emailAddress);
         ArgumentNullException.ThrowIfNull(langCode);
@@ -60,6 +63,7 @@ public sealed class User : Entity<int>
             LangCode        = langCode.Trim().ToLowerInvariant(),
             AuthProvider    = authProvider,
             TermsAcceptedAt = DateTime.UtcNow,
+            TimeZoneId      = timeZoneId
         };
     }
 }
