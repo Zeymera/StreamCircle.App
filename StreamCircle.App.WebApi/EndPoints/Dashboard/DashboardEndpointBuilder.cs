@@ -33,13 +33,12 @@ internal static class DashboardEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Dashboard");
-        var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
+        var ctx    = await currentUser.ResolveAsync(ct);        
+        if (ctx.Id.IsEmpty)
         {
-            logger.LogWarning("GetStats: unauthorized request.");
-            return TypedResults.Unauthorized();
+            logger.LogWarning("GetStats: anonymous user cannot view stats.");
+            return TypedResults.NotFound();
         }
-
         var userId = ctx.Id.Value;
 
         var stats = await db.UserStatsSet
@@ -100,10 +99,10 @@ internal static class DashboardEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Dashboard");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
+        if (ctx.Id.IsEmpty)
         {
-            logger.LogWarning("GetRecentEvents: unauthorized request.");
-            return TypedResults.Unauthorized();
+            logger.LogWarning("GetRecentEvents: anonymous user cannot view recent events.");
+            return TypedResults.NotFound();
         }
 
         var userId = ctx.Id.Value;

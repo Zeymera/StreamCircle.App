@@ -230,6 +230,12 @@ internal static class EventEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("GetById: anonymous user cannot access event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
+
         var ev = await db.EventSet
             .AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
@@ -269,7 +275,11 @@ internal static class EventEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("Update: anonymous user cannot update event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
 
@@ -304,7 +314,11 @@ internal static class EventEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("Delete: anonymous user cannot delete event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
 
@@ -343,7 +357,11 @@ internal static class EventEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("Cancel: anonymous user cannot cancel event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
 
@@ -382,7 +400,11 @@ internal static class EventEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("Archive: anonymous user cannot archive event {EventId}.", id);
+            return TypedResults.NotFound();
+        } 
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
         if (ev is null) return TypedResults.NotFound();
@@ -411,10 +433,17 @@ internal static class EventEndpointBuilder
     // ── GET /api/events/{id}/stats ────────────────────────────────────────────
     private static async Task<Results<Ok<EventFileStats>, NotFound>> GetStats(
         Guid id,
-        AppDbContext db, ICurrentUserService currentUser, CancellationToken ct)
+        AppDbContext db, ICurrentUserService currentUser,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
     {
+        var logger = loggerFactory.CreateLogger("Events");
         var ctx = await currentUser.ResolveAsync(ct);
-
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("Archive: anonymous user cannot archive event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var belongs = await db.EventSet.AnyAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
         if (!belongs) return TypedResults.NotFound();
 
@@ -448,9 +477,19 @@ internal static class EventEndpointBuilder
     // ── GET /api/events/{id}/analytics ───────────────────────────────────────
     private static async Task<Results<Ok<EventAnalyticsResponse>, NotFound>> GetAnalytics(
         Guid id,
-        AppDbContext db, ICurrentUserService currentUser, TimeProvider time, CancellationToken ct)
+        AppDbContext db, 
+        ICurrentUserService currentUser, 
+        ILoggerFactory loggerFactory, 
+        TimeProvider time, 
+        CancellationToken ct)
     {
+        var logger = loggerFactory.CreateLogger("Events");
         var ctx = await currentUser.ResolveAsync(ct);
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("GetAnalytics: anonymous user cannot view analytics for event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var belongs = await db.EventSet.AnyAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
         if (!belongs) return TypedResults.NotFound();
 
@@ -498,12 +537,17 @@ internal static class EventEndpointBuilder
     private static async Task<Results<FileContentHttpResult, NotFound>> GetQrPng(
         Guid id,
         string? color,
-        AppDbContext db, ICurrentUserService currentUser,
+        AppDbContext db, 
+        ICurrentUserService currentUser,
         IQrCodeGeneratorService qrService, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("GetQrPng: anonymous user cannot view QR code for event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var shortUrl = await db.ShortUrlSet
             .AsNoTracking()
             .Include(s => s.Event)
@@ -526,7 +570,7 @@ internal static class EventEndpointBuilder
     // ── POST /api/events/{id}/cover ───────────────────────────────────────────
     private static async Task<IResult> UploadCover(
         Guid id,
-        HttpContext ctx,
+        HttpContext httpCtx,
         AppDbContext db,
         ICurrentUserService currentUser,
         IThumbnailService thumbs,
@@ -534,14 +578,18 @@ internal static class EventEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
-        var auth   = await currentUser.ResolveAsync(ct);
-
+        var ctx = await currentUser.ResolveAsync(ct);
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("UploadCover: anonymous user cannot upload cover for event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var ev = await db.EventSet
-            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == auth.Id!.Value, ct);
+            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
         if (ev is null) return TypedResults.NotFound();
 
-        if (!ctx.Request.HasFormContentType) return TypedResults.BadRequest("Multipart expected.");
-        var form = await ctx.Request.ReadFormAsync(ct);
+        if (!httpCtx.Request.HasFormContentType) return TypedResults.BadRequest("Multipart expected.");
+        var form = await httpCtx.Request.ReadFormAsync(ct);
         var file = form.Files.GetFile("file");
         if (file is null) return TypedResults.BadRequest("No file.");
 
@@ -691,7 +739,11 @@ internal static class EventEndpointBuilder
             return TypedResults.BadRequest("Recipient email is required.");
 
         var ctx = await currentUser.ResolveAsync(ct);
-
+        if (ctx.Id.IsEmpty)
+        {
+            logger.LogWarning("ShareEmail: anonymous user cannot share email for event {EventId}.", id);
+            return TypedResults.NotFound();
+        }
         var ev = await db.EventSet.AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);
         if (ev is null)
