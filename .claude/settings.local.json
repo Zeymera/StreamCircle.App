@@ -36,7 +36,9 @@
       "Bash(xargs cat -n)",
       "Bash(mkdir -p /Users/hayri/Source/StreamCircle.App/StreamCircle.App.WebApi/Services/Emails)",
       "Bash(gh run *)",
-      "Bash(chmod 777 ./logs/webapi ./logs/webapp ./logs/gateway)"
+      "Bash(chmod 777 ./logs/webapi ./logs/webapp ./logs/gateway)",
+      "Bash(Select-String -Pattern \"error|Build succeeded\")",
+      "Bash(Select-Object -Last 5)"
     ],
     "additionalDirectories": [
       "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain",
