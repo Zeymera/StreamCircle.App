@@ -121,14 +121,14 @@ internal static class EventEndpointBuilder
 
     // ── GET /api/events ───────────────────────────────────────────────────────
     private static async Task<Ok<IReadOnlyList<EventListItem>>> GetAll(
-        AppDbContext db, ICurrentUserService currentUser, ILoggerFactory loggerFactory, CancellationToken ct)
+        AppDbContext db, ICurrentUserService currentUser, 
+        ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
-        var ctx    = await currentUser.ResolveAsync(ct);
-
+        var ctx = await currentUser.ResolveAsync(ct);    
         var items = await db.EventSet
             .AsNoTracking()
-            .Where(e => e.UserId == ctx.Id!.Value)
+            .Where(e => e.UserId == ctx.Id.Value)
             .OrderByDescending(e => e.DateTime)
             .Select(e => new
             {
@@ -139,7 +139,7 @@ internal static class EventEndpointBuilder
 
         var result = items.Select(x => ToListItem(x.Event, x.FileCount)).ToList();
 
-        logger.LogDebug("GetAll: returned {Count} events for user {UserId}.", result.Count, ctx.Id!.Value);
+        logger.LogDebug("GetAll: returned {Count} events for user {UserId}.", result.Count, ctx.Id.Value);
         return TypedResults.Ok<IReadOnlyList<EventListItem>>(result);
     }
 
@@ -156,8 +156,7 @@ internal static class EventEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
-        var ctx    = await currentUser.ResolveAsync(ct);
-
+        var ctx = await currentUser.ResolveAsync(ct);        
         // ── Validate purchase ─────────────────────────────────────────────
         int fileLimit = 0;
         EventPurchase? purchase = null;
@@ -166,11 +165,11 @@ internal static class EventEndpointBuilder
         {
             purchase = await db.EventPurchaseSet
                 .FirstOrDefaultAsync(p => p.Id == request.PurchaseId.Value
-                                       && p.UserId == ctx.Id!.Value, ct);
+                                       && p.UserId == ctx.Id.Value, ct);
 
             if (purchase is null)
             {
-                logger.LogWarning("Create: purchase {PurchaseId} not found for user {UserId}.", request.PurchaseId, ctx.Id!.Value);
+                logger.LogWarning("Create: purchase {PurchaseId} not found for user {UserId}.", request.PurchaseId, ctx.Id.Value);
                 return TypedResults.BadRequest("Purchase not found.");
             }
 
@@ -183,7 +182,7 @@ internal static class EventEndpointBuilder
             fileLimit = purchase.Plan.GetFileLimit();
         }
 
-        var ev = Event.Create(ctx.Id!.Value, request.Name, request.EventHeader,
+        var ev = Event.Create(ctx.Id.Value, request.Name, request.EventHeader,
             request.DateTime.ToUniversalTime(), request.Address, request.Description,
             request.Occasion, fileLimit);
 
@@ -231,7 +230,6 @@ internal static class EventEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Events");
         var ctx    = await currentUser.ResolveAsync(ct);
-
         var ev = await db.EventSet
             .AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == id && e.UserId == ctx.Id!.Value, ct);

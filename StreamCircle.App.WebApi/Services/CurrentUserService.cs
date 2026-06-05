@@ -32,20 +32,18 @@ internal sealed class CurrentUserService(
         }
 
         var now   = time.GetUtcNow().UtcDateTime;
-        var token = await db.RefreshTokenSet
-            .AsNoTracking()
-            .Select(s => new { s.UserId, s.SessionId, s.RevokedAt, s.ExpiresAt })
-            .FirstOrDefaultAsync(t => t.SessionId == sessionId
+        var token = await db.RefreshTokenSet.AsNoTracking()
+            .Where(t => t.SessionId == sessionId
                                    && t.RevokedAt == null
-                                   && t.ExpiresAt > now, ct);
+                                   && t.ExpiresAt > now)
+            .Select(s => new { s.UserId })
+            .FirstOrDefaultAsync(ct);
 
         if (token is null)
         {
             logger.LogWarning("ResolveAsync: session {SessionId} not found, revoked, or expired.", sessionId);
             return CurrentUser.Anonymous;
-        }
-        
-
+        }       
         logger.LogDebug("ResolveAsync: session {SessionId} resolved to user {UserId}.", sessionId, token.UserId);
         return new CurrentUser(new UserId(token.UserId));
     }

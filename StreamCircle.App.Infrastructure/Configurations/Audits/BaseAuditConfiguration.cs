@@ -29,7 +29,7 @@ internal class BaseAuditConfiguration<T> : IEntityTypeConfiguration<T>
         builder.Property(a => a.Timestamp).IsRequired();
 
         builder.Property(a => a.CreatedBy)
-            .HasMaxLength(20)
+            .HasMaxLength(150)
             .IsRequired();
 
         builder.HasIndex(a => new { a.Action, a.Timestamp });
