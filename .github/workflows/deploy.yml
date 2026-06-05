@@ -189,21 +189,21 @@ jobs:
             echo "Log directories initialized."
 
             # Start Ollama (AI cover generator) — webapi depends on it being healthy
-            echo "Starting Ollama..."
-            docker compose up -d ollama
-            echo "Waiting for Ollama to be healthy..."
-            until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_ollama)" = "healthy" ]; do
-              sleep 2
-            done
-            echo "Ollama is healthy."
+            # echo "Starting Ollama..."
+            # docker compose up -d ollama
+            # echo "Waiting for Ollama to be healthy..."
+            # until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_ollama)" = "healthy" ]; do
+              # sleep 2
+            # done
+            # echo "Ollama is healthy."
 
             # Pull the model into the persistent volume (no-op if already present)
-            echo "Ensuring Ollama model is pulled..."
-            docker compose up -d ollama-init
-            until [ "$(docker inspect --format='{{.State.Status}}' sc_ollama_init)" = "exited" ]; do
-              sleep 5
-            done
-            echo "Ollama model ready."
+            # echo "Ensuring Ollama model is pulled..."
+            # docker compose up -d ollama-init
+            # until [ "$(docker inspect --format='{{.State.Status}}' sc_ollama_init)" = "exited" ]; do
+            #   sleep 5
+            # done
+            # echo "Ollama model ready."
 
             # Start webapi with migrations
             docker compose up -d --no-deps webapi
