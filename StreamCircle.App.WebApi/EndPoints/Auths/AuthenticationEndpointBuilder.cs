@@ -22,9 +22,11 @@ internal static class AuthenticationEndpointBuilder
         auth.MapPost("/login", Login)
             .WithName("Login")
             .AllowAnonymous()
+            .RequireRateLimiting("login")
             .AddEndpointFilter<ValidationFilter<LoginRequest>>()
             .Produces<LoginResponse>()
-            .ProducesProblem(401);
+            .ProducesProblem(401)
+            .ProducesProblem(429);
 
         auth.MapPost("/refresh", Refresh)
             .WithName("RefreshToken")
@@ -55,8 +57,10 @@ internal static class AuthenticationEndpointBuilder
         auth.MapPost("/forgot-password", ForgotPassword)
             .WithName("ForgotPassword")
             .AllowAnonymous()
+            .RequireRateLimiting("forgot-password")
             .AddEndpointFilter<ValidationFilter<ForgotPasswordRequest>>()
-            .Produces(StatusCodes.Status200OK);
+            .Produces(StatusCodes.Status200OK)
+            .ProducesProblem(429);
 
         auth.MapPost("/reset-password", ResetPassword)
             .WithName("ResetPassword")
@@ -399,7 +403,8 @@ internal static class AuthenticationEndpointBuilder
     // ── Helpers ───────────────────────────────────────────────────────────────
     private static LoginResponse BuildResponse(string token, string refreshToken, DateTime expiresAt, User user) =>
         new(Token: token, RefreshToken: refreshToken,
-            EmailAddress: user.EmailAddress, DisplayName: user.DisplayName, ExpiresAt: expiresAt);
+            EmailAddress: user.EmailAddress, DisplayName: user.DisplayName, ExpiresAt: expiresAt,
+            TimeZoneId: user.TimeZoneId);
 
     // Mask email to avoid storing PII in logs: j***@example.com
     private static string MaskEmail(string email)

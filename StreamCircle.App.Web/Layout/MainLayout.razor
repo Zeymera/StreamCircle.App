@@ -24,15 +24,15 @@
         </nav>
         <div class="flex items-center gap-3">
             <LanguageSwitcher />
-            <a class="inline-flex items-center gap-2 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/auth/signout">
-                <span class="material-symbols-outlined text-[18px]">logout</span>
-                <span class="hidden md:inline">@L["Nav_SignOut"]</span>
-            </a>
             <a href="/profile"
                title="@_displayName"
                class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary/90 transition-colors select-none"
                aria-label="Profile">
                 @_initials
+            </a>
+            <a class="inline-flex items-center gap-2 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="/auth/signout">
+                <span class="material-symbols-outlined text-[18px]">logout</span>
+                <span class="hidden md:inline">@L["Nav_SignOut"]</span>
             </a>
         </div>
     </div>

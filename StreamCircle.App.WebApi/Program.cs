@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Resend;
 using Microsoft.Extensions.Options;
@@ -124,6 +125,35 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
 builder.Services.AddCors();
 builder.Services.ConfigureOptions<ConfigureCorsOptions>();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    // Per-IP sliding window: max 10 login attempts per minute.
+    options.AddPolicy("login", ctx =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new SlidingWindowRateLimiterOptions
+            {
+                Window            = TimeSpan.FromMinutes(1),
+                SegmentsPerWindow = 2,
+                PermitLimit       = 10,
+                QueueLimit        = 0,
+            }));
+
+    // Per-IP sliding window: max 5 forgot-password requests per 15 minutes.
+    options.AddPolicy("forgot-password", ctx =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new SlidingWindowRateLimiterOptions
+            {
+                Window            = TimeSpan.FromMinutes(15),
+                SegmentsPerWindow = 3,
+                PermitLimit       = 5,
+                QueueLimit        = 0,
+            }));
+});
+
 builder.Services.AddAuthorization();
 builder.Services.AddAuthentication(options =>
 {
@@ -151,6 +181,7 @@ app.SetupExceptionHandler();
 app.UseCors(app.Environment.IsDevelopment()
     ? ConfigureCorsOptions.DevPolicy
     : ConfigureCorsOptions.PrdPolicy);
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 if (app.Environment.IsDevelopment())

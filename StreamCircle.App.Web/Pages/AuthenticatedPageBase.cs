@@ -18,6 +18,8 @@ public abstract class AuthenticatedPageBase : ComponentBase
 
     protected AuthenticationState Auth { get; private set; } = default!;
 
+    protected string? UserTimeZoneId => UserState.TimeZoneId;
+
     protected override sealed async Task OnInitializedAsync()
     {
         Auth = await AuthStateProvider.GetAuthenticationStateAsync();

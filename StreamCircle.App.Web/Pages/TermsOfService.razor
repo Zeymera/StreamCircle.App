@@ -1,0 +1,332 @@
+@page "/terms-of-service"
+@layout LandingLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using System.Globalization
+
+<PageTitle>
+    @(Lang == "tr" ? "Kullanım Koşulları – Stream Circle"
+    : Lang == "nl" ? "Gebruiksvoorwaarden – Stream Circle"
+    :                "Terms of Service – Stream Circle")
+</PageTitle>
+
+<main class="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop py-16 space-y-10 text-on-surface">
+
+    @if (Lang == "tr")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Kullanım Koşulları</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Son güncelleme: Haziran 2025</p>
+        </div>
+
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Stream Circle'ı kullanarak aşağıdaki koşulları kabul etmiş olursunuz. Lütfen dikkatlice okuyun.
+        </p>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">1. Koşulların Kabulü</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle'a erişerek veya kullanarak bu Kullanım Koşulları'nı ve
+                <a href="/privacy-policy" class="text-primary hover:underline">Gizlilik Politikası</a>'nı kabul etmiş olursunuz.
+                Bu koşulları kabul etmiyorsanız hizmeti kullanmayınız.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Hizmet Tanımı</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle; etkinlikler oluşturmanıza, medya dosyaları (fotoğraf ve video) yüklemenize,
+                misafirlerle paylaşmanıza ve içerikleri yönetmenize olanak tanıyan bir bulut tabanlı etkinlik
+                medya platformudur. Hizmet, abonelik planları kapsamında sunulmaktadır.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">3. Kullanıcı Hesapları</h2>
+            <ul class="space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Hesap oluşturmak için 18 yaşında veya daha büyük olmanız gerekmektedir.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Hesap güvenliğinizden ve şifrenizin gizliliğinden siz sorumlusunuz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Hesabınızdaki tüm etkinliklerden siz sorumlusunuz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Her kullanıcı yalnızca bir hesap oluşturabilir.</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">4. Kabul Edilebilir Kullanım</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">Aşağıdaki içerikleri yüklemek veya paylaşmak kesinlikle yasaktır:</p>
+            <ul class="space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Yasa dışı, zararlı, nefret içeren veya taciz edici içerikler</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Başkasının telif hakkıyla korunan materyaller (gerekli izin olmaksızın)</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Kötü amaçlı yazılım veya zararlı kod</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Gizliliği ihlal eden içerikler (rıza olmadan paylaşılan kişisel veriler)</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Platform altyapısını bozmaya yönelik her türlü girişim</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">5. İçerikleriniz</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Yüklediğiniz tüm içeriklerin (fotoğraf, video vb.) fikri mülkiyet hakları size aittir.
+                Stream Circle'a yalnızca hizmeti sunmak amacıyla sınırlı, dünya genelinde geçerli, telif ücreti
+                ödenmeyen bir lisans vermiş olursunuz. İçeriklerinizi silerek veya hesabınızı kapatarak bu
+                lisansı geri alabilirsiniz.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">6. Abonelik Planları ve Ödeme</h2>
+            <ul class="space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Ödemeler Stripe aracılığıyla güvenli biçimde işlenir; kart bilgileriniz hiçbir zaman sunucularımızda saklanmaz.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Fiyat değişiklikleri en az 30 gün önceden kayıtlı e-posta adresinize bildirilir.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Kullandığınız plana bağlı olarak iade politikası değişebilir; ayrıntılar için <a href="/contact" class="text-primary hover:underline">iletişime geçin</a>.</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">7. Hesap Sonlandırma</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Hesabınızı istediğiniz zaman profil ayarlarından veya <a href="/contact" class="text-primary hover:underline">iletişim formu</a> aracılığıyla
+                kapatabilirsiniz. Stream Circle, bu koşulları ihlal eden hesapları önceden bildirim yapmaksızın
+                askıya alma veya kalıcı olarak kapatma hakkını saklı tutar.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">8. Sorumluluğun Sınırlandırılması</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle, hizmet kesintileri, veri kaybı veya üçüncü taraf eylemlerinden kaynaklanan
+                dolaylı ya da arızi zararlardan sorumlu tutulamaz. Hizmet "olduğu gibi" sunulmaktadır.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">9. Yürürlükteki Hukuk</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Bu koşullar, Hollanda hukukuna tabidir ve Hollanda mahkemelerinin münhasır yargı yetkisine
+                tabi olacaktır.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">10. Değişiklikler</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Bu koşulları zaman zaman güncelleyebiliriz. Önemli değişikliklerde kayıtlı e-posta adresinize
+                bildirim göndeririz. Güncellemeden sonra hizmeti kullanmaya devam etmeniz yeni koşulları
+                kabul ettiğiniz anlamına gelir.
+            </p>
+        </section>
+    }
+    else if (Lang == "nl")
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Gebruiksvoorwaarden</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Laatste update: juni 2025</p>
+        </div>
+
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Door Stream Circle te gebruiken, gaat u akkoord met de onderstaande voorwaarden. Lees deze zorgvuldig door.
+        </p>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">1. Aanvaarding van de voorwaarden</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Door Stream Circle te openen of te gebruiken, accepteert u deze Gebruiksvoorwaarden en ons
+                <a href="/privacy-policy" class="text-primary hover:underline">Privacybeleid</a>.
+                Als u niet akkoord gaat met deze voorwaarden, gebruik de dienst dan niet.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Beschrijving van de dienst</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle is een cloudgebaseerd evenementmediaplatform waarmee u evenementen kunt aanmaken,
+                mediabestanden (foto's en video's) kunt uploaden, deze kunt delen met gasten en uw inhoud kunt
+                beheren. De dienst wordt aangeboden via abonnementsplannen.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">3. Gebruikersaccounts</h2>
+            <ul class="space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>U dient minimaal 18 jaar oud te zijn om een account aan te maken.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>U bent verantwoordelijk voor de beveiliging van uw account en de vertrouwelijkheid van uw wachtwoord.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>U bent verantwoordelijk voor alle activiteiten die via uw account plaatsvinden.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Elke gebruiker mag slechts één account aanmaken.</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">4. Acceptabel gebruik</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">Het is ten strengste verboden de volgende inhoud te uploaden of te delen:</p>
+            <ul class="space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Onwettige, schadelijke, haatdragende of beledigende inhoud</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Auteursrechtelijk beschermd materiaal van anderen (zonder toestemming)</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Malware of schadelijke code</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Privacyschendende inhoud (persoonlijke gegevens gedeeld zonder toestemming)</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Pogingen om de platforminfrastructuur te verstoren</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">5. Uw inhoud</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                U behoudt het intellectueel eigendom van alle inhoud die u uploadt (foto's, video's enz.).
+                U verleent Stream Circle een beperkte, wereldwijde, royaltyvrije licentie uitsluitend voor
+                het verlenen van de dienst. U kunt deze licentie intrekken door uw inhoud te verwijderen
+                of uw account te sluiten.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">6. Abonnementen en facturering</h2>
+            <ul class="space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Betalingen worden veilig verwerkt via Stripe; uw kaartgegevens worden nooit op onze servers opgeslagen.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Prijswijzigingen worden minimaal 30 dagen van tevoren per e-mail aangekondigd.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Het restitutiebeleid kan per plan verschillen; neem voor meer informatie <a href="/contact" class="text-primary hover:underline">contact</a> met ons op.</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">7. Beëindiging</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                U kunt uw account op elk moment sluiten via de profielinstellingen of via ons
+                <a href="/contact" class="text-primary hover:underline">contactformulier</a>. Stream Circle behoudt zich het recht voor accounts die
+                deze voorwaarden schenden op te schorten of te beëindigen zonder voorafgaande kennisgeving.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">8. Aansprakelijkheidsbeperking</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle is niet aansprakelijk voor indirecte of incidentele schade als gevolg van
+                serviceonderbrekingen, gegevensverlies of handelingen van derden. De dienst wordt aangeboden
+                "zoals deze is".
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">9. Toepasselijk recht</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Deze voorwaarden worden beheerst door Nederlands recht en vallen onder de exclusieve
+                bevoegdheid van de Nederlandse rechtbanken.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">10. Wijzigingen</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Wij kunnen deze voorwaarden van tijd tot tijd bijwerken. Bij belangrijke wijzigingen ontvangt
+                u een melding op uw geregistreerde e-mailadres. Door de dienst na een update te blijven
+                gebruiken, accepteert u de nieuwe voorwaarden.
+            </p>
+        </section>
+    }
+    else
+    {
+        <div class="space-y-2">
+            <h1 class="font-headline-lg text-headline-lg">Terms of Service</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Last updated: June 2025</p>
+        </div>
+
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            By using Stream Circle, you agree to the following terms. Please read them carefully.
+        </p>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">1. Acceptance of Terms</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                By accessing or using Stream Circle, you accept these Terms of Service and our
+                <a href="/privacy-policy" class="text-primary hover:underline">Privacy Policy</a>.
+                If you do not agree to these terms, please do not use the service.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">2. Service Description</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle is a cloud-based event media platform that lets you create events, upload media
+                files (photos and videos), share them with guests, and manage your content. The service is
+                offered through subscription plans.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">3. User Accounts</h2>
+            <ul class="space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>You must be at least 18 years old to create an account.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>You are responsible for maintaining the security of your account and the confidentiality of your password.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>You are responsible for all activity that occurs under your account.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Each user may create only one account.</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">4. Acceptable Use</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant">You must not upload or share the following:</p>
+            <ul class="space-y-2 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Illegal, harmful, hateful, or harassing content</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Copyrighted material belonging to others (without proper authorisation)</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Malware or harmful code</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Privacy-violating content (personal data shared without consent)</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-error text-[18px] flex-shrink-0 mt-0.5">cancel</span><span>Any attempt to disrupt or compromise the platform infrastructure</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">5. Your Content</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                You retain intellectual property rights over all content you upload (photos, videos, etc.).
+                You grant Stream Circle a limited, worldwide, royalty-free licence solely for the purpose of
+                delivering the service. You can revoke this licence by deleting your content or closing your
+                account.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">6. Subscription Plans and Billing</h2>
+            <ul class="space-y-3 font-body-md text-body-md text-on-surface-variant">
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Payments are processed securely via Stripe; your card details are never stored on our servers.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Price changes will be communicated at least 30 days in advance to your registered email address.</span></li>
+                <li class="flex gap-3"><span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>Refund policies may vary by plan; <a href="/contact" class="text-primary hover:underline">contact us</a> for details.</span></li>
+            </ul>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">7. Termination</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                You may close your account at any time from your profile settings or via our
+                <a href="/contact" class="text-primary hover:underline">contact form</a>. Stream Circle reserves the right to suspend or
+                permanently close accounts that violate these terms without prior notice.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">8. Limitation of Liability</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Stream Circle shall not be liable for indirect or incidental damages resulting from service
+                interruptions, data loss, or third-party actions. The service is provided "as is".
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">9. Governing Law</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                These terms are governed by the laws of the Netherlands and subject to the exclusive
+                jurisdiction of Dutch courts.
+            </p>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="font-headline-md text-headline-md">10. Changes to These Terms</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                We may update these terms from time to time. For significant changes we will notify you at
+                your registered email address. Continued use of the service after an update constitutes
+                acceptance of the new terms.
+            </p>
+        </section>
+    }
+
+</main>
+
+@code {
+    private string Lang => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+}

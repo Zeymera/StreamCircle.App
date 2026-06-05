@@ -9,11 +9,13 @@ internal sealed class UserStateService
 {
     public string? Jwt          { get; private set; }
     public string? RefreshToken { get; private set; }
+    public string? TimeZoneId   { get; private set; }
 
     public void Initialize(ClaimsPrincipal user)
     {
         Jwt          = user.FindFirst("jwt")?.Value;
         RefreshToken = user.FindFirst("refresh_token")?.Value;
+        TimeZoneId   = user.FindFirst("time_zone_id")?.Value;
     }
 
     public void Update(string jwt, string refreshToken)
@@ -26,5 +28,6 @@ internal sealed class UserStateService
     {
         Jwt          = null;
         RefreshToken = null;
+        TimeZoneId   = null;
     }
 }

@@ -7,6 +7,7 @@
 @inject EventApiClient EventApi
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@using System.Globalization
 
 <PageTitle>@L["Nav_Events"] – Stream Circle</PageTitle>
 
@@ -85,7 +86,7 @@
                                     @L[$"Event_Status_{ev.Status}"]
                                 </span>
                                 <span class="font-caption text-caption text-on-surface-variant">
-                                    @ev.DateTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture)
+                                    @ToUserLocal(ev.DateTime).ToString("g", _pickerCulture)
                                 </span>
                             </div>
 
@@ -247,8 +248,8 @@
                 <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_DateTime"] *</label>
                 <div class="grid grid-cols-2 gap-2">
                     <MudDatePicker @bind-Date="_formDate"
-                                   Culture="@System.Globalization.CultureInfo.CurrentCulture"
-                                   DateFormat="@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern"
+                                   Culture="@_pickerCulture"
+                                   DateFormat="@_pickerCulture.DateTimeFormat.ShortDatePattern"
                                    Variant="Variant.Outlined"
                                    PickerVariant="PickerVariant.Dialog"
                                    Placeholder="@L["Event_Date"]"
@@ -256,8 +257,8 @@
                                    Editable="true"
                                    ShowToolbar="false" />
                     <MudTimePicker @bind-Time="_formTime"
-                                   Culture="@System.Globalization.CultureInfo.CurrentCulture"
-                                   TimeFormat="@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern"
+                                   Culture="@_pickerCulture"
+                                   TimeFormat="@_pickerCulture.DateTimeFormat.ShortTimePattern"
                                    Variant="Variant.Outlined"
                                    PickerVariant="PickerVariant.Dialog"
                                    Placeholder="@L["Event_Time"]"
@@ -515,7 +516,7 @@
                     </div>
                 }
                 <p class="font-caption text-caption text-on-surface-variant">
-                    @_qrModal.DateTime.ToString("f", System.Globalization.CultureInfo.CurrentCulture)
+                    @ToUserLocal(_qrModal.DateTime).ToString("f", _pickerCulture)
                 </p>
 
                 @if (!string.IsNullOrEmpty(_contentUrl))
@@ -606,7 +607,7 @@
             {
                 <p style="font-size:14px;color:#666;margin:0">📍 @_qrModal.Address</p>
             }
-            <p style="font-size:13px;color:#888;margin:0">📅 @_qrModal.DateTime.ToString("f", System.Globalization.CultureInfo.CurrentCulture)</p>
+            <p style="font-size:13px;color:#888;margin:0">📅 @ToUserLocal(_qrModal.DateTime).ToString("f", _pickerCulture)</p>
             <img src="@_qrBase64" style="width:240px;height:240px;margin-top:8px;" alt="QR Code" />
             <p style="font-size:12px;color:#aaa;margin:8px 0 0;text-align:center">Scan to upload your photos &amp; videos</p>
         </div>
@@ -617,12 +618,41 @@
     private IReadOnlyList<EventListItem> _events = [];
     private bool _loading = true;
 
+    // ── Timezone / culture helpers ────────────────────────────────────────────
+    private CultureInfo _pickerCulture = CultureInfo.CurrentCulture;
+    private TimeZoneInfo? _userTz;
+
+    private TimeZoneInfo UserTz => _userTz ??= ResolveTimeZone(UserTimeZoneId);
+
+    private static TimeZoneInfo ResolveTimeZone(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return TimeZoneInfo.Utc;
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        catch { return TimeZoneInfo.Utc; }
+    }
+
+    // Convert a UTC DateTime to the user's local time for display.
+    private DateTime ToUserLocal(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), UserTz);
+
+    // Derive a CultureInfo that gives the correct date FORMAT for the user.
+    // For English speakers in non-American timezones we use en-GB (DD/MM/YYYY).
+    private static CultureInfo BuildPickerCulture(string? tzId)
+    {
+        var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        if (!lang.Equals("en", StringComparison.OrdinalIgnoreCase))
+            return CultureInfo.CurrentCulture;
+        return tzId?.StartsWith("America/", StringComparison.OrdinalIgnoreCase) == true
+            ? CultureInfo.GetCultureInfo("en-US")
+            : CultureInfo.GetCultureInfo("en-GB");
+    }
+
     // ── Drawer state ──────────────────────────────────────────────────────────
     private bool   _drawerOpen;
     private Guid?  _editingId;
     private string _formName        = "";
     private string _formHeader      = "";
-    private DateTime? _formDate     = DateTime.Now.AddDays(7).Date;
+    private DateTime? _formDate;
     private TimeSpan? _formTime     = new TimeSpan(19, 0, 0);
     private string _formAddress     = "";
     private string _formDescription = "";
@@ -691,6 +721,9 @@
 
     protected override async Task OnPageInitializedAsync()
     {
+        _pickerCulture = BuildPickerCulture(UserTimeZoneId);
+        _formDate      = ToUserLocal(DateTime.UtcNow).AddDays(7).Date;
+
         _events  = await EventApi.GetAllAsync();
         _loading = false;
 
@@ -705,7 +738,7 @@
         _editingId       = null;
         _formName        = "";
         _formHeader      = "";
-        _formDate        = DateTime.Now.AddDays(7).Date;
+        _formDate        = ToUserLocal(DateTime.UtcNow).AddDays(7).Date;
         _formTime        = new TimeSpan(19, 0, 0);
         _formAddress     = "";
         _formDescription = "";
@@ -718,11 +751,12 @@
 
     private void OpenEdit(EventListItem ev)
     {
+        var localDt      = ToUserLocal(ev.DateTime);
         _editingId       = ev.Id;
         _formName        = ev.Name;
         _formHeader      = ev.EventHeader;
-        _formDate        = ev.DateTime.Date;
-        _formTime        = ev.DateTime.TimeOfDay;
+        _formDate        = localDt.Date;
+        _formTime        = localDt.TimeOfDay;
         _formAddress     = ev.Address       ?? "";
         _formDescription = ev.Description   ?? "";
         _formOccasion    = ev.Occasion;

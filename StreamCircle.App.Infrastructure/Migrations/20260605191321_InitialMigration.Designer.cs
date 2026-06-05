@@ -12,8 +12,8 @@ using StreamCircle.App.Infrastructure;
 namespace StreamCircle.App.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260605190543_IncreaseEventAuditEmailColonSize")]
-    partial class IncreaseEventAuditEmailColonSize
+    [Migration("20260605191321_InitialMigration")]
+    partial class InitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

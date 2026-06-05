@@ -211,6 +211,8 @@ internal static class AuthEndpoints
             new("jwt",           response.Token),
             new("refresh_token", response.RefreshToken),
         };
+        if (!string.IsNullOrWhiteSpace(response.TimeZoneId))
+            claims.Add(new("time_zone_id", response.TimeZoneId));
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);

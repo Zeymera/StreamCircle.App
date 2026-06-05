@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace StreamCircle.App.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class IncreaseEventAuditEmailColonSize : Migration
+    public partial class InitialMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -5,6 +5,7 @@ public sealed record LoginResponse(
     string RefreshToken,
     string EmailAddress,
     string DisplayName,
-    DateTime ExpiresAt);
+    DateTime ExpiresAt,
+    string? TimeZoneId = null);
 
 
