@@ -2,7 +2,7 @@ services:
 
   # ── PostgreSQL ─────────────────────────────────────────────────────────────
   postgres:
-    image: postgres:14.23-trixie
+    image: postgres
     container_name: sc_postgres
     restart: unless-stopped
     environment:
