@@ -307,7 +307,7 @@ networks:
     driver: bridge
 
 volumes:
-  postgres_data:
+  pgdata18:
     driver: local
   ollama_data:
     driver: local
