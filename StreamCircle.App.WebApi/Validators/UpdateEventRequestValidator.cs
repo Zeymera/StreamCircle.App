@@ -7,6 +7,7 @@ internal sealed class UpdateEventRequestValidator : AbstractValidator<UpdateEven
 {
     public UpdateEventRequestValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Event name is required.")
             .MaximumLength(100).WithMessage("Event name must be at most 100 characters.");

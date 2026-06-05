@@ -10,6 +10,8 @@ internal sealed class RegisterFormValidator : AbstractValidator<RegisterFormMode
 {
     public RegisterFormValidator(IStringLocalizer<SharedResource> L)
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage(_ => L["Validation_Required"])
             .MaximumLength(55).WithMessage(_ => string.Format(CultureInfo.CurrentCulture, L["Validation_MaxLength"], 55));

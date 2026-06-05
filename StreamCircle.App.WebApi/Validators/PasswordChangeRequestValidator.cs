@@ -7,6 +7,7 @@ internal sealed class PasswordChangeRequestValidator : AbstractValidator<Passwor
 {
     public PasswordChangeRequestValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
         RuleFor(x => x.CurrentPassword)
             .NotEmpty().WithMessage("Current password is required.");
 

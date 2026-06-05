@@ -7,6 +7,7 @@ internal sealed class ForgotPasswordRequestValidator : AbstractValidator<ForgotP
 {
     public ForgotPasswordRequestValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
         RuleFor(x => x.EmailAddress)
             .NotEmpty().WithMessage("Email address is required.")
             .EmailAddress().WithMessage("Please enter a valid email address.")

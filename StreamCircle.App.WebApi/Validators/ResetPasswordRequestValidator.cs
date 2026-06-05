@@ -7,6 +7,7 @@ internal sealed class ResetPasswordRequestValidator : AbstractValidator<ResetPas
 {
     public ResetPasswordRequestValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
         RuleFor(x => x.Token)
             .NotEmpty().WithMessage("Reset token is required.");
 

@@ -9,6 +9,7 @@ internal sealed class RegisterRequestValidator : AbstractValidator<RegisterReque
 
     public RegisterRequestValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
         RuleFor(x => x.EmailAddress)
             .NotEmpty().WithMessage("Email address is required.")
             .EmailAddress().WithMessage("Please enter a valid email address.")
