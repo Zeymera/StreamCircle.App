@@ -10,7 +10,7 @@ services:
       POSTGRES_USER:     sc_user
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata18:/var/lib/postgresql/18/main
     networks:
       - backend
     ports:
