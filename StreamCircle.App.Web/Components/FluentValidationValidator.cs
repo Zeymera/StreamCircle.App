@@ -25,18 +25,17 @@ public sealed class FluentValidationValidator : ComponentBase, IDisposable
     private void OnValidationRequested(object? sender, ValidationRequestedEventArgs e)
     {
         _messages.Clear();
-        RunValidation(CurrentEditContext.Model);
+        foreach (var error in RunValidation(CurrentEditContext.Model))
+            _messages.Add(CurrentEditContext.Field(error.PropertyName), error.ErrorMessage);
         CurrentEditContext.NotifyValidationStateChanged();
     }
 
     private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
     {
         _messages.Clear(e.FieldIdentifier);
-        var errors = RunValidation(CurrentEditContext.Model);
-
-        foreach (var error in errors.Where(err => err.PropertyName == e.FieldIdentifier.FieldName))
+        foreach (var error in RunValidation(CurrentEditContext.Model)
+                     .Where(err => err.PropertyName == e.FieldIdentifier.FieldName))
             _messages.Add(e.FieldIdentifier, error.ErrorMessage);
-
         CurrentEditContext.NotifyValidationStateChanged();
     }
 
@@ -47,12 +46,7 @@ public sealed class FluentValidationValidator : ComponentBase, IDisposable
             return [];
 
         var ctx = new ValidationContext<object>(model);
-        var result = validator.Validate(ctx);
-
-        foreach (var error in result.Errors)
-            _messages.Add(CurrentEditContext.Field(error.PropertyName), error.ErrorMessage);
-
-        return result.Errors;
+        return validator.Validate(ctx).Errors;
     }
 
     public void Dispose()
