@@ -60,8 +60,6 @@ internal static class GalleryEndpointBuilder
     }
 
     // ── POST /api/events/{eventId}/share?expiresInDays=90 ────────────────────
-    // The raw token is returned ONCE. It is never stored; only a SHA-256 hash is persisted.
-    // If the user loses the URL, they must regenerate (old link is then revoked automatically).
     private static async Task<IResult> CreateShare(
         Guid eventId,
         AppDbContext db,
@@ -81,20 +79,33 @@ internal static class GalleryEndpointBuilder
             .FirstOrDefaultAsync(e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (ev is null) return TypedResults.NotFound();
 
-        // Deactivate any existing shares before creating a new one
-        var deactivated = await db.EventShareSet
-            .Where(s => s.EventId == eventId && s.IsActive)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsActive, false), CancellationToken.None);
+        var now = time.GetUtcNow();
 
-        if (deactivated > 0)
-            logger.LogInformation("Revoked {Count} existing share(s) for event {EventId} before regenerating.", deactivated, eventId);
+        // Return the existing active share if it still has a stored raw token.
+        var existing = await db.EventShareSet
+            .FirstOrDefaultAsync(s => s.EventId == eventId && s.IsActive, ct);
 
+        if (existing is not null && !existing.IsExpired(now) && existing.RawToken is not null)
+        {
+            var existingUrl = BuildGalleryUrl(ctx, existing.RawToken, configuration);
+            logger.LogInformation("Returning existing share for event {EventId}.", eventId);
+            return TypedResults.Ok(new EventShareResponse(
+                existing.Id, existing.RawToken, new Uri(existingUrl),
+                true, existing.CreatedAt, existing.ExpiresAt));
+        }
 
-        //var generatedUrl = await urlShorter.ShortenUrlAsync(eventId);
+        // Deactivate any stale/expired/token-less shares before creating a new one.
+        if (existing is not null)
+        {
+            await db.EventShareSet
+                .Where(s => s.EventId == eventId && s.IsActive)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsActive, false), CancellationToken.None);
+            logger.LogInformation("Revoked existing share for event {EventId} before regenerating.", eventId);
+        }
 
         var rawToken  = GenerateRawToken();
         var tokenHash = HashToken(rawToken);
-        var share     = EventShare.Create(eventId, auth.Id.Value, tokenHash, time, expiresInDays);
+        var share     = EventShare.Create(eventId, auth.Id.Value, rawToken, tokenHash, time, expiresInDays);
         db.EventShareSet.Add(share);
         await db.SaveChangesAsync(CancellationToken.None);
 
@@ -195,11 +206,12 @@ internal static class GalleryEndpointBuilder
     //// ── Helpers ───────────────────────────────────────────────────────────────
     private static string GenerateRawToken()
     {
-        // 32-char URL-safe random token (192 bits of entropy)
-        var bytes = RandomNumberGenerator.GetBytes(24);
-        return Convert.ToBase64String(bytes)
-            .Replace('+', 'A').Replace('/', 'B').Replace('=', 'C')
-            .ToLowerInvariant()[..32];
+        // 8-char URL-safe token: 6 random bytes → 8 Base64 chars (no padding) → lowercase.
+        // 48 bits of entropy → ~2.8 × 10¹⁴ combinations, sufficient for a gallery link.
+        var bytes = RandomNumberGenerator.GetBytes(6);
+        return Convert.ToBase64String(bytes)       // exactly 8 chars, no '=' padding
+            .Replace('+', 'a').Replace('/', 'b')   // replace URL-unsafe chars
+            .ToLowerInvariant();
     }
 
     internal static string HashToken(string rawToken) =>

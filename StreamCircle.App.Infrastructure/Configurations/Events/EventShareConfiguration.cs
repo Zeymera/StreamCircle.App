@@ -12,6 +12,7 @@ internal sealed class EventShareConfiguration : IEntityTypeConfiguration<EventSh
         builder.HasKey(s => s.Id);
 
         builder.Property(s => s.TokenHash).HasMaxLength(64).IsRequired();
+        builder.Property(s => s.RawToken).HasMaxLength(12);
         builder.Property(s => s.UserId).IsRequired();
         builder.Property(s => s.IsActive).HasDefaultValue(true);
         builder.Property(s => s.CreatedAt).IsRequired();

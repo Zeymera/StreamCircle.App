@@ -8,8 +8,10 @@ public sealed class EventShare : Entity<Guid>
 
     public Guid     EventId   { get; private set; }
     public int      UserId    { get; private set; }
-    /// <summary>SHA-256 hash of the raw token. The raw token is returned to the caller but never persisted.</summary>
+    /// <summary>SHA-256 hash of the raw token — used for lookup.</summary>
     public string   TokenHash { get; private set; } = "";
+    /// <summary>The raw token stored so it can be returned on subsequent calls without revoking.</summary>
+    public string?  RawToken  { get; private set; }
     public bool     IsActive  { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime ExpiresAt { get; private set; }
@@ -20,7 +22,7 @@ public sealed class EventShare : Entity<Guid>
     public bool IsValidAt(DateTimeOffset now) => IsActive && !IsExpired(now);
 
     public static EventShare Create(
-        Guid eventId, int userId, string tokenHash,
+        Guid eventId, int userId, string rawToken, string tokenHash,
         TimeProvider time, int expiresInDays = 90)
     {
         ArgumentNullException.ThrowIfNull(time);
@@ -29,6 +31,7 @@ public sealed class EventShare : Entity<Guid>
             Id        = Guid.CreateVersion7(),
             EventId   = eventId,
             UserId    = userId,
+            RawToken  = rawToken,
             TokenHash = tokenHash,
             IsActive  = true,
             CreatedAt = time.GetUtcNow().UtcDateTime,
