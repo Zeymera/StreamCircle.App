@@ -24,6 +24,24 @@ services:
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
+  # postgres_backup:
+  #   build: ./backup
+  #   container_name: pg-backup
+  #   depends_on:
+  #     - postgres
+  #   networks:
+  #     - backend
+  #   environment:
+  #     PGHOST: postgres
+  #     PGDATABASE: streamcircle
+  #     PGUSER: sc_user
+  #     PGPASSWORD: ${POSTGRES_PASSWORD}
+
+  #     R2_BUCKET: ${R2_BACKUP_BUCKET}
+  #     R2_ENDPOINT: ${R2_BACKUP_ENDPOINT}
+  #     AWS_ACCESS_KEY_ID: ${R2_BACKUP_ACCESS_KEY_ID}
+  #     AWS_SECRET_ACCESS_KEY: ${R2_BACKUP_SECRET_ACCESS_KEY}
+
 
   # ── Log Directory Initializer ──────────────────────────────────────────────
   # Ensures log directories exist with proper permissions before services start.

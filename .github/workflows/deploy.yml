@@ -86,31 +86,35 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      # ── Write .env locally so secrets are available, then sync both files ──
-      - name: Write .env
-        env:
-          POSTGRES_PASSWORD:          ${{ secrets.POSTGRES_PASSWORD }}
-          ADMIN_PASS:                 ${{ secrets.ADMIN_PASS }}
-          JWT_SIGNING_KEY:            ${{ secrets.JWT_SIGNING_KEY }}
-          R2_ACCESS_KEY_ID:           ${{ vars.R2_ACCESS_KEY_ID }}
-          R2_SECRET_KEY:              ${{ secrets.R2_SECRET_KEY }}
-          ASPIRE_BROWSER_TOKEN:       ${{ secrets.ASPIRE_BROWSER_TOKEN }}
-          GOOGLE_CLIENT_ID:           ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET:       ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          FACEBOOK_APP_ID:            ${{ secrets.FACEBOOK_APP_ID }}
-          FACEBOOK_APP_SECRET:        ${{ secrets.FACEBOOK_APP_SECRET }}
-          STRIPE_SECRET_KEY:          ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_WEBHOOK_SECRET:      ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-          DATAPROTECTION_KEY:         ${{ secrets.DATAPROTECTION_KEY }}
-          RESEND_APIKEY:              ${{ secrets.RESEND_APIKEY }}
-          R2_ACCOUNT_ID:              ${{ vars.R2_ACCOUNT_ID }}
-          R2_BUCKET_NAME:             ${{ vars.R2_BUCKET_NAME }}
-          STRIPE_STARTER_PRICE_ID:    ${{ vars.STRIPE_STARTER_PRICE_ID }}
-          STRIPE_PRO_PRICE_ID:        ${{ vars.STRIPE_PRO_PRICE_ID }}
-          STRIPE_UNLIMITED_PRICE_ID:  ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}          
-          R2_CDN_URL:                 ${{ vars.R2_CDN_URL }}
-          DOMAIN:                     ${{ vars.DOMAIN }}
-          LOGGING_FILEPATH:           ${{ vars.LOGGING_FILEPATH }}
+      # ── Write .env locally so secre ts are available, then sync both files ──
+      - name: Write .env  
+        env:  
+          POSTGRES_PASSWORD:            ${{ secrets.POSTGRES_PASSWORD }}
+          ADMIN_PASS:                   ${{ secrets.ADMIN_PASS }}
+          JWT_SIGNING_KEY:              ${{ secrets.JWT_SIGNING_KEY }}
+          R2_ACCESS_KEY_ID:             ${{ vars.R2_ACCESS_KEY_ID }}
+          R2_SECRET_KEY:                ${{ secrets.R2_SECRET_KEY }}
+          ASPIRE_BROWSER_TOKEN:         ${{ secrets.ASPIRE_BROWSER_TOKEN }}
+          GOOGLE_CLIENT_ID:             ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET:         ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          FACEBOOK_APP_ID:              ${{ secrets.FACEBOOK_APP_ID }}
+          FACEBOOK_APP_SECRET:          ${{ secrets.FACEBOOK_APP_SECRET }}
+          STRIPE_SECRET_KEY:            ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET:        ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          DATAPROTECTION_KEY:           ${{ secrets.DATAPROTECTION_KEY }}
+          RESEND_APIKEY:                ${{ secrets.RESEND_APIKEY }}
+          R2_ACCOUNT_ID:                ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME:               ${{ vars.R2_BUCKET_NAME }}
+          STRIPE_STARTER_PRICE_ID:      ${{ vars.STRIPE_STARTER_PRICE_ID }}
+          STRIPE_PRO_PRICE_ID:          ${{ vars.STRIPE_PRO_PRICE_ID }}
+          STRIPE_UNLIMITED_PRICE_ID:    ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}          
+          R2_CDN_URL:                   ${{ vars.R2_CDN_URL }}
+          DOMAIN:                       ${{ vars.DOMAIN }}
+          LOGGING_FILEPATH:             ${{ vars.LOGGING_FILEPATH }}
+          R2_BACKUP_BUCKET:             ${{vars.R2_BACKUP_BUCKET}}
+          R2_BACKUP_ENDPOINT:           ${{vars.R2_BACKUP_ENDPOINT}}
+          R2_BACKUP_ACCESS_KEY_ID:      ${{secrets.R2_BACKUP_ACCESS_KEY_ID}}
+          R2_BACKUP_SECRET_ACCESS_KEY:  ${{secrets.R2_BACKUP_SECRET_ACCESS_KEY}}
 
 
         run: |
@@ -141,6 +145,10 @@ jobs:
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
             printf 'RESEND_APIKEY=%s\n'             "${RESEND_APIKEY}"
             printf 'LOGGING_FILEPATH=%s\n'          "${LOGGING_FILEPATH}"
+            printf 'R2_BACKUP_BUCKET=%s\n'          "${R2_BACKUP_BUCKET}"
+            printf 'R2_BACKUP_ENDPOINT=%s\n'        "${R2_BACKUP_ENDPOINT}"
+            printf 'R2_BACKUP_ACCESS_KEY_ID=%s\n'   "${R2_BACKUP_ACCESS_KEY_ID}"
+            printf 'R2_BACKUP_SECRET_ACCESS_KEY=%s\n' "${R2_BACKUP_SECRET_ACCESS_KEY}"
           } > .env
 
       - name: Sync files
