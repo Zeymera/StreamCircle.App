@@ -4,6 +4,7 @@
 @inject IHttpClientFactory HttpFactory
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@using System.Globalization
 
 <PageTitle>@(_gallery?.EventName ?? "Gallery") – Stream Circle</PageTitle>
 
@@ -61,7 +62,7 @@ else
                     <div class="flex flex-wrap items-center gap-4 mt-3">
                         <span class="font-caption text-caption text-on-surface-variant flex items-center gap-1">
                             <span class="material-symbols-outlined text-[14px]">calendar_today</span>
-                            @_gallery.EventDate.ToString("dd MMM yyyy")
+                            @FormatEventDate(_gallery.EventDate)
                         </span>
                         <span class="font-caption text-caption text-on-surface-variant flex items-center gap-1">
                             <span class="material-symbols-outlined text-[14px]">photo_library</span>
@@ -184,6 +185,7 @@ else
     [Parameter] public string Token { get; set; } = "";
 
     private StreamCircle.App.Contracts.Events.Responses.GalleryResponse? _gallery;
+    private TimeZoneInfo _userTz = TimeZoneInfo.Utc;
     private bool   _loading = true;
     private bool   _copied;
     private int    _page = 1;
@@ -199,9 +201,20 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            var tzId = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
+            _userTz = TimeZoneInfo.FindSystemTimeZoneById(tzId);
+        }
+        catch { _userTz = TimeZoneInfo.Utc; }
+
         await LoadPage(1);
         _loading = false;
     }
+
+    private string FormatEventDate(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), _userTz)
+                    .ToString("dd MMM yyyy", CultureInfo.CurrentCulture);
 
     private async Task LoadPage(int page)
     {
