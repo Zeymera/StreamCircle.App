@@ -48,19 +48,29 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("Stripe__WebBaseUrl", "")
     .WithEnvironment("Resend__ApiKey", resendApiKey);
 
+// Declare webapp early so the gateway can reference it for service discovery.
+// Without this, Aspire never injects services__webapp__* env vars into the gateway,
+// so YARP's https+http://webapp destination can't resolve and falls back to
+// DNS lookup of "webapp:443" — which fails in dev.
+var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp");
+
 // Gateway must be declared before setting gateway-relative env vars on webapi.
-// The gateway is a pure YARP proxy — it needs no parameters of its own;
-// service discovery (https+http://webapi, https+http://webapp) handles routing in dev.
+// References both webapi and webapp so YARP's service-discovery destination
+// resolver can resolve https+http://webapi and https+http://webapp in dev.
+// Does NOT WaitFor(webapp) — that would create a circular wait (webapp waits
+// for webapi; gateway waits for webapi too, and webapp doesn't need the
+// gateway to be up before it can start serving requests).
 var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gateway")
     .WithReference(webapi)
+    .WithReference(webapp)
     .WaitFor(webapi);
 
 webapi.WithEnvironment("AppSettings__ShortUrlBase", apiGateway.GetEndpoint("https"));
 
-builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
-    .WithReference(webapi)        // injects services__webapi__* for service discovery
+webapp
+    .WithReference(webapi)
     .WithReference(apiGateway)
-    .WaitFor(apiGateway)
+    .WaitFor(webapi)
     .WithEnvironment("DataProtection__Key", dpKey)
     // Use the webapi's plain HTTP endpoint for server-to-server calls in dev.
     // https+http:// triggers SSL (CRL checks on Windows hang ~10s) → use http:// directly.
