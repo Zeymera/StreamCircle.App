@@ -17,7 +17,7 @@ internal sealed class CurrentUserService(
 {
     public bool IsAuthenticated => httpAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true;
 
-    private static readonly TimeSpan SessionCacheTtl = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan _sessionCacheTtl = TimeSpan.FromMinutes(5);
     private const string HttpItemKey   = "__current_user";
     private const string MemCachePrefix = "session:";
 
@@ -63,16 +63,15 @@ internal sealed class CurrentUserService(
         }
 
         var user = new CurrentUser(new UserId(token.UserId));
-        memoryCache.Set(memKey, user, SessionCacheTtl);
+        memoryCache.Set(memKey, user, _sessionCacheTtl);
         logger.LogDebug("ResolveAsync: session {SessionId} resolved to user {UserId} and cached for {Ttl}.",
-            sessionId, token.UserId, SessionCacheTtl);
+            sessionId, token.UserId, _sessionCacheTtl);
         return StoreInHttpContext(user);
     }
 
     private CurrentUser StoreInHttpContext(CurrentUser user)
     {
-        if (httpAccessor.HttpContext is not null)
-            httpAccessor.HttpContext.Items[HttpItemKey] = user;
+        httpAccessor.HttpContext?.Items[HttpItemKey] = user;
         return user;
     }
 }

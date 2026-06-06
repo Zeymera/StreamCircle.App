@@ -36,9 +36,17 @@ public sealed class DatabaseMigrationService(
         if (string.IsNullOrWhiteSpace(adminPass))
             throw new InvalidOperationException(
                 "AdminPass configuration key is required for seeding. Set the AdminPass environment variable.");        
-        var user = User.Create(adminEmail, "Admin", "Admin", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
-        user.SetPassword(PasswordHasher.Hash(adminPass));
-        appDbContext.UserSet.Add(user);
+        var adminUser = User.Create(adminEmail, "Admin", "Admin", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
+        adminUser.SetPassword(PasswordHasher.Hash(adminPass));
+
+        const string endUserEmail = "test@test.com";
+        var endUser = User.Create(endUserEmail, "Test", "Test", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
+        var endUserPass = configuration["EndUserPass"];
+        if (string.IsNullOrWhiteSpace(endUserPass))
+            throw new InvalidOperationException(
+                "EndUserPass configuration key is required for seeding. Set the EndUserPass environment variable.");
+        endUser.SetPassword(PasswordHasher.Hash(endUserPass));
+        appDbContext.UserSet.Add(endUser);
         await appDbContext.SaveChangesAsync();
         logger.LogInformation("Database seeded with admin user.");
     }
