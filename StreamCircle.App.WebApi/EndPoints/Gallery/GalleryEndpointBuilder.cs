@@ -68,6 +68,7 @@ internal static class GalleryEndpointBuilder
         ICurrentUserService currentUser,
         TimeProvider time,
         ILoggerFactory loggerFactory,
+        IConfiguration configuration,
         HttpContext ctx,
         int expiresInDays = 90,
         CancellationToken ct = default)
@@ -97,7 +98,7 @@ internal static class GalleryEndpointBuilder
         db.EventShareSet.Add(share);
         await db.SaveChangesAsync(CancellationToken.None);
 
-        var url = BuildGalleryUrl(ctx, rawToken);
+        var url = BuildGalleryUrl(ctx, rawToken, configuration);
         logger.LogInformation("Share token created for event {EventId}. Expires in {Days}d.", eventId, expiresInDays);
 
         return TypedResults.Ok(new EventShareResponse(
@@ -204,6 +205,26 @@ internal static class GalleryEndpointBuilder
     internal static string HashToken(string rawToken) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawToken))).ToLowerInvariant();
 
-    private static string BuildGalleryUrl(HttpContext ctx, string rawToken)
-        => $"{ctx.Request.Scheme}://{ctx.Request.Host}/gallery/{rawToken}";
+    private static string BuildGalleryUrl(HttpContext ctx, string rawToken, IConfiguration configuration)
+    {
+        // The WebApp calls the API internally over http://webapi:8080, so ctx.Request.Host
+        // is the internal Docker hostname, not the public domain. Read the real host and
+        // scheme from headers forwarded by the YARP gateway, just like BuildBaseUrl does
+        // in AuthenticationEndpointBuilder. Falls back to AppSettings:ShortUrlBase.
+        var host   = FirstHeaderValue(ctx.Request.Headers["X-Original-Host"].ToString());
+        var scheme = FirstHeaderValue(ctx.Request.Headers["X-Original-Scheme"].ToString());
+
+        var baseUrl = (!string.IsNullOrWhiteSpace(host) && !string.IsNullOrWhiteSpace(scheme))
+            ? $"{scheme}://{host}".TrimEnd('/')
+            : (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
+
+        return $"{baseUrl}/gallery/{rawToken}";
+    }
+
+    private static string FirstHeaderValue(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        var comma = raw.IndexOf(',', StringComparison.Ordinal);
+        return (comma < 0 ? raw : raw[..comma]).Trim();
+    }
 }
