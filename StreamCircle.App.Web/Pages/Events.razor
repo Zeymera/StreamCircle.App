@@ -475,7 +475,7 @@
 ════════════════════════════════════════════════════════════════════════════ -->
 @if (_qrModal is not null)
 {
-    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4" @onclick="() => _qrModal = null">
+    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4 print:hidden" @onclick="() => _qrModal = null">
         <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden" @onclick:stopPropagation>
 
             <!-- QR modal header -->
@@ -540,7 +540,7 @@
             <div class="flex items-center justify-center gap-2 pb-1">
                 <label class="flex items-center gap-2 cursor-pointer select-none">
                     <span class="relative inline-block w-9 h-5">
-                        <input type="checkbox" @bind="_qrBranded" class="peer sr-only" />
+                        <input type="checkbox" @bind="_qrBranded" @bind:after="ReloadQrAsync" class="peer sr-only" />
                         <span class="absolute inset-0 rounded-full bg-outline-variant peer-checked:bg-primary transition-colors duration-200"></span>
                         <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 peer-checked:translate-x-4"></span>
                     </span>
@@ -555,7 +555,7 @@
                     <span class="material-symbols-outlined text-[18px]">print</span>
                     @L["Event_Print"]
                 </button>
-                <a href="/api/events/@_qrModal.Id/qr.png@(_qrBranded ? "?color=004ac6" : "")" download="qr-event.png"
+                <a href="@_qrBase64" download="qr-@(_qrModal.Id.ToString().ToLowerInvariant()).png"
                    class="flex-1 flex items-center justify-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-primary/90 transition-colors">
                     <span class="material-symbols-outlined text-[18px]">download</span>
                     @L["Event_Download"]
@@ -684,11 +684,12 @@
 
     // ── QR modal ──────────────────────────────────────────────────────────────
     private EventListItem? _qrModal;
-    private string?  _qrBase64    = null;
-    private string?  _contentUrl  = null;
-    private string? _coverBase64;
-    private bool    _qrLoading;
-    private bool    _qrBranded;
+    private string?  _qrBase64        = null;
+    private string?  _qrBase64Default = null; // unbranded version cached for toggle
+    private string?  _contentUrl      = null;
+    private string?  _coverBase64;
+    private bool     _qrLoading;
+    private bool     _qrBranded;
 
     // ── Copy URL ─────────────────────────────────────────────────────────────
     private bool _urlCopied;
@@ -991,16 +992,31 @@
     // ── QR Modal ──────────────────────────────────────────────────────────────
     private async Task OpenQrModal(EventListItem ev)
     {
-        _qrModal    = ev;
-        _qrBase64   = "";
-        _qrBranded  = false;
-        _qrLoading  = true;
+        _qrModal          = ev;
+        _qrBase64         = "";
+        _qrBase64Default  = null;
+        _qrBranded        = false;
+        _qrLoading        = true;
 
-        var detail   = await EventApi.GetByIdAsync(ev.Id);
-        _qrBase64    = detail?.QrCodeBase64?.ToString() ?? null;
-        _contentUrl  = detail?.ContentUrl?.ToString()   ?? null;
-        _coverBase64 = detail?.CoverImageBase64;
-        _qrLoading   = false;
+        var detail        = await EventApi.GetByIdAsync(ev.Id);
+        _qrBase64Default  = detail?.QrCodeBase64?.ToString() ?? null;
+        _qrBase64         = _qrBase64Default;
+        _contentUrl       = detail?.ContentUrl?.ToString()   ?? null;
+        _coverBase64      = detail?.CoverImageBase64;
+        _qrLoading        = false;
+    }
+
+    private async Task ReloadQrAsync()
+    {
+        if (_qrModal is null) return;
+        _qrLoading = true;
+        StateHasChanged();
+
+        _qrBase64 = _qrBranded
+            ? await EventApi.GetQrPngBase64Async(_qrModal.Id, "004ac6")
+            : _qrBase64Default;
+
+        _qrLoading = false;
     }
 
     private async Task PrintQrAsync()

@@ -183,5 +183,16 @@ internal sealed class EventApiClient(HttpClient client)
         return response.IsSuccessStatusCode;
     }
 
+    public async Task<string?> GetQrPngBase64Async(Guid id, string? color = null, CancellationToken ct = default)
+    {
+        var url = color is not null
+            ? $"/api/events/{id}/qr.png?color={Uri.EscapeDataString(color)}"
+            : $"/api/events/{id}/qr.png";
+        var response = await client.GetAsync(new Uri(url, UriKind.Relative), ct);
+        if (!response.IsSuccessStatusCode) return null;
+        var bytes = await response.Content.ReadAsByteArrayAsync(ct);
+        return $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
+    }
+
     public static Uri GetQrPngUri(Guid id) => new($"/api/events/{id}/qr.png", UriKind.Relative);
 }
