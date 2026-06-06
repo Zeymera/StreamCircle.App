@@ -39,7 +39,7 @@
                 <h1 class="font-headline-md text-headline-md text-on-surface truncate">@(_event?.Name ?? L["Event_Files"])</h1>
                 @if (_event is not null)
                 {
-                    <p class="font-caption text-caption text-on-surface-variant">@_event.EventHeader · @_event.DateTime.ToString("dd MMM yyyy")</p>
+                    <p class="font-caption text-caption text-on-surface-variant">@_event.EventHeader · @FormatDate(_event.DateTime)</p>
                 }
             </div>
             <!-- Analytics button -->
@@ -95,7 +95,7 @@
                         </div>
 
                         <p class="font-caption text-caption text-on-surface-variant">
-                            Expires: <strong>@_newShare.ExpiresAt.ToString("dd MMM yyyy")</strong>
+                            Expires: <strong>@FormatDate(_newShare.ExpiresAt)</strong>
                         </p>
 
                         <div class="flex gap-3">
@@ -117,8 +117,8 @@
                             <div>
                                 <p class="font-label-md text-label-md text-on-surface">Active share link</p>
                                 <p class="font-caption text-caption text-on-surface-variant">
-                                    Expires <strong>@_shareStatus.ExpiresAt?.ToString("dd MMM yyyy")</strong>
-                                    &nbsp;·&nbsp; Created @_shareStatus.CreatedAt?.ToString("dd MMM yyyy")
+                                    Expires <strong>@FormatDate(_shareStatus.ExpiresAt)</strong>
+                                    &nbsp;·&nbsp; Created @FormatDate(_shareStatus.CreatedAt)
                                 </p>
                             </div>
                         </div>

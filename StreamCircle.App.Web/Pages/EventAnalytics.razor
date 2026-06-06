@@ -102,13 +102,13 @@
                         var total   = day.Images + day.Videos;
                         var barH    = maxDay > 0 ? (double)total / maxDay * chartH : 0;
                         var imgH    = maxDay > 0 ? (double)day.Images / maxDay * chartH : 0;
-                        <div class="flex-1 flex flex-col items-center gap-0.5 min-w-0 group" title="@day.Date.ToString("dd MMM"): @total">
+                        <div class="flex-1 flex flex-col items-center gap-0.5 min-w-0 group" title="@day.Date.ToString("dd MMM", CultureInfo.CurrentCulture): @total">
                             <span class="font-caption text-[9px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">@total</span>
                             <div class="w-full flex flex-col-reverse rounded-t overflow-hidden" style="height:@(barH)px; min-height:@(total > 0 ? 2 : 0)px;">
                                 <div class="w-full bg-secondary" style="height:@(imgH)px;"></div>
                                 <div class="w-full bg-tertiary flex-1"></div>
                             </div>
-                            <span class="font-caption text-[8px] text-on-surface-variant/60 truncate w-full text-center">@day.Date.ToString("d/M")</span>
+                            <span class="font-caption text-[8px] text-on-surface-variant/60 truncate w-full text-center">@day.Date.ToString("d/M", CultureInfo.CurrentCulture)</span>
                         </div>
                     }
                 </div>

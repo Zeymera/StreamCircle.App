@@ -7,7 +7,6 @@
 @inject EventApiClient EventApi
 @inject IJSRuntime JS
 @inject NavigationManager Nav
-@using System.Globalization
 
 <PageTitle>@L["Nav_Events"] – Stream Circle</PageTitle>
 
@@ -620,20 +619,6 @@
 
     // ── Timezone / culture helpers ────────────────────────────────────────────
     private CultureInfo _pickerCulture = CultureInfo.CurrentCulture;
-    private TimeZoneInfo? _userTz;
-
-    private TimeZoneInfo UserTz => _userTz ??= ResolveTimeZone(UserTimeZoneId);
-
-    private static TimeZoneInfo ResolveTimeZone(string? id)
-    {
-        if (string.IsNullOrWhiteSpace(id)) return TimeZoneInfo.Utc;
-        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
-        catch { return TimeZoneInfo.Utc; }
-    }
-
-    // Convert a UTC DateTime to the user's local time for display.
-    private DateTime ToUserLocal(DateTime utc) =>
-        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), UserTz);
 
     // Derive a CultureInfo that gives the correct date FORMAT for the user.
     // For English speakers in non-American timezones we use en-GB (DD/MM/YYYY).

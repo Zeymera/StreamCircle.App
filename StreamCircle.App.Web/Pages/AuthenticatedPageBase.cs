@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using StreamCircle.App.Web.Services;
@@ -19,6 +20,25 @@ public abstract class AuthenticatedPageBase : ComponentBase
     protected AuthenticationState Auth { get; private set; } = default!;
 
     protected string? UserTimeZoneId => UserState.TimeZoneId;
+
+    private TimeZoneInfo? _userTz;
+    private TimeZoneInfo UserTz => _userTz ??= ResolveTimeZone(UserTimeZoneId);
+
+    private static TimeZoneInfo ResolveTimeZone(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return TimeZoneInfo.Utc;
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        catch { return TimeZoneInfo.Utc; }
+    }
+
+    protected DateTime ToUserLocal(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), UserTz);
+
+    protected string FormatDate(DateTime utc, string format = "dd MMM yyyy") =>
+        ToUserLocal(utc).ToString(format, CultureInfo.CurrentCulture);
+
+    protected string FormatDate(DateTime? utc, string format = "dd MMM yyyy") =>
+        utc.HasValue ? FormatDate(utc.Value, format) : "";
 
     protected override sealed async Task OnInitializedAsync()
     {
