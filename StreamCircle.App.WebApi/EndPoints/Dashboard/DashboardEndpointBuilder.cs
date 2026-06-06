@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Contracts.Dashboard;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Dashboard;
@@ -10,7 +11,7 @@ internal static class DashboardEndpointBuilder
 {
     public static IEndpointRouteBuilder MapDashboardEndPoints(this IEndpointRouteBuilder app)
     {
-        var dashboard = app.MapGroup("/api/dashboard").RequireAuthorization();
+        var dashboard = app.MapGroup("/api/dashboard").RequireAuthorization().AddEndpointFilter<ResolvedUserFilter>();
 
         dashboard.MapGet("/stats", GetStats)
             .WithName("GetDashboardStats")
@@ -33,13 +34,7 @@ internal static class DashboardEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Dashboard");
-        var ctx    = await currentUser.ResolveAsync(ct);        
-        if (ctx.Id.IsEmpty)
-        {
-            logger.LogWarning("GetStats: anonymous user cannot view stats.");
-            return TypedResults.NotFound();
-        }
-        var userId = ctx.Id.Value;
+        var userId = (await currentUser.ResolveAsync(ct)).Id.Value;
 
         var stats = await db.UserStatsSet
             .AsNoTracking()
@@ -98,14 +93,7 @@ internal static class DashboardEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Dashboard");
-        var ctx    = await currentUser.ResolveAsync(ct);
-        if (ctx.Id.IsEmpty)
-        {
-            logger.LogWarning("GetRecentEvents: anonymous user cannot view recent events.");
-            return TypedResults.NotFound();
-        }
-
-        var userId = ctx.Id.Value;
+        var userId = (await currentUser.ResolveAsync(ct)).Id.Value;
 
         var events = await db.EventSet
             .AsNoTracking()

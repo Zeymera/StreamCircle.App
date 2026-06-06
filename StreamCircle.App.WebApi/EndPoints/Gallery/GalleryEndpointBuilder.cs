@@ -3,6 +3,7 @@ using StreamCircle.App.Contracts.Events.Responses;
 using StreamCircle.App.Contracts.Files;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
 using System.Security.Cryptography;
 using System.Text;
@@ -15,15 +16,16 @@ internal static class GalleryEndpointBuilder
     {
         // Check whether an active share exists (no raw token — see security note below)
         app.MapGet("/api/events/{eventId:guid}/share", GetShareStatus)
-           .RequireAuthorization();
+           .RequireAuthorization()
+           .AddEndpointFilter<ResolvedUserFilter>();
 
-        // Create a new share (deactivates any existing one). Raw token is returned ONCE.
         app.MapPost("/api/events/{eventId:guid}/share", CreateShare)
-           .RequireAuthorization();
+           .RequireAuthorization()
+           .AddEndpointFilter<ResolvedUserFilter>();
 
-        // Revoke all active shares for this event
         app.MapDelete("/api/events/{eventId:guid}/share", DeactivateShare)
-           .RequireAuthorization();
+           .RequireAuthorization()
+           .AddEndpointFilter<ResolvedUserFilter>();
 
         // Public gallery viewer — token in URL is the raw token; we hash it for lookup
         app.MapGet("/api/gallery/{token}", GetGallery)
@@ -40,13 +42,11 @@ internal static class GalleryEndpointBuilder
         TimeProvider time,
         CancellationToken ct)
     {
-        var auth = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
+        var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (!belongs) return TypedResults.NotFound();
 
-        var now   = time.GetUtcNow();
+        var now = time.GetUtcNow();
         var share = await db.EventShareSet.AsNoTracking()
             .Where(s => s.EventId == eventId && s.IsActive)
             .OrderByDescending(s => s.CreatedAt)
@@ -76,9 +76,7 @@ internal static class GalleryEndpointBuilder
 
         var logger = loggerFactory.CreateLogger("Gallery");
         var auth   = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
-        var ev = await db.EventSet.AsNoTracking()
+        var ev     = await db.EventSet.AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (ev is null) return TypedResults.NotFound();
 
@@ -90,9 +88,12 @@ internal static class GalleryEndpointBuilder
         if (deactivated > 0)
             logger.LogInformation("Revoked {Count} existing share(s) for event {EventId} before regenerating.", deactivated, eventId);
 
+
+        //var generatedUrl = await urlShorter.ShortenUrlAsync(eventId);
+
         var rawToken  = GenerateRawToken();
         var tokenHash = HashToken(rawToken);
-        var share     = EventShare.Create(eventId, auth.Id!.Value, tokenHash, time, expiresInDays);
+        var share     = EventShare.Create(eventId, auth.Id.Value, tokenHash, time, expiresInDays);
         db.EventShareSet.Add(share);
         await db.SaveChangesAsync(CancellationToken.None);
 
@@ -111,11 +112,9 @@ internal static class GalleryEndpointBuilder
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
-        var logger = loggerFactory.CreateLogger("Gallery");
-        var auth   = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
-        var belongs = await db.EventSet.AnyAsync(e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
+        var logger  = loggerFactory.CreateLogger("Gallery");
+        var auth    = await currentUser.ResolveAsync(ct);
+        var belongs = await db.EventSet.AnyAsync(e => e.Id == eventId && e.UserId == auth.Id.Value, ct);
         if (!belongs) return TypedResults.NotFound();
 
         var affected = await db.EventShareSet
@@ -192,7 +191,7 @@ internal static class GalleryEndpointBuilder
             Files:            fileItems));
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    //// ── Helpers ───────────────────────────────────────────────────────────────
     private static string GenerateRawToken()
     {
         // 32-char URL-safe random token (192 bits of entropy)

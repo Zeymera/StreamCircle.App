@@ -38,6 +38,7 @@ internal static class AuthenticationEndpointBuilder
         auth.MapPost("/password-change", PasswordChange)
             .WithName("PasswordChange")
             .RequireAuthorization()
+            .AddEndpointFilter<ResolvedUserFilter>()
             .AddEndpointFilter<ValidationFilter<PasswordChangeRequest>>()
             .Produces(204)
             .ProducesProblem(400)
@@ -171,15 +172,8 @@ internal static class AuthenticationEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Auth");
-
-        var ctx = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("Password change rejected — unauthenticated request.");
-            return TypedResults.Unauthorized();
-        }
-
-        var user = await db.UserSet.FindAsync([ctx.Id.Value], ct);
+        var ctx    = await currentUser.ResolveAsync(ct);
+        var user   = await db.UserSet.FindAsync([ctx.Id.Value], ct);
         if (user is null)
         {
             logger.LogWarning("Password change rejected — user {UserId} not found.", ctx.Id.Value);

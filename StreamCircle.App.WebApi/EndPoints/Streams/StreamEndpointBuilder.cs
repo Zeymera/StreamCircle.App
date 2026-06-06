@@ -5,6 +5,7 @@ using StreamCircle.App.Contracts.Files;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
@@ -72,7 +73,7 @@ internal static class StreamEndpointBuilder
 
     public static IEndpointRouteBuilder MapStreamEndPoints(this IEndpointRouteBuilder app)
     {
-        var files = app.MapGroup("/api/events/{eventId:guid}/files").RequireAuthorization();
+        var files = app.MapGroup("/api/events/{eventId:guid}/files").RequireAuthorization().AddEndpointFilter<ResolvedUserFilter>();
 
         // Server-side upload (file streams through server → R2)
         files.MapPost("/upload", Upload)
@@ -264,9 +265,7 @@ internal static class StreamEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Streams");
         var auth   = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
-        var ev = await db.EventSet.AnyAsync(
+        var ev     = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (!ev) return TypedResults.NotFound();
 
@@ -305,10 +304,8 @@ internal static class StreamEndpointBuilder
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
-        var logger = loggerFactory.CreateLogger("Streams");
-        var auth   = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
+        var logger  = loggerFactory.CreateLogger("Streams");
+        var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (!belongs) return TypedResults.NotFound();
@@ -358,9 +355,7 @@ internal static class StreamEndpointBuilder
         ICurrentUserService currentUser,
         CancellationToken ct)
     {
-        var auth = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
+        var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (!belongs) return TypedResults.NotFound();
@@ -390,10 +385,8 @@ internal static class StreamEndpointBuilder
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
-        var logger = loggerFactory.CreateLogger("Streams");
-        var auth   = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
+        var logger  = loggerFactory.CreateLogger("Streams");
+        var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (!belongs) return TypedResults.NotFound();

@@ -7,6 +7,7 @@ using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Payments;
@@ -19,6 +20,7 @@ internal static class PaymentEndpointBuilder
         app.MapPost("/api/payments/checkout", CreateCheckout)
            .WithName("CreateCheckout")
            .RequireAuthorization()
+           .AddEndpointFilter<ResolvedUserFilter>()
            .Produces<CreateCheckoutResponse>()
            .ProducesProblem(StatusCodes.Status400BadRequest);
 
@@ -26,6 +28,7 @@ internal static class PaymentEndpointBuilder
         app.MapGet("/api/payments/purchase/{purchaseId:guid}", GetPurchase)
            .WithName("GetPurchase")
            .RequireAuthorization()
+           .AddEndpointFilter<ResolvedUserFilter>()
            .Produces<PurchaseResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -50,9 +53,7 @@ internal static class PaymentEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Payments");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated) return TypedResults.Unauthorized();
-
-        var opts = stripeOpts.Value;
+        var opts   = stripeOpts.Value;
         if (string.IsNullOrEmpty(opts.SecretKey))
             return TypedResults.Problem("Payment service is not configured.", statusCode: 503);
 
@@ -135,10 +136,8 @@ internal static class PaymentEndpointBuilder
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
-        var logger = loggerFactory.CreateLogger("Payments");
-        var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated) return TypedResults.Unauthorized();
-
+        var logger   = loggerFactory.CreateLogger("Payments");
+        var ctx      = await currentUser.ResolveAsync(ct);
         var purchase = await db.EventPurchaseSet
             .FirstOrDefaultAsync(p => p.Id == purchaseId && p.UserId == ctx.Id!.Value, ct);
 

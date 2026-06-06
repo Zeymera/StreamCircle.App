@@ -35,18 +35,21 @@ internal static class UserEndpointBuilder
         users.MapGet("/me", GetMe)
             .WithName("GetCurrentUser")
             .RequireAuthorization()
+            .AddEndpointFilter<ResolvedUserFilter>()
             .Produces<UserProfileResponse>()
             .ProducesProblem(401);
 
         users.MapPut("/me", UpdateMe)
             .WithName("UpdateCurrentUser")
             .RequireAuthorization()
+            .AddEndpointFilter<ResolvedUserFilter>()
             .Produces<UserProfileResponse>()
             .ProducesProblem(401);
 
         users.MapPost("/me/avatar", UploadAvatar)
             .WithName("UploadAvatar")
             .RequireAuthorization()
+            .AddEndpointFilter<ResolvedUserFilter>()
             .DisableAntiforgery()
             .Produces<UserProfileResponse>()
             .ProducesProblem(400)
@@ -55,12 +58,14 @@ internal static class UserEndpointBuilder
         users.MapGet("/me/export", ExportMyData)
             .WithName("ExportUserData")
             .RequireAuthorization()
+            .AddEndpointFilter<ResolvedUserFilter>()
             .Produces(StatusCodes.Status200OK, contentType: "application/json")
             .ProducesProblem(401);
 
         users.MapDelete("/me", DeleteMe)
             .WithName("DeleteCurrentUser")
             .RequireAuthorization()
+            .AddEndpointFilter<ResolvedUserFilter>()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(401);
     }
@@ -71,13 +76,7 @@ internal static class UserEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Users");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("GetMe: unauthorized request.");
-            return TypedResults.Unauthorized();
-        }
-
-        var user = await db.UserSet.AsNoTracking()
+        var user   = await db.UserSet.AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == ctx.Id.Value, ct);
 
         if (user is null)
@@ -97,13 +96,7 @@ internal static class UserEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Users");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("UpdateMe: unauthorized request.");
-            return TypedResults.Unauthorized();
-        }
-
-        var user = await db.UserSet.FirstOrDefaultAsync(u => u.Id == ctx.Id.Value, ct);
+        var user   = await db.UserSet.FirstOrDefaultAsync(u => u.Id == ctx.Id.Value, ct);
         if (user is null)
         {
             logger.LogWarning("UpdateMe: user {UserId} not found.", ctx.Id.Value);
@@ -127,12 +120,6 @@ internal static class UserEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Users");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("UploadAvatar: unauthorized request.");
-            return TypedResults.Unauthorized();
-        }
-
         if (file.Length == 0)
         {
             logger.LogDebug("UploadAvatar: empty file rejected for user {UserId}.", ctx.Id.Value);
@@ -223,13 +210,7 @@ internal static class UserEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Users");
         var ctx    = await currentUser.ResolveAsync(ct);
-        if (!ctx.IsAuthenticated)
-        {
-            logger.LogWarning("ExportMyData: unauthorized request.");
-            return TypedResults.Unauthorized();
-        }
-
-        var user = await db.UserSet.AsNoTracking()
+        var user   = await db.UserSet.AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == ctx.Id.Value, ct);
         if (user is null) return TypedResults.Unauthorized();
 
@@ -300,10 +281,7 @@ internal static class UserEndpointBuilder
         ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Users");
-        var auth   = await currentUser.ResolveAsync(ct);
-        if (!auth.IsAuthenticated) return TypedResults.Unauthorized();
-
-        var userId = auth.Id!.Value;
+        var userId = (await currentUser.ResolveAsync(ct)).Id.Value;
 
         // Gather event ids first so we know which R2 folders to wipe even if
         // the DB cascade goes wrong partway through.
