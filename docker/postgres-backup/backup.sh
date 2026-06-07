@@ -18,8 +18,6 @@ if [ ! -s "$FILE" ]; then
     exit 1
 fi
 
-aws s3 cp ...
-
 echo "Uploading to Cloudflare R2..."
 # AWS CLI authentication is handled via environment variables, so we can directly use the AWS CLI to upload to R2
 # R2 Storage is compatible with the S3 API, so we can use the AWS CLI to upload the backup file

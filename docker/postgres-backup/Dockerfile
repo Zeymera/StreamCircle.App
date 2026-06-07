@@ -14,10 +14,11 @@ RUN pipx install awscli
 ENV PATH="/root/.local/bin:$PATH"
 
 # check if file ends with newline, if not add it, because cron requires it
-RUN echo "" >> /etc/cron.d/backup-cron
 
 COPY backup.sh /backup.sh
 COPY backup-cron /etc/cron.d/backup-cron
+
+RUN echo "" >> /etc/cron.d/backup-cron
 
 RUN chmod +x /backup.sh
 RUN chmod 0644 /etc/cron.d/backup-cron
