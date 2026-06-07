@@ -700,7 +700,7 @@ internal static class StreamEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Streams");
 
-        var ev = await db.EventSet.FirstOrDefaultAsync(e => e.Id == eventId, ct);
+        var ev = await db.EventSet.Where(e => e.Id == eventId).FirstOrDefaultAsync(ct);
         if (ev is null)
         {
             logger.LogWarning("GuestPresign: event {EventId} not found.", eventId);
@@ -915,8 +915,8 @@ internal static class StreamEndpointBuilder
         StreamType:        item.StreamType.ToString(),
         FileSizeBytes:     item.FileSizeBytes,
         HasThumbnail:      item.StreamType == StreamType.Image,
-        FileUrl:           new Uri($"/api/files/{item.Id}"),
-        ThumbnailUrl:      new Uri($"/api/files/{item.Id}/thumbnail"),
+        FileUrl:           new Uri($"/api/files/{item.Id}", UriKind.Relative),
+        ThumbnailUrl:      new Uri($"/api/files/{item.Id}/thumbnail", UriKind.Relative),
         CreatedAt:         item.CreatedAt,
         DuplicateOfFileId: item.DuplicateOfFileId);
 

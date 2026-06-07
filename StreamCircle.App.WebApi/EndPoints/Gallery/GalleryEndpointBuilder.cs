@@ -162,13 +162,14 @@ internal static class GalleryEndpointBuilder
         {
             // Auto-deactivate expired share (fire-and-forget)
             _ = db.EventShareSet
+                .AsNoTracking()
                 .Where(s => s.Id == share.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsActive, false), CancellationToken.None);
             return TypedResults.NotFound();
         }
 
         var ev    = share.Event;
-        var total = await db.StreamCircleItemSet.CountAsync(f => f.EventId == ev.Id, ct);
+        var total = await db.StreamCircleItemSet.AsNoTracking().CountAsync(f => f.EventId == ev.Id, ct);
 
         var files = await db.StreamCircleItemSet.AsNoTracking()
             .Where(f => f.EventId == ev.Id)
@@ -183,8 +184,8 @@ internal static class GalleryEndpointBuilder
             StreamType:    f.StreamType.ToString(),
             FileSizeBytes: f.FileSizeBytes,
             HasThumbnail:  f.StreamType == Domain.Enums.StreamType.Image,
-            FileUrl:       new Uri($"/api/files/{f.Id}"),
-            ThumbnailUrl:  new Uri($"/api/files/{f.Id}/thumbnail"),
+            FileUrl:       new Uri($"/api/files/{f.Id}", UriKind.Relative),
+            ThumbnailUrl:  new Uri($"/api/files/{f.Id}/thumbnail", UriKind.Relative),
             CreatedAt:     f.CreatedAt)).ToList().AsReadOnly();
 
         string? coverBase64 = null;
