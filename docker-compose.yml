@@ -24,6 +24,7 @@ services:
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
+
   postgres_backup:
     build: ghcr.io/${GITHUB_REPOSITORY}/postgres-backup:${IMAGE_TAG:-latest}
     container_name: pg-backup
