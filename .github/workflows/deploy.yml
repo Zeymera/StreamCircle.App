@@ -20,10 +20,37 @@ jobs:
     outputs:
       image_tag:  ${{ steps.meta.outputs.version }}
       repo_lower: ${{ steps.repo.outputs.name }}
+      webapi_built: ${{ steps.changes.outputs.webapi }}
+      webapp_built: ${{ steps.changes.outputs.webapp }}
+      gateway_built: ${{ steps.changes.outputs.gateway }}
+      backup_built: ${{ steps.changes.outputs.backup }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Detect changes
+        id: changes
+        uses: dorny/paths-filter@v2
+        with:
+          filters: |
+            webapi:
+              - 'StreamCircle.App.WebApi/**'
+              - 'StreamCircle.App.Infrastructure/**'
+              - 'StreamCircle.App.Domain/**'
+              - 'StreamCircle.App.Contracts/**'
+              - 'StreamCircle.App.ServiceDefaults/**'
+            webapp:
+              - 'StreamCircle.App.Web/**'
+              - 'StreamCircle.App.Infrastructure/**'
+              - 'StreamCircle.App.Domain/**'
+              - 'StreamCircle.App.Contracts/**'
+              - 'StreamCircle.App.ServiceDefaults/**'
+            gateway:
+              - 'StreamCircle.App.Gateway/**'
+              - 'StreamCircle.App.ServiceDefaults/**'
+            backup:
+              - 'docker/postgres-backup/**'
 
       - name: Lowercase repo name
         id: repo
@@ -41,6 +68,7 @@ jobs:
         run: echo "version=${{ github.sha }}" >> $GITHUB_OUTPUT
 
       - name: Build & push webapi
+        if: steps.changes.outputs.webapi == 'true'
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -51,6 +79,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapi:latest
 
       - name: Build & push webapp
+        if: steps.changes.outputs.webapp == 'true'
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -61,6 +90,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapp:latest
 
       - name: Build & push gateway
+        if: steps.changes.outputs.gateway == 'true'
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -71,6 +101,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:latest
 
       - name: Build & push postgres-backup
+        if: steps.changes.outputs.backup == 'true'
         uses: docker/build-push-action@v5
         with:
           context: docker/postgres-backup
@@ -94,7 +125,7 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      # ── Write .env locally so secre ts are available, then sync both files ──
+      # ── Write .env locally so secrets are available, then sync both files ──
       - name: Write .env  
         env:  
           POSTGRES_PASSWORD:            ${{ secrets.POSTGRES_PASSWORD }}    # checked
@@ -182,75 +213,87 @@ jobs:
             "chown root:1001 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key && \
              chmod 640 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key"
 
-      # ── Pull images and restart containers ────────────────────────────────
+      # ── Pull images and restart containers ────────────────────────────────      
       - name: Deploy containers
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} << 'SSH'
-            set -e
-            cd /opt/streamcircle
+            ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} << 'SSH'
+              set -e
+              cd /opt/streamcircle
+              
+              DOCKER_CONFIG=$(mktemp -d)
+              export DOCKER_CONFIG
+              echo "${{ secrets.GITHUB_TOKEN }}" | \
+                docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            DOCKER_CONFIG=$(mktemp -d)
-            export DOCKER_CONFIG
-            echo "${{ secrets.GITHUB_TOKEN }}" | \
-              docker login ghcr.io -u ${{ github.actor }} --password-stdin
+              docker compose down --remove-orphans
 
-            docker compose down --remove-orphans            
+              PULL_SERVICES=""
+              [ "${{ needs.build.outputs.webapi_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapi"
+              [ "${{ needs.build.outputs.webapp_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapp"
+              [ "${{ needs.build.outputs.gateway_built }}" = "true" ] && PULL_SERVICES="$PULL_SERVICES gateway"
+              [ "${{ needs.build.outputs.backup_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES postgres_backup"
 
-            docker compose pull webapi webapp gateway postgres_backup
+              if [ -n "$PULL_SERVICES" ]; then
+                echo "Pulling:$PULL_SERVICES"
+                docker compose pull $PULL_SERVICES
+              else
+                echo "No images changed, skipping pull."
+              fi
 
-            docker logout ghcr.io
-            rm -rf "$DOCKER_CONFIG"
+              docker logout ghcr.io
+              rm -rf "$DOCKER_CONFIG"
 
-            # Start postgres first (no-op if already running and healthy)
-            docker compose up -d postgres
-            echo "Waiting for postgres to be healthy..."
-            until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_postgres)" = "healthy" ]; do
-              sleep 2
-            done
-            echo "Postgres is healthy."
 
-            # Initialize log directories with proper permissions
-            echo "Initializing log directories..."
-            docker compose up -d init-logs
-            until [ "$(docker inspect --format='{{.State.Status}}' sc_init_logs)" = "exited" ]; do
-              sleep 2
-            done
-            echo "Log directories initialized."
+              # Start postgres first (no-op if already running and healthy)
+              docker compose up -d postgres
+              echo "Waiting for postgres to be healthy..."
+              until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_postgres)" = "healthy" ]; do
+                sleep 2
+              done
+              echo "Postgres is healthy."
 
-            # Start Ollama (AI cover generator) — webapi depends on it being healthy
-            # echo "Starting Ollama..."
-            # docker compose up -d ollama
-            # echo "Waiting for Ollama to be healthy..."
-            # until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_ollama)" = "healthy" ]; do
-              # sleep 2
-            # done
-            # echo "Ollama is healthy."
+              # Initialize log directories with proper permissions
+              echo "Initializing log directories..."
+              docker compose up -d init-logs
+              until [ "$(docker inspect --format='{{.State.Status}}' sc_init_logs)" = "exited" ]; do
+                sleep 2
+              done
+              echo "Log directories initialized."
 
-            # Pull the model into the persistent volume (no-op if already present)
-            # echo "Ensuring Ollama model is pulled..."
-            # docker compose up -d ollama-init
-            # until [ "$(docker inspect --format='{{.State.Status}}' sc_ollama_init)" = "exited" ]; do
-            #   sleep 5
-            # done
-            # echo "Ollama model ready."
+              # Start Ollama (AI cover generator) — webapi depends on it being healthy
+              # echo "Starting Ollama..."
+              # docker compose up -d ollama
+              # echo "Waiting for Ollama to be healthy..."
+              # until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_ollama)" = "healthy" ]; do
+                # sleep 2
+              # done
+              # echo "Ollama is healthy."
 
-            # Start webapi with migrations
-            docker compose up -d --no-deps webapi
-            echo "Waiting 20s for migrations..."
-            sleep 20
+              # Pull the model into the persistent volume (no-op if already present)
+              # echo "Ensuring Ollama model is pulled..."
+              # docker compose up -d ollama-init
+              # until [ "$(docker inspect --format='{{.State.Status}}' sc_ollama_init)" = "exited" ]; do
+              #   sleep 5
+              # done
+              # echo "Ollama model ready."
 
-            # Start remaining services
-            docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor postgres_backup
+              # Start webapi with migrations
+              docker compose up -d --no-deps webapi
+              echo "Waiting 20s for migrations..."
+              sleep 20
 
-            # Reclaim disk space — disk-full errors during postgres healthcheck
-            # surfaced once because old image layers / build cache / stopped
-            # containers were piling up. Keep last 48h so a quick rollback can
-            # still pull the previous image from the local cache.
-            echo "Pruning Docker artifacts older than 48h..."
-            docker image     prune -af --filter "until=48h" || true
-            docker container prune -f  --filter "until=48h" || true
-            docker builder   prune -af --filter "until=48h" || true
-            docker volume    prune -f                       || true
-            df -h | head -5
-            echo "Deploy complete."
+              # Start remaining services
+              docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor postgres_backup
+
+              # Reclaim disk space — disk-full errors during postgres healthcheck
+              # surfaced once because old image layers / build cache / stopped
+              # containers were piling up. Keep last 48h so a quick rollback can
+              # still pull the previous image from the local cache.
+              echo "Pruning Docker artifacts older than 48h..."
+              docker image     prune -af --filter "until=48h" || true
+              docker container prune -f  --filter "until=48h" || true
+              docker builder   prune -af --filter "until=48h" || true
+              docker volume    prune -f                       || true
+              df -h | head -5
+              echo "Deploy complete."
           SSH
