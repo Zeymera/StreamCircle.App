@@ -227,22 +227,34 @@ jobs:
 
               docker compose down --remove-orphans
 
+              REPO="ghcr.io/${{ needs.build.outputs.repo_lower }}"
+              SHA="${{ github.sha }}"
+
               PULL_SERVICES=""
               [ "${{ needs.build.outputs.webapi_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapi"
               [ "${{ needs.build.outputs.webapp_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapp"
               [ "${{ needs.build.outputs.gateway_built }}" = "true" ] && PULL_SERVICES="$PULL_SERVICES gateway"
               [ "${{ needs.build.outputs.backup_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES postgres_backup"
 
+              # Pull freshly built images (SHA + latest tags already pushed by CI)
               if [ -n "$PULL_SERVICES" ]; then
-                echo "Pulling:$PULL_SERVICES"
+                echo "Pulling rebuilt images:$PULL_SERVICES"
                 docker compose pull $PULL_SERVICES
-              else
-                echo "No images changed, skipping pull."
               fi
 
-              docker logout ghcr.io
-              rm -rf "$DOCKER_CONFIG"
-
+              # For services NOT rebuilt: pull :latest and re-tag as current SHA so
+              # docker-compose can resolve the image by SHA tag at `up` time.
+              for svc in webapi webapp gateway postgres_backup; do
+                case " $PULL_SERVICES " in
+                  *" $svc "*) ;;
+                  *)
+                    img_name=$([ "$svc" = "postgres_backup" ] && echo "postgres-backup" || echo "$svc")
+                    echo "$svc not rebuilt — pulling latest and tagging as $SHA"
+                    docker pull "$REPO/$img_name:latest"
+                    docker tag  "$REPO/$img_name:latest" "$REPO/$img_name:$SHA"
+                    ;;
+                esac
+              done
 
               # Start postgres first (no-op if already running and healthy)
               docker compose up -d postgres
@@ -284,6 +296,9 @@ jobs:
 
               # Start remaining services
               docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor postgres_backup
+
+              docker logout ghcr.io
+              rm -rf "$DOCKER_CONFIG"
 
               # Reclaim disk space — disk-full errors during postgres healthcheck
               # surfaced once because old image layers / build cache / stopped
