@@ -347,7 +347,7 @@ services:
        curl -s -X POST https://api.resend.com/emails \
          -H "Authorization: Bearer $$RESEND_APIKEY" \
          -H "Content-Type: application/json" \
-         -d "{\"from\":\"Docker Monitor <alerts@yourdomain.com>\",\"to\":[\"$$ALERT_EMAIL\"],\"subject\":\"Docker Alert\",\"text\":\"$$event\"}"
+         -d "{\"from\":\"Docker Monitor <alerts@streamcircle.app>\",\"to\":[\"$$ALERT_EMAIL\"],\"subject\":\"Docker Alert\",\"text\":\"$$event\"}"
      done
      '
 
