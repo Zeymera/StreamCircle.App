@@ -240,9 +240,7 @@ jobs:
             sleep 20
 
             # Start remaining services
-            docker compose up -d --no-deps webapp gateway aspire-dashboard
-
-            docker compose up -d --no-deps autoheal  docker-monitor
+            docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor postgres_backup
 
             # Reclaim disk space — disk-full errors during postgres healthcheck
             # surfaced once because old image layers / build cache / stopped
