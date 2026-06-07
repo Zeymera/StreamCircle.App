@@ -70,7 +70,15 @@ jobs:
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:latest
 
-  # ────────────────────────────────────────────────────────────────────────────
+      - name: Build & push postgres-backup
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backup
+          file: ./backup/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/postgres_backup:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/postgres_backup:latest
   deploy:
     name: Deploy to Production
     needs: build
@@ -89,32 +97,42 @@ jobs:
       # ── Write .env locally so secre ts are available, then sync both files ──
       - name: Write .env  
         env:  
-          POSTGRES_PASSWORD:            ${{ secrets.POSTGRES_PASSWORD }}
-          ADMIN_PASS:                   ${{ secrets.ADMIN_PASS }}
-          JWT_SIGNING_KEY:              ${{ secrets.JWT_SIGNING_KEY }}
-          R2_ACCESS_KEY_ID:             ${{ vars.R2_ACCESS_KEY_ID }}
-          R2_SECRET_KEY:                ${{ secrets.R2_SECRET_KEY }}
-          ASPIRE_BROWSER_TOKEN:         ${{ secrets.ASPIRE_BROWSER_TOKEN }}
-          GOOGLE_CLIENT_ID:             ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET:         ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          FACEBOOK_APP_ID:              ${{ secrets.FACEBOOK_APP_ID }}
-          FACEBOOK_APP_SECRET:          ${{ secrets.FACEBOOK_APP_SECRET }}
-          STRIPE_SECRET_KEY:            ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_WEBHOOK_SECRET:        ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-          DATAPROTECTION_KEY:           ${{ secrets.DATAPROTECTION_KEY }}
-          RESEND_APIKEY:                ${{ secrets.RESEND_APIKEY }}
-          R2_ACCOUNT_ID:                ${{ vars.R2_ACCOUNT_ID }}
-          R2_BUCKET_NAME:               ${{ vars.R2_BUCKET_NAME }}
-          STRIPE_STARTER_PRICE_ID:      ${{ vars.STRIPE_STARTER_PRICE_ID }}
-          STRIPE_PRO_PRICE_ID:          ${{ vars.STRIPE_PRO_PRICE_ID }}
-          STRIPE_UNLIMITED_PRICE_ID:    ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}          
-          R2_CDN_URL:                   ${{ vars.R2_CDN_URL }}
-          DOMAIN:                       ${{ vars.DOMAIN }}
-          LOGGING_FILEPATH:             ${{ vars.LOGGING_FILEPATH }}
-          R2_BACKUP_BUCKET:             ${{vars.R2_BACKUP_BUCKET}}
-          R2_BACKUP_ENDPOINT:           ${{vars.R2_BACKUP_ENDPOINT}}
-          R2_BACKUP_ACCESS_KEY_ID:      ${{secrets.R2_BACKUP_ACCESS_KEY_ID}}
-          R2_BACKUP_SECRET_ACCESS_KEY:  ${{secrets.R2_BACKUP_SECRET_ACCESS_KEY}}
+          POSTGRES_PASSWORD:            ${{ secrets.POSTGRES_PASSWORD }}    # checked
+          ADMIN_PASS:                   ${{ secrets.ADMIN_PASS }}           # checked
+          
+          R2_ACCESS_KEY_ID:             ${{ secrets.R2_ACCESS_KEY_ID }}        # checked
+          R2_SECRET_KEY:                ${{ secrets.R2_SECRET_KEY }}        # checked
+          R2_ACCOUNT_ID:                ${{ secrets.R2_ACCOUNT_ID }}          # checked
+          R2_BUCKET_NAME:               ${{ vars.R2_BUCKET_NAME }}            # checked
+          R2_CDN_URL:                   ${{ vars.R2_CDN_URL }}                  # checked
+
+          JWT_SIGNING_KEY:              ${{ secrets.JWT_SIGNING_KEY }}      # checked
+          ASPIRE_BROWSER_TOKEN:         ${{ secrets.ASPIRE_BROWSER_TOKEN }} # checked
+          DATAPROTECTION_KEY:           ${{ secrets.DATAPROTECTION_KEY }}   # checked
+          LOGGING_FILEPATH:             ${{ vars.LOGGING_FILEPATH }}            # checked
+          
+          GOOGLE_CLIENT_ID:             ${{ secrets.GOOGLE_CLIENT_ID }}      # checked
+          GOOGLE_CLIENT_SECRET:         ${{ secrets.GOOGLE_CLIENT_SECRET }}  # checked
+          
+          FACEBOOK_APP_ID:              ${{ secrets.FACEBOOK_APP_ID }}       # checked
+          FACEBOOK_APP_SECRET:          ${{ secrets.FACEBOOK_APP_SECRET }}   # checked
+          
+          STRIPE_SECRET_KEY:            ${{ secrets.STRIPE_SECRET_KEY }}     # checked
+          STRIPE_WEBHOOK_SECRET:        ${{ secrets.STRIPE_WEBHOOK_SECRET }} # checked
+          STRIPE_STARTER_PRICE_ID:      ${{ vars.STRIPE_STARTER_PRICE_ID }}     # checked
+          STRIPE_PRO_PRICE_ID:          ${{ vars.STRIPE_PRO_PRICE_ID }}         # checked
+          STRIPE_UNLIMITED_PRICE_ID:    ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}     # checked
+          
+          RESEND_APIKEY:                ${{ secrets.RESEND_APIKEY }}        # checked
+          
+          DOMAIN:                       ${{ vars.DOMAIN }}                      # checked
+          
+          R2_BACKUP_BUCKET:             ${{ vars.R2_BACKUP_BUCKET }}            # checked
+          R2_BACKUP_ENDPOINT:           ${{ vars.R2_BACKUP_ENDPOINT}}           # checked
+          R2_BACKUP_ACCESS_KEY_ID:      ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}      # checked
+          R2_BACKUP_SECRET_ACCESS_KEY:  ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}   # checked
+
+          ALERT_EMAIL:                  ${{ vars.ALERT_EMAIL }}   # checked
 
 
         run: |
@@ -149,6 +167,7 @@ jobs:
             printf 'R2_BACKUP_ENDPOINT=%s\n'        "${R2_BACKUP_ENDPOINT}"
             printf 'R2_BACKUP_ACCESS_KEY_ID=%s\n'   "${R2_BACKUP_ACCESS_KEY_ID}"
             printf 'R2_BACKUP_SECRET_ACCESS_KEY=%s\n' "${R2_BACKUP_SECRET_ACCESS_KEY}"
+            printf 'ALERT_EMAIL=%s\n'               "${ALERT_EMAIL}"
           } > .env
 
       - name: Sync files
@@ -175,7 +194,9 @@ jobs:
             echo "${{ secrets.GITHUB_TOKEN }}" | \
               docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            docker compose pull webapi webapp gateway
+            docker compose down --remove-orphans            
+
+            docker compose pull webapi webapp gateway postgres_backup
 
             docker logout ghcr.io
             rm -rf "$DOCKER_CONFIG"
@@ -220,6 +241,8 @@ jobs:
 
             # Start remaining services
             docker compose up -d --no-deps webapp gateway aspire-dashboard
+
+            docker compose up -d --no-deps autoheal  docker-monitor
 
             # Reclaim disk space — disk-full errors during postgres healthcheck
             # surfaced once because old image layers / build cache / stopped

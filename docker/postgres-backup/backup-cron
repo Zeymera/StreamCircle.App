@@ -1,0 +1,6 @@
+# PostgreSQL backup job - runs 3 times a day
+# It runs 3 times a per day:
+# 02:00 AM
+# 10:00 AM
+# 18:00 PM
+0 2,10,18 * * * /backup.sh >> /proc/1/fd/1 2>> /proc/1/fd/2
