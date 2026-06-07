@@ -2,7 +2,7 @@ services:
 
   # ── PostgreSQL ─────────────────────────────────────────────────────────────
   postgres:
-    image: postgres:18.4
+    image: postgr1es:18.4
     container_name: sc_postgres
     restart: unless-stopped
     environment:
@@ -27,7 +27,7 @@ services:
 
   postgres_backup:
     image: ghcr.io/${GITHUB_REPOSITORY}/postgres-backup:${IMAGE_TAG:-latest}
-    container_name: sc-pg-backup
+    container_name: sc_pg_backup
     depends_on:
       - postgres
     networks:
@@ -41,7 +41,7 @@ services:
       autoheal: "true"
       autoheal.stop.timeout: 60
     environment:
-     PGHOST: postgres
+     PGHOST: postgres:5432
      PGDATABASE: streamcircle
      PGUSER: sc_user
      PGPASSWORD: ${POSTGRES_PASSWORD}
@@ -331,7 +331,7 @@ services:
  # Listens to Docker events and sends email alerts via Resend API when containers restart or die
   docker-monitor:
    image: alpine:3.20
-   container_name: sc-docker-monitor
+   container_name: sc_docker_monitor
    restart: unless-stopped
    volumes:
      - /var/run/docker.sock:/var/run/docker.sock

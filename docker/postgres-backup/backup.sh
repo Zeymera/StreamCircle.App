@@ -1,7 +1,7 @@
 #!/bin/sh
 
 set -e
-
+export PATH="/root/.local/bin:$PATH"
 echo "[INFO] Starting backup: $(date)"
 
 DATE=$(date +%Y%m%d_%H%M%S)
