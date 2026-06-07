@@ -73,8 +73,8 @@ jobs:
       - name: Build & push postgres-backup
         uses: docker/build-push-action@v5
         with:
-          context: ./backup
-          file: ./backup/Dockerfile
+          context: ./docker/postgres-backup
+          file: ./docker/postgres-backup/Dockerfile
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/postgres_backup:${{ github.sha }}
