@@ -338,23 +338,18 @@ services:
    environment:
      RESEND_APIKEY: ${RESEND_APIKEY}
      ALERT_EMAIL: ${ALERT_EMAIL}     
-   command: >
-     sh -c "
+   command: |
+     sh -c '
      apk add --no-cache curl jq docker-cli &&
      docker events --filter event=restart --filter event=die |
      while read event; do
-       echo 'Docker event: '$$event;
-
-       curl -X POST https://api.resend.com/emails \
-         -H 'Authorization: Bearer '$$RESEND_APIKEY \
-         -H 'Content-Type: application/json' \
-         -d '{
-           \"from\": \"Docker Monitor <alerts@yourdomain.com>\",
-           \"to\": [\"'$$ALERT_EMAIL'\"],
-           \"subject\": \"Docker Alert\",
-           \"text\": \"Docker event detected: '$$event'\"
-         }'
-     done"
+       echo "Docker event: $$event"
+       curl -s -X POST https://api.resend.com/emails \
+         -H "Authorization: Bearer $$RESEND_APIKEY" \
+         -H "Content-Type: application/json" \
+         -d "{\"from\":\"Docker Monitor <alerts@yourdomain.com>\",\"to\":[\"$$ALERT_EMAIL\"],\"subject\":\"Docker Alert\",\"text\":\"$$event\"}"
+     done
+     '
 
 networks:
   backend:
