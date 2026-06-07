@@ -331,7 +331,7 @@ services:
  # Listens to Docker events and sends email alerts via Resend API when containers restart or die
   docker-monitor:
    image: alpine:3.20
-   container_name: docker-monitor
+   container_name: sc-docker-monitor
    restart: unless-stopped
    volumes:
      - /var/run/docker.sock:/var/run/docker.sock
@@ -343,16 +343,16 @@ services:
      apk add --no-cache curl jq docker-cli &&
      docker events --filter event=restart --filter event=die |
      while read event; do
-       echo 'Docker event: '$event;
- 
+       echo 'Docker event: '$$event;
+
        curl -X POST https://api.resend.com/emails \
-         -H 'Authorization: Bearer '$RESEND_APIKEY \
+         -H 'Authorization: Bearer '$$RESEND_APIKEY \
          -H 'Content-Type: application/json' \
          -d '{
            \"from\": \"Docker Monitor <alerts@yourdomain.com>\",
-           \"to\": [\"'$ALERT_EMAIL'\"],
+           \"to\": [\"'$$ALERT_EMAIL'\"],
            \"subject\": \"Docker Alert\",
-           \"text\": \"Docker event detected: '$event'\"
+           \"text\": \"Docker event detected: '$$event'\"
          }'
      done"
 
