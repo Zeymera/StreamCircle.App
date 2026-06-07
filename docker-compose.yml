@@ -27,7 +27,7 @@ services:
 
   postgres_backup:
     image: ghcr.io/${GITHUB_REPOSITORY}/postgres-backup:${IMAGE_TAG:-latest}
-    container_name: pg-backup
+    container_name: sc-pg-backup
     depends_on:
       - postgres
     networks:
