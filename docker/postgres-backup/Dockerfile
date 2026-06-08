@@ -13,20 +13,10 @@ RUN pipx install awscli
 
 ENV PATH="/root/.local/bin:$PATH"
 
-# check if file ends with newline, if not add it, because cron requires it
-
 COPY backup.sh /backup.sh
-COPY backup-cron /etc/cron.d/backup-cron
+COPY entrypoint.sh /entrypoint.sh
 
-RUN echo "" >> /etc/cron.d/backup-cron
-
-RUN chmod +x /backup.sh
-RUN chmod 0644 /etc/cron.d/backup-cron
-
-# install cron job
-RUN crontab /etc/cron.d/backup-cron
-
-# 🔥 IMPORTANT: ensure cron uses full PATH
+RUN chmod +x /backup.sh /entrypoint.sh
 RUN echo "PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" >> /etc/environment
 
-CMD ["cron", "-f"]
+ENTRYPOINT ["/entrypoint.sh"]

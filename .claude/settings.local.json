@@ -38,7 +38,8 @@
       "Bash(gh run *)",
       "Bash(chmod 777 ./logs/webapi ./logs/webapp ./logs/gateway)",
       "Bash(Select-String -Pattern \"error|Build succeeded\")",
-      "Bash(Select-Object -Last 5)"
+      "Bash(Select-Object -Last 5)",
+      "Bash(git restore *)"
     ],
     "additionalDirectories": [
       "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain",

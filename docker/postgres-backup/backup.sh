@@ -9,7 +9,7 @@ FILE="/tmp/appdb_${DATE}.dump.gz"
 
 echo "Backup created: $FILE"
 
-pg_dump -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" | gzip > "$FILE"
+pg_dump -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" | gzip > "$FILE"
 
 echo "Backup created: $FILE"
 
