@@ -12,13 +12,13 @@ public sealed class DatabaseMigrationService(
 {
     public async Task MigrateAsync()
     {
-        logger.LogInformation("Ensuring citext extension exists...");
+        logger.LogDebug("Ensuring citext extension exists...");
         await appDbContext.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS citext;");
-        logger.LogInformation("citext extension ready.");
+        logger.LogDebug("citext extension ready.");
 
-        logger.LogInformation("Running database migrations...");
+        logger.LogDebug("Running database migrations...");
         await appDbContext.Database.MigrateAsync();
-        logger.LogInformation("Database migrations completed.");
+        logger.LogDebug("Database migrations completed.");
 
         await SeedAsync(configuration);
     }
@@ -46,11 +46,13 @@ public sealed class DatabaseMigrationService(
             appDbContext.RoleSet.Add(role);
             await appDbContext.SaveChangesAsync();
             adminRoleId = role.Id;
+            logger.LogDebug("Admin role created.");
         }
         else
         {
             var adminRole = await appDbContext.RoleSet.FirstAsync(u => u.Name == "Admin");
             adminRoleId = adminRole.Id;
+            logger.LogDebug("Admin role already exists.");
         }
         if (!await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == adminEmail))
         {
@@ -59,14 +61,16 @@ public sealed class DatabaseMigrationService(
             appDbContext.UserSet.Add(adminUser);
             await appDbContext.SaveChangesAsync();
             adminUserId = adminUser.Id;
+            logger.LogDebug("Admin user created.");
         }
 
         if (!await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == endUserEmail))
         {
             var endUser = User.Create(endUserEmail, "Test", "Test", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
             endUser.SetPassword(PasswordHasher.Hash(endUserPass));
-            appDbContext.UserSet.Add(endUser);
+            appDbContext.UserSet.Add(endUser);            
             await appDbContext.SaveChangesAsync();
+            logger.LogDebug("End user created.");
         }
 
         if (!await appDbContext.UserRoleSet.AnyAsync(u => u.UserId == adminUserId && u.RoleId == adminRoleId))
@@ -74,7 +78,8 @@ public sealed class DatabaseMigrationService(
             var adminUserRole = UserRole.Create(adminUserId, adminRoleId);
             appDbContext.UserRoleSet.Add(adminUserRole);
             await appDbContext.SaveChangesAsync();
+            logger.LogDebug("Admin Role assigned to the admin user.");
         }
-        logger.LogInformation("Database seeded with admin user.");
+        logger.LogDebug("Database seeded with admin user.");
     }
 }
