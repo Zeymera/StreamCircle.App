@@ -23,6 +23,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> Options)
 
     public DbSet<OutboxEmail>   OutboxEmailSet   => Set<OutboxEmail>();
 
+    public DbSet<Role>     RoleSet     => Set<Role>();
+    public DbSet<UserRole> UserRoleSet => Set<UserRole>();
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => base.OnConfiguring(optionsBuilder);
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

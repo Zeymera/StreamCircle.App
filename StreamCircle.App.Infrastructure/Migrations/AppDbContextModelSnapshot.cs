@@ -409,6 +409,34 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.ToTable("RefreshTokens", (string)null);
                 });
 
+            modelBuilder.Entity("StreamCircle.App.Domain.Users.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Admin"
+                        });
+                });
+
             modelBuilder.Entity("StreamCircle.App.Domain.Users.User", b =>
                 {
                     b.Property<int>("Id")
@@ -512,6 +540,21 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.ToTable("UserAudit", "audits");
                 });
 
+            modelBuilder.Entity("StreamCircle.App.Domain.Users.UserRole", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("UserRoles", (string)null);
+                });
+
             modelBuilder.Entity("StreamCircle.App.Domain.Users.UserStats", b =>
                 {
                     b.Property<int>("Id")
@@ -607,6 +650,25 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("StreamCircle.App.Domain.Users.UserRole", b =>
+                {
+                    b.HasOne("StreamCircle.App.Domain.Users.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StreamCircle.App.Domain.Users.User", "User")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("StreamCircle.App.Domain.Users.UserStats", b =>
                 {
                     b.HasOne("StreamCircle.App.Domain.Users.User", "User")
@@ -628,6 +690,8 @@ namespace StreamCircle.App.Infrastructure.Migrations
             modelBuilder.Entity("StreamCircle.App.Domain.Users.User", b =>
                 {
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("UserRoles");
                 });
 #pragma warning restore 612, 618
         }

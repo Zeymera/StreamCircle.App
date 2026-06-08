@@ -210,6 +210,7 @@ internal static class AuthEndpoints
             new("display_name",  response.DisplayName),
             new("jwt",           response.Token),
             new("refresh_token", response.RefreshToken),
+            new("is_admin",      response.IsAdmin ? "true" : "false"),
         };
         if (!string.IsNullOrWhiteSpace(response.TimeZoneId))
             claims.Add(new("time_zone_id", response.TimeZoneId));

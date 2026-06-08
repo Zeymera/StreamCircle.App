@@ -108,12 +108,13 @@ internal static class AuthenticationEndpointBuilder
         db.RefreshTokenSet.Add(newSession);
 
         var (token, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
+        var isAdmin = await IsAdminAsync(db, user.Id, ct);
         await db.SaveChangesAsync(ct);
 
-        logger.LogInformation("User {UserId} logged in successfully. Session {SessionId}.",
-            user.Id, newSession.SessionId);
+        logger.LogInformation("User {UserId} logged in successfully. Session {SessionId}. IsAdmin={IsAdmin}.",
+            user.Id, newSession.SessionId, isAdmin);
 
-        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user));
+        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user, isAdmin));
     }
 
     // ── POST /api/auth/refresh ────────────────────────────────────────────────
@@ -155,12 +156,13 @@ internal static class AuthenticationEndpointBuilder
         db.RefreshTokenSet.Add(newSession);
 
         var (newToken, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
+        var isAdmin = await IsAdminAsync(db, user.Id, ct);
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Token refreshed for user {UserId}. New session {SessionId}.",
             user.Id, newSession.SessionId);
 
-        return TypedResults.Ok(BuildResponse(newToken, rawRefreshToken, expiresAt, user));
+        return TypedResults.Ok(BuildResponse(newToken, rawRefreshToken, expiresAt, user, isAdmin));
     }
 
     // ── POST /api/auth/password-change ────────────────────────────────────────
@@ -287,10 +289,11 @@ internal static class AuthenticationEndpointBuilder
         db.RefreshTokenSet.Add(newSession);
 
         var (token, expiresAt) = tokenService.GenerateToken(newSession.SessionId, user);
+        var isAdmin = await IsAdminAsync(db, user.Id, ct);
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("External login ({Provider}) succeeded for user {UserId}.", request.Provider, user.Id);
-        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user));
+        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user, isAdmin));
     }
 
     // ── Background: download OAuth profile photo and persist to DB ────────────
@@ -395,10 +398,13 @@ internal static class AuthenticationEndpointBuilder
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-    private static LoginResponse BuildResponse(string token, string refreshToken, DateTime expiresAt, User user) =>
+    private static LoginResponse BuildResponse(string token, string refreshToken, DateTime expiresAt, User user, bool isAdmin) =>
         new(Token: token, RefreshToken: refreshToken,
             EmailAddress: user.EmailAddress, DisplayName: user.DisplayName, ExpiresAt: expiresAt,
-            TimeZoneId: user.TimeZoneId);
+            TimeZoneId: user.TimeZoneId, IsAdmin: isAdmin);
+
+    private static Task<bool> IsAdminAsync(AppDbContext db, int userId, CancellationToken ct) =>
+        db.UserRoleSet.AnyAsync(ur => ur.UserId == userId && ur.Role.Name == Role.Admin, ct);
 
     // Mask email to avoid storing PII in logs: j***@example.com
     private static string MaskEmail(string email)

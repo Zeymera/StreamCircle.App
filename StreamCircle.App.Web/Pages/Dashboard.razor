@@ -4,6 +4,7 @@
 @inherits AuthenticatedPageBase
 @inject IStringLocalizer<SharedResource> L
 @inject DashboardApiClient DashApi
+@inject IConfiguration Config
 
 <PageTitle>@L["Nav_Dashboard"] – Stream Circle</PageTitle>
 
@@ -151,6 +152,30 @@
                 </div>
             }
         </section>
+
+        @if (_isAdmin)
+        {
+            <div class="border-t border-outline-variant/30 pt-4 mt-4">
+                <div class="flex items-center gap-2 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[16px]">commit</span>
+                    <span class="font-caption text-caption">
+                        @if (!string.IsNullOrEmpty(_commitSha))
+                        {
+                            <span class="font-mono">@_commitSha</span>
+                            @if (_commitDate.HasValue)
+                            {
+                                <span> · @FormatDate(_commitDate.Value, "dd MMM yyyy HH:mm")</span>
+                            }
+                        }
+                        else
+                        {
+                            <span>local build</span>
+                        }
+                    </span>
+                </div>
+            </div>
+        }
+
     </main>
 </div>
 
@@ -159,10 +184,19 @@
     private IReadOnlyList<DashboardEventItem> _recentEvents = [];
     private bool _loading = true;
     private string _displayName = "";
+    private bool   _isAdmin     = false;
+    private string _commitSha   = "";
+    private DateTime? _commitDate;
 
     protected override async Task OnPageInitializedAsync()
     {
         _displayName = Auth.User.FindFirst("display_name")?.Value ?? "";
+        _isAdmin     = Auth.User.FindFirst("is_admin")?.Value == "true";
+
+        _commitSha = Config["DEPLOY_COMMIT_SHA"] ?? "";
+        var rawDate = Config["DEPLOY_COMMIT_DATE"];
+        if (!string.IsNullOrEmpty(rawDate) && DateTimeOffset.TryParse(rawDate, out var dto))
+            _commitDate = dto.UtcDateTime;
 
         var statsTask  = DashApi.GetStatsAsync();
         var eventsTask = DashApi.GetRecentEventsAsync();

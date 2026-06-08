@@ -6,6 +6,7 @@ public sealed record LoginResponse(
     string EmailAddress,
     string DisplayName,
     DateTime ExpiresAt,
-    string? TimeZoneId = null);
+    string? TimeZoneId = null,
+    bool IsAdmin = false);
 
 

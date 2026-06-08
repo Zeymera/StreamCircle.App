@@ -20,6 +20,8 @@ public sealed class User : Entity<int>
     public string? TimeZoneId { get; private set; }
 
     private readonly List<RefreshToken> _refreshTokens = [];
+    private readonly List<UserRole>     _userRoles     = [];
+    public IReadOnlyCollection<UserRole> UserRoles => _userRoles.AsReadOnly();
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
 
     public void RecordLogin(DateTimeOffset now) => LastLoginAt = now.UtcDateTime;
