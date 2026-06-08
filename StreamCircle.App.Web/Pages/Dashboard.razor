@@ -155,21 +155,42 @@
 
         @if (_isAdmin)
         {
-            <div class="border-t border-outline-variant/30 pt-4 mt-4">
+            <div class="border-t border-outline-variant/30 pt-4 mt-4 space-y-1.5">
                 <div class="flex items-center gap-2 text-on-surface-variant">
-                    <span class="material-symbols-outlined text-[16px]">commit</span>
+                    <span class="material-symbols-outlined text-[15px]">rocket_launch</span>
+                    <span class="font-caption text-caption">
+                        @if (_deployRunNumber > 0)
+                        {
+                            <span>Deploy <span class="font-mono font-semibold">#@_deployRunNumber</span></span>
+                            @if (!string.IsNullOrEmpty(_deployRunId))
+                            {
+                                <span class="text-on-surface-variant/50"> · </span>
+                                <a href="https://github.com/@_repoName/actions/runs/@_deployRunId"
+                                   target="_blank" rel="noopener"
+                                   class="font-mono hover:text-primary transition-colors">@_deployRunId</a>
+                            }
+                        }
+                        else
+                        {
+                            <span>local build</span>
+                        }
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[15px]">commit</span>
                     <span class="font-caption text-caption">
                         @if (!string.IsNullOrEmpty(_commitSha))
                         {
                             <span class="font-mono">@_commitSha</span>
                             @if (_commitDate.HasValue)
                             {
-                                <span> · @FormatDate(_commitDate.Value, "dd MMM yyyy HH:mm")</span>
+                                <span class="text-on-surface-variant/50"> · </span>
+                                <span>@FormatDate(_commitDate.Value, "dd MMM yyyy HH:mm")</span>
                             }
                         }
                         else
                         {
-                            <span>local build</span>
+                            <span class="text-on-surface-variant/50">—</span>
                         }
                     </span>
                 </div>
@@ -184,16 +205,22 @@
     private IReadOnlyList<DashboardEventItem> _recentEvents = [];
     private bool _loading = true;
     private string _displayName = "";
-    private bool   _isAdmin     = false;
-    private string _commitSha   = "";
+    private bool      _isAdmin        = false;
+    private string    _commitSha      = "";
     private DateTime? _commitDate;
+    private int       _deployRunNumber;
+    private string    _deployRunId    = "";
+    private string    _repoName       = "";
 
     protected override async Task OnPageInitializedAsync()
     {
         _displayName = Auth.User.FindFirst("display_name")?.Value ?? "";
         _isAdmin     = Auth.User.FindFirst("is_admin")?.Value == "true";
 
-        _commitSha = Config["DEPLOY_COMMIT_SHA"] ?? "";
+        _commitSha      = Config["DEPLOY_COMMIT_SHA"] ?? "";
+        _deployRunId    = Config["DEPLOY_RUN_ID"] ?? "";
+        _repoName       = Config["GITHUB_REPOSITORY"] ?? "";
+        int.TryParse(Config["DEPLOY_RUN_NUMBER"], out _deployRunNumber);
         var rawDate = Config["DEPLOY_COMMIT_DATE"];
         if (!string.IsNullOrEmpty(rawDate) && DateTimeOffset.TryParse(rawDate, out var dto))
             _commitDate = dto.UtcDateTime;

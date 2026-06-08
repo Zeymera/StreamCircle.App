@@ -213,6 +213,8 @@ services:
       APP_VERSION:                  ${IMAGE_TAG}
       DEPLOY_COMMIT_SHA:            ${DEPLOY_COMMIT_SHA:-local}
       DEPLOY_COMMIT_DATE:           ${DEPLOY_COMMIT_DATE:-}
+      DEPLOY_RUN_NUMBER:            ${DEPLOY_RUN_NUMBER:-0}
+      DEPLOY_RUN_ID:                ${DEPLOY_RUN_ID:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_SERVICE_NAME:           streamcircle-webapp
     depends_on:

@@ -26,6 +26,8 @@ jobs:
       backup_built:     ${{ steps.changes.outputs.backup }}
       commit_sha_short: ${{ steps.commit_info.outputs.sha_short }}
       commit_date:      ${{ steps.commit_info.outputs.date }}
+      deploy_run_number: ${{ github.run_number }}
+      deploy_run_id:     ${{ github.run_id }}
 
     steps:
       - name: Checkout
@@ -209,8 +211,10 @@ jobs:
             printf 'R2_BACKUP_ACCESS_KEY_ID=%s\n'   "${R2_BACKUP_ACCESS_KEY_ID}"
             printf 'R2_BACKUP_SECRET_ACCESS_KEY=%s\n' "${R2_BACKUP_SECRET_ACCESS_KEY}"
             printf 'ALERT_EMAIL=%s\n'               "${ALERT_EMAIL}"
-            printf 'DEPLOY_COMMIT_SHA=%s\n'         "${{ needs.build.outputs.commit_sha_short }}"
-            printf 'DEPLOY_COMMIT_DATE=%s\n'        "${{ needs.build.outputs.commit_date }}"
+            printf 'DEPLOY_COMMIT_SHA=%s\n'          "${{ needs.build.outputs.commit_sha_short }}"
+            printf 'DEPLOY_COMMIT_DATE=%s\n'         "${{ needs.build.outputs.commit_date }}"
+            printf 'DEPLOY_RUN_NUMBER=%s\n'          "${{ needs.build.outputs.deploy_run_number }}"
+            printf 'DEPLOY_RUN_ID=%s\n'              "${{ needs.build.outputs.deploy_run_id }}"
           } > .env
 
       - name: Sync files
