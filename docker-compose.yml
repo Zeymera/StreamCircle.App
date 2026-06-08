@@ -172,6 +172,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
+      TestUserPass:         ${TEST_USER_PASS}
       Resend__ApiKey:       ${RESEND_APIKEY}
       Ollama__BaseUrl:      http://ollama:11434
       Ollama__Model:        qwen2.5:0.5b

@@ -26,15 +26,15 @@ public sealed class DatabaseMigrationService(
     private async Task SeedAsync(IConfiguration configuration)
     {
 
-        var adminPass = configuration["AdminPass"];
+        var adminPass = configuration["AdminPass"]; // ADMIN_PASS
         if (string.IsNullOrWhiteSpace(adminPass))
             throw new InvalidOperationException(
                 "AdminPass configuration key is required for seeding. Set the AdminPass environment variable.");
 
-        var endUserPass = configuration["EndUserPass"];
+        var endUserPass = configuration["TestUserPass"]; // TEST_USER_PASS
         if (string.IsNullOrWhiteSpace(endUserPass))
             throw new InvalidOperationException(
-                "EndUserPass configuration key is required for seeding. Set the EndUserPass environment variable.");
+                "TestUserPass configuration key is required for seeding. Set the TestUserPass environment variable.");
 
         const string adminEmail = "admin@admin.com";
         const string endUserEmail = "test@test.com";
