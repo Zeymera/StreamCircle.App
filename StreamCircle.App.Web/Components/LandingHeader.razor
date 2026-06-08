@@ -43,7 +43,10 @@
                     </a>
                 </Authorized>
                 <NotAuthorized>
-                    <a class="font-label-md text-label-md text-on-surface hover:text-primary transition-colors px-2 md:px-3 py-2" href="/login">@L["Nav_Login"]</a>
+                    <a class="flex items-center justify-center font-label-md text-label-md text-on-surface hover:text-primary transition-colors px-2 md:px-3 py-2" href="/login">
+                        <span class="material-symbols-outlined text-[22px] md:hidden">login</span>
+                        <span class="hidden md:inline">@L["Nav_Login"]</span>
+                    </a>
                     <a class="bg-primary text-on-primary font-label-md text-label-md px-3 md:px-5 py-2.5 rounded hover:bg-primary/90 transition-colors shadow-sm" href="/register">@L["Nav_GetStarted"]</a>
                 </NotAuthorized>
             </AuthorizeView>
