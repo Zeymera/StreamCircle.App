@@ -8,7 +8,7 @@ using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
-namespace StreamCircle.App.WebApi.EndPoints.Users;
+namespace StreamCircle.App.WebApi.EndPoints.Streams.Users;
 
 internal static class UserEndpointBuilder
 {

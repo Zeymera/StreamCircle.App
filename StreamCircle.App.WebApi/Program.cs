@@ -11,10 +11,10 @@ using StreamCircle.App.WebApi.EndPoints.Events;
 using StreamCircle.App.WebApi.EndPoints.Gallery;
 using StreamCircle.App.WebApi.EndPoints.Payments;
 using StreamCircle.App.WebApi.EndPoints.ShortUrls;
-using StreamCircle.App.WebApi.EndPoints.Users;
 using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using StreamCircle.App.WebApi.EndPoints.Streams.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(k =>

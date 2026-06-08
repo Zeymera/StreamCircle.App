@@ -25,29 +25,56 @@ public sealed class DatabaseMigrationService(
 
     private async Task SeedAsync(IConfiguration configuration)
     {
-        const string adminEmail = "admin@admin.com";
-        if (await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == adminEmail))
-        {
-            logger.LogInformation("Database already seeded, skipping.");
-            return;
-        }
 
         var adminPass = configuration["AdminPass"];
         if (string.IsNullOrWhiteSpace(adminPass))
             throw new InvalidOperationException(
-                "AdminPass configuration key is required for seeding. Set the AdminPass environment variable.");        
-        var adminUser = User.Create(adminEmail, "Admin", "Admin", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
-        adminUser.SetPassword(PasswordHasher.Hash(adminPass));
+                "AdminPass configuration key is required for seeding. Set the AdminPass environment variable.");
 
-        const string endUserEmail = "test@test.com";
-        var endUser = User.Create(endUserEmail, "Test", "Test", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
         var endUserPass = configuration["EndUserPass"];
         if (string.IsNullOrWhiteSpace(endUserPass))
             throw new InvalidOperationException(
                 "EndUserPass configuration key is required for seeding. Set the EndUserPass environment variable.");
-        endUser.SetPassword(PasswordHasher.Hash(endUserPass));
-        appDbContext.UserSet.Add(endUser);
-        await appDbContext.SaveChangesAsync();
+
+        const string adminEmail = "admin@admin.com";
+        const string endUserEmail = "test@test.com";
+        int adminUserId = -1;
+        int adminRoleId = -1;
+        if (!await appDbContext.RoleSet.AnyAsync(u => u.Name == "Admin"))
+        {
+            var role = Role.Create("Admin");
+            appDbContext.RoleSet.Add(role);
+            await appDbContext.SaveChangesAsync();
+            adminRoleId = role.Id;
+        }
+        else
+        {
+            var adminRole = await appDbContext.RoleSet.FirstAsync(u => u.Name == "Admin");
+            adminRoleId = adminRole.Id;
+        }
+        if (!await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == adminEmail))
+        {
+            var adminUser = User.Create(adminEmail, "Admin", "Admin", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
+            adminUser.SetPassword(PasswordHasher.Hash(adminPass));
+            appDbContext.UserSet.Add(adminUser);
+            await appDbContext.SaveChangesAsync();
+            adminUserId = adminUser.Id;
+        }
+
+        if (!await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == endUserEmail))
+        {
+            var endUser = User.Create(endUserEmail, "Test", "Test", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
+            endUser.SetPassword(PasswordHasher.Hash(endUserPass));
+            appDbContext.UserSet.Add(endUser);
+            await appDbContext.SaveChangesAsync();
+        }
+
+        if (!await appDbContext.UserRoleSet.AnyAsync(u => u.UserId == adminUserId && u.RoleId == adminRoleId))
+        {            
+            var adminUserRole = UserRole.Create(adminUserId, adminRoleId);
+            appDbContext.UserRoleSet.Add(adminUserRole);
+            await appDbContext.SaveChangesAsync();
+        }
         logger.LogInformation("Database seeded with admin user.");
     }
 }

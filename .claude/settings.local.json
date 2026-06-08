@@ -39,7 +39,10 @@
       "Bash(chmod 777 ./logs/webapi ./logs/webapp ./logs/gateway)",
       "Bash(Select-String -Pattern \"error|Build succeeded\")",
       "Bash(Select-Object -Last 5)",
-      "Bash(git restore *)"
+      "Bash(git restore *)",
+      "Bash(xargs grep -l \"UserStatsSet\\\\|class UserStats\")",
+      "Bash(xargs grep -l \"class UserStats\")",
+      "Bash(grep \"\\\\.cs$\")"
     ],
     "additionalDirectories": [
       "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain",
