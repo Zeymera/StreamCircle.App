@@ -31,8 +31,8 @@ public sealed class DatabaseMigrationService(
             throw new InvalidOperationException(
                 "AdminPass configuration key is required for seeding. Set the AdminPass environment variable.");
 
-        var endUserPass = configuration["TestUserPass"]; // TEST_USER_PASS
-        if (string.IsNullOrWhiteSpace(endUserPass))
+        var testUserPass = configuration["TestUserPass"]; // TEST_USER_PASS
+        if (string.IsNullOrWhiteSpace(testUserPass))
             throw new InvalidOperationException(
                 "TestUserPass configuration key is required for seeding. Set the TestUserPass environment variable.");
 
