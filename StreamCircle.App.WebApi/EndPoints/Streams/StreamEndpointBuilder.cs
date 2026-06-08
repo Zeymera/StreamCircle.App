@@ -529,25 +529,36 @@ internal static class StreamEndpointBuilder
             var phasher = scope.ServiceProvider.GetRequiredService<IPerceptualHashService>();
             var db      = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            var original = await storage.OpenReadAsync(eventId, fileId, extension, CancellationToken.None);
-            if (original is null) return;
+            logger.LogInformation("[ThumbnailPipeline] Starting for fileId={FileId} ext={Ext} mime={Mime} event={EventId}.",
+                fileId, extension, mime, eventId);
 
-            // Buffer once into memory so we can hash AND thumbnail without re-reading R2.
-            // Images here are bounded by MaxImageBytes so it's safe.
+            var original = await storage.OpenReadAsync(eventId, fileId, extension, CancellationToken.None);
+            if (original is null)
+            {
+                logger.LogWarning("[ThumbnailPipeline] R2 file not found for fileId={FileId} ext={Ext}.", fileId, extension);
+                return;
+            }
+
             var buffer = new MemoryStream();
             await using (original)
                 await original.CopyToAsync(buffer, CancellationToken.None);
 
-            // Thumbnail (consumes its own copy of the stream)
+            logger.LogInformation("[ThumbnailPipeline] Downloaded {Bytes} bytes from R2 for fileId={FileId}.", buffer.Length, fileId);
+
             buffer.Position = 0;
             var thumbnail = await thumbs.GenerateAsync(buffer, mime, CancellationToken.None);
             if (thumbnail is not null)
             {
                 await using (thumbnail)
                     await storage.SaveThumbnailAsync(eventId, fileId, thumbnail, CancellationToken.None);
+                logger.LogInformation("[ThumbnailPipeline] Thumbnail saved to R2 for fileId={FileId}.", fileId);
+            }
+            else
+            {
+                logger.LogWarning("[ThumbnailPipeline] Thumbnail generation returned null for fileId={FileId} mime={Mime}. " +
+                    "File will have no thumbnail.", fileId, mime);
             }
 
-            // pHash + duplicate detection
             buffer.Position = 0;
             var phash = phasher.Compute(buffer);
             if (phash is not null)
@@ -564,7 +575,7 @@ internal static class StreamEndpointBuilder
                         fileId, duplicateOf, eventId);
             }
 
-            logger.LogInformation("Thumbnail generated for {FileId}.", fileId);
+            logger.LogInformation("[ThumbnailPipeline] Completed for fileId={FileId}.", fileId);
         }
         catch (Exception ex)
         {

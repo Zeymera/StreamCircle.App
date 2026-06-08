@@ -16,41 +16,64 @@ internal sealed class ThumbnailService(ILogger<ThumbnailService> logger) : IThum
     public async Task<MemoryStream?> GenerateAsync(Stream source, string mimeType, CancellationToken ct)
     {
         var mime = mimeType.ToLowerInvariant().Split(';')[0].Trim();
+        var isHeic = mime is "image/heic" or "image/heif";
+
         if (!_supportedMime.Contains(mime))
+        {
+            logger.LogWarning("[Thumbnail] Unsupported MIME type '{Mime}' — skipping.", mime);
             return null;
+        }
+
+        logger.LogInformation("[Thumbnail] Starting generation for MIME '{Mime}' (isHeic={IsHeic}).", mime, isHeic);
 
         try
         {
             var buffer = new MemoryStream();
             await source.CopyToAsync(buffer, ct);
             buffer.Position = 0;
+            logger.LogInformation("[Thumbnail] Buffered {Bytes} bytes from source.", buffer.Length);
 
             return await Task.Run(() =>
             {
-                using var codec   = SKCodec.Create(buffer);
-                if (codec is null) return null;
+                logger.LogInformation("[Thumbnail] Calling SKCodec.Create for MIME '{Mime}'.", mime);
+                using var codec = SKCodec.Create(buffer);
+                if (codec is null)
+                {
+                    logger.LogWarning("[Thumbnail] SKCodec.Create returned null for MIME '{Mime}'. " +
+                        "HEIC requires libheif1 on Linux — check 'apt list --installed | grep heif' in container.", mime);
+                    return null;
+                }
+
+                logger.LogInformation("[Thumbnail] SKCodec created — format={Format} origin={Origin}.",
+                    codec.EncodedFormat, codec.EncodedOrigin);
 
                 var origin = codec.EncodedOrigin;
-                using var src    = SKBitmap.Decode(codec);
-                if (src is null) return null;
+                using var src = SKBitmap.Decode(codec);
+                if (src is null)
+                {
+                    logger.LogWarning("[Thumbnail] SKBitmap.Decode returned null for MIME '{Mime}'.", mime);
+                    return null;
+                }
 
-                // Apply EXIF orientation, then resize
+                logger.LogInformation("[Thumbnail] Decoded bitmap {W}x{H}. Applying orientation and resizing.", src.Width, src.Height);
+
                 using var oriented = ApplyOrientation(src, origin);
                 using var resized  = Resize(oriented);
 
-                using var skImage  = SKImage.FromBitmap(resized);
-                // Encode strips all metadata automatically
-                using var encoded  = skImage.Encode(SKEncodedImageFormat.Jpeg, 82);
+                using var skImage = SKImage.FromBitmap(resized);
+                using var encoded = skImage.Encode(SKEncodedImageFormat.Jpeg, 82);
 
                 var output = new MemoryStream();
                 encoded.SaveTo(output);
                 output.Position = 0;
+
+                logger.LogInformation("[Thumbnail] Generated JPEG thumbnail {Bytes} bytes from '{Mime}'.", output.Length, mime);
                 return output;
             }, ct);
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Thumbnail generation failed for MIME {Mime}.", mime);
+            logger.LogError(ex, "[Thumbnail] Exception during generation for MIME '{Mime}'.", mime);
             return null;
         }
     }

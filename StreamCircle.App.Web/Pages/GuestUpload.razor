@@ -5,6 +5,7 @@
 @implements IDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject IHttpClientFactory HttpFactory
+@inject ILogger<GuestUpload> Logger
 
 <PageTitle>@(_info?.Name ?? L["Upload_Title"]) – Stream Circle</PageTitle>
 
@@ -343,6 +344,7 @@
     [JSInvokable]
     public Task OnFileQueued(string tempId, string fileName)
     {
+        Logger.LogInformation("[GuestUpload] File queued: tempId={TempId} fileName='{FileName}'.", tempId, fileName);
         _queue.Add(new UploadQueueItem { TempId = tempId, FileName = fileName, State = UploadState.Uploading });
         return InvokeAsync(StateHasChanged);
     }
@@ -351,11 +353,10 @@
     public async Task OnFileDone(string tempId)
     {
         var item = _queue.FirstOrDefault(q => q.TempId == tempId);
+        Logger.LogInformation("[GuestUpload] File done: tempId={TempId} fileName='{FileName}'.", tempId, item?.FileName);
         if (item is not null) item.State = UploadState.Done;
         await InvokeAsync(StateHasChanged);
 
-        // Refresh feed so the new upload shows up immediately, then clear the
-        // success row after a short delay so the queue UI doesn't grow forever.
         await RefreshFeedAsync();
         _ = Task.Run(async () =>
         {
@@ -369,6 +370,8 @@
     public Task OnFileError(string tempId, string message)
     {
         var item = _queue.FirstOrDefault(q => q.TempId == tempId);
+        Logger.LogWarning("[GuestUpload] File error: tempId={TempId} fileName='{FileName}' error='{Error}'.",
+            tempId, item?.FileName, message);
         if (item is not null)
         {
             item.State = UploadState.Error;
