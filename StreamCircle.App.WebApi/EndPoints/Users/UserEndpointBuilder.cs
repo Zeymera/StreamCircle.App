@@ -278,10 +278,14 @@ internal static class UserEndpointBuilder
     // intent before invoking this.
     private static async Task<Results<NoContent, UnauthorizedHttpResult>> DeleteMe(
         AppDbContext db, ICurrentUserService currentUser, IFileStorageService storage,
-        ILoggerFactory loggerFactory, CancellationToken ct)
+        IEmailService emailService, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Users");
         var userId = (await currentUser.ResolveAsync(ct)).Id.Value;
+
+        // Capture user details before deletion for the confirmation email
+        var user = await db.UserSet.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == userId, ct);
 
         // Gather event ids first so we know which R2 folders to wipe even if
         // the DB cascade goes wrong partway through.
@@ -319,6 +323,9 @@ internal static class UserEndpointBuilder
 
         logger.LogInformation("DeleteMe: hard-deleted user {UserId} and {EventCount} owned event(s).",
             userId, eventIds.Count);
+
+        if (user is not null)
+            await emailService.SendAccountDeletedAsync(user.EmailAddress, user.FirstName, user.LangCode, ct);
 
         return TypedResults.NoContent();
     }

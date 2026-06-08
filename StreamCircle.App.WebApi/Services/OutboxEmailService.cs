@@ -85,6 +85,20 @@ internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider ti
         return QueueAsync(email, ct);
     }
 
+    public Task SendAccountDeletedAsync(string toEmail, string firstName, string langCode, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = AccountDeletedEmailTemplate.Build(firstName, langCode);
+
+        var email = OutboxEmail.Create(
+            from:      From,
+            to:        toEmail,
+            subject:   subject,
+            htmlBody:  htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
     private async Task QueueAsync(OutboxEmail email, CancellationToken ct)
     {
         dbContext.OutboxEmailSet.Add(email);

@@ -243,6 +243,8 @@ internal static class StreamEndpointBuilder
             imageType: imageType, imageSubType: ImageSubType.Other);
 
         db.StreamCircleItemSet.Add(item);
+        var uploadStats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == auth.Id!.Value, ct);
+        uploadStats?.OnFileUploaded(time.GetUtcNow());
         await db.SaveChangesAsync(ct);
 
         if (streamType == StreamType.Image)
@@ -333,6 +335,8 @@ internal static class StreamEndpointBuilder
             imageSubType:    subType);
 
         db.StreamCircleItemSet.Add(itemWithId);
+        var confirmStats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == auth.Id!.Value, ct);
+        confirmStats?.OnFileUploaded(time.GetUtcNow());
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Upload confirmed: {FileId} for event {EventId}.", fileId, eventId);
@@ -678,6 +682,8 @@ internal static class StreamEndpointBuilder
             ev.Activate();
 
         db.StreamCircleItemSet.Add(item);
+        var guestStats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ev.UserId, ct);
+        guestStats?.OnFileUploaded(time.GetUtcNow());
         await db.SaveChangesAsync(CancellationToken.None);
 
         if (streamType == StreamType.Image)
@@ -800,6 +806,8 @@ internal static class StreamEndpointBuilder
             ev.Activate();
 
         db.StreamCircleItemSet.Add(item);
+        var guestConfirmStats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ev.UserId, ct);
+        guestConfirmStats?.OnFileUploaded(time.GetUtcNow());
         await db.SaveChangesAsync(CancellationToken.None);
 
         if (meta.st == StreamType.Image)

@@ -7,6 +7,13 @@
 
 <PageTitle>@(_gallery?.EventName ?? "Gallery") – Stream Circle</PageTitle>
 
+<HeadContent>
+    <meta property="og:title" content="@(_gallery?.EventName ?? "Gallery") – Stream Circle" />
+    <meta property="og:description" content="@(_gallery?.EventDescription ?? $"Etkinlik fotoğraflarına buradan ulaşabilirsin.")" />
+    <meta property="og:url" content="@CurrentUrl" />
+    <meta property="og:type" content="website" />
+</HeadContent>
+
 @if (_loading)
 {
     <div class="min-h-screen flex items-center justify-center">

@@ -6,7 +6,8 @@
 @inject UserProfileApiClient ProfileApi
 @inject AuthApiClient AuthApi
 @inject IJSRuntime JS
-
+@inject NavigationManager Nav
+@inject IHttpContextAccessor HttpCtx
 <PageTitle>Profile – Stream Circle</PageTitle>
 
 <div class="flex flex-1 w-full max-w-container-max mx-auto overflow-hidden">
@@ -219,26 +220,34 @@
                                 </div>
                             </div>
 
-                            <form method="post" action="/profile/delete-account" class="space-y-4">
+                            <div class="flex items-start gap-2 bg-warning/10 border border-warning/30 rounded-lg px-4 py-3 mb-4">
+                                <span class="material-symbols-outlined text-warning text-[18px] mt-0.5 flex-shrink-0">download</span>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                                    Before deleting, make sure you have downloaded all your photos and videos. Once your account is deleted, all data is permanently removed and cannot be recovered.
+                                </p>
+                            </div>
+
+                             <form method="post" action="/auth/profile/delete-account" class="space-y-4">
                                 <div>
                                     <label class="block font-caption text-caption text-on-surface-variant mb-1">
                                         @L["Profile_DeleteAccount_TypeToConfirm"]
                                     </label>
-                                    <input name="confirm" required pattern="DELETE" autocomplete="off"
+                                    <input name="confirm" required autocomplete="off"
                                            placeholder="DELETE"
+                                           @oninput="e => _deleteConfirmText = e.Value?.ToString() ?? string.Empty"
                                            class="w-full px-4 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-error focus:border-error outline-none" />
                                 </div>
                                 <div class="flex items-center justify-end gap-2 pt-1">
-                                    <button type="button" @onclick="() => _showDeleteConfirm = false"
+                                    <button type="button" @onclick="() => { _showDeleteConfirm = false; _deleteConfirmText = string.Empty; }"
                                             class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-4 py-2 rounded-lg hover:bg-surface-variant/50 transition-colors">
                                         @L["Event_Cancel"]
                                     </button>
-                                    <button type="submit"
-                                            class="font-label-md text-label-md bg-error text-on-error px-5 py-2 rounded-lg hover:bg-error/90 transition-colors">
+                                    <button type="submit" disabled="@(_deleteConfirmText != "DELETE")"
+                                            class="font-label-md text-label-md bg-error text-on-error px-5 py-2 rounded-lg transition-colors @(_deleteConfirmText == "DELETE" ? "hover:bg-error/90" : "opacity-40 cursor-not-allowed")">
                                         @L["Profile_DeleteAccount_Confirm"]
                                     </button>
                                 </div>
-                            </form>
+                            </form> 
                         </div>
                     </div>
                 }
@@ -266,7 +275,8 @@
     private bool   _pwdError;
 
     // Delete-account confirm modal
-    private bool _showDeleteConfirm;
+    private bool   _showDeleteConfirm;
+    private string _deleteConfirmText = string.Empty;
 
     // Profile save
     private bool   _saving;

@@ -15,4 +15,6 @@ internal interface IEmailService
     Task SendArchiveReminderAsync(string toEmail, string firstName, string eventName,
         int fileCount, int daysUntilArchive, string dashboardUrl, string langCode,
         CancellationToken ct = default);
+
+    Task SendAccountDeletedAsync(string toEmail, string firstName, string langCode, CancellationToken ct = default);
 }

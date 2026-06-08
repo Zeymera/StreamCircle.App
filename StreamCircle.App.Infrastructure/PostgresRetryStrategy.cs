@@ -49,6 +49,21 @@ public sealed class PostgresRetryStrategy(ExecutionStrategyDependencies dependen
 
     protected override bool ShouldRetryOn(Exception? exception)
     {
+        // NpgsqlOperationInProgressException is not a PostgresException so it has no SqlState.
+        // It occurs when a connection is checked out from the pool in a dirty state (previous
+        // command not fully consumed, e.g. due to a mid-flight HTTP cancellation). Safe to retry.
+        var current = exception;
+        while (current is not null)
+        {
+            if (current is NpgsqlOperationInProgressException)
+            {
+                logger.LogWarning("NpgsqlOperationInProgressException (dirty pool connection) — will retry (attempt {Attempt}/{Max}). {Message}",
+                    ExceptionsEncountered.Count + 1, MaxRetryCount, exception!.Message);
+                return true;
+            }
+            current = current.InnerException;
+        }
+
         var sqlState = ExtractSqlState(exception);
 
         if (sqlState is not null)

@@ -6,6 +6,32 @@
 
 window.scUpload = window.scUpload || {};
 
+// Lazily load heic2any and convert HEIC/HEIF → JPEG before upload.
+// On iOS/Safari the browser already converts HEIC to JPEG automatically;
+// this handles desktop Chrome/Firefox where the original .heic is sent.
+async function maybeConvertHeic(file) {
+    const isHeic = file.type === 'image/heic' || file.type === 'image/heif' ||
+                   /\.(heic|heif)$/i.test(file.name || '');
+    if (!isHeic) return file;
+
+    try {
+        if (!window.heic2any) {
+            await new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.js';
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+        const jpeg = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+        const jpegName = (file.name || 'photo').replace(/\.(heic|heif)$/i, '.jpg');
+        return new File([jpeg], jpegName, { type: 'image/jpeg' });
+    } catch {
+        return file; // fallback: keep original and let server handle it
+    }
+}
+
 // Internal: PUT a blob to a presigned URL with retry + backoff.
 function putWithRetry(url, blob, contentType, opts) {
     opts = opts || {};
@@ -56,6 +82,10 @@ const _inFlight = new Map();
 // Process a single File from a native <input type="file">: presign → PUT → confirm.
 // dotnetRef is a DotNetObjectReference exposing OnFileQueued / OnFileDone / OnFileError.
 async function processFile(eventId, file, dotnetRef, existingTempId) {
+    // Convert HEIC/HEIF to JPEG before upload so thumbnails and previews work
+    // in all browsers. On iOS/Safari this is a no-op (browser converts automatically).
+    if (!existingTempId) file = await maybeConvertHeic(file);
+
     // tempId is the browser-side handle Blazor uses to update queue UI before we
     // know the server-side fileId. On retry we keep the same tempId so the
     // existing queue row updates in place.
