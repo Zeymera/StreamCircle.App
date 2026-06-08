@@ -183,7 +183,9 @@
     <HeadOutlet />
 </head>
 <body class="bg-background text-on-surface font-body-md text-body-md antialiased">
-    <Routes @rendermode="@RenderMode.InteractiveServer" />
+    <GlobalErrorBoundary>
+        <Routes @rendermode="@RenderMode.InteractiveServer" />
+    </GlobalErrorBoundary>
 
     <!-- Cookie consent banner — first-visit only. Hidden by default; the inline
          script in <head> removes the 'hidden' class when no consent cookie is set. -->

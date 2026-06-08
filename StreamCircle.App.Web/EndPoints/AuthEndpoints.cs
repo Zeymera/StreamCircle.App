@@ -69,7 +69,7 @@ internal static class AuthEndpoints
                 return Results.Redirect("/register?error=missing");
 
             try
-            {                
+            {
                 var ok = await api.RegisterAsync(new RegisterRequest(
                     email, password, firstName, lastName,
                     string.IsNullOrWhiteSpace(lang) ? "en" : lang, "Local" ,timeZoneId));

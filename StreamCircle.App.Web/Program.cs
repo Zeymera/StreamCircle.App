@@ -64,6 +64,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserStateService>();
 builder.Services.AddScoped<ApiTokenHandler>();
+builder.Services.AddScoped<IApiErrorHandler, ApiErrorHandler>();
 builder.Services.AddMudServices();
 
 // In dev: Aspire resolves "https+http://webapi" via service discovery.

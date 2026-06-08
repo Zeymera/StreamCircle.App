@@ -1,0 +1,37 @@
+<ErrorBoundary @ref="_boundary">
+    <ChildContent>@ChildContent</ChildContent>
+    <ErrorContent Context="exception">
+        <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4">
+            <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-6">
+                <h2 class="font-title-lg text-title-lg text-error mb-4">Oops! Something went wrong</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                    @exception.Message
+                </p>
+                <div class="flex gap-3">
+                    <button @onclick="ResetError"
+                            class="flex-1 bg-primary text-on-primary font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-primary/90 transition-colors">
+                        Try again
+                    </button>
+                    <a href="/"
+                       class="flex-1 border border-outline-variant text-on-surface font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-surface-variant/40 transition-colors text-center">
+                        Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private ErrorBoundary? _boundary;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private Task ResetError()
+    {
+        if (_boundary is not null)
+            _boundary.Recover();
+        return Task.CompletedTask;
+    }
+}
