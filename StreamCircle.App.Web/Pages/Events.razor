@@ -136,11 +136,6 @@
                                     <span class="hidden md:inline">@L["Files_Slideshow"]</span>
                                 </a>
                             }
-                            <button @onclick="() => GenerateAiCoverAsync(ev.Id)"
-                                    class="flex items-center gap-1 font-caption text-caption text-primary hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors">
-                                <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
-                                <span class="hidden md:inline">@L["Ask_AI"]</span>
-                            </button>
                             @if (ev.Status is not ("Cancelled" or "Completed" or "Archived"))
                             {
                                 <button @onclick="() => OpenQrModal(ev)"
@@ -363,11 +358,17 @@
                     class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
                 @L["Event_Cancel"]
             </button>
+            <button @onclick="SaveWithAiCoverAsync" disabled="@(_saving || _generatingCover)"
+                    class="flex items-center gap-2 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 disabled:opacity-50 transition-colors">
+                @if (_generatingCover) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                else { <span class="material-symbols-outlined text-[18px]">auto_awesome</span> }
+                @L["Ask_AI"]
+            </button>
             <button @onclick="SaveEventAsync" disabled="@(_saving || _generatingCover)"
                     class="flex items-center gap-2 border border-primary text-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary/10 disabled:opacity-50 transition-colors">
                 @if (_saving) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
                 @(_editingId.HasValue ? L["Event_SaveChanges"] : L["Event_Create"])
-            </button>            
+            </button>
         </div>
     </aside>
 }

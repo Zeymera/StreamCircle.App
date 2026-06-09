@@ -5,7 +5,6 @@ using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.WebApi.Services.Abstractions;
-using Stripe.Forwarding;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -25,14 +24,10 @@ internal sealed class OllamaCoverService(
     {
         logger.LogInformation("Generating 3 AI cover options for event {EventId}.", ev.Id);
 
-        // Sequential, not parallel: Ollama on this small CPU-only server can only
-        // process one request at a time (OLLAMA_NUM_PARALLEL=1). Firing three at
-        // once just queues them inside Ollama AND chains 3× the per-request
-        // cancellation token timeout — sequential gives the same total throughput
-        // and keeps each individual request well under the timeout.
+        // Sequential: Ollama on CPU can only process one request at a time.
         var results = new byte[3][];
         for (int i = 0; i < 3; i++)
-            results[i] = await GenerateSingleAsync(ev, ct);
+            results[i] = await GenerateSingleAsync(ev, i, ct);
 
         var cacheKey = Guid.NewGuid();
         cache.Set(cacheKey, results, _cacheTtl);
@@ -49,141 +44,134 @@ internal sealed class OllamaCoverService(
 
     public byte[]? GetCachedOption(Guid cacheKey, int index)
     {
-        if (!cache.TryGetValue(cacheKey, out byte[][]? options)) return null;
-        if (options is null || index < 0 || index >= options.Length) return null;
-        return options[index];
+        if (!cache.TryGetValue(cacheKey, out byte[][]? opts)) return null;
+        if (opts is null || index < 0 || index >= opts.Length) return null;
+        return opts[index];
     }
 
-    private async Task<byte[]> GenerateSingleAsync(Event ev, CancellationToken ct)
+    private async Task<byte[]> GenerateSingleAsync(Event ev, int variant, CancellationToken ct)
     {
         var theme = await GetThemeAsync(ev, ct);
         logger.LogInformation(
-            "Cover option for event {EventId}: {Start}→{End} accent {Accent} \"{Tagline}\".",
-            ev.Id, theme.GradientStart, theme.GradientEnd, theme.AccentColor, theme.Tagline);
-        return RenderCover(theme, ev);
+            "Cover variant {Variant} for event {EventId}: colors [{Start}→{End}] accent {Accent} \"{Tagline}\".",
+            variant, ev.Id, theme.GradientStart, theme.GradientEnd, theme.AccentColor, theme.Tagline);
+        return RenderCover(theme, ev, variant);
     }
 
     // ── Ollama ────────────────────────────────────────────────────────────────
 
     private async Task<CoverTheme> GetThemeAsync(Event ev, CancellationToken ct)
-    {        
-        var descriptionLine = string.IsNullOrEmpty(ev.Description) ? "" : $"Description: {ev.Description}";
-        // Skip occasion for "Other" — it carries no semantic hint for the model
-        var occasionLine    = ev.Occasion == EventOccasion.Other   ? "" : $"Occasion: {ev.Occasion}";
-        //var prompt = $$"""
-        //    You are a creative event designer. Generate a visual theme for an event cover image.
+    {
+        var occasionHint = ev.Occasion == EventOccasion.Other
+            ? ""
+            : $"\nOccasion type: {ev.Occasion}";
+        var descriptionHint = string.IsNullOrWhiteSpace(ev.Description)
+            ? ""
+            : $"\nDescription: {ev.Description}";
 
-        //    Event name: {{ev.Name}}
-        //    Tagline: {{ev.EventHeader}}
-        //    Date: {{ev.DateTime:dddd, dd MMMM yyyy}}
-        //    {{occasionLine}}            
-        //    {{descriptionLine}}
-
-        //    Respond ONLY with valid JSON in exactly this format, no explanation:
-        //    {
-        //      "gradient_start": "#hexcolor",
-        //      "gradient_end": "#hexcolor",
-        //      "accent_color": "#hexcolor",
-        //      "tagline": "short creative phrase max 8 words"
-        //    }
-
-        //    Pick colors that match the event mood (festive, professional, romantic, etc.).
-        //    Use hex colors only. Make the gradient have good contrast with white text.
-        //    """;
         var prompt = $$"""
-                            You are an expert UI/UX and visual brand designer.
+            You are an expert visual brand designer. Generate a cover image theme for this event.
 
-        Your task is to generate a visual theme for an event cover image.
+            Event name: {{ev.Name}}
+            Event header/tagline: {{ev.EventHeader}}{{occasionHint}}{{descriptionHint}}
+            Date: {{ev.DateTime:dddd, dd MMMM yyyy}}
 
-        STRICT RULES:
-        - Output ONLY valid JSON
-        - No explanations
-        - No markdown
-        - No extra text before or after JSON
-        - Use only double quotes in JSON
-        - Always return valid hex colors (#RRGGBB)
+            Return ONLY valid JSON, no explanation, no markdown:
+            {
+              "colors": ["#startHex", "#endHex"],
+              "accent": "#accentHex",
+              "tagline": "catchy creative slogan max 7 words"
+            }
 
-        JSON SCHEMA (must follow exactly):
-        {
-          "style": "short visual style description",
-          "colors": ["#hex", "#hex"],
-          "accent": "#hex",
-          "image_prompt": "detailed image generation prompt for SDXL/Flux",
-          "tagline": "short catchy phrase (max 6 words)"
-        }
+            Rules:
+            - colors[0] is gradient start, colors[1] is gradient end
+            - Both must be dark enough for white text to be readable
+            - accent is a vibrant highlight color
+            - tagline must match the event mood — make it emotional, memorable, exciting
+            - Never use blue unless it fits the occasion perfectly
+            """;
 
-        DESIGN RULES:
-        - Colors must match event mood
-        - Ensure good contrast between background and text
-        - Prefer modern, vibrant, summer-inspired palettes if relevant
-        - Image prompt must describe a realistic cover image (not abstract text)
-        - Keep style concise (max 6-10 words)
-
-        ---
-
-        EVENT INPUT:
-        Name: 2026 Yaz Merhaba Partisi
-        Description: Uzun güzel bir yaz partisi olacak. Plajda, güneşin altında, bol müzikli ve eğlenceli bir gün geçireceğiz. Herkes davetli!
-        Type: Summer beach corporate party
-        """;
         try
         {
-            // 120 s per cover: 0.5b on CPU is ~5–15 s after warm-up, but the very
-            // first request after a container start still has to load the model
-            // into RAM (~10 s) before inference begins. Bumped from 60 s.
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(120));
 
             var body = new
             {
                 model = options.Value.Model,
-                messages = new[] {
-                new { role = "system",
-                                content = """
-                    You are a strict JSON generator.
-                    Return ONLY valid JSON. No explanations.
-                    """ },
-                    new{ role = "user", content = prompt }
-                    }
-                ,
+                messages = new[]
+                {
+                    new { role = "system", content = "You are a strict JSON generator. Return ONLY valid JSON. No explanations, no markdown." },
+                    new { role = "user",   content = prompt }
+                },
                 stream = false,
                 format = "json"
             };
-            var getResponse = await httpClient.GetFromJsonAsync<OllamaTagsResponse>("/api/tags", ct);
+
             var response = await httpClient.PostAsJsonAsync("/api/chat", body, _jsonOpts, cts.Token);
             response.EnsureSuccessStatusCode();
 
-            var raw = await response.Content.ReadFromJsonAsync<OllamaGenerateResponse>(_jsonOpts, cts.Token);
-            if (string.IsNullOrWhiteSpace(raw?.Response))
+            // /api/chat returns: { "message": { "role": "assistant", "content": "..." } }
+            var raw = await response.Content.ReadFromJsonAsync<OllamaChatResponse>(_jsonOpts, cts.Token);
+            var content = raw?.Message?.Content;
+
+            if (string.IsNullOrWhiteSpace(content))
             {
-                logger.LogWarning("Ollama returned empty response for event {EventId}.", ev.Id);
-                return DefaultTheme();
+                logger.LogWarning("Ollama returned empty content for event {EventId}.", ev.Id);
+                return OccasionTheme(ev.Occasion);
             }
 
-            logger.LogDebug("Ollama raw theme response: {Response}", raw.Response);
+            logger.LogDebug("Ollama raw theme response for {EventId}: {Content}", ev.Id, content);
 
-            var theme = JsonSerializer.Deserialize<CoverTheme>(raw.Response, _jsonOpts);
+            var theme = JsonSerializer.Deserialize<CoverTheme>(content, _jsonOpts);
             if (theme is null)
             {
-                logger.LogWarning("Failed to deserialise Ollama theme JSON for event {EventId}.", ev.Id);
-                return DefaultTheme();
+                logger.LogWarning("Failed to deserialise Ollama theme for event {EventId}.", ev.Id);
+                return OccasionTheme(ev.Occasion);
+            }
+
+            // Validate hex colors — fall back to occasion palette if Ollama gave garbage
+            if (!IsValidHex(theme.Colors?.ElementAtOrDefault(0)) ||
+                !IsValidHex(theme.Colors?.ElementAtOrDefault(1)))
+            {
+                var fallback = OccasionTheme(ev.Occasion);
+                return theme with { Colors = [fallback.GradientStart, fallback.GradientEnd] };
             }
 
             return theme;
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Ollama unavailable or timed out for event {EventId} — using default theme.", ev.Id);
-            return DefaultTheme();
+            logger.LogWarning(ex, "Ollama unavailable for event {EventId} — using occasion theme.", ev.Id);
+            return OccasionTheme(ev.Occasion);
         }
     }
 
-    private static CoverTheme DefaultTheme() =>
-        new("#004ac6", "#001a52", "#60a5fa", string.Empty);
+    // Occasion-specific palettes used as fallback when Ollama is unavailable
+    // or returns invalid colors. Dark gradients ensure white text readability.
+    private static CoverTheme OccasionTheme(EventOccasion occasion) => occasion switch
+    {
+        EventOccasion.Wedding     => new(["#2d1b69", "#8b4a6b"], "#f9c5d1", ""),
+        EventOccasion.Engagement  => new(["#831843", "#9f1239"], "#fda4af", ""),
+        EventOccasion.Birthday    => new(["#4c1d95", "#1d4ed8"], "#a78bfa", ""),
+        EventOccasion.Party       => new(["#be185d", "#c2410c"], "#fbbf24", ""),
+        EventOccasion.Concert     => new(["#09090b", "#18181b"], "#e879f9", ""),
+        EventOccasion.Graduation  => new(["#1e3a5f", "#064e3b"], "#34d399", ""),
+        EventOccasion.Corporate   => new(["#0f172a", "#1e293b"], "#38bdf8", ""),
+        EventOccasion.Conference  => new(["#1e1b4b", "#0f172a"], "#818cf8", ""),
+        EventOccasion.Anniversary => new(["#4a044e", "#831843"], "#f0abfc", ""),
+        EventOccasion.BabyShower  => new(["#1e40af", "#4c1d95"], "#93c5fd", ""),
+        EventOccasion.Festival    => new(["#78350f", "#7c2d12"], "#fcd34d", ""),
+        _                         => new(["#1e293b", "#0f172a"], "#60a5fa", ""),
+    };
+
+    private static bool IsValidHex(string? value) =>
+        !string.IsNullOrWhiteSpace(value) && SKColor.TryParse(
+            value.StartsWith('#') ? value : "#" + value, out _);
 
     // ── SkiaSharp rendering ───────────────────────────────────────────────────
 
-    private static byte[] RenderCover(CoverTheme theme, Event ev)
+    private static byte[] RenderCover(CoverTheme theme, Event ev, int variant)
     {
         const int W = 800, H = 400;
 
@@ -191,86 +179,170 @@ internal sealed class OllamaCoverService(
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.Black);
 
-        var gradStart = ParseColor(theme.GradientStart, SKColor.Parse("#004ac6"));
-        var gradEnd   = ParseColor(theme.GradientEnd,   SKColor.Parse("#001a52"));
+        var gradStart = ParseColor(theme.GradientStart, SKColor.Parse("#1e293b"));
+        var gradEnd   = ParseColor(theme.GradientEnd,   SKColor.Parse("#0f172a"));
         var accent    = ParseColor(theme.AccentColor,   SKColor.Parse("#60a5fa"));
 
-        // ── Background gradient ──────────────────────────────────────────────
-        using (var bg = new SKPaint
+        switch (variant % 3)
         {
-            Shader = SKShader.CreateLinearGradient(
-                new SKPoint(0, 0), new SKPoint(W, H),
-                [gradStart, gradEnd], SKShaderTileMode.Clamp),
-            IsAntialias = true
-        })
-        canvas.DrawRect(SKRect.Create(W, H), bg);
-
-        // ── Decorative circles ───────────────────────────────────────────────
-        using (var cp = new SKPaint { Color = accent.WithAlpha(45), IsAntialias = true })
-        {
-            canvas.DrawCircle(W - 70,  -20, 160, cp);
-            canvas.DrawCircle(W - 70,  -20,  90, cp);
-            canvas.DrawCircle(30, H + 20, 110, cp);
+            case 0: DrawVariantSweep(canvas, W, H, gradStart, gradEnd, accent); break;
+            case 1: DrawVariantDiagonal(canvas, W, H, gradStart, gradEnd, accent); break;
+            case 2: DrawVariantSplit(canvas, W, H, gradStart, gradEnd, accent); break;
         }
 
-        // ── Accent bar (left edge) ───────────────────────────────────────────
-        using (var bar = new SKPaint { Color = accent, IsAntialias = true })
-            canvas.DrawRoundRect(SKRect.Create(60, 120, 180, 4), 2, 2, bar);
+        DrawText(canvas, theme, ev, W, H, accent, variant);
 
-        // ── Typefaces ────────────────────────────────────────────────────────
-        using var boldFace   = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold);
-        using var normalFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Normal);
-        using var italicFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Italic);
-
-        // ── Branding label (top-left) ────────────────────────────────────────
-        using var brandFont  = new SKFont(normalFace, 11);
-        using var brandPaint = new SKPaint { Color = SKColors.White.WithAlpha(140), IsAntialias = true };
-        canvas.DrawText("STREAM CIRCLE", 60, 44, SKTextAlign.Left, brandFont, brandPaint);
-
-        // ── Event header (main title) ────────────────────────────────────────
-        using var headerFont  = new SKFont(boldFace, 44);
-        using var headerPaint = new SKPaint { Color = SKColors.White, IsAntialias = true };
-
-        var headerLines = WordWrap(ev.EventHeader, W - 120 - 200, headerFont);
-        var y = 175f;
-        foreach (var line in headerLines)
-        {
-            canvas.DrawText(line, 60, y, SKTextAlign.Left, headerFont, headerPaint);
-            y += 54;
-        }
-        y += 6;
-
-        // ── Event name ───────────────────────────────────────────────────────
-        using var nameFont  = new SKFont(normalFace, 20);
-        using var namePaint = new SKPaint { Color = SKColors.White.WithAlpha(190), IsAntialias = true };
-        canvas.DrawText(Truncate(ev.Name, nameFont, W - 180), 60, y, SKTextAlign.Left, nameFont, namePaint);
-        y += 32;
-
-        // ── Date ─────────────────────────────────────────────────────────────
-        using var detailFont  = new SKFont(normalFace, 15);
-        using var detailPaint = new SKPaint { Color = accent, IsAntialias = true };
-        canvas.DrawText(ev.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm", System.Globalization.CultureInfo.InvariantCulture),
-            60, y, SKTextAlign.Left, detailFont, detailPaint);
-        y += 24;
-
-        // ── Location ─────────────────────────────────────────────────────────
-        if (!string.IsNullOrEmpty(ev.Address))
-            canvas.DrawText(Truncate(ev.Address, detailFont, W - 180),
-                60, y, SKTextAlign.Left, detailFont, detailPaint);
-
-        // ── AI tagline (bottom) ───────────────────────────────────────────────
-        if (!string.IsNullOrWhiteSpace(theme.Tagline))
-        {
-            using var tagFont  = new SKFont(italicFace, 13);
-            using var tagPaint = new SKPaint { Color = SKColors.White.WithAlpha(110), IsAntialias = true };
-            canvas.DrawText(theme.Tagline, 60, H - 22, SKTextAlign.Left, tagFont, tagPaint);
-        }
-
-        // ── Encode ───────────────────────────────────────────────────────────
         using var image = SKImage.FromBitmap(bitmap);
         using var data  = image.Encode(SKEncodedImageFormat.Jpeg, 92);
         return data.ToArray();
     }
+
+    // Variant 0: Radial sweep gradient + decorative arcs
+    private static void DrawVariantSweep(SKCanvas c, int W, int H, SKColor start, SKColor end, SKColor accent)
+    {
+        using var bg = new SKPaint
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0), new SKPoint(W, H),
+                [start, end], SKShaderTileMode.Clamp),
+            IsAntialias = true
+        };
+        c.DrawRect(SKRect.Create(W, H), bg);
+
+        // Large translucent circles
+        using var cp = new SKPaint { Color = accent.WithAlpha(35), IsAntialias = true, Style = SKPaintStyle.Fill };
+        c.DrawCircle(W - 60, -30, 200, cp);
+        c.DrawCircle(W - 60, -30, 110, cp);
+        c.DrawCircle(40, H + 30, 140, cp);
+
+        // Accent bar
+        using var bar = new SKPaint { Color = accent, IsAntialias = true };
+        c.DrawRoundRect(SKRect.Create(60, 130, 200, 4), 2, 2, bar);
+    }
+
+    // Variant 1: Diagonal gradient + dot grid pattern
+    private static void DrawVariantDiagonal(SKCanvas c, int W, int H, SKColor start, SKColor end, SKColor accent)
+    {
+        using var bg = new SKPaint
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(W, 0), new SKPoint(0, H),
+                [start, end], SKShaderTileMode.Clamp),
+            IsAntialias = true
+        };
+        c.DrawRect(SKRect.Create(W, H), bg);
+
+        // Dot grid overlay (right side)
+        using var dotPaint = new SKPaint { Color = accent.WithAlpha(40), IsAntialias = true };
+        for (int row = 0; row < 8; row++)
+            for (int col = 0; col < 6; col++)
+                c.DrawCircle(W - 40 - col * 28, 40 + row * 44, 3, dotPaint);
+
+        // Bottom accent strip
+        using var strip = new SKPaint
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0), new SKPoint(W, 0),
+                [accent.WithAlpha(0), accent.WithAlpha(180), accent.WithAlpha(0)],
+                SKShaderTileMode.Clamp),
+            IsAntialias = true
+        };
+        c.DrawRect(SKRect.Create(0, H - 5, W, 5), strip);
+
+        // Left accent bar
+        using var bar = new SKPaint { Color = accent, IsAntialias = true };
+        c.DrawRoundRect(SKRect.Create(56, 125, 6, 150), 3, 3, bar);
+    }
+
+    // Variant 2: Bold split — solid block + gradient right panel
+    private static void DrawVariantSplit(SKCanvas c, int W, int H, SKColor start, SKColor end, SKColor accent)
+    {
+        // Full background
+        using var bg = new SKPaint { Color = start, IsAntialias = true };
+        c.DrawRect(SKRect.Create(W, H), bg);
+
+        // Right decorative panel
+        using var panel = new SKPaint
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(W / 2f, 0), new SKPoint(W, H),
+                [end.WithAlpha(0), end], SKShaderTileMode.Clamp),
+            IsAntialias = true
+        };
+        c.DrawRect(SKRect.Create(W / 2f, 0, W / 2f, H), panel);
+
+        // Geometric accent diamond
+        using var diamond = new SKPaint { Color = accent.WithAlpha(50), IsAntialias = true };
+        var path = new SKPath();
+        path.MoveTo(W - 80, 20);
+        path.LineTo(W - 20, H / 2f);
+        path.LineTo(W - 80, H - 20);
+        path.LineTo(W - 140, H / 2f);
+        path.Close();
+        c.DrawPath(path, diamond);
+
+        // Top accent line
+        using var line = new SKPaint { Color = accent, IsAntialias = true, StrokeWidth = 3, Style = SKPaintStyle.Stroke };
+        c.DrawLine(60, 105, 260, 105, line);
+    }
+
+    // ── Text layer (shared across all variants) ───────────────────────────────
+
+    private static void DrawText(SKCanvas c, CoverTheme theme, Event ev, int W, int H, SKColor accent, int variant)
+    {
+        using var boldFace   = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold);
+        using var normalFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Normal);
+        using var italicFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Italic);
+
+        float textX = variant == 2 ? 55f : 60f;
+        float maxW  = variant == 2 ? W / 2f - 80 : W - 140;
+
+        // Branding label
+        using var brandFont  = new SKFont(normalFace, 11);
+        using var brandPaint = new SKPaint { Color = SKColors.White.WithAlpha(130), IsAntialias = true };
+        c.DrawText("STREAM CIRCLE", textX, 46, SKTextAlign.Left, brandFont, brandPaint);
+
+        // AI tagline / slogan (below brand, before event header)
+        if (!string.IsNullOrWhiteSpace(theme.Tagline))
+        {
+            using var sloganFont  = new SKFont(italicFace, 15);
+            using var sloganPaint = new SKPaint { Color = accent.WithAlpha(220), IsAntialias = true };
+            c.DrawText(Truncate(theme.Tagline, sloganFont, maxW + 60), textX, 76, SKTextAlign.Left, sloganFont, sloganPaint);
+        }
+
+        // Event header (main title)
+        using var headerFont  = new SKFont(boldFace, 42);
+        using var headerPaint = new SKPaint { Color = SKColors.White, IsAntialias = true };
+
+        var headerLines = WordWrap(ev.EventHeader, maxW, headerFont);
+        var y = 160f;
+        foreach (var line in headerLines)
+        {
+            c.DrawText(line, textX, y, SKTextAlign.Left, headerFont, headerPaint);
+            y += 52;
+        }
+        y += 8;
+
+        // Event name
+        using var nameFont  = new SKFont(normalFace, 19);
+        using var namePaint = new SKPaint { Color = SKColors.White.WithAlpha(180), IsAntialias = true };
+        c.DrawText(Truncate(ev.Name, nameFont, maxW + 20), textX, y, SKTextAlign.Left, nameFont, namePaint);
+        y += 30;
+
+        // Date + location
+        using var detailFont  = new SKFont(normalFace, 14);
+        using var detailPaint = new SKPaint { Color = accent, IsAntialias = true };
+        c.DrawText(
+            ev.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+            textX, y, SKTextAlign.Left, detailFont, detailPaint);
+        y += 22;
+
+        if (!string.IsNullOrEmpty(ev.Address))
+            c.DrawText(Truncate(ev.Address, detailFont, maxW + 20),
+                textX, y, SKTextAlign.Left, detailFont, detailPaint);
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
 
     private static List<string> WordWrap(string text, float maxWidth, SKFont font)
     {
@@ -282,9 +354,7 @@ internal sealed class OllamaCoverService(
         {
             var candidate = line.Length == 0 ? word : $"{line} {word}";
             if (font.MeasureText(candidate) <= maxWidth)
-            {
                 line = candidate;
-            }
             else
             {
                 if (line.Length > 0) lines.Add(line);
@@ -313,14 +383,19 @@ internal sealed class OllamaCoverService(
 
     // ── DTOs ──────────────────────────────────────────────────────────────────
 
-    private sealed record OllamaGenerateResponse(
-        [property: JsonPropertyName("response")] string? Response);
+    private sealed record OllamaChatResponse(
+        [property: JsonPropertyName("message")] OllamaMessage? Message);
 
-    private sealed record OllamaTagsResponse(
-        [property: JsonPropertyName("tags")] string[] Tags);
+    private sealed record OllamaMessage(
+        [property: JsonPropertyName("content")] string? Content);
+
     private sealed record CoverTheme(
-        [property: JsonPropertyName("gradient_start")] string GradientStart,
-        [property: JsonPropertyName("gradient_end")]   string GradientEnd,
-        [property: JsonPropertyName("accent_color")]   string AccentColor,
-        [property: JsonPropertyName("tagline")]        string Tagline);
+        [property: JsonPropertyName("colors")]  List<string>? Colors,
+        [property: JsonPropertyName("accent")]  string?       Accent,
+        [property: JsonPropertyName("tagline")] string        Tagline)
+    {
+        public string GradientStart => Colors?.ElementAtOrDefault(0) ?? "#1e293b";
+        public string GradientEnd   => Colors?.ElementAtOrDefault(1) ?? "#0f172a";
+        public string AccentColor   => Accent ?? "#60a5fa";
+    }
 }
