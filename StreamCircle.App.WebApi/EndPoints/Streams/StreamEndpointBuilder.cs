@@ -563,16 +563,25 @@ internal static class StreamEndpointBuilder
             var phash = phasher.Compute(buffer);
             if (phash is not null)
             {
-                Guid? duplicateOf = await FindDuplicateAsync(db, eventId, fileId, phash.Value);
+                // Write pHash first so concurrent thumbnail jobs can find this file
+                // when they run FindDuplicateAsync. Previously, searching before writing
+                // caused both uploads to see Phash=null for each other → race condition
+                // where neither got marked as duplicate.
                 await db.StreamCircleItemSet
                     .Where(s => s.Id == fileId)
                     .ExecuteUpdateAsync(s => s
-                        .SetProperty(x => x.Phash, phash)
-                        .SetProperty(x => x.DuplicateOfFileId, duplicateOf), CancellationToken.None);
+                        .SetProperty(x => x.Phash, phash), CancellationToken.None);
 
+                Guid? duplicateOf = await FindDuplicateAsync(db, eventId, fileId, phash.Value);
                 if (duplicateOf is not null)
+                {
+                    await db.StreamCircleItemSet
+                        .Where(s => s.Id == fileId)
+                        .ExecuteUpdateAsync(s => s
+                            .SetProperty(x => x.DuplicateOfFileId, duplicateOf), CancellationToken.None);
                     logger.LogInformation("Duplicate detected: {FileId} ≈ {DuplicateOf} (event {EventId}).",
                         fileId, duplicateOf, eventId);
+                }
             }
 
             logger.LogInformation("[ThumbnailPipeline] Completed for fileId={FileId}.", fileId);
