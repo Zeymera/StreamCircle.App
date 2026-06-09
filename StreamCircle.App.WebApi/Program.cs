@@ -1,7 +1,7 @@
-using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Resend;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
+using Resend;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.EndPoints.Auths;
@@ -11,10 +11,10 @@ using StreamCircle.App.WebApi.EndPoints.Events;
 using StreamCircle.App.WebApi.EndPoints.Gallery;
 using StreamCircle.App.WebApi.EndPoints.Payments;
 using StreamCircle.App.WebApi.EndPoints.ShortUrls;
+using StreamCircle.App.WebApi.EndPoints.Streams.Users;
 using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
-using StreamCircle.App.WebApi.EndPoints.Streams.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(k =>
@@ -22,6 +22,7 @@ builder.WebHost.ConfigureKestrel(k =>
     k.AddServerHeader = false;
     k.Limits.MaxRequestBodySize = 600L * 1024 * 1024;
 });
+
 builder.AddServiceDefaults();
 builder.AddFileLogging("webapi");
 
@@ -89,13 +90,20 @@ builder.Services.AddHostedService<EmailOutboxProcessorService>();
 builder.Services.AddHostedService<ArchiveReminderService>();
 
 // ── Ollama AI Cover ───────────────────────────────────────────────────────
-builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection("Ollama"));
+// CommunityToolkit.Aspire.Hosting.Ollama injects:
+//   OLLAMA_QWEN3_URI   = http://host:port
+//   OLLAMA_QWEN3_MODEL = qwen3:4b
+var ollamaBaseUrl = builder.Configuration["OLLAMA_QWEN3_URI"];   // Aspire dev
+
+var ollamaModel = builder.Configuration["OLLAMA_QWEN3_MODEL"] // Aspire dev
+    ?? builder.Configuration["Ollama:Model"];    // docker-compose / appsettings
+
 builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =>
-{    
-    var baseUrl = builder.Configuration["OLLAMA_URI"];
-    client.BaseAddress = new Uri(baseUrl!);
+{
+    client.BaseAddress = new Uri(ollamaBaseUrl!);
     client.Timeout     = TimeSpan.FromSeconds(120);
 });
+
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();

@@ -136,13 +136,11 @@
                                     <span class="hidden md:inline">@L["Files_Slideshow"]</span>
                                 </a>
                             }
-                           @* <MudButton StartIcon="@Icons.Material.Filled.AutoAwesome"
-                           Variant="Variant.Text"
-                           Size="Size.Small"
-                           Class="px-3 py-1"
-                           OnClick="() => GenerateAiCoverAsync(ev.Id)">
-                                @L["Ask_AI"]
-                            </MudButton>                             *@
+                            <button @onclick="() => GenerateAiCoverAsync(ev.Id)"
+                                    class="flex items-center gap-1 font-caption text-caption text-primary hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+                                <span class="hidden md:inline">@L["Ask_AI"]</span>
+                            </button>
                             @if (ev.Status is not ("Cancelled" or "Completed" or "Archived"))
                             {
                                 <button @onclick="() => OpenQrModal(ev)"
