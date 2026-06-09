@@ -1,7 +1,0 @@
-# For more info on HTTP files go to https://aka.ms/vs/httpfile
-POST https://localhost:7239/api/events/11111111-1111-1111-1111-111111111111/ai-cover-anonymous
-Accept: application/json
-Content-Type: application/json
-
-
-

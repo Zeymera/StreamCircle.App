@@ -14,6 +14,12 @@ internal static class FileProxyEndpoints
         app.MapGet("/api/files/{fileId:guid}", ProxyFile)
            .AllowAnonymous();
 
+        app.MapGet("/api/events/{eventId:guid}/cover-image", ProxyCoverImage)
+           .AllowAnonymous();
+
+        app.MapGet("/api/events/{eventId:guid}/poster", ProxyPoster)
+           .AllowAnonymous();
+
         // GDPR data-export download. The API endpoint (/api/users/me/export)
         // requires Bearer auth which the browser doesn't have, so the webapp
         // proxies the request, reading the JWT from the user's auth cookie.
@@ -53,6 +59,32 @@ internal static class FileProxyEndpoints
                     ?? fileId.ToString();
         var stream   = await response.Content.ReadAsStreamAsync(ct);
         return Results.Stream(stream, mime, fileDownloadName: fileName, enableRangeProcessing: true);
+    }
+
+    private static async Task<IResult> ProxyCoverImage(
+        Guid eventId, IHttpClientFactory factory, CancellationToken ct)
+    {
+        var client   = factory.CreateClient("refresh");
+        var response = await client.GetAsync(
+            new Uri($"/api/events/{eventId}/cover-image", UriKind.Relative),
+            HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode) return Results.NotFound();
+        var stream = await response.Content.ReadAsStreamAsync(ct);
+        var mime   = response.Content.Headers.ContentType?.MediaType ?? "image/jpeg";
+        return Results.Stream(stream, mime, enableRangeProcessing: false);
+    }
+
+    private static async Task<IResult> ProxyPoster(
+        Guid eventId, IHttpClientFactory factory, CancellationToken ct)
+    {
+        var client   = factory.CreateClient("refresh");
+        var response = await client.GetAsync(
+            new Uri($"/api/events/{eventId}/poster", UriKind.Relative),
+            HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode) return Results.NotFound();
+        var stream = await response.Content.ReadAsStreamAsync(ct);
+        return Results.Stream(stream, "image/png",
+            fileDownloadName: $"poster-{eventId}.png", enableRangeProcessing: false);
     }
 
     private static async Task<IResult> ProxyExport(

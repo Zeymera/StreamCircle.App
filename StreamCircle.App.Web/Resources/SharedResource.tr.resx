@@ -1392,6 +1392,9 @@
   <data name="Event_Download" xml:space="preserve">
     <value>İndir</value>
   </data>
+  <data name="Event_DownloadPoster" xml:space="preserve">
+    <value>Poster İndir</value>
+  </data>
   <data name="Event_Delete" xml:space="preserve">
     <value>Sil</value>
   </data>

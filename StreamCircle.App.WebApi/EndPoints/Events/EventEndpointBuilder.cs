@@ -8,6 +8,7 @@ using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
+using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Events;
@@ -104,19 +105,18 @@ internal static class EventEndpointBuilder
             .WithName("ServeEventCoverImage")
             .AllowAnonymous();
 
+        // Anonymous — poster PNG: cover image + event info + QR code in one downloadable image
+        app.MapGet("/api/events/{id:guid}/poster", GetPoster)
+            .WithName("GetEventPoster")
+            .Produces<byte[]>(contentType: "image/png")
+            .AllowAnonymous();
+
         // Anonymous — used by the guest upload page to display event name and cover image
         app.MapGet("/api/events/{id:guid}/public", GetPublic)
             .WithName("GetEventPublic")
             .Produces<EventPublicInfo>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .AllowAnonymous();
-
-
-        events.MapPost("/{id:guid}/ai-cover-anonymous", GenerateAiCover2)
-           .WithName("GenerateEventAiCoverAnonymous")
-           .Produces<AiCoverOptionsResponse>()
-           .ProducesProblem(StatusCodes.Status404NotFound)
-           .AllowAnonymous();
     }
 
     // ── GET /api/events ───────────────────────────────────────────────────────
@@ -612,20 +612,6 @@ internal static class EventEndpointBuilder
             coverUrl is null ? null : new Uri(coverUrl),
             creatorLang, isAcceptingUploads));
     }
-
-    // ── POST /api/events/{id}/ai-cover ───────────────────────────────────────
-
-    private static async Task<IResult> GenerateAiCover2(
-        Guid id,
-        IOllamaCoverService coverService,
-        ILoggerFactory loggerFactory,
-        CancellationToken ct)
-    {
-        var (cacheKey, options) = await coverService.GenerateOptionsAsync(Event.Create(1, "2026 Yaz Merhaba Partisi", "2026 Yaza Merhaba",
-            DateTime.Now.AddDays(20), null, "Uzun güzel bir yaz partisi olacak. Plajda, güneşin altında, bol müzikli ve eğlenceli bir gün geçireceğiz. Herkes davetli!", EventOccasion.Corporate)
-            ,ct);
-        return TypedResults.Ok(new AiCoverOptionsResponse(cacheKey.ToString(), options));
-    }
     private static async Task<IResult> GenerateAiCover(
         Guid id,
         AppDbContext db,
@@ -722,6 +708,24 @@ internal static class EventEndpointBuilder
     {
         var at = email.IndexOf('@', StringComparison.Ordinal);
         return at <= 1 ? "***" : $"{email[0]}***{email[at..]}";
+    }
+
+    // ── GET /api/events/{id}/poster (anonymous) ───────────────────────────────
+    private static async Task<IResult> GetPoster(
+        Guid id,
+        AppDbContext db,
+        CancellationToken ct)
+    {
+        var ev = await db.EventSet.AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id, ct);
+        if (ev is null) return TypedResults.NotFound();
+
+        var shortUrl = await db.ShortUrlSet.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.EventId == id, ct);
+
+        var contentUrl = shortUrl?.GeneratedUrl?.ToString();
+        var poster = EventPosterRenderer.Render(ev, contentUrl);
+        return TypedResults.File(poster, "image/png", $"poster-{id}.png");
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

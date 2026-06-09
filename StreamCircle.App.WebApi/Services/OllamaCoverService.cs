@@ -70,6 +70,25 @@ internal sealed class OllamaCoverService(
             : $"\nDescription: {ev.Description}";
         var occasionTone = OccasionToneHint(ev.Occasion);
 
+        // Strip reasoning-model artefacts (<think>…</think>, markdown fences) before JSON parse.
+#pragma warning disable CA1307, CA1865
+        static string? ExtractJson(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var idx = raw.LastIndexOf("</think>", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0) raw = raw[(idx + 8)..].Trim();
+            if (raw.StartsWith("```", StringComparison.Ordinal))
+            {
+                var nl  = raw.IndexOf('\n');
+                var end = raw.LastIndexOf("```", StringComparison.Ordinal);
+                if (nl >= 0 && end > nl) raw = raw[(nl + 1)..end].Trim();
+            }
+            var start = raw.IndexOf('{');
+            var stop  = raw.LastIndexOf('}');
+            return start >= 0 && stop > start ? raw[start..(stop + 1)] : raw;
+        }
+#pragma warning restore CA1307, CA1865
+
         var prompt = $$"""
             You are an expert visual brand designer and creative copywriter.
             Generate a cover image theme AND a powerful slogan for this event.
@@ -132,7 +151,14 @@ internal sealed class OllamaCoverService(
 
             logger.LogDebug("Ollama raw theme response for {EventId}: {Content}", ev.Id, content);
 
-            var theme = JsonSerializer.Deserialize<CoverTheme>(content, _jsonOpts);
+            var json  = ExtractJson(content);
+            if (json is null)
+            {
+                logger.LogWarning("ExtractJson returned null for event {EventId}.", ev.Id);
+                return OccasionTheme(ev.Occasion);
+            }
+
+            var theme = JsonSerializer.Deserialize<CoverTheme>(json, _jsonOpts);
             if (theme is null)
             {
                 logger.LogWarning("Failed to deserialise Ollama theme for event {EventId}.", ev.Id);
@@ -176,18 +202,18 @@ internal sealed class OllamaCoverService(
     // or returns invalid colors. Dark gradients ensure white text readability.
     private static CoverTheme OccasionTheme(EventOccasion occasion) => occasion switch
     {
-        EventOccasion.Wedding     => new(["#2d1b69", "#8b4a6b"], "#f9c5d1", ""),
-        EventOccasion.Engagement  => new(["#831843", "#9f1239"], "#fda4af", ""),
-        EventOccasion.Birthday    => new(["#4c1d95", "#1d4ed8"], "#a78bfa", ""),
-        EventOccasion.Party       => new(["#be185d", "#c2410c"], "#fbbf24", ""),
-        EventOccasion.Concert     => new(["#09090b", "#18181b"], "#e879f9", ""),
-        EventOccasion.Graduation  => new(["#1e3a5f", "#064e3b"], "#34d399", ""),
-        EventOccasion.Corporate   => new(["#0f172a", "#1e293b"], "#38bdf8", ""),
-        EventOccasion.Conference  => new(["#1e1b4b", "#0f172a"], "#818cf8", ""),
-        EventOccasion.Anniversary => new(["#4a044e", "#831843"], "#f0abfc", ""),
-        EventOccasion.BabyShower  => new(["#1e40af", "#4c1d95"], "#93c5fd", ""),
-        EventOccasion.Festival    => new(["#78350f", "#7c2d12"], "#fcd34d", ""),
-        _                         => new(["#1e293b", "#0f172a"], "#60a5fa", ""),
+        EventOccasion.Wedding     => new(["#2d1b69", "#8b4a6b"], "#f9c5d1", "Two souls, one forever"),
+        EventOccasion.Engagement  => new(["#831843", "#9f1239"], "#fda4af", "Where love says yes"),
+        EventOccasion.Birthday    => new(["#4c1d95", "#1d4ed8"], "#a78bfa", "Another year, more joy"),
+        EventOccasion.Party       => new(["#be185d", "#c2410c"], "#fbbf24", "Tonight we celebrate"),
+        EventOccasion.Concert     => new(["#09090b", "#18181b"], "#e879f9", "Feel every beat"),
+        EventOccasion.Graduation  => new(["#1e3a5f", "#064e3b"], "#34d399", "The beginning of everything"),
+        EventOccasion.Corporate   => new(["#0f172a", "#1e293b"], "#38bdf8", "Ideas that shape tomorrow"),
+        EventOccasion.Conference  => new(["#1e1b4b", "#0f172a"], "#818cf8", "Knowledge in every moment"),
+        EventOccasion.Anniversary => new(["#4a044e", "#831843"], "#f0abfc", "Years of beautiful memories"),
+        EventOccasion.BabyShower  => new(["#1e40af", "#4c1d95"], "#93c5fd", "New love is on its way"),
+        EventOccasion.Festival    => new(["#78350f", "#7c2d12"], "#fcd34d", "Celebrate together"),
+        _                         => new(["#1e293b", "#0f172a"], "#60a5fa", "Moments worth remembering"),
     };
 
     private static bool IsValidHex(string? value) =>

@@ -25,14 +25,13 @@ var dpKey       = builder.AddParameter("dp-key",        secret: true);
 var resendApiKey = builder.AddParameter("resend-apikey", secret: true);
 
 var ollama = builder.AddOllama("ollama")
-    .WithBindMount("./ollama-data", "/root/.ollama");
+    .WithVolume("ollama-data", "/root/.ollama");    
 
-var ollamaModel = ollama.AddModel("qwen2.5:3b");
+var ollamaModel = ollama.AddModel("qwen3:4b");
 
 // backend
 var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithReference(postgres)
-    .WithReference(ollama)
     .WithReference(ollamaModel)
     .WaitFor(postgres)
     .WithEnvironment("JwtSetting__SigningKey", jwtSigningKey)

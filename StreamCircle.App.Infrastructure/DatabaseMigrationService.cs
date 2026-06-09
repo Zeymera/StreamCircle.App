@@ -67,7 +67,7 @@ public sealed class DatabaseMigrationService(
         if (!await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == endUserEmail))
         {
             var endUser = User.Create(endUserEmail, "Test", "Test", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
-            endUser.SetPassword(PasswordHasher.Hash(endUserPass));
+            endUser.SetPassword(PasswordHasher.Hash(testUserPass));
             appDbContext.UserSet.Add(endUser);            
             await appDbContext.SaveChangesAsync();
             logger.LogDebug("End user created.");

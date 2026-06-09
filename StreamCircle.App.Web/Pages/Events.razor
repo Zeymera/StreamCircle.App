@@ -562,17 +562,17 @@
                 </label>
             </div>
 
-            <!-- QR modal actions: print + download -->
+            <!-- QR modal actions: print + download poster -->
             <div class="flex gap-3 px-5 pb-3">
                 <button @onclick="PrintQrAsync"
-                        class="flex-1 flex items-center justify-center gap-2 border border-outline-variant text-on-surface font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-surface-variant/40 transition-colors">
+                        class="flex items-center justify-center gap-2 border border-outline-variant text-on-surface font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-surface-variant/40 transition-colors">
                     <span class="material-symbols-outlined text-[18px]">print</span>
                     @L["Event_Print"]
                 </button>
-                <a href="@_qrBase64" download="qr-@(_qrModal.Id.ToString().ToLowerInvariant()).png"
+                <a href="/api/events/@(_qrModal.Id)/poster" download="poster-@(_qrModal.Id.ToString().ToLowerInvariant()).png"
                    class="flex-1 flex items-center justify-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-4 py-2.5 rounded-lg hover:bg-primary/90 transition-colors">
                     <span class="material-symbols-outlined text-[18px]">download</span>
-                    @L["Event_Download"]
+                    @L["Event_DownloadPoster"]
                 </a>
             </div>
 

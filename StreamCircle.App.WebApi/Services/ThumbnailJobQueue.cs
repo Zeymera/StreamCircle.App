@@ -5,11 +5,8 @@ namespace StreamCircle.App.WebApi.Services;
 
 internal sealed class ThumbnailJobQueue : IThumbnailJobQueue
 {
-    private readonly Channel<ThumbnailJob> _channel =
-        Channel.CreateUnbounded<ThumbnailJob>(new UnboundedChannelOptions { SingleReader = true });
-
+    private readonly Channel<ThumbnailJob> _channel = Channel.CreateUnbounded<ThumbnailJob>(new UnboundedChannelOptions { SingleReader = true });
     public void Enqueue(ThumbnailJob job) => _channel.Writer.TryWrite(job);
-
     public IAsyncEnumerable<ThumbnailJob> ReadAllAsync(CancellationToken ct) =>
         _channel.Reader.ReadAllAsync(ct);
 }
