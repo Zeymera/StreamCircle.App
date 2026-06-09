@@ -1,0 +1,10 @@
+using StreamCircle.App.Domain.Enums;
+
+namespace StreamCircle.App.WebApi.Services;
+
+internal sealed record ThumbnailJob(
+    Guid EventId,
+    Guid FileId,
+    string Extension,
+    string Mime,
+    ImageType ImageType);

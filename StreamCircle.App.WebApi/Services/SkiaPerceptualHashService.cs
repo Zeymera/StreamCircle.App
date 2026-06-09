@@ -32,22 +32,21 @@ namespace StreamCircle.App.WebApi.Services;
 // Comparison (in IPerceptualHashService.HammingDistance):
 //   distance = popcount(a XOR b)   — single CPU instruction, free to scale
 //
-// Thresholds (used in StreamEndpointBuilder.FindDuplicateAsync):
+// Thresholds (used in ThumbnailProcessorService.GetHammingThreshold):
 //     0–2 bits → byte-near-identical (re-save of same JPEG)
 //     3–5 bits → same image, recompressed/converted (WhatsApp, format swap)
 //     6–10    → similar but distinct (next frame of same scene)
 //     10+     → unrelated images
-//   We use ≤ 5 — published sweet spot: catches recompression while staying
-//   off false positives between sibling photos.
+//   Per-format thresholds: JPEG/HEIC → 10, WebP → 8, PNG/GIF → 5.
 //
 // Storage + flow:
 //   • StreamCircleItem.Phash (long?) — the hash
 //   • StreamCircleItem.DuplicateOfFileId (Guid?) — points at the earlier
 //     "original" upload in the same event when this one is a duplicate
-//   • Computed in ThumbnailService's R2-buffered pass so we only read the
-//     image once. After the hash is known, the job scans existing per-event
-//     hashes (index: EventId, Phash) and writes the result via
-//     ExecuteUpdateAsync — no entity materialisation needed.
+//   • Jobs are queued via IThumbnailJobQueue (Channel<ThumbnailJob>) and
+//     processed sequentially by ThumbnailProcessorService — sequential
+//     processing eliminates the race condition where two concurrent uploads
+//     of the same image could each see Phash=null for the other.
 //   • Idempotent and silent: we don't reject the upload or notify the user;
 //     the data flag is there for the gallery UI to dedupe / group later.
 // ─────────────────────────────────────────────────────────────────────────────

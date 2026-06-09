@@ -95,8 +95,8 @@ builder.Services.AddHostedService<ArchiveReminderService>();
 //   OLLAMA_QWEN3_MODEL = qwen3:4b
 var ollamaBaseUrl = builder.Configuration["OLLAMA_QWEN3_URI"];   // Aspire dev
 
-var ollamaModel = builder.Configuration["OLLAMA_QWEN3_MODEL"] // Aspire dev
-    ?? builder.Configuration["Ollama:Model"];    // docker-compose / appsettings
+//var ollamaModel = builder.Configuration["OLLAMA_QWEN3_MODEL"] // Aspire dev
+//    ?? builder.Configuration["Ollama:Model"];    // docker-compose / appsettings
 
 builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =>
 {
@@ -116,6 +116,8 @@ builder.Services.AddScoped<IUrlShorterService>(sp =>
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
 builder.Services.AddSingleton<IPerceptualHashService, SkiaPerceptualHashService>();
+builder.Services.AddSingleton<IThumbnailJobQueue, ThumbnailJobQueue>();
+builder.Services.AddHostedService<ThumbnailProcessorService>();
 
 // ── Stripe ────────────────────────────────────────────────────────────────
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));

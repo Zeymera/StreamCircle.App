@@ -6,6 +6,7 @@ using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
+using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
@@ -160,8 +161,7 @@ internal static class StreamEndpointBuilder
         AppDbContext db,
         ICurrentUserService currentUser,
         IFileStorageService storage,
-        IThumbnailService thumbs,
-        IServiceScopeFactory scopeFactory,
+        IThumbnailJobQueue jobQueue,
         TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
@@ -248,7 +248,7 @@ internal static class StreamEndpointBuilder
         await db.SaveChangesAsync(ct);
 
         if (streamType == StreamType.Image)
-            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, ext, mime, logger);
+            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, ext, mime, imageType));
 
         logger.LogInformation("Upload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, bytes.LongLength, fileId, eventId);
@@ -300,8 +300,7 @@ internal static class StreamEndpointBuilder
         AppDbContext db,
         ICurrentUserService currentUser,
         IFileStorageService storage,
-        IThumbnailService thumbs,
-        IServiceScopeFactory scopeFactory,
+        IThumbnailJobQueue jobQueue,
         TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
@@ -341,11 +340,8 @@ internal static class StreamEndpointBuilder
 
         logger.LogInformation("Upload confirmed: {FileId} for event {EventId}.", fileId, eventId);
 
-        // Fire-and-forget thumbnail generation — does not block the response
         if (meta.st == StreamType.Image)
-        {
-            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, request.StoredExtension, mime, logger);
-        }
+            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, request.StoredExtension, mime, meta.it));
 
         return TypedResults.Created($"/api/files/{fileId}", ToFileItem(itemWithId));
     }
@@ -488,118 +484,13 @@ internal static class StreamEndpointBuilder
             .AnyAsync(s => s.EventId == eventId && s.IsActive && s.ExpiresAt > now, ct);
     }
 
-    // ── Background thumbnail generation ──────────────────────────────────────
-    // Hamming distance below this threshold => same image (post-recompression / minor edit).
-    // 5 is the commonly-cited sweet spot for pHash-based duplicate detection.
-    private const int DuplicateHammingThreshold = 5;
-
-    // Loads non-null pHashes for the event and returns the earliest one within the
-    // Hamming distance threshold. Per-event volumes are small (<1000s) so an in-memory
-    // scan after the (EventId, Phash) index lookup is fine for MVP scale.
-    private static async Task<Guid?> FindDuplicateAsync(AppDbContext db, Guid eventId, Guid currentFileId, long phash)
-    {
-        var candidates = await db.StreamCircleItemSet
-            .AsNoTracking()
-            .Where(s => s.EventId == eventId
-                     && s.Id != currentFileId
-                     && s.Phash != null
-                     && s.DuplicateOfFileId == null)
-            .OrderBy(s => s.CreatedAt)
-            .Select(s => new { s.Id, Phash = s.Phash!.Value })
-            .ToListAsync(CancellationToken.None);
-
-        foreach (var c in candidates)
-        {
-            if (IPerceptualHashService.HammingDistance(c.Phash, phash) <= DuplicateHammingThreshold)
-                return c.Id;
-        }
-        return null;
-    }
-
-    private static async Task GenerateThumbnailAsync(
-        IServiceScopeFactory scopeFactory,
-        Guid eventId, Guid fileId, string extension, string mime,
-        ILogger logger)
-    {
-        try
-        {
-            await using var scope   = scopeFactory.CreateAsyncScope();
-            var storage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
-            var thumbs  = scope.ServiceProvider.GetRequiredService<IThumbnailService>();
-            var phasher = scope.ServiceProvider.GetRequiredService<IPerceptualHashService>();
-            var db      = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-            logger.LogInformation("[ThumbnailPipeline] Starting for fileId={FileId} ext={Ext} mime={Mime} event={EventId}.",
-                fileId, extension, mime, eventId);
-
-            var original = await storage.OpenReadAsync(eventId, fileId, extension, CancellationToken.None);
-            if (original is null)
-            {
-                logger.LogWarning("[ThumbnailPipeline] R2 file not found for fileId={FileId} ext={Ext}.", fileId, extension);
-                return;
-            }
-
-            var buffer = new MemoryStream();
-            await using (original)
-                await original.CopyToAsync(buffer, CancellationToken.None);
-
-            logger.LogInformation("[ThumbnailPipeline] Downloaded {Bytes} bytes from R2 for fileId={FileId}.", buffer.Length, fileId);
-
-            buffer.Position = 0;
-            var thumbnail = await thumbs.GenerateAsync(buffer, mime, CancellationToken.None);
-            if (thumbnail is not null)
-            {
-                await using (thumbnail)
-                    await storage.SaveThumbnailAsync(eventId, fileId, thumbnail, CancellationToken.None);
-                logger.LogInformation("[ThumbnailPipeline] Thumbnail saved to R2 for fileId={FileId}.", fileId);
-            }
-            else
-            {
-                logger.LogWarning("[ThumbnailPipeline] Thumbnail generation returned null for fileId={FileId} mime={Mime}. " +
-                    "File will have no thumbnail.", fileId, mime);
-            }
-
-            buffer.Position = 0;
-            var phash = phasher.Compute(buffer);
-            if (phash is not null)
-            {
-                // Write pHash first so concurrent thumbnail jobs can find this file
-                // when they run FindDuplicateAsync. Previously, searching before writing
-                // caused both uploads to see Phash=null for each other → race condition
-                // where neither got marked as duplicate.
-                await db.StreamCircleItemSet
-                    .Where(s => s.Id == fileId)
-                    .ExecuteUpdateAsync(s => s
-                        .SetProperty(x => x.Phash, phash), CancellationToken.None);
-
-                Guid? duplicateOf = await FindDuplicateAsync(db, eventId, fileId, phash.Value);
-                if (duplicateOf is not null)
-                {
-                    await db.StreamCircleItemSet
-                        .Where(s => s.Id == fileId)
-                        .ExecuteUpdateAsync(s => s
-                            .SetProperty(x => x.DuplicateOfFileId, duplicateOf), CancellationToken.None);
-                    logger.LogInformation("Duplicate detected: {FileId} ≈ {DuplicateOf} (event {EventId}).",
-                        fileId, duplicateOf, eventId);
-                }
-            }
-
-            logger.LogInformation("[ThumbnailPipeline] Completed for fileId={FileId}.", fileId);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Thumbnail generation failed for {FileId}.", fileId);
-        }
-    }
-
     // ── POST /api/events/{eventId}/guest-upload (anonymous) ──────────────────
     private static async Task<IResult> GuestUpload(
         Guid eventId,
         HttpContext ctx,
         AppDbContext db,
         IFileStorageService storage,
-        IThumbnailService thumbs,
-        IServiceScopeFactory scopeFactory,
+        IThumbnailJobQueue jobQueue,
         TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
@@ -707,7 +598,7 @@ internal static class StreamEndpointBuilder
         await db.SaveChangesAsync(CancellationToken.None);
 
         if (streamType == StreamType.Image)
-            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, ext, mime, logger);
+            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, ext, mime, imageType));
 
         logger.LogInformation("GuestUpload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, bytes.LongLength, fileId, eventId);
@@ -782,7 +673,7 @@ internal static class StreamEndpointBuilder
         ConfirmUploadRequest request,
         AppDbContext db,
         IFileStorageService storage,
-        IServiceScopeFactory scopeFactory,
+        IThumbnailJobQueue jobQueue,
         TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
@@ -831,7 +722,7 @@ internal static class StreamEndpointBuilder
         await db.SaveChangesAsync(CancellationToken.None);
 
         if (meta.st == StreamType.Image)
-            _ = GenerateThumbnailAsync(scopeFactory, eventId, fileId, request.StoredExtension, mime, logger);
+            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, request.StoredExtension, mime, meta.it));
 
         logger.LogInformation("GuestConfirm: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, request.FileSizeBytes, fileId, eventId);
