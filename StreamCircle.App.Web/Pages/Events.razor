@@ -72,8 +72,20 @@
                 {
                     <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_25px_rgba(37,99,235,0.08)] transition-shadow flex flex-col overflow-hidden">
 
-                        <!-- Card header colour bar based on status -->
-                        <div class="h-1.5 w-full @StatusBarClass(ev.Status)"></div>
+                        <!-- Card header: cover image or colour bar -->
+                        @if (ev.HasCover)
+                        {
+                            <div class="relative w-full aspect-video overflow-hidden">
+                                <img src="/api/events/@ev.Id/cover-image"
+                                     alt="@ev.Name cover"
+                                     class="w-full h-full object-cover" />
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="h-1.5 w-full @StatusBarClass(ev.Status)"></div>
+                        }
 
                         <div class="p-5 flex-1 space-y-3">
                             <!-- Status + date row -->
@@ -318,16 +330,22 @@
                     @for (var i = 0; i < _aiCoverOptions.Count; i++)
                     {
                         var idx = i;
-                        <button @onclick="() => _aiCoverSelected = idx" type="button"
-                                class="relative rounded-lg overflow-hidden border-2 transition-all @(_aiCoverSelected == idx ? "border-primary shadow-md" : "border-transparent hover:border-outline-variant")">
-                            <img src="@_aiCoverOptions[idx]" alt="Cover option @(idx + 1)" class="w-full aspect-video object-cover" />
+                        <div class="relative rounded-lg overflow-hidden border-2 transition-all @(_aiCoverSelected == idx ? "border-primary shadow-md" : "border-transparent hover:border-outline-variant") group">
+                            <button @onclick="() => _aiCoverSelected = idx" type="button" class="w-full block">
+                                <img src="@_aiCoverOptions[idx]" alt="Cover option @(idx + 1)" class="w-full aspect-video object-cover" />
+                            </button>
+                            <!-- Zoom button -->
+                            <button @onclick="() => _zoomedCover = _aiCoverOptions[idx]" type="button"
+                                    class="absolute top-1 left-1 w-6 h-6 rounded-md bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="material-symbols-outlined text-white text-[14px]">zoom_in</span>
+                            </button>
                             @if (_aiCoverSelected == idx)
                             {
-                                <div class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                                <div class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center pointer-events-none">
                                     <span class="material-symbols-outlined text-on-primary text-[13px]">check</span>
                                 </div>
                             }
-                        </button>
+                        </div>
                     }
                 </div>
                 <div class="flex gap-2 justify-between pt-1">
@@ -584,6 +602,23 @@
 }
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     COVER ZOOM OVERLAY
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_zoomedCover is not null)
+{
+    <div class="fixed inset-0 bg-black/85 z-[70] flex items-center justify-center p-4"
+         @onclick="() => _zoomedCover = null">
+        <img src="@_zoomedCover" alt="Cover preview"
+             class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl"
+             @onclick:stopPropagation />
+        <button @onclick="() => _zoomedCover = null"
+                class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-white">close</span>
+        </button>
+    </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
      PRINT TEMPLATE (hidden, shown only during print)
 ════════════════════════════════════════════════════════════════════════════ -->
 @if (_qrModal is not null && !string.IsNullOrEmpty(_qrBase64))
@@ -668,6 +703,7 @@
     private IReadOnlyList<string>? _aiCoverOptions;
     private string?                _aiCoverCacheKey;
     private int                    _aiCoverSelected = -1;
+    private string?                _zoomedCover;
 
     // ── Cover photo ───────────────────────────────────────────────────────────
     private Microsoft.AspNetCore.Components.Forms.IBrowserFile? _coverFile;
@@ -753,6 +789,7 @@
         _coverPreview    = null;
         _aiCoverOptions  = null;
         _aiCoverSelected = -1;
+        _zoomedCover     = null;
     }
 
     private async Task OnCoverSelected(InputFileChangeEventArgs e)

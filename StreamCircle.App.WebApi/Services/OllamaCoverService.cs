@@ -68,27 +68,36 @@ internal sealed class OllamaCoverService(
         var descriptionHint = string.IsNullOrWhiteSpace(ev.Description)
             ? ""
             : $"\nDescription: {ev.Description}";
+        var occasionTone = OccasionToneHint(ev.Occasion);
 
         var prompt = $$"""
-            You are an expert visual brand designer. Generate a cover image theme for this event.
+            You are an expert visual brand designer and creative copywriter.
+            Generate a cover image theme AND a powerful slogan for this event.
 
             Event name: {{ev.Name}}
-            Event header/tagline: {{ev.EventHeader}}{{occasionHint}}{{descriptionHint}}
+            Event header: {{ev.EventHeader}}{{occasionHint}}{{descriptionHint}}
             Date: {{ev.DateTime:dddd, dd MMMM yyyy}}
 
             Return ONLY valid JSON, no explanation, no markdown:
             {
               "colors": ["#startHex", "#endHex"],
               "accent": "#accentHex",
-              "tagline": "catchy creative slogan max 7 words"
+              "tagline": "powerful slogan here"
             }
 
-            Rules:
+            Color rules:
             - colors[0] is gradient start, colors[1] is gradient end
-            - Both must be dark enough for white text to be readable
-            - accent is a vibrant highlight color
-            - tagline must match the event mood — make it emotional, memorable, exciting
-            - Never use blue unless it fits the occasion perfectly
+            - Both must be dark enough for white text to be clearly readable
+            - accent is a vibrant complementary highlight color
+            - Never use plain blue (#0000ff or similar) unless the occasion demands it
+
+            Tagline rules:
+            - MUST be written in the SAME LANGUAGE as the event name and description
+            - Max 7 words
+            - Tone: {{occasionTone}}
+            - Make it emotional, poetic, and unique to THIS specific event
+            - Avoid generic phrases like "Join us" or "Welcome to" or "Celebrate with us"
+            - Think: what feeling does this event create? Capture THAT in the slogan
             """;
 
         try
@@ -146,6 +155,22 @@ internal sealed class OllamaCoverService(
             return OccasionTheme(ev.Occasion);
         }
     }
+
+    private static string OccasionToneHint(EventOccasion occasion) => occasion switch
+    {
+        EventOccasion.Wedding     => "romantic, timeless, elegant, heartfelt",
+        EventOccasion.Engagement  => "romantic, hopeful, intimate, joyful",
+        EventOccasion.Birthday    => "playful, celebratory, fun, warm",
+        EventOccasion.Party       => "energetic, exciting, vibrant, bold",
+        EventOccasion.Concert     => "electric, powerful, loud, passionate",
+        EventOccasion.Graduation  => "proud, inspiring, hopeful, triumphant",
+        EventOccasion.Corporate   => "professional, modern, sharp, confident",
+        EventOccasion.Conference  => "insightful, professional, forward-thinking",
+        EventOccasion.Anniversary => "sentimental, warm, nostalgic, loving",
+        EventOccasion.BabyShower  => "soft, joyful, tender, sweet",
+        EventOccasion.Festival    => "festive, cultural, vibrant, communal",
+        _                         => "warm, inviting, memorable, genuine",
+    };
 
     // Occasion-specific palettes used as fallback when Ollama is unavailable
     // or returns invalid colors. Dark gradients ensure white text readability.

@@ -15,4 +15,5 @@ public sealed record EventListItem(
     bool CanBeDeleted,
     bool CanBeEdited,
     bool CanBeCancelled,
-    bool CanBeArchived);
+    bool CanBeArchived,
+    bool HasCover = false);

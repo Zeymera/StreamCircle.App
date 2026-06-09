@@ -284,7 +284,7 @@ internal static class EventEndpointBuilder
             return TypedResults.BadRequest("This event can no longer be edited.");
         }
 
-        ev.Update(request.Name, request.EventHeader, request.DateTime, request.Address, request.Description, request.Occasion);
+        ev.Update(request.Name, request.EventHeader, request.DateTime.ToUniversalTime(), request.Address, request.Description, request.Occasion);
         await db.SaveChangesAsync(ct);
 
         var fileCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == id, ct);
@@ -738,7 +738,8 @@ internal static class EventEndpointBuilder
         CanBeDeleted:   ev.CanBeDeleted,
         CanBeEdited:    ev.CanBeEdited,
         CanBeCancelled: ev.CanBeCancelled,
-        CanBeArchived:  ev.CanBeArchived);
+        CanBeArchived:  ev.CanBeArchived,
+        HasCover:       ev.CoverImageData is not null);
 
     private static EventResponse ToResponse(Event ev, int fileCount, string? qrBase64, string? contentUrl, string? coverBase64) => new(
         Id:               ev.Id,
