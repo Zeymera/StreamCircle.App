@@ -170,8 +170,8 @@ services:
       Stripe__StarterPriceId:    ${STRIPE_STARTER_PRICE_ID}
       Stripe__ProPriceId:        ${STRIPE_PRO_PRICE_ID}
       Stripe__UnlimitedPriceId:  ${STRIPE_UNLIMITED_PRICE_ID}
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
-      OTEL_SERVICE_NAME:           streamcircle-webapi
+      # OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      # OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
       Resend__ApiKey:       ${RESEND_APIKEY}
@@ -216,8 +216,8 @@ services:
       DEPLOY_COMMIT_DATE:           ${DEPLOY_COMMIT_DATE:-}
       DEPLOY_RUN_NUMBER:            ${DEPLOY_RUN_NUMBER:-0}
       DEPLOY_RUN_ID:                ${DEPLOY_RUN_ID:-}
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
-      OTEL_SERVICE_NAME:           streamcircle-webapp
+      # OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      # OTEL_SERVICE_NAME:           streamcircle-webapp
     depends_on:
       webapi:
         condition: service_healthy
@@ -262,8 +262,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:           "*"
       LOGGING_FILEPATH:       /logs
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
-      OTEL_SERVICE_NAME:           streamcircle-gateway
+      #OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      #OTEL_SERVICE_NAME:           streamcircle-gateway
     depends_on:
       webapp:
         condition: service_healthy
@@ -294,26 +294,26 @@ services:
   #
   # webapi + webapp + gateway send OTLP telemetry to port 18889 (internal network).
   # Port 18888 (UI) bound to 127.0.0.1 — not reachable from internet.
-  aspire-dashboard:
-    image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
-    container_name: sc_aspire
-    restart: unless-stopped
-    environment:
-      # Run UI over plain HTTP — HTTPS not needed behind SSH tunnel
-      ASPNETCORE_URLS:                   http://+:18888
-      DASHBOARD__FRONTEND__AUTHMODE:     BrowserToken
-      DASHBOARD__FRONTEND__BROWSERTOKEN: ${ASPIRE_BROWSER_TOKEN}
-      DASHBOARD__OTLP__AUTHMODE:         Unsecured
-      # OTLP gRPC endpoint for services (internal network only)
-      DASHBOARD__OTLP__GRPC__ENDPOINT:   http://+:18889
-    ports:
-      - "127.0.0.1:18888:18888"   # UI  — SSH tunnel only
-      # 18889 is NOT in ports — reachable only within backend Docker network
-    networks:
-      - backend
-    logging:
-      driver: "json-file"
-      options: { max-size: "100m", max-file: "10" }
+  # aspire-dashboard:
+  #   image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
+  #   container_name: sc_aspire
+  #   restart: unless-stopped
+  #   environment:
+  #     # Run UI over plain HTTP — HTTPS not needed behind SSH tunnel
+  #     ASPNETCORE_URLS:                   http://+:18888
+  #     DASHBOARD__FRONTEND__AUTHMODE:     BrowserToken
+  #     DASHBOARD__FRONTEND__BROWSERTOKEN: ${ASPIRE_BROWSER_TOKEN}
+  #     DASHBOARD__OTLP__AUTHMODE:         Unsecured
+  #     # OTLP gRPC endpoint for services (internal network only)
+  #     DASHBOARD__OTLP__GRPC__ENDPOINT:   http://+:18889
+  #   ports:
+  #     - "127.0.0.1:18888:18888"   # UI  — SSH tunnel only
+  #     # 18889 is NOT in ports — reachable only within backend Docker network
+  #   networks:
+  #     - backend
+  #   logging:
+  #     driver: "json-file"
+  #     options: { max-size: "100m", max-file: "10" }
 
   # ── Autoheal ───────────────────────────────────────────────────────────────
   # Monitors containers with label autoheal=true and restarts them when

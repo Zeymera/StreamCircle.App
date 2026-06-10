@@ -42,7 +42,17 @@
       "Bash(git restore *)",
       "Bash(xargs grep -l \"UserStatsSet\\\\|class UserStats\")",
       "Bash(xargs grep -l \"class UserStats\")",
-      "Bash(grep \"\\\\.cs$\")"
+      "Bash(grep \"\\\\.cs$\")",
+      "Bash(xargs grep -l \"AddOllama\\\\|ollama\\\\|Ollama\")",
+      "Bash(xargs grep -l \"Ollama\\\\|Aspire.AppHost\")",
+      "Bash(xargs grep -l \"Hosting\")",
+      "Bash(kill %1)",
+      "Read(//c/Users/hozl/.nuget/packages/microsoft.extensions.http.resilience/10.6.0/lib/net10.0/**)",
+      "Bash(which ildasm *)",
+      "Bash(powershell -Command '[System.Reflection.Assembly]::LoadFrom\\('\\\\''Microsoft.Extensions.Http.Resilience.dll'\\\\''\\).GetExportedTypes\\(\\) | Where-Object { $_.Name -like '\\\\''*ResiliencePipelineBuilderExtensions*'\\\\'' -or $_.Name -like '\\\\''*HttpClientBuilderExtensions*'\\\\'' } | ForEach-Object { $_.FullName }')",
+      "Bash(awk 'NR==289 || NR==292 || NR==296 || NR==309 {print NR\": [\"$0\"]\"; print NR\": indent=\"match\\($0, /[^ ]/\\)-1}' .github/workflows/deploy.yml)",
+      "Bash(awk 'NR>=291 && NR<=307 {print NR\": indent=\"match\\($0, /[^ ]/\\)-1\": \"$0}' .github/workflows/deploy.yml)",
+      "Bash(awk 'NR>=275 && NR<=281 {print NR\": indent=\"match\\($0, /[^ ]/\\)-1\": \"$0}' .github/workflows/deploy.yml)"
     ],
     "additionalDirectories": [
       "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain",
