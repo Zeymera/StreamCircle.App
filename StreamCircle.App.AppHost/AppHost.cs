@@ -27,7 +27,7 @@ var resendApiKey = builder.AddParameter("resend-apikey", secret: true);
 var ollama = builder.AddOllama("ollama")
     .WithVolume("ollama-data", "/root/.ollama");    
 
-var ollamaModel = ollama.AddModel("qwen3:4b");
+var ollamaModel = ollama.AddModel("qwen3:1.7b");
 
 // backend
 var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")

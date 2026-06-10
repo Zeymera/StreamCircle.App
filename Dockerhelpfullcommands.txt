@@ -60,3 +60,6 @@ server log
 
 tail -100 ./logs/webapi/webapi-*.log | grep -i "password\|token\|reset"
 
+# Docker container resource usage (CPU, memory, network) — if a container is consuming too much, it may be unhealthy or causing issues:
+docker stats --no-stream
+

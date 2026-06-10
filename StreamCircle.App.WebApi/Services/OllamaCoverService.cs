@@ -124,7 +124,7 @@ internal sealed class OllamaCoverService(
 
             var body = new
             {
-                model = configuration["OLLAMA_QWEN3_MODEL"] ?? "qwen3:4b",
+                model = configuration["OLLAMA_QWEN3_MODEL"] ?? "qwen3:1.7b",
                 messages = new[]
                 {
                     new { role = "system", content = "You are a strict JSON generator. Return ONLY valid JSON. No explanations, no markdown." },

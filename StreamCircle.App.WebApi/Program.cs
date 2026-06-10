@@ -92,7 +92,7 @@ builder.Services.AddHostedService<ArchiveReminderService>();
 // ── Ollama AI Cover ───────────────────────────────────────────────────────
 // CommunityToolkit.Aspire.Hosting.Ollama / docker-compose inject:
 //   OLLAMA_QWEN3_URI   = http://host:port
-//   OLLAMA_QWEN3_MODEL = qwen3:4b
+//   OLLAMA_QWEN3_MODEL = qwen3:1.7b
 var ollamaBaseUrl = builder.Configuration["OLLAMA_QWEN3_URI"] ?? "http://localhost:11434";
 
 builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =>
