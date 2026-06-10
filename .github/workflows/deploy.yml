@@ -149,7 +149,7 @@ jobs:
           R2_CDN_URL:                   ${{ vars.R2_CDN_URL }}                  # checked
 
           JWT_SIGNING_KEY:              ${{ secrets.JWT_SIGNING_KEY }}      # checked
-          ASPIRE_BROWSER_TOKEN:         ${{ secrets.ASPIRE_BROWSER_TOKEN }} # checked
+          # ASPIRE_BROWSER_TOKEN:         ${{ secrets.ASPIRE_BROWSER_TOKEN }} # checked
           DATAPROTECTION_KEY:           ${{ secrets.DATAPROTECTION_KEY }}   # checked
           LOGGING_FILEPATH:             ${{ vars.LOGGING_FILEPATH }}            # checked
           
@@ -202,7 +202,7 @@ jobs:
             printf 'STRIPE_STARTER_PRICE_ID=%s\n'   "${STRIPE_STARTER_PRICE_ID}"
             printf 'STRIPE_PRO_PRICE_ID=%s\n'       "${STRIPE_PRO_PRICE_ID}"
             printf 'STRIPE_UNLIMITED_PRICE_ID=%s\n' "${STRIPE_UNLIMITED_PRICE_ID}"
-            printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
+            # printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
             printf 'RESEND_APIKEY=%s\n'             "${RESEND_APIKEY}"
             printf 'LOGGING_FILEPATH=%s\n'          "${LOGGING_FILEPATH}"
@@ -311,7 +311,8 @@ jobs:
               sleep 20
 
               # Start remaining services
-              docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor postgres_backup
+              # docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor postgres_backup
+              docker compose up -d --no-deps webapp gateway autoheal docker-monitor postgres_backup
 
               docker logout ghcr.io
               rm -rf "$DOCKER_CONFIG"
