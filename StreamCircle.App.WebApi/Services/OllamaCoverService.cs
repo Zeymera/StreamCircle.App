@@ -1,7 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Options;
 using SkiaSharp;
-using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.WebApi.Services.Abstractions;
@@ -12,7 +10,7 @@ namespace StreamCircle.App.WebApi.Services;
 
 internal sealed class OllamaCoverService(
     HttpClient httpClient,
-    IOptions<OllamaOptions> options,
+    IConfiguration configuration,
     IMemoryCache cache,
     ILogger<OllamaCoverService> logger) : IOllamaCoverService
 {
@@ -126,14 +124,15 @@ internal sealed class OllamaCoverService(
 
             var body = new
             {
-                model = options.Value.Model,
+                model = configuration["OLLAMA_QWEN3_MODEL"] ?? "qwen3:4b",
                 messages = new[]
                 {
                     new { role = "system", content = "You are a strict JSON generator. Return ONLY valid JSON. No explanations, no markdown." },
                     new { role = "user",   content = prompt }
                 },
                 stream = false,
-                format = "json"
+                format = "json",
+                think = false
             };
 
             var response = await httpClient.PostAsJsonAsync("/api/chat", body, _jsonOpts, cts.Token);

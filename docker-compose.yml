@@ -78,58 +78,59 @@ services:
       - backend
 
   # ── Ollama (local LLM for AI cover generation) ─────────────────────────────
-  # Runs CPU-only. Model is pulled by ollama-init on first start (~2 GB for
-  # qwen2.5:0.5b) and persists in the ollama_data volume across restarts.
+  # Runs CPU-only. Model (qwen3:4b, ~2.6 GB) is pulled by ollama-init on first
+  # start and persists in the ollama_data volume across restarts.
   # WebApi reaches it via http://ollama:11434 on the backend network — never
   # exposed to the internet.
-  # ollama:
-  #   image: ollama/ollama:latest
-  #   container_name: sc_ollama
-  #   restart: unless-stopped
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   environment:
-  #     # Keep the model resident in RAM forever instead of unloading after 5 min idle.
-  #     # Without this, the first cover-generation request after any idle period pays
-  #     # a ~5–10 s cold-load penalty on top of inference, and 3 parallel requests
-  #     # all trying to load the model at once was hitting the 60 s API timeout.
-  #     OLLAMA_KEEP_ALIVE: "-1"
-  #     # Cap parallel requests so 3 simultaneous cover generations don't fight each
-  #     # other for the same CPU cores on this small (3.7 GB) server.
-  #     OLLAMA_NUM_PARALLEL: "1"
-  #   networks:
-  #     - backend
-  #   healthcheck:
-  #     test: ["CMD", "ollama", "list"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 5
-  #     start_period: 30s
-  #   logging:
-  #     driver: "json-file"
-  #     options: { max-size: "50m", max-file: "5" }
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sc_ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      # Keep the model resident in RAM forever instead of unloading after 5 min idle.
+      # Without this, the first cover-generation request after any idle period pays
+      # a ~5–10 s cold-load penalty on top of inference, and 3 parallel requests
+      # all trying to load the model at once was hitting the 60 s API timeout.
+      OLLAMA_KEEP_ALIVE: "-1"
+      # Cap parallel requests so 3 simultaneous cover generations don't fight each
+      # other for the same CPU cores on this small (3.7 GB) server.
+      OLLAMA_NUM_PARALLEL: "1"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options: { max-size: "50m", max-file: "5" }
 
   # # One-shot: pulls the model into the shared volume so Ollama is ready when
   # # webapi first calls it. Re-runs are no-ops if the model is already present.
-  # ollama-init:
-  #   image: ollama/ollama:latest
-  #   container_name: sc_ollama_init
-  #   restart: no
-  #   depends_on:
-  #     ollama:
-  #       condition: service_healthy
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   environment:
-  #     OLLAMA_HOST: http://ollama:11434
-  #   entrypoint: ["/bin/sh", "-c"]
-  #   command:
-  #     - >
-  #       echo '[Ollama] Pulling qwen2.5:0.5b (one-time, ~400 MB)...' &&
-  #       ollama pull qwen2.5:0.5b &&
-  #       echo '[✓] Ollama model ready.'
-  #   networks:
-  #     - backend
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: sc_ollama_init
+    restart: no
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        echo '[Ollama] Pulling qwen3:4b (one-time, ~2.6 GB)...' &&
+        ollama pull qwen3:4b &&
+        echo '[✓] Ollama model ready.'
+    networks:
+      - backend
 
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
@@ -142,8 +143,8 @@ services:
         condition: service_healthy
       init-logs:
         condition: service_completed_successfully
-      # ollama:
-      #   condition: service_healthy
+      ollama:
+        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:            "*"
@@ -174,8 +175,8 @@ services:
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
       Resend__ApiKey:       ${RESEND_APIKEY}
-      Ollama__BaseUrl:      http://ollama:11434
-      Ollama__Model:        qwen2.5:0.5b
+      OLLAMA_QWEN3_URI:     http://ollama:11434
+      OLLAMA_QWEN3_MODEL:   qwen3:4b
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s

@@ -90,17 +90,14 @@ builder.Services.AddHostedService<EmailOutboxProcessorService>();
 builder.Services.AddHostedService<ArchiveReminderService>();
 
 // ── Ollama AI Cover ───────────────────────────────────────────────────────
-// CommunityToolkit.Aspire.Hosting.Ollama injects:
+// CommunityToolkit.Aspire.Hosting.Ollama / docker-compose inject:
 //   OLLAMA_QWEN3_URI   = http://host:port
 //   OLLAMA_QWEN3_MODEL = qwen3:4b
-var ollamaBaseUrl = builder.Configuration["OLLAMA_QWEN3_URI"];   // Aspire dev
-
-//var ollamaModel = builder.Configuration["OLLAMA_QWEN3_MODEL"] // Aspire dev
-//    ?? builder.Configuration["Ollama:Model"];    // docker-compose / appsettings
+var ollamaBaseUrl = builder.Configuration["OLLAMA_QWEN3_URI"] ?? "http://localhost:11434";
 
 builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =>
 {
-    client.BaseAddress = new Uri(ollamaBaseUrl!);
+    client.BaseAddress = new Uri(ollamaBaseUrl);
     client.Timeout     = TimeSpan.FromSeconds(120);
 });
 

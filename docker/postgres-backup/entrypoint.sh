@@ -16,7 +16,7 @@ AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
 AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
 AWS_REGION=auto
 
-0 2,10,18 * * * /backup.sh >> /proc/1/fd/1 2>> /proc/1/fd/2
+0 2,10,18 * * * root /backup.sh >> /proc/1/fd/1 2>> /proc/1/fd/2
 EOF
 
 # Fix permissions (cron requires specific permissions)
