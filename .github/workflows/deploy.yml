@@ -171,7 +171,7 @@ jobs:
           
           R2_BACKUP_BUCKET:             ${{ vars.R2_BACKUP_BUCKET }}            # checked
           R2_BACKUP_ENDPOINT:           ${{ vars.R2_BACKUP_ENDPOINT}}           # checked          
-          R2_BACKUP_SUBFOLDER:          "streamcircle"                          # checked
+          R2_BACKUP_SUBFOLDER:          ${{ vars.R2_BACKUP_SUBFOLDER }}                          # checked
           R2_BACKUP_ACCESS_KEY_ID:      ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}      # checked
           R2_BACKUP_SECRET_ACCESS_KEY:  ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}   # checked
 
