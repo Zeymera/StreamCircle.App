@@ -71,6 +71,14 @@ public sealed class DatabaseMigrationService(
             adminUserId = adminUser.Id;
             logger.LogDebug("Admin user created.");
         }
+        else
+        {
+            adminUserId = await appDbContext.UserSet
+                .Where(u => u.EmailHash == adminEmailHash)
+                .Select(u => u.Id)
+                .FirstAsync();
+            logger.LogDebug("Admin user already exists.");
+        }
 
         if (!await appDbContext.UserSet.AnyAsync(u => u.EmailHash == endUserEmailHash))
         {
