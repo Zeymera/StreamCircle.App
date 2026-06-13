@@ -213,13 +213,13 @@ jobs:
             printf 'DEPLOY_COMMIT_DATE=%s\n'         "${{ needs.build.outputs.commit_date }}"
             printf 'DEPLOY_RUN_NUMBER=%s\n'          "${{ needs.build.outputs.deploy_run_number }}"
             printf 'DEPLOY_RUN_ID=%s\n'              "${{ needs.build.outputs.deploy_run_id }}"
-            printf 'CRYPTO_EMAIL_ENCYRPTION_KEY=%s\n' "${CRYPTO_EMAIL_ENCYRPTION_KEY}"
-            printf 'CRYPTO_EMAIL_HMAC_KEY=%s\n'       "${CRYPTO_EMAIL_HMAC_KEY}"
-            printf 'R2_BACKUP_BUCKET=%s\n'          "${R2_BACKUP_BUCKET}"
-            printf 'R2_BACKUP_ENDPOINT=%s\n'        "${R2_BACKUP_ENDPOINT}"
-            printf 'R2_BACKUP_SUBFOLDER=%s\n'       "${R2_BACKUP_SUBFOLDER}"
-            printf 'R2_BACKUP_ACCESS_KEY_ID=%s\n'   "${R2_BACKUP_ACCESS_KEY_ID}"
-            printf 'R2_BACKUP_SECRET_ACCESS_KEY=%s\n' "${R2_BACKUP_SECRET_ACCESS_KEY}"'
+            printf 'CRYPTO_EMAIL_ENCYRPTION_KEY=%s\n' "${CRYPTO_EMAIL_ENCYRPTION_KEY}}"
+            printf 'CRYPTO_EMAIL_HMAC_KEY=%s\n'       "${CRYPTO_EMAIL_HMAC_KEY}}"
+            printf 'R2_BACKUP_BUCKET=%s\n'          "${R2_BACKUP_BUCKET}}"
+            printf 'R2_BACKUP_ENDPOINT=%s\n'        "${R2_BACKUP_ENDPOINT}}}"
+            printf 'R2_BACKUP_SUBFOLDER=%s\n'       "${R2_BACKUP_SUBFOLDER}}"
+            printf 'R2_BACKUP_ACCESS_KEY_ID=%s\n'   "${R2_BACKUP_ACCESS_KEY_ID}}"
+            printf 'R2_BACKUP_SECRET_ACCESS_KEY=%s\n' "${R2_BACKUP_SECRET_ACCESS_KEY}}"'
           } > .env
 
       - name: Sync files
