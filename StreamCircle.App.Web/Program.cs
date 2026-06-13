@@ -12,6 +12,7 @@ using StreamCircle.App.Web.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.AddServiceDefaults();

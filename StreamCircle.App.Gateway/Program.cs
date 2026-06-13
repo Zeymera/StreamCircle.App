@@ -10,6 +10,7 @@ builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
     .AddServiceDiscoveryDestinationResolver();
 
+
 if (builder.Environment.IsProduction())
 {
     var certDir = builder.Configuration["Gateway:CertificateDirectory"] ?? "/etc/ssl/cloudflare";

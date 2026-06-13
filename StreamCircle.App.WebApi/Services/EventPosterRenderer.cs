@@ -10,7 +10,6 @@ internal static class EventPosterRenderer
     private const int H = 930;
     private const float CoverH = 400f;
 
-
     public static byte[] Render(Event ev, string? contentUrl)
     {
         byte[]? qrBytes = GenerateQrBytes(contentUrl);
