@@ -78,7 +78,8 @@
       "Bash(mv \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle.App/memory/reference_gh_cli.md\" \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle-App/memory/reference_gh_cli.md\")",
       "Bash(rmdir \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle.App/memory\")",
       "Bash(rmdir \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle.App\")",
-      "PowerShell(gh *)"
+      "PowerShell(gh *)",
+      "PowerShell(gh run *)"
     ],
     "additionalDirectories": [
       "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain",
