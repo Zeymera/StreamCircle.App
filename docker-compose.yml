@@ -9,9 +9,9 @@ services:
       POSTGRES_DB:       streamcircle
       POSTGRES_USER:     sc_user
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      R2_ENDPOINT: ${R2_ENDPOINT}
-      R2_BUCKET: ${R2_BUCKET}
-      R2_SUBFOLDER: ${R2_SUBFOLDER}
+      R2_BACKUP_BUCKET: ${R2_BACKUP_BUCKET}
+      R2_BACKUP_ENDPOINT: ${R2_BACKUP_ENDPOINT}
+      R2_BACKUP_SUBFOLDER: ${R2_BACKUP_SUBFOLDER}
     volumes:
       - pgdata18:/var/lib/postgresql/18/main
     networks:
