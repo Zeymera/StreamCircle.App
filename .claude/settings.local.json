@@ -68,7 +68,17 @@
       "Bash(dotnet user-secrets *)",
       "Bash(git grep *)",
       "Bash(git status *)",
-      "Bash(git fetch *)"
+      "Bash(git fetch *)",
+      "Bash(gh pr create --title 'Encrypt user emails at rest; add EventPurchase refund tracking & notifications' --body ' *)",
+      "Read(//c/Program Files/**)",
+      "Bash(where.exe gh *)",
+      "PowerShell(winget install *)",
+      "PowerShell(gh auth *)",
+      "PowerShell(cmdkey *)",
+      "Bash(mv \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle.App/memory/reference_gh_cli.md\" \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle-App/memory/reference_gh_cli.md\")",
+      "Bash(rmdir \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle.App/memory\")",
+      "Bash(rmdir \"/c/Users/hozl/.claude/projects/D--SourceCodes-Sources-StreamCircle.App\")",
+      "PowerShell(gh *)"
     ],
     "additionalDirectories": [
       "/Users/hayri/Source/StreamCircle.App/StreamCircle.App.Domain",

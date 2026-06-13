@@ -174,8 +174,9 @@ jobs:
           # R2_BACKUP_ACCESS_KEY_ID:      ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}      # checked
           # R2_BACKUP_SECRET_ACCESS_KEY:  ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}   # checked
 
-          ALERT_EMAIL:                  ${{ vars.ALERT_EMAIL }}   # checked
-
+          ALERT_EMAIL:                    ${{ vars.ALERT_EMAIL }}   # checked
+          CRYPTO_EMAIL_ENCYRPTION_KEY:    ${{ secrets.CRYPTO_EMAIL_ENCYRPTION_KEY }}  # checked
+          CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
 
         run: |
           # Use printf to safely write each value — prevents shell expansion
@@ -215,6 +216,8 @@ jobs:
             printf 'DEPLOY_COMMIT_DATE=%s\n'         "${{ needs.build.outputs.commit_date }}"
             printf 'DEPLOY_RUN_NUMBER=%s\n'          "${{ needs.build.outputs.deploy_run_number }}"
             printf 'DEPLOY_RUN_ID=%s\n'              "${{ needs.build.outputs.deploy_run_id }}"
+            printf 'CRYPTO_EMAIL_ENCYRPTION_KEY=%s\n' "${CRYPTO_EMAIL_ENCYRPTION_KEY}"
+            printf 'CRYPTO_EMAIL_HMAC_KEY=%s\n'       "${CRYPTO_EMAIL_HMAC_KEY}"
           } > .env
 
       - name: Sync files
@@ -274,7 +277,7 @@ jobs:
 
               # Start postgres first (no-op if already running and healthy)
               docker compose up -d postgres
-              echo "Waiting for postgres to be healthy..."do
+              echo "Waiting for postgres to be healthy..."
               until [ "$(docker inspect --format='{{.State.Health.Status}}'o sc_postgres)" = "healthy" ]; do
                 sleep 2
               done

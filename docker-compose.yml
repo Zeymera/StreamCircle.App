@@ -181,6 +181,8 @@ services:
       Resend__ApiKey:       ${RESEND_APIKEY}
       OLLAMA_QWEN3_URI:     http://ollama:11434
       OLLAMA_QWEN3_MODEL:   qwen3:1.7b
+      Crypto__EmailEncryptionKey: ${CRYPTO_EMAIL_ENCYRPTION_KEY}
+      Crypto__EmailHmacKey: ${CRYPTO_EMAIL_HMAC_KEY}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
