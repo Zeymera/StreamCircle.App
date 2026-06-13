@@ -1,6 +1,7 @@
 using StreamCircle.App.Contracts.Events.Requests;
 using StreamCircle.App.Contracts.Events.Responses;
 using StreamCircle.App.Contracts.Files;
+using StreamCircle.App.Contracts.Payments;
 
 namespace StreamCircle.App.Web.Services;
 
@@ -195,4 +196,20 @@ internal sealed class EventApiClient(HttpClient client)
     }
 
     public static Uri GetQrPngUri(Guid id) => new($"/api/events/{id}/qr.png", UriKind.Relative);
+
+    public async Task<CreateCheckoutResponse?> CreateCheckoutAsync(Guid eventId, string currency, string? langCode = null, CancellationToken ct = default)
+    {
+        var response = await client.PostAsJsonAsync(
+            new Uri("/api/payments/checkout", UriKind.Relative),
+            new CreateCheckoutRequest(eventId, currency, langCode), ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<CreateCheckoutResponse>(ct);
+    }
+
+    public async Task<PurchaseResponse?> GetPurchaseAsync(Guid purchaseId, CancellationToken ct = default)
+    {
+        var response = await client.GetAsync(new Uri($"/api/payments/purchase/{purchaseId}", UriKind.Relative), ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<PurchaseResponse>(ct);
+    }
 }

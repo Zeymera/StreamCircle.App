@@ -33,16 +33,32 @@
     <section class="flex flex-col items-center px-4 pt-8 pb-6 text-center">
         @if (_info is not null && !_info.IsAcceptingUploads)
         {
-            <!-- Event closed state -->
-            <div class="w-full max-w-md flex flex-col items-center gap-5 py-8">
-                <div class="w-20 h-20 rounded-full bg-error/10 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[40px] text-error">block</span>
+            @if (!_info.IsPaid)
+            {
+                <!-- Payment not completed yet -->
+                <div class="w-full max-w-md flex flex-col items-center gap-5 py-8">
+                    <div class="w-20 h-20 rounded-full bg-tertiary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[40px] text-tertiary">hourglass_top</span>
+                    </div>
+                    <div class="space-y-2">
+                        <h2 class="font-headline-md text-headline-md text-on-surface">@L["Upload_PaymentRequired_Title"]</h2>
+                        <p class="font-body-md text-body-md text-on-surface-variant">@L["Upload_PaymentRequired_Body"]</p>
+                    </div>
                 </div>
-                <div class="space-y-2">
-                    <h2 class="font-headline-md text-headline-md text-on-surface">@L["Upload_Closed_Title"]</h2>
-                    <p class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Closed_Body"]</p>
+            }
+            else
+            {
+                <!-- Event closed state -->
+                <div class="w-full max-w-md flex flex-col items-center gap-5 py-8">
+                    <div class="w-20 h-20 rounded-full bg-error/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[40px] text-error">block</span>
+                    </div>
+                    <div class="space-y-2">
+                        <h2 class="font-headline-md text-headline-md text-on-surface">@L["Upload_Closed_Title"]</h2>
+                        <p class="font-body-md text-body-md text-on-surface-variant">@L["Upload_Closed_Body"]</p>
+                    </div>
                 </div>
-            </div>
+            }
         }
         else
         {

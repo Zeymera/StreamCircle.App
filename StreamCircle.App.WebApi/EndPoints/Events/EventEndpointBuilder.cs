@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Stripe;
 using StreamCircle.App.Contracts.Events.Requests;
 using StreamCircle.App.Contracts.Events.Responses;
 using StreamCircle.App.Contracts.Files;
+using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
@@ -28,8 +32,7 @@ internal static class EventEndpointBuilder
             .AddEndpointFilter<ValidationFilter<CreateEventRequest>>()
             .Produces<EventListItem>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status402PaymentRequired);
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         events.MapGet("/{id:guid}", GetById)
             .WithName("GetEventById")
@@ -47,7 +50,8 @@ internal static class EventEndpointBuilder
             .WithName("DeleteEvent")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces<string>(StatusCodes.Status409Conflict);
 
         events.MapGet("/{id:guid}/stats", GetStats)
             .WithName("GetEventStats")
@@ -133,11 +137,12 @@ internal static class EventEndpointBuilder
             .Select(e => new
             {
                 Event     = e,
-                FileCount = db.StreamCircleItemSet.Count(s => s.EventId == e.Id)
+                FileCount = db.StreamCircleItemSet.Count(s => s.EventId == e.Id),
+                IsPaid    = db.ShortUrlSet.Any(s => s.EventId == e.Id)
             })
             .ToListAsync(ct);
 
-        var result = items.Select(x => ToListItem(x.Event, x.FileCount)).ToList();
+        var result = items.Select(x => ToListItem(x.Event, x.FileCount, x.IsPaid)).ToList();
 
         logger.LogDebug("GetAll: returned {Count} events for user {UserId}.", result.Count, ctx.Id.Value);
         return TypedResults.Ok<IReadOnlyList<EventListItem>>(result);
@@ -148,58 +153,19 @@ internal static class EventEndpointBuilder
         CreateEventRequest request,
         AppDbContext db,
         ICurrentUserService currentUser,
-        IUrlShorterService urlShorter,
-        HttpContext httpContext,
         IFileStorageService storage,
         TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Events");
-        var ctx = await currentUser.ResolveAsync(ct);        
-        // ── Validate purchase ─────────────────────────────────────────────
-        int fileLimit = 0;
-        EventPurchase? purchase = null;
+        var ctx = await currentUser.ResolveAsync(ct);
 
-        if (request.PurchaseId.HasValue)
-        {
-            purchase = await db.EventPurchaseSet
-                .FirstOrDefaultAsync(p => p.Id == request.PurchaseId.Value
-                                       && p.UserId == ctx.Id.Value, ct);
-
-            if (purchase is null)
-            {
-                logger.LogWarning("Create: purchase {PurchaseId} not found for user {UserId}.", request.PurchaseId, ctx.Id.Value);
-                return TypedResults.BadRequest("Purchase not found.");
-            }
-
-            if (!purchase.IsAvailable)
-            {
-                logger.LogWarning("Create: purchase {PurchaseId} is not available (status={Status}).", purchase.Id, purchase.Status);
-                return TypedResults.BadRequest($"Purchase is not available (status: {purchase.Status}).");
-            }
-
-            fileLimit = purchase.Plan.GetFileLimit();
-        }
-
-        var ev = Event.Create(ctx.Id.Value, request.Name, request.EventHeader,
+        var ev = StreamCircle.App.Domain.Events.Event.Create(ctx.Id.Value, request.Name, request.EventHeader,
             request.DateTime.ToUniversalTime(), request.Address, request.Description,
-            request.Occasion, fileLimit);
-
-        var req         = httpContext.Request;
-        var originalUrl = new Uri($"{req.Scheme}://{req.Host}/upload/{ev.Id}");
-        var generatedUrl = await urlShorter.ShortenUrlAsync(ev.Id);
-        var shortUrl    = ShortUrl.Create(ev.Id, originalUrl, generatedUrl);
+            request.Occasion);
 
         db.EventSet.Add(ev);
-        db.ShortUrlSet.Add(shortUrl);
-
-        if (purchase is not null)
-        {
-            purchase.LinkEvent(ev.Id);
-            logger.LogInformation("Purchase {PurchaseId} (plan={Plan}) linked to event {EventId}.",
-                purchase.Id, purchase.Plan, ev.Id);
-        }
 
         var stats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ctx.Id.Value, ct);
         if (stats is null)
@@ -216,10 +182,10 @@ internal static class EventEndpointBuilder
         // {eventId}/ prefix exists before any files are uploaded.
         _ = storage.InitFolderAsync(ev.Id, ct);
 
-        logger.LogInformation("Event {EventId} created by user {UserId}. Plan={Plan} FileLimit={FileLimit} ShortUrl={ShortUrl}.",
-            ev.Id, ctx.Id.Value, purchase?.Plan.ToString() ?? "none", fileLimit, generatedUrl);
+        logger.LogInformation("Event {EventId} created by user {UserId}. Awaiting payment.",
+            ev.Id, ctx.Id.Value);
 
-        return TypedResults.Created($"/api/events/{ev.Id}", ToListItem(ev, 0));
+        return TypedResults.Created($"/api/events/{ev.Id}", ToListItem(ev, 0, isPaid: false));
     }
 
     // ── GET /api/events/{id} ──────────────────────────────────────────────────
@@ -288,16 +254,19 @@ internal static class EventEndpointBuilder
         await db.SaveChangesAsync(ct);
 
         var fileCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == id, ct);
+        var isPaid    = await db.ShortUrlSet.AnyAsync(s => s.EventId == id, ct);
 
         logger.LogInformation("Event {EventId} updated by user {UserId}.", id, ctx.Id!.Value);
-        return TypedResults.Ok(ToListItem(ev, fileCount));
+        return TypedResults.Ok(ToListItem(ev, fileCount, isPaid));
     }
 
     // ── DELETE /api/events/{id} ───────────────────────────────────────────────
-    private static async Task<Results<NoContent, NotFound, BadRequest<string>>> Delete(
+    private static async Task<Results<NoContent, NotFound, BadRequest<string>, Conflict<string>>> Delete(
         Guid id,
         AppDbContext db, ICurrentUserService currentUser,
         IFileStorageService storage,
+        IEmailService emailService,
+        IOptions<StripeOptions> stripeOpts,
         TimeProvider time,
         ILoggerFactory loggerFactory, CancellationToken ct)
     {
@@ -312,12 +281,56 @@ internal static class EventEndpointBuilder
             return TypedResults.NotFound();
         }
 
+        // Once files have been uploaded, deletion must go through support so the
+        // refund and any uploaded media can be handled together.
+        var hasFiles = await db.StreamCircleItemSet.AnyAsync(s => s.EventId == id, ct);
+        if (hasFiles)
+        {
+            logger.LogWarning("Delete: event {EventId} has uploaded files — deletion blocked, support contact required.", id);
+            return TypedResults.Conflict("EVENT_HAS_FILES");
+        }
+
         if (!ev.CanBeDeleted)
         {
             logger.LogWarning("Delete: event {EventId} cannot be deleted (status={Status}).", id, ev.Status);
             return TypedResults.BadRequest("Only events with status 'Waiting' can be deleted.");
         }
 
+        // Refund any completed EventPass purchase for this event before removing it
+        var purchase = await db.EventPurchaseSet
+            .Where(p => p.EventId == id && (p.Status == PurchaseStatus.Completed || p.Status == PurchaseStatus.Used))
+            .FirstOrDefaultAsync(ct);
+
+        var refunded = false;
+        if (purchase is not null && !string.IsNullOrEmpty(purchase.StripePaymentIntentId))
+        {
+            var opts = stripeOpts.Value;
+            if (string.IsNullOrEmpty(opts.SecretKey))
+            {
+                logger.LogError("Delete: cannot refund purchase {PurchaseId} for event {EventId} — Stripe is not configured.", purchase.Id, id);
+                return TypedResults.BadRequest("Could not process the refund. Please try again later.");
+            }
+
+            StripeConfiguration.ApiKey = opts.SecretKey;
+            try
+            {
+                var refund = await new RefundService().CreateAsync(new RefundCreateOptions
+                {
+                    PaymentIntent = purchase.StripePaymentIntentId,
+                }, cancellationToken: ct);
+                purchase.Refund(refund.Id);
+                refunded = true;
+                logger.LogInformation("Delete: refunded purchase {PurchaseId} ({PaymentIntent}) for event {EventId}.",
+                    purchase.Id, purchase.StripePaymentIntentId, id);
+            }
+            catch (StripeException ex)
+            {
+                logger.LogError(ex, "Delete: Stripe refund failed for purchase {PurchaseId}, event {EventId}.", purchase.Id, id);
+                return TypedResults.BadRequest("Could not process the refund. Please try again later.");
+            }
+        }
+
+        var eventName = ev.Name;
         db.EventSet.Remove(ev);
 
         var stats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ctx.Id.Value, ct);
@@ -325,10 +338,20 @@ internal static class EventEndpointBuilder
 
         await db.SaveChangesAsync(ct);
 
-        // Use DB as source of truth — if no StreamCircleItems exist, clean up R2 folder
-        var hasFiles = await db.StreamCircleItemSet.AnyAsync(s => s.EventId == id, ct);
-        if (!hasFiles)
-            _ = storage.DeleteFolderAsync(id, CancellationToken.None);
+        // No uploaded files — safe to remove any leftover R2 folder for this event
+        _ = storage.DeleteFolderAsync(id, CancellationToken.None);
+
+        if (refunded)
+        {
+            var user = await db.UserSet
+                .Where(u => u.Id == ctx.Id.Value)
+                .Select(u => new { u.EmailAddress, u.FirstName, u.LangCode })
+                .FirstOrDefaultAsync(CancellationToken.None);
+
+            if (user is not null)
+                await emailService.SendEventDeletedRefundAsync(
+                    user.EmailAddress, user.FirstName, eventName, user.LangCode, CancellationToken.None);
+        }
 
         logger.LogInformation("Event {EventId} deleted by user {UserId}.", id, ctx.Id!.Value);
         return TypedResults.NoContent();
@@ -367,9 +390,10 @@ internal static class EventEndpointBuilder
         await db.SaveChangesAsync(ct);
 
         var fileCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == id, ct);
+        var isPaid    = await db.ShortUrlSet.AnyAsync(s => s.EventId == id, ct);
 
         logger.LogInformation("Event {EventId} cancelled by user {UserId}.", id, ctx.Id!.Value);
-        return TypedResults.Ok(ToListItem(ev, fileCount));
+        return TypedResults.Ok(ToListItem(ev, fileCount, isPaid));
     }
 
     // ── POST /api/events/{id}/archive ────────────────────────────────────────
@@ -399,9 +423,10 @@ internal static class EventEndpointBuilder
         await db.SaveChangesAsync(ct);
 
         var fileCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == id, ct);
+        var isPaid    = await db.ShortUrlSet.AnyAsync(s => s.EventId == id, ct);
 
         logger.LogInformation("Event {EventId} archived by user {UserId}.", id, ctx.Id!.Value);
-        return TypedResults.Ok(ToListItem(ev, fileCount));
+        return TypedResults.Ok(ToListItem(ev, fileCount, isPaid));
     }
 
     // ── GET /api/events/{id}/stats ────────────────────────────────────────────
@@ -606,11 +631,14 @@ internal static class EventEndpointBuilder
             .Select(u => u.LangCode)
             .FirstOrDefaultAsync(ct) ?? "en";
 
-        var isAcceptingUploads = ev.Status is not (EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed);
+        var isPaid = await db.ShortUrlSet.AnyAsync(s => s.EventId == id, ct);
+
+        var isAcceptingUploads = isPaid
+            && ev.Status is not (EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed);
         return TypedResults.Ok(new EventPublicInfo(
             ev.Id, ev.Name, ev.EventHeader, ev.DateTime, ev.Address,
             coverUrl is null ? null : new Uri(coverUrl),
-            creatorLang, isAcceptingUploads));
+            creatorLang, isAcceptingUploads, isPaid));
     }
     private static async Task<IResult> GenerateAiCover(
         Guid id,
@@ -700,14 +728,8 @@ internal static class EventEndpointBuilder
         await emailService.SendEventShareLinkAsync(
             request.RecipientEmail, ev.Name, ev.EventHeader, shortUrlUri.ToString(), langCode, ct);
 
-        logger.LogInformation("Event share email queued for event {EventId} to {Email}.", id, MaskEmail(request.RecipientEmail));
+        logger.LogInformation("Event share email queued for event {EventId} to {Email}.", id, request.RecipientEmail.MaskEmail());
         return TypedResults.NoContent();
-    }
-
-    private static string MaskEmail(string email)
-    {
-        var at = email.IndexOf('@', StringComparison.Ordinal);
-        return at <= 1 ? "***" : $"{email[0]}***{email[at..]}";
     }
 
     // ── GET /api/events/{id}/poster (anonymous) ───────────────────────────────
@@ -729,7 +751,7 @@ internal static class EventEndpointBuilder
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-    private static EventListItem ToListItem(Event ev, int fileCount) => new(
+    private static EventListItem ToListItem(Domain.Events.Event ev, int fileCount, bool isPaid) => new(
         Id:             ev.Id,
         Name:           ev.Name,
         EventHeader:    ev.EventHeader,
@@ -743,9 +765,10 @@ internal static class EventEndpointBuilder
         CanBeEdited:    ev.CanBeEdited,
         CanBeCancelled: ev.CanBeCancelled,
         CanBeArchived:  ev.CanBeArchived,
-        HasCover:       ev.CoverImageData is not null);
+        HasCover:       ev.CoverImageData is not null,
+        IsPaid:         isPaid);
 
-    private static EventResponse ToResponse(Event ev, int fileCount, string? qrBase64, string? contentUrl, string? coverBase64) => new(
+    private static EventResponse ToResponse(StreamCircle.App.Domain.Events.Event ev, int fileCount, string? qrBase64, string? contentUrl, string? coverBase64) => new(
         Id:               ev.Id,
         Name:             ev.Name,
         EventHeader:      ev.EventHeader,

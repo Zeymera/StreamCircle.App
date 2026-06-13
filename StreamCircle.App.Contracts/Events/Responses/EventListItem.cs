@@ -16,4 +16,5 @@ public sealed record EventListItem(
     bool CanBeEdited,
     bool CanBeCancelled,
     bool CanBeArchived,
-    bool HasCover = false);
+    bool HasCover = false,
+    bool IsPaid = false);

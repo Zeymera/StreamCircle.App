@@ -9,6 +9,9 @@ services:
       POSTGRES_DB:       streamcircle
       POSTGRES_USER:     sc_user
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      R2_ENDPOINT: ${R2_ENDPOINT}
+      R2_BUCKET: ${R2_BUCKET}
+      R2_SUBFOLDER: ${R2_SUBFOLDER}
     volumes:
       - pgdata18:/var/lib/postgresql/18/main
     networks:
@@ -167,9 +170,10 @@ services:
       Cors__AllowedOrigins__5:   https://www.streamcircle.nl
       Stripe__SecretKey:         ${STRIPE_SECRET_KEY}
       Stripe__WebhookSecret:     ${STRIPE_WEBHOOK_SECRET}
-      Stripe__StarterPriceId:    ${STRIPE_STARTER_PRICE_ID}
-      Stripe__ProPriceId:        ${STRIPE_PRO_PRICE_ID}
-      Stripe__UnlimitedPriceId:  ${STRIPE_UNLIMITED_PRICE_ID}
+      Stripe__EventPassPriceIdUsd: ${STRIPE_EVENT_PASS_PRICE_ID_USD}
+      Stripe__EventPassPriceIdEur: ${STRIPE_EVENT_PASS_PRICE_ID_EUR}
+      Stripe__EventPassPriceIdTry: ${STRIPE_EVENT_PASS_PRICE_ID_TRY}
+      Stripe__WebBaseUrl:        https://${DOMAIN}
       # OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       # OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
@@ -177,6 +181,8 @@ services:
       Resend__ApiKey:       ${RESEND_APIKEY}
       OLLAMA_QWEN3_URI:     http://ollama:11434
       OLLAMA_QWEN3_MODEL:   qwen3:1.7b
+      Crypto__EmailEncryptionKey: ${CRYPTO_EMAIL_ENCYRPTION_KEY}
+      Crypto__EmailHmacKey: ${CRYPTO_EMAIL_HMAC_KEY}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s

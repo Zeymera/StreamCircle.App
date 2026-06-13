@@ -8,4 +8,5 @@ public sealed record EventPublicInfo(
     string?  Address,
     Uri?     CoverImageUrl,
     string   CreatorLangCode,
-    bool     IsAcceptingUploads);
+    bool     IsAcceptingUploads,
+    bool     IsPaid);

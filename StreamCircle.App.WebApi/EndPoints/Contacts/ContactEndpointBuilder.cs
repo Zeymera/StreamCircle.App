@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using StreamCircle.App.Contracts.Contacts;
+using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Contacts;
@@ -45,7 +46,7 @@ internal static class ContactEndpointBuilder
             request.FirstName, request.LastName, request.Email,
             request.Topic, request.Message, ct);
 
-        logger.LogInformation("Contact: queued for {Email} (topic={Topic}).", request.Email, request.Topic);
+        logger.LogInformation("Contact: queued for {Email} (topic={Topic}).", request.Email.MaskEmail(), request.Topic);
         return TypedResults.NoContent();
     }
 }

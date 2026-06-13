@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Resend;
 using StreamCircle.App.Domain.Emails;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.WebApi.Extensions;
 
 namespace StreamCircle.App.WebApi.Services;
 
@@ -85,7 +86,7 @@ internal sealed class EmailOutboxProcessorService(
             var now = timeProvider.GetUtcNow().UtcDateTime;
             logger.LogInformation(
                 "Email outbox: sending email {Id} | Subject={Subject} | To={To}.",
-                email.Id, email.Subject, MaskEmail(email.To));
+                email.Id, email.Subject, email.To.MaskEmail());
             try
             {
                 var message = new EmailMessage
@@ -101,7 +102,7 @@ internal sealed class EmailOutboxProcessorService(
                 sent++;
                 logger.LogInformation(
                     "Email outbox: email {Id} delivered successfully to {To}.",
-                    email.Id, MaskEmail(email.To));
+                    email.Id, email.To.MaskEmail());
             }
             catch (Exception ex)
             {
@@ -109,7 +110,7 @@ internal sealed class EmailOutboxProcessorService(
                 failed++;
                 logger.LogError(ex,
                     "Email outbox: failed to deliver email {Id} to {To}. Error={Error}",
-                    email.Id, MaskEmail(email.To), ex.Message);
+                    email.Id, email.To.MaskEmail(), ex.Message);
             }
         }
 
@@ -117,11 +118,5 @@ internal sealed class EmailOutboxProcessorService(
         logger.LogInformation(
             "Email outbox: batch complete — {Sent} sent, {Failed} failed.",
             sent, failed);
-    }
-
-    private static string MaskEmail(string email)
-    {
-        var at = email.IndexOf('@', StringComparison.Ordinal);
-        return at <= 1 ? "***" : $"{email[0]}***{email[at..]}";
     }
 }

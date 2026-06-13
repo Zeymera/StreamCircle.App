@@ -2,6 +2,7 @@
 using Microsoft.IdentityModel.Tokens;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Domain.Users;
+using StreamCircle.App.WebApi.Extensions;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -106,7 +107,7 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
             }
 
             var email = principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
-            logger?.LogInformation("Password reset token validated successfully for email: {Email}", email);
+            logger?.LogInformation("Password reset token validated successfully for email: {Email}", email?.MaskEmail());
             return email;
         }
         catch (SecurityTokenExpiredException ex)

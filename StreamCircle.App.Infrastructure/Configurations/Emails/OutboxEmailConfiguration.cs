@@ -1,10 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using StreamCircle.App.Domain.Emails;
+using StreamCircle.App.Infrastructure.Abstractions;
+using StreamCircle.App.Infrastructure.Configurations;
+using StreamCircle.App.Infrastructure.Convertors;
 
 namespace StreamCircle.App.Infrastructure.Configurations.Emails;
 
-internal sealed class OutboxEmailConfiguration : IEntityTypeConfiguration<OutboxEmail>
+internal sealed class OutboxEmailConfiguration(IEmailCryptoService crypto) : IEntityTypeConfiguration<OutboxEmail>, ICryptoDependentConfiguration
 {
     public void Configure(EntityTypeBuilder<OutboxEmail> builder)
     {
@@ -14,7 +17,10 @@ internal sealed class OutboxEmailConfiguration : IEntityTypeConfiguration<Outbox
         builder.Property(e => e.Id).UseIdentityColumn();
 
         builder.Property(e => e.From).IsRequired().HasMaxLength(200);
-        builder.Property(e => e.To).IsRequired().HasMaxLength(200);
+        builder.Property(e => e.To)
+               .IsRequired()
+               .HasConversion(new EmailCryptoConvertor(crypto))
+               .HasColumnName("ToEncrypted");
         builder.Property(e => e.Subject).IsRequired().HasMaxLength(500);
         builder.Property(e => e.HtmlBody).IsRequired().HasColumnType("text");
         builder.Property(e => e.Status)

@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
 using StreamCircle.App.Contracts.Users.Requests;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.Infrastructure.Abstractions;
+using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
@@ -78,17 +81,19 @@ internal static class AuthenticationEndpointBuilder
         LoginRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        IEmailCryptoService crypto,
         TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Auth");
 
-        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailAddress == request.EmailAddress, ct);
+        var emailHash = crypto.Hash(request.EmailAddress);
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailHash == emailHash, ct);
 
         if (user is null || !user.HasPassword || !PasswordHasher.Verify(request.Password, user.PasswordHash))
         {
-            logger.LogWarning("Login failed — invalid credentials for email {Email}.", MaskEmail(request.EmailAddress));
+            logger.LogWarning("Login failed — invalid credentials for email {Email}.", request.EmailAddress.MaskEmail());
             return TypedResults.Unauthorized();
         }
 
@@ -234,8 +239,10 @@ internal static class AuthenticationEndpointBuilder
         ExternalLoginRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        IEmailCryptoService crypto,
         TimeProvider time,
         IHttpClientFactory httpClientFactory,
+        IServiceScopeFactory scopeFactory,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -247,7 +254,8 @@ internal static class AuthenticationEndpointBuilder
             return TypedResults.Unauthorized();
         }
 
-        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailAddress == request.Email, ct);
+        var emailHash = crypto.Hash(request.Email);
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailHash == emailHash, ct);
 
         if (user is null)
         {
@@ -261,12 +269,12 @@ internal static class AuthenticationEndpointBuilder
             if (string.IsNullOrEmpty(firstName))
                 firstName = request.Email.Split('@')[0];
 
-            user = User.Create(request.Email, firstName, lastName, request.Provider, request.Lang, request.TimeZoneId);
+            user = User.Create(request.Email, emailHash, firstName, lastName, request.Provider, request.Lang, request.TimeZoneId);
             db.UserSet.Add(user);
             await db.SaveChangesAsync(ct);
             logger.LogInformation(
                 "External login: new user auto-created via {Provider}. UserId={UserId} Email={Email}.",
-                request.Provider, user.Id, MaskEmail(request.Email));
+                request.Provider, user.Id, request.Email.MaskEmail());
         }
 
         var extNow = time.GetUtcNow();
@@ -274,7 +282,7 @@ internal static class AuthenticationEndpointBuilder
 
         // Download and store profile photo on first login if user has no avatar yet
         if (user.AvatarData is null && request.AvatarUrl is not null)
-            _ = DownloadAndSaveAvatarAsync(db, user.Id, request.AvatarUrl.ToString(), httpClientFactory, logger);
+            _ = DownloadAndSaveAvatarAsync(scopeFactory, user.Id, request.AvatarUrl.ToString(), httpClientFactory, logger);
 
         await db.RefreshTokenSet
             .Where(t => t.UserId == user.Id && t.RevokedAt == null)
@@ -297,8 +305,12 @@ internal static class AuthenticationEndpointBuilder
     }
 
     // ── Background: download OAuth profile photo and persist to DB ────────────
+    // This runs fire-and-forget (not awaited) after the response has been built, so the
+    // request's scoped AppDbContext may already be disposed by the time the HTTP download
+    // finishes. We resolve a fresh AppDbContext from a new DI scope instead of taking one
+    // as a parameter, so this background work has its own lifetime independent of the request.
     private static async Task DownloadAndSaveAvatarAsync(
-        AppDbContext db, int userId, string url,
+        IServiceScopeFactory scopeFactory, int userId, string url,
         IHttpClientFactory httpClientFactory, ILogger logger)
     {
         try
@@ -307,6 +319,9 @@ internal static class AuthenticationEndpointBuilder
             var bytes         = await http.GetByteArrayAsync(new Uri(url));
             var contentType   = url.Contains(".png", StringComparison.OrdinalIgnoreCase)
                                 ? "image/png" : "image/jpeg";
+
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             var affected = await db.UserSet
                 .Where(u => u.Id == userId && u.AvatarData == null)
@@ -329,6 +344,7 @@ internal static class AuthenticationEndpointBuilder
         HttpContext ctx,
         AppDbContext db,
         JwtTokenService tokenService,
+        IEmailCryptoService crypto,
         IEmailService emailService,
         IConfiguration configuration,
         ILoggerFactory loggerFactory,
@@ -336,9 +352,11 @@ internal static class AuthenticationEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Auth");
 
+        var emailHash = crypto.Hash(request.EmailAddress);
         var user = await db.UserSet.AsNoTracking()
+            .Where(u => u.EmailHash == emailHash)
             .Select(s => new { s.Id, s.EmailAddress, s.FirstName, s.LangCode, s.HasPassword })
-            .FirstOrDefaultAsync(u => u.EmailAddress == request.EmailAddress, ct);
+            .FirstOrDefaultAsync(ct);
 
         if (user is not null && user.HasPassword)
         {
@@ -352,7 +370,7 @@ internal static class AuthenticationEndpointBuilder
         else
         {
             logger.LogDebug("Forgot-password request for unknown or password-less account: {MaskedEmail}.",
-                MaskEmail(request.EmailAddress));
+                request.EmailAddress.MaskEmail());
         }
 
         return TypedResults.Ok("If that email address is registered, a reset link has been sent.");
@@ -363,6 +381,7 @@ internal static class AuthenticationEndpointBuilder
         ResetPasswordRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
+        IEmailCryptoService crypto,
         TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
@@ -376,11 +395,12 @@ internal static class AuthenticationEndpointBuilder
             return TypedResults.BadRequest("The reset link is invalid or has expired.");
         }
 
-        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailAddress == email, ct);
+        var emailHash = crypto.Hash(email);
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailHash == emailHash, ct);
         if (user is null)
         {
             logger.LogWarning("Password reset rejected — no user found for token email {MaskedEmail}.",
-                MaskEmail(email));
+                email.MaskEmail());
             return TypedResults.BadRequest("The reset link is invalid or has expired.");
         }
 
@@ -405,14 +425,6 @@ internal static class AuthenticationEndpointBuilder
 
     private static Task<bool> IsAdminAsync(AppDbContext db, int userId, CancellationToken ct) =>
         db.UserRoleSet.AnyAsync(ur => ur.UserId == userId && ur.Role.Name == Role.Admin, ct);
-
-    // Mask email to avoid storing PII in logs: j***@example.com
-    private static string MaskEmail(string email)
-    {
-        var at = email.IndexOf('@', StringComparison.Ordinal);
-        if (at <= 1) return "***";
-        return $"{email[0]}***{email[at..]}";
-    }
 
     // Build the user-facing base URL (e.g. https://streamcircle.app) used for email links.
     // The webapp service calls the API internally over http://webapi:8080, so the API can't

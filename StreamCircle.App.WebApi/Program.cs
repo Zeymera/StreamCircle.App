@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Resend;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.Infrastructure.Abstractions;
 using StreamCircle.App.WebApi.EndPoints.Auths;
 using StreamCircle.App.WebApi.EndPoints.Contacts;
 using StreamCircle.App.WebApi.EndPoints.Dashboard;
@@ -108,8 +109,8 @@ builder.Services.AddScoped<IUserService, UserService>();
 // Prod: Set AppSettings__ShortUrlBase = https://stream.app via environment variable / Key Vault.
 var shortUrlBase = (builder.Configuration["AppSettings:ShortUrlBase"] ?? "https://stream.app").TrimEnd('/');
 
-builder.Services.AddScoped<IUrlShorterService>(sp =>
-    new UrlShorterService(sp.GetRequiredService<ICurrentUserService>(), shortUrlBase));
+builder.Services.AddScoped<IUrlShorterService>(_ =>
+    new UrlShorterService(shortUrlBase));
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
 builder.Services.AddSingleton<IPerceptualHashService, SkiaPerceptualHashService>();
@@ -152,8 +153,9 @@ try
 {
     using var scope = app.Services.CreateScope();
     var appDbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var crypto = scope.ServiceProvider.GetRequiredService<IEmailCryptoService>();
     var migrationLogger = scope.ServiceProvider.GetRequiredService<ILogger<DatabaseMigrationService>>();
-    await new DatabaseMigrationService(appDbContext, builder.Configuration, migrationLogger).MigrateAsync();
+    await new DatabaseMigrationService(appDbContext, crypto, builder.Configuration, migrationLogger).MigrateAsync();
 }
 catch (Exception ex)
 {

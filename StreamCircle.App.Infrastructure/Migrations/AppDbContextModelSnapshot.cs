@@ -17,10 +17,9 @@ namespace StreamCircle.App.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("StreamCircle.App.Domain.Emails.OutboxEmail", b =>
@@ -66,10 +65,10 @@ namespace StreamCircle.App.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<string>("To")
+                    b.Property<byte[]>("To")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("bytea")
+                        .HasColumnName("ToEncrypted");
 
                     b.HasKey("Id");
 
@@ -185,22 +184,41 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("Amount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("numeric(10,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.Property<Guid?>("EventId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Plan")
+                    b.Property<bool>("IsRefunded")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("PlanId")
                         .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<string>("StripePaymentIntentId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("StripeRefundId")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -460,10 +478,20 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.Property<byte[]>("AvatarData")
                         .HasColumnType("bytea");
 
-                    b.Property<string>("EmailAddress")
+                    b.Property<byte[]>("EmailAddress")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("citext");
+                        .HasColumnType("bytea")
+                        .HasColumnName("EmailEncrypted");
+
+                    b.Property<string>("EmailHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<short>("EmailHashVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)1);
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -498,7 +526,7 @@ namespace StreamCircle.App.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EmailAddress")
+                    b.HasIndex("EmailHash")
                         .IsUnique();
 
                     b.ToTable("Users", (string)null);

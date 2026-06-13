@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using StreamCircle.App.Infrastructure.Abstractions;
 
 namespace StreamCircle.App.Infrastructure;
 
@@ -13,6 +14,15 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<A
             .UseNpgsql("Host=localhost;Database=streamcircle_design;Username=postgres;Password=postgres")
             .Options;
 
-        return new AppDbContext(options);
+        return new AppDbContext(options, new DesignTimeEmailCryptoService());
+    }
+
+    // The converter's Encrypt/Decrypt/Hash delegates are never invoked while building the
+    // model for migration generation, so a no-op implementation is sufficient here.
+    private sealed class DesignTimeEmailCryptoService : IEmailCryptoService
+    {
+        public byte[] Encrypt(string email) => [];
+        public string Decrypt(byte[] encrypted) => string.Empty;
+        public string Hash(string email) => string.Empty;
     }
 }

@@ -8,5 +8,4 @@ public sealed record CreateEventRequest(
     DateTime DateTime,
     string? Address,
     string? Description,
-    EventOccasion Occasion = EventOccasion.Other,
-    Guid?   PurchaseId = null);
+    EventOccasion Occasion = EventOccasion.Other);

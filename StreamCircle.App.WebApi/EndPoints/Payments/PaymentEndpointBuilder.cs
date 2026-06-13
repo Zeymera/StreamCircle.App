@@ -57,31 +57,51 @@ internal static class PaymentEndpointBuilder
         if (string.IsNullOrEmpty(opts.SecretKey))
             return TypedResults.Problem("Payment service is not configured.", statusCode: 503);
 
-        if (!Enum.TryParse<EventPlan>(request.Plan, ignoreCase: true, out var plan))
-            return TypedResults.BadRequest($"Unknown plan '{request.Plan}'. Use Starter, Pro, or Unlimited.");
+        var ev = await db.EventSet
+            .FirstOrDefaultAsync(e => e.Id == request.EventId && e.UserId == ctx.Id!.Value, ct);
+        if (ev is null)
+            return TypedResults.NotFound();
 
-        var priceId = plan switch
+        var alreadyPaid = await db.ShortUrlSet.AnyAsync(s => s.EventId == request.EventId, ct);
+        if (alreadyPaid)
+            return TypedResults.BadRequest("This event has already been paid for.");
+
+        var currency = request.Currency.Trim().ToUpperInvariant();
+        var priceId = currency switch
         {
-            EventPlan.Starter   => opts.StarterPriceId,
-            EventPlan.Pro       => opts.ProPriceId,
-            EventPlan.Unlimited => opts.UnlimitedPriceId,
-            _                   => null,
+            "USD" => opts.EventPassPriceIdUsd,
+            "EUR" => opts.EventPassPriceIdEur,
+            "TRY" => opts.EventPassPriceIdTry,
+            _     => null,
         };
 
         if (string.IsNullOrEmpty(priceId))
-            return TypedResults.Problem($"Price ID for plan '{plan}' is not configured.", statusCode: 503);
+            return TypedResults.BadRequest($"Unsupported currency '{request.Currency}'. Use USD, EUR, or TRY.");
 
-        var purchase = EventPurchase.Create(ctx.Id!.Value, plan, "pending", time);
+        var purchase = EventPurchase.Create(ctx.Id!.Value, EventPlan.EventPass, "pending", request.EventId, currency, time);
         db.EventPurchaseSet.Add(purchase);
         await db.SaveChangesAsync(ct);
 
         StripeConfiguration.ApiKey = opts.SecretKey;
 
+        var user = await db.UserSet
+            .Where(u => u.Id == ctx.Id!.Value)
+            .Select(u => new { u.EmailAddress, u.LangCode })
+            .FirstOrDefaultAsync(ct);
+
+        // Prefer the language currently selected in the UI over the user's saved
+        // preference, since the user may have switched language for this session
+        // without updating their profile.
+        var pageLangCode = request.LangCode?.Trim().ToLowerInvariant();
+        var checkoutLocale = pageLangCode is "en" or "tr" or "nl" ? pageLangCode : user?.LangCode;
+
         var baseUrl = opts.WebBaseUrl?.ToString().TrimEnd('/') ?? string.Empty;
         var sessionOptions = new SessionCreateOptions
         {
             Mode         = "payment",
-            LineItems    =
+            CustomerEmail = user?.EmailAddress,
+            Locale        = checkoutLocale,
+            LineItems =
             [
                 new SessionLineItemOptions
                 {
@@ -89,13 +109,15 @@ internal static class PaymentEndpointBuilder
                     Quantity = 1,
                 }
             ],
-            SuccessUrl   = $"{baseUrl}/events/new?purchaseId={purchase.Id}",
-            CancelUrl    = $"{baseUrl}/events",
+            SuccessUrl        = $"{baseUrl}/events?purchaseId={purchase.Id}",
+            CancelUrl         = $"{baseUrl}/events",
             ClientReferenceId = ctx.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            Metadata     = new Dictionary<string, string>
+            Metadata          = new Dictionary<string, string>
             {
                 ["purchaseId"] = purchase.Id.ToString(),
-                ["plan"]       = plan.ToString(),
+                ["eventId"]    = request.EventId.ToString(),
+                ["planId"]     = EventPlan.EventPass.ToString(),
+                ["currency"]   = currency,
                 ["userId"]     = ctx.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
             },
         };
@@ -108,20 +130,21 @@ internal static class PaymentEndpointBuilder
         }
         catch (StripeException ex)
         {
-            logger.LogError(ex, "Stripe session creation failed for user {UserId}, plan {Plan}.", ctx.Id.Value, plan);
+            logger.LogError(ex, "Stripe session creation failed for user {UserId}, event {EventId}.", ctx.Id.Value, request.EventId);
             db.EventPurchaseSet.Remove(purchase);
             await db.SaveChangesAsync(CancellationToken.None);
             return TypedResults.Problem("Could not create payment session. Please try again.", statusCode: 502);
         }
 
-        // Update purchase with the real Stripe session ID
+        // Update purchase with the real Stripe session ID and charged amount
         await db.EventPurchaseSet
             .Where(p => p.Id == purchase.Id)
             .ExecuteUpdateAsync(s => s
-                .SetProperty(p => p.StripeSessionId, session.Id), ct);
+                .SetProperty(p => p.StripeSessionId, session.Id)
+                .SetProperty(p => p.Amount, (session.AmountTotal ?? 0) / 100m), ct);
 
-        logger.LogInformation("Stripe checkout session created: purchaseId={PurchaseId} plan={Plan} userId={UserId}.",
-            purchase.Id, plan, ctx.Id.Value);
+        logger.LogInformation("Stripe checkout session created: purchaseId={PurchaseId} eventId={EventId} currency={Currency} userId={UserId}.",
+            purchase.Id, request.EventId, currency, ctx.Id.Value);
 
         return TypedResults.Ok(new CreateCheckoutResponse(purchase.Id, new Uri(session.Url)));
     }
@@ -131,6 +154,8 @@ internal static class PaymentEndpointBuilder
         Guid purchaseId,
         AppDbContext db,
         ICurrentUserService currentUser,
+        IUrlShorterService urlShorter,
+        IEmailService emailService,
         IOptions<StripeOptions> stripeOpts,
         TimeProvider time,
         ILoggerFactory loggerFactory,
@@ -169,11 +194,14 @@ internal static class PaymentEndpointBuilder
             }
         }
 
+        if (purchase.Status == PurchaseStatus.Completed)
+            await ActivateEventPurchaseAsync(db, purchase, urlShorter, emailService, stripeOpts.Value, logger, ct);
+
         return TypedResults.Ok(new PurchaseResponse(
             PurchaseId: purchase.Id,
-            Plan:       purchase.Plan.ToString(),
+            PlanId:     purchase.PlanId.ToString(),
             Status:     purchase.Status.ToString(),
-            FileLimit:  purchase.Plan.GetFileLimit(),
+            FileLimit:  purchase.PlanId.GetFileLimit(),
             EventId:    purchase.EventId));
     }
 
@@ -181,6 +209,8 @@ internal static class PaymentEndpointBuilder
     private static async Task<IResult> HandleWebhook(
         HttpContext httpCtx,
         AppDbContext db,
+        IUrlShorterService urlShorter,
+        IEmailService emailService,
         IOptions<StripeOptions> stripeOpts,
         TimeProvider time,
         ILoggerFactory loggerFactory,
@@ -222,6 +252,9 @@ internal static class PaymentEndpointBuilder
                         await db.SaveChangesAsync(CancellationToken.None);
                         logger.LogInformation("Purchase {PurchaseId} marked Completed via webhook.", purchaseId);
                     }
+
+                    if (purchase is not null && purchase.Status == PurchaseStatus.Completed)
+                        await ActivateEventPurchaseAsync(db, purchase, urlShorter, emailService, stripeOpts.Value, logger, CancellationToken.None);
                 }
                 break;
             }
@@ -236,9 +269,27 @@ internal static class PaymentEndpointBuilder
 
                     if (purchase is not null)
                     {
-                        purchase.Refund();
+                        var refundId = charge.Refunds?.Data?.FirstOrDefault()?.Id;
+                        purchase.Refund(refundId);
                         await db.SaveChangesAsync(CancellationToken.None);
                         logger.LogInformation("Purchase {PurchaseId} refunded.", purchase.Id);
+
+                        var user = await db.UserSet
+                            .Where(u => u.Id == purchase.UserId)
+                            .Select(u => new { u.EmailAddress, u.FirstName, u.LangCode })
+                            .FirstOrDefaultAsync(CancellationToken.None);
+
+                        var eventName = purchase.EventId is { } eventId
+                            ? await db.EventSet.Where(e => e.Id == eventId).Select(e => e.Name).FirstOrDefaultAsync(CancellationToken.None)
+                            : null;
+
+                        if (user is not null)
+                        {
+                            var amount = charge.AmountRefunded / 100m;
+                            await emailService.SendRefundProcessedAsync(
+                                user.EmailAddress, user.FirstName, eventName ?? purchase.PlanId.ToString(),
+                                amount, charge.Currency, user.LangCode, CancellationToken.None);
+                        }
                     }
                 }
                 break;
@@ -246,5 +297,55 @@ internal static class PaymentEndpointBuilder
         }
 
         return TypedResults.Ok();
+    }
+
+    // ── Shared: activate an event after a completed EventPass purchase ─────
+    // Sets the file limit and creates the ShortUrl (which makes the QR code
+    // and short URL visible). Idempotent — safe to call from both the
+    // success-return polling endpoint and the Stripe webhook.
+    private static async Task ActivateEventPurchaseAsync(
+        AppDbContext db,
+        EventPurchase purchase,
+        IUrlShorterService urlShorter,
+        IEmailService emailService,
+        StripeOptions opts,
+        ILogger logger,
+        CancellationToken ct)
+    {
+        if (purchase.Status != PurchaseStatus.Completed) return;
+        if (purchase.EventId is not { } eventId) return;
+
+        var hasShortUrl = await db.ShortUrlSet.AnyAsync(s => s.EventId == eventId, ct);
+        if (!hasShortUrl)
+        {
+            var ev = await db.EventSet.FirstOrDefaultAsync(e => e.Id == eventId, ct);
+            if (ev is not null)
+            {
+                ev.SetFileLimit(purchase.PlanId.GetFileLimit());
+
+                var baseUrl      = opts.WebBaseUrl?.ToString().TrimEnd('/') ?? string.Empty;
+                var originalUrl  = new Uri($"{baseUrl}/upload/{eventId}");
+                var generatedUrl = await urlShorter.ShortenUrlAsync(purchase.UserId, eventId);
+                db.ShortUrlSet.Add(ShortUrl.Create(eventId, originalUrl, generatedUrl));
+
+                logger.LogInformation("Event {EventId} activated after purchase {PurchaseId}: FileLimit={FileLimit} ShortUrl={ShortUrl}.",
+                    eventId, purchase.Id, ev.FileLimit, generatedUrl);
+
+                var user = await db.UserSet
+                    .Where(u => u.Id == purchase.UserId)
+                    .Select(u => new { u.EmailAddress, u.FirstName, u.LangCode })
+                    .FirstOrDefaultAsync(ct);
+
+                if (user is not null)
+                {
+                    var dashboardUrl = $"{baseUrl}/events";
+                    await emailService.SendEventPassActivatedAsync(
+                        user.EmailAddress, user.FirstName, ev.Name, dashboardUrl, user.LangCode, ct);
+                }
+            }
+        }
+
+        purchase.LinkEvent();
+        await db.SaveChangesAsync(ct);
     }
 }

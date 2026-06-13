@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StreamCircle.App.Domain.AppSettings;
+using StreamCircle.App.Infrastructure.Abstractions;
 using StreamCircle.App.Infrastructure.Interceptors;
 
 namespace StreamCircle.App.Infrastructure;
@@ -11,6 +12,7 @@ public static partial class DependencyInjectionService
 {
     public static IServiceCollection InstallInfrastructure(this IServiceCollection services)
     {
+        services.AddSingleton<IEmailCryptoService, EmailCryptoService>();
 
         services.AddDbContext<AppDbContext>((sp, optionsBuilder) =>
         {
