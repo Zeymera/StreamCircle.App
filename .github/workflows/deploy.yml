@@ -280,7 +280,7 @@ jobs:
               # Start postgres first (no-op if already running and healthy)
               docker compose up -d postgres
               echo "Waiting for postgres to be healthy..."
-              until [ "$(docker inspect --format='{{.State.Health.Status}}'o sc_postgres)" = "healthy" ]; do
+              until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_postgres)" = "healthy" ]; do
                 sleep 2
               done
               echo "Postgres is healthy."
