@@ -29,6 +29,7 @@ FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
+
 RUN apt-get update && apt-get install -y --no-install-recommends curl libheif1 libfontconfig1 && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system --gid 1001 appgroup && \
