@@ -139,7 +139,7 @@ services:
 
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
-    image: ghcr.io/${GITHUB_REPOSITORY}/webapi:${IMAGE_TAG:-latest}
+    image: ghcr.io/${GITHUB_REPOSITORY}/webapi:latest
     container_name: sc_webapi
     restart: unless-stopped
     user: "1001:1001"
@@ -203,7 +203,7 @@ services:
 
   # ── Blazor Web App ─────────────────────────────────────────────────────────
   webapp:
-    image: ghcr.io/${GITHUB_REPOSITORY}/webapp:${IMAGE_TAG:-latest}
+    image: ghcr.io/${GITHUB_REPOSITORY}/webapp:latest
     container_name: sc_webapp
     restart: unless-stopped
     user: "1001:1001"
@@ -256,7 +256,7 @@ services:
   #   /etc/ssl/cloudflare/anindapaylas.tr.pem   + .key
   #   /etc/ssl/cloudflare/streamcircle.nl.pem   + .key
   gateway:
-    image: ghcr.io/${GITHUB_REPOSITORY}/gateway:${IMAGE_TAG:-latest}
+    image: ghcr.io/${GITHUB_REPOSITORY}/gateway:latest
     container_name: sc_gateway
     restart: unless-stopped
     user: "1001:1001"
