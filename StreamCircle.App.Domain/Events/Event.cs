@@ -86,6 +86,8 @@ public sealed class Event : Entity<Guid>
 
     public void MarkArchiveReminderSent(DateTime utcNow) => ArchiveReminderSentAt = utcNow;
 
+    public void SetFileLimit(int limit) => FileLimit = limit;
+
     public void SetCover(byte[] data, string contentType)
     {
         CoverImageData   = data;

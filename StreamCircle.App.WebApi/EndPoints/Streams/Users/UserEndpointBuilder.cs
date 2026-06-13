@@ -5,6 +5,7 @@ using StreamCircle.App.Contracts.Users.Requests;
 using StreamCircle.App.Contracts.Users.Response;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
+using StreamCircle.App.Infrastructure.Abstractions;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
 
@@ -160,18 +161,19 @@ internal static class UserEndpointBuilder
 
     // ── POST /api/users/register ──────────────────────────────────────────────
     private static async Task<Results<Created<UserResponse>, Conflict<string>>> Register(
-        RegisterRequest request, HttpContext ctx, AppDbContext db, IEmailService emailService,
+        RegisterRequest request, HttpContext ctx, AppDbContext db, IEmailCryptoService crypto, IEmailService emailService,
         IConfiguration configuration, ILoggerFactory loggerFactory, CancellationToken ct)
     {
-        var logger      = loggerFactory.CreateLogger("Users");
-        var emailExists = await db.UserSet.AnyAsync(u => u.EmailAddress == request.EmailAddress, ct);
+        var logger    = loggerFactory.CreateLogger("Users");
+        var emailHash = crypto.Hash(request.EmailAddress);
+        var emailExists = await db.UserSet.AnyAsync(u => u.EmailHash == emailHash, ct);
         if (emailExists)
         {
             logger.LogWarning("Register: attempt with already-registered email.");
             return TypedResults.Conflict("An account with this email already exists.");
         }
 
-        var user = User.Create(request.EmailAddress, request.FirstName, request.LastName, request.AuthProvider, request.LangCode, request.TimeZoneId);
+        var user = User.Create(request.EmailAddress, emailHash, request.FirstName, request.LastName, request.AuthProvider, request.LangCode, request.TimeZoneId);
         user.SetPassword(PasswordHasher.Hash(request.Password));
         db.UserSet.Add(user);
         await db.SaveChangesAsync(ct);

@@ -5,6 +5,8 @@ namespace StreamCircle.App.Domain.Users;
 public sealed class User : Entity<int>
 {
     public string  EmailAddress  { get; private set; } = string.Empty;
+    public string EmailHash { get; private set; } = string.Empty;
+    public short EmailHashVersion { get; private set; }
     public string  FirstName     { get; private set; } = string.Empty;
     public string  LastName      { get; private set; } = string.Empty;
     public string  DisplayName   => $"{FirstName} {LastName}".Trim();
@@ -49,10 +51,11 @@ public sealed class User : Entity<int>
 
     public void SetTimeZone(string timeZoneId) => TimeZoneId = timeZoneId;
 
-    public static User Create(string emailAddress, string firstName, string lastName,
+    public static User Create(string emailAddress, string emailHash, string firstName, string lastName,
         string authProvider = "Local", string? langCode = "en", string? timeZoneId = null)
     {
         ArgumentNullException.ThrowIfNull(emailAddress);
+        ArgumentException.ThrowIfNullOrEmpty(emailHash);
         ArgumentNullException.ThrowIfNull(langCode);
         ArgumentNullException.ThrowIfNull(authProvider);
         ArgumentNullException.ThrowIfNull(firstName);
@@ -60,6 +63,7 @@ public sealed class User : Entity<int>
         return new()
         {
             EmailAddress    = emailAddress,
+            EmailHash       = emailHash,
             FirstName       = firstName.Trim(),
             LastName        = lastName.Trim(),
             LangCode        = langCode.Trim().ToLowerInvariant(),

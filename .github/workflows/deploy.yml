@@ -23,7 +23,7 @@ jobs:
       webapi_built:     ${{ steps.changes.outputs.webapi }}
       webapp_built:     ${{ steps.changes.outputs.webapp }}
       gateway_built:    ${{ steps.changes.outputs.gateway }}
-      backup_built:     ${{ steps.changes.outputs.backup }}
+      # backup_built:     ${{ steps.changes.outputs.backup }}
       commit_sha_short: ${{ steps.commit_info.outputs.sha_short }}
       commit_date:      ${{ steps.commit_info.outputs.date }}
       deploy_run_number: ${{ github.run_number }}
@@ -53,8 +53,8 @@ jobs:
             gateway:
               - 'StreamCircle.App.Gateway/**'
               - 'StreamCircle.App.ServiceDefaults/**'
-            backup:
-              - 'docker/postgres-backup/**'
+            # backup:
+            #   - 'docker/postgres-backup/**'
 
       - name: Lowercase repo name
         id: repo
@@ -110,16 +110,16 @@ jobs:
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:latest
 
-      - name: Build & push postgres-backup
-        if: steps.changes.outputs.backup == 'true'
-        uses: docker/build-push-action@v5
-        with:
-          context: docker/postgres-backup
-          # file: docker/postgres-backup/Dockerfile # context already contains only the Dockerfile, so this is optional
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/postgres-backup:${{ github.sha }}
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/postgres-backup:latest
+      # - name: Build & push postgres-backup
+      #   if: steps.changes.outputs.backup == 'true'
+      #   uses: docker/build-push-action@v5
+      #   with:
+      #     context: docker/postgres-backup
+      #     # file: docker/postgres-backup/Dockerfile # context already contains only the Dockerfile, so this is optional
+      #     push: true
+      #     tags: |
+      #       ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/postgres-backup:${{ github.sha }}
+      #       ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/postgres-backup:latest
   deploy:
     name: Deploy to Production
     needs: build
@@ -161,18 +161,18 @@ jobs:
           
           STRIPE_SECRET_KEY:            ${{ secrets.STRIPE_SECRET_KEY }}     # checked
           STRIPE_WEBHOOK_SECRET:        ${{ secrets.STRIPE_WEBHOOK_SECRET }} # checked
-          STRIPE_STARTER_PRICE_ID:      ${{ vars.STRIPE_STARTER_PRICE_ID }}     # checked
-          STRIPE_PRO_PRICE_ID:          ${{ vars.STRIPE_PRO_PRICE_ID }}         # checked
-          STRIPE_UNLIMITED_PRICE_ID:    ${{ vars.STRIPE_UNLIMITED_PRICE_ID }}     # checked
+          STRIPE_EVENT_PASS_PRICE_ID_USD: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_USD }}  # checked
+          STRIPE_EVENT_PASS_PRICE_ID_EUR: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_EUR }}  # checked
+          STRIPE_EVENT_PASS_PRICE_ID_TRY: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_TRY }}  # checked
           
           RESEND_APIKEY:                ${{ secrets.RESEND_APIKEY }}        # checked
           
           DOMAIN:                       ${{ vars.DOMAIN }}                      # checked
           
-          R2_BACKUP_BUCKET:             ${{ vars.R2_BACKUP_BUCKET }}            # checked
-          R2_BACKUP_ENDPOINT:           ${{ vars.R2_BACKUP_ENDPOINT}}           # checked
-          R2_BACKUP_ACCESS_KEY_ID:      ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}      # checked
-          R2_BACKUP_SECRET_ACCESS_KEY:  ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}   # checked
+          # R2_BACKUP_BUCKET:             ${{ vars.R2_BACKUP_BUCKET }}            # checked
+          # R2_BACKUP_ENDPOINT:           ${{ vars.R2_BACKUP_ENDPOINT}}           # checked
+          # R2_BACKUP_ACCESS_KEY_ID:      ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}      # checked
+          # R2_BACKUP_SECRET_ACCESS_KEY:  ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}   # checked
 
           ALERT_EMAIL:                  ${{ vars.ALERT_EMAIL }}   # checked
 
@@ -199,9 +199,9 @@ jobs:
             printf 'FACEBOOK_APP_SECRET=%s\n' "${FACEBOOK_APP_SECRET}"
             printf 'STRIPE_SECRET_KEY=%s\n'  "${STRIPE_SECRET_KEY}"
             printf 'STRIPE_WEBHOOK_SECRET=%s\n' "${STRIPE_WEBHOOK_SECRET}"
-            printf 'STRIPE_STARTER_PRICE_ID=%s\n'   "${STRIPE_STARTER_PRICE_ID}"
-            printf 'STRIPE_PRO_PRICE_ID=%s\n'       "${STRIPE_PRO_PRICE_ID}"
-            printf 'STRIPE_UNLIMITED_PRICE_ID=%s\n' "${STRIPE_UNLIMITED_PRICE_ID}"
+            printf 'STRIPE_EVENT_PASS_PRICE_ID_USD=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_USD}"
+            printf 'STRIPE_EVENT_PASS_PRICE_ID_EUR=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_EUR}"
+            printf 'STRIPE_EVENT_PASS_PRICE_ID_TRY=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_TRY}"
             # printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
             printf 'RESEND_APIKEY=%s\n'             "${RESEND_APIKEY}"
@@ -250,7 +250,7 @@ jobs:
               [ "${{ needs.build.outputs.webapi_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapi"
               [ "${{ needs.build.outputs.webapp_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapp"
               [ "${{ needs.build.outputs.gateway_built }}" = "true" ] && PULL_SERVICES="$PULL_SERVICES gateway"
-              [ "${{ needs.build.outputs.backup_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES postgres_backup"
+              # [ "${{ needs.build.outputs.backup_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES postgres_backup"
 
               # Pull freshly built images (SHA + latest tags already pushed by CI)
               if [ -n "$PULL_SERVICES" ]; then
@@ -260,22 +260,22 @@ jobs:
 
               # For services NOT rebuilt: pull :latest and re-tag as current SHA so
               # docker-compose can resolve the image by SHA tag at `up` time.
-              for svc in webapi webapp gateway postgres_backup; do
-                case " $PULL_SERVICES " in
-                  *" $svc "*) ;;
-                  *)
-                    img_name=$([ "$svc" = "postgres_backup" ] && echo "postgres-backup" || echo "$svc")
-                    echo "$svc not rebuilt — pulling latest and tagging as $SHA"
-                    docker pull "$REPO/$img_name:latest"
-                    docker tag  "$REPO/$img_name:latest" "$REPO/$img_name:$SHA"
-                    ;;
-                esac
-              done
+              # for svc in webapi webapp gateway; do
+              #   case " $PULL_SERVICES " in
+              #     *" $svc "*) ;;
+              #     *)
+              #       img_name=$([ "$svc" = "postgres_backup" ] && echo "postgres-backup" || echo "$svc")
+              #       echo "$svc not rebuilt — pulling latest and tagging as $SHA"
+              #       docker pull "$REPO/$img_name:latest"
+              #       docker tag  "$REPO/$img_name:latest" "$REPO/$img_name:$SHA"
+              #       ;;
+              #   esac
+              # done
 
               # Start postgres first (no-op if already running and healthy)
               docker compose up -d postgres
-              echo "Waiting for postgres to be healthy..."
-              until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_postgres)" = "healthy" ]; do
+              echo "Waiting for postgres to be healthy..."do
+              until [ "$(docker inspect --format='{{.State.Health.Status}}'o sc_postgres)" = "healthy" ]; do
                 sleep 2
               done
               echo "Postgres is healthy."

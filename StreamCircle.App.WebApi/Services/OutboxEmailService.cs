@@ -99,6 +99,51 @@ internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider ti
         return QueueAsync(email, ct);
     }
 
+    public Task SendEventPassActivatedAsync(string toEmail, string firstName, string eventName,
+        string dashboardUrl, string langCode, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = EventPassActivatedEmailTemplate.Build(firstName, eventName, dashboardUrl, langCode);
+
+        var email = OutboxEmail.Create(
+            from:      From,
+            to:        toEmail,
+            subject:   subject,
+            htmlBody:  htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
+    public Task SendEventDeletedRefundAsync(string toEmail, string firstName, string eventName,
+        string langCode, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = EventDeletedRefundEmailTemplate.Build(firstName, eventName, langCode);
+
+        var email = OutboxEmail.Create(
+            from:      From,
+            to:        toEmail,
+            subject:   subject,
+            htmlBody:  htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
+    public Task SendRefundProcessedAsync(string toEmail, string firstName, string eventName,
+        decimal amount, string currency, string langCode, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = RefundProcessedEmailTemplate.Build(firstName, eventName, amount, currency, langCode);
+
+        var email = OutboxEmail.Create(
+            from:      From,
+            to:        toEmail,
+            subject:   subject,
+            htmlBody:  htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
     private async Task QueueAsync(OutboxEmail email, CancellationToken ct)
     {
         dbContext.OutboxEmailSet.Add(email);

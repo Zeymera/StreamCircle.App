@@ -1353,6 +1353,33 @@
   <data name="Event_ViewQr" xml:space="preserve">
     <value>QR Görüntüle</value>
   </data>
+  <data name="Event_UnlockQr" xml:space="preserve">
+    <value>QR'ı Aç</value>
+  </data>
+  <data name="Event_UnlockTitle" xml:space="preserve">
+    <value>QR kodunu ve paylaşım linkini açın</value>
+  </data>
+  <data name="Event_UnlockBody" xml:space="preserve">
+    <value>Tek seferlik Etkinlik Paketi; bu etkinlik için QR kodunu, kısa bağlantıyı ve 500 adede kadar fotoğraf/video yüklemeyi açar. Devam etmek için para biriminizi seçin.</value>
+  </data>
+  <data name="Event_SelectCurrency" xml:space="preserve">
+    <value>Para Birimi</value>
+  </data>
+  <data name="Event_Currency_Usd" xml:space="preserve">
+    <value>ABD Doları (USD)</value>
+  </data>
+  <data name="Event_Currency_Eur" xml:space="preserve">
+    <value>Euro (EUR)</value>
+  </data>
+  <data name="Event_Currency_Try" xml:space="preserve">
+    <value>Türk Lirası (TRY)</value>
+  </data>
+  <data name="Event_PayNow" xml:space="preserve">
+    <value>Şimdi Öde</value>
+  </data>
+  <data name="Event_PaymentStartFailed" xml:space="preserve">
+    <value>Ödeme başlatılamadı. Lütfen tekrar deneyin.</value>
+  </data>
   <data name="Event_QrUrl" xml:space="preserve">
     <value>Kısa URL</value>
   </data>
@@ -1436,6 +1463,9 @@
   </data>
   <data name="Event_DeleteConfirmBody" xml:space="preserve">
     <value>"{0}" etkinliğini kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Event_DeleteConfirmRefundNotice" xml:space="preserve">
+    <value>Bu etkinliğin durumu hâlâ "Bekliyor" olduğundan ve ödemesi yapıldığından, ödediğiniz tutar otomatik olarak iade edilecektir.</value>
   </data>
   <data name="Event_CancelConfirmTitle" xml:space="preserve">
     <value>Etkinliği İptal Et</value>
@@ -1580,6 +1610,12 @@
   </data>
   <data name="Upload_Closed_Body" xml:space="preserve">
     <value>Bu etkinlik artık yükleme kabul etmiyor.</value>
+  </data>
+  <data name="Upload_PaymentRequired_Title" xml:space="preserve">
+    <value>Yükleme henüz açık değil</value>
+  </data>
+  <data name="Upload_PaymentRequired_Body" xml:space="preserve">
+    <value>Bu etkinlik için ödeme henüz tamamlanmadığından fotoğraf ve video yükleyemezsiniz. Lütfen daha sonra tekrar deneyin.</value>
   </data>
   <data name="Ask_AI" xml:space="preserve">
     <value>AI Sor</value>

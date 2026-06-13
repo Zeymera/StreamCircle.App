@@ -1,17 +1,21 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using StreamCircle.App.Domain.Users;
+using StreamCircle.App.Infrastructure.Abstractions;
 
 namespace StreamCircle.App.Infrastructure;
 
 public sealed class DatabaseMigrationService(
     AppDbContext appDbContext,
+    IEmailCryptoService crypto,
     IConfiguration configuration,
     ILogger<DatabaseMigrationService> logger)
 {
     public async Task MigrateAsync()
     {
+        logger.LogInformation("Database migration starting...");
+
         logger.LogDebug("Ensuring citext extension exists...");
         await appDbContext.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS citext;");
         logger.LogDebug("citext extension ready.");
@@ -21,6 +25,8 @@ public sealed class DatabaseMigrationService(
         logger.LogDebug("Database migrations completed.");
 
         await SeedAsync(configuration);
+
+        logger.LogInformation("Database migration finished.");
     }
 
     private async Task SeedAsync(IConfiguration configuration)
@@ -38,6 +44,8 @@ public sealed class DatabaseMigrationService(
 
         const string adminEmail = "admin@admin.com";
         const string endUserEmail = "test@test.com";
+        var adminEmailHash = crypto.Hash(adminEmail);
+        var endUserEmailHash = crypto.Hash(endUserEmail);
         int adminUserId = -1;
         int adminRoleId = -1;
         if (!await appDbContext.RoleSet.AnyAsync(u => u.Name == "Admin"))
@@ -54,9 +62,9 @@ public sealed class DatabaseMigrationService(
             adminRoleId = adminRole.Id;
             logger.LogDebug("Admin role already exists.");
         }
-        if (!await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == adminEmail))
+        if (!await appDbContext.UserSet.AnyAsync(u => u.EmailHash == adminEmailHash))
         {
-            var adminUser = User.Create(adminEmail, "Admin", "Admin", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
+            var adminUser = User.Create(adminEmail, adminEmailHash, "Admin", "Admin", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
             adminUser.SetPassword(PasswordHasher.Hash(adminPass));
             appDbContext.UserSet.Add(adminUser);
             await appDbContext.SaveChangesAsync();
@@ -64,17 +72,17 @@ public sealed class DatabaseMigrationService(
             logger.LogDebug("Admin user created.");
         }
 
-        if (!await appDbContext.UserSet.AnyAsync(u => u.EmailAddress == endUserEmail))
+        if (!await appDbContext.UserSet.AnyAsync(u => u.EmailHash == endUserEmailHash))
         {
-            var endUser = User.Create(endUserEmail, "Test", "Test", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
+            var endUser = User.Create(endUserEmail, endUserEmailHash, "Test", "Test", authProvider: "Local", timeZoneId: "Europe/Amsterdam");
             endUser.SetPassword(PasswordHasher.Hash(testUserPass));
-            appDbContext.UserSet.Add(endUser);            
+            appDbContext.UserSet.Add(endUser);
             await appDbContext.SaveChangesAsync();
             logger.LogDebug("End user created.");
         }
 
         if (!await appDbContext.UserRoleSet.AnyAsync(u => u.UserId == adminUserId && u.RoleId == adminRoleId))
-        {            
+        {
             var adminUserRole = UserRole.Create(adminUserId, adminRoleId);
             appDbContext.UserRoleSet.Add(adminUserRole);
             await appDbContext.SaveChangesAsync();

@@ -1353,6 +1353,33 @@
   <data name="Event_ViewQr" xml:space="preserve">
     <value>View QR</value>
   </data>
+  <data name="Event_UnlockQr" xml:space="preserve">
+    <value>Unlock QR</value>
+  </data>
+  <data name="Event_UnlockTitle" xml:space="preserve">
+    <value>Unlock QR code &amp; sharing link</value>
+  </data>
+  <data name="Event_UnlockBody" xml:space="preserve">
+    <value>A one-time Event Pass unlocks the QR code, short link, and up to 500 photo &amp; video uploads for this event. Choose your currency to continue to checkout.</value>
+  </data>
+  <data name="Event_SelectCurrency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Event_Currency_Usd" xml:space="preserve">
+    <value>US Dollar (USD)</value>
+  </data>
+  <data name="Event_Currency_Eur" xml:space="preserve">
+    <value>Euro (EUR)</value>
+  </data>
+  <data name="Event_Currency_Try" xml:space="preserve">
+    <value>Turkish Lira (TRY)</value>
+  </data>
+  <data name="Event_PayNow" xml:space="preserve">
+    <value>Pay Now</value>
+  </data>
+  <data name="Event_PaymentStartFailed" xml:space="preserve">
+    <value>Could not start the payment. Please try again.</value>
+  </data>
   <data name="Event_QrUrl" xml:space="preserve">
     <value>Short URL</value>
   </data>
@@ -1436,6 +1463,9 @@
   </data>
   <data name="Event_DeleteConfirmBody" xml:space="preserve">
     <value>Are you sure you want to permanently delete "{0}"? This action cannot be undone.</value>
+  </data>
+  <data name="Event_DeleteConfirmRefundNotice" xml:space="preserve">
+    <value>This event is still "Waiting" and was paid for — the amount you paid will be automatically refunded.</value>
   </data>
   <data name="Event_CancelConfirmTitle" xml:space="preserve">
     <value>Cancel Event</value>
@@ -1580,6 +1610,12 @@
   </data>
   <data name="Upload_Closed_Body" xml:space="preserve">
     <value>This event is no longer accepting uploads.</value>
+  </data>
+  <data name="Upload_PaymentRequired_Title" xml:space="preserve">
+    <value>Uploads aren't open yet</value>
+  </data>
+  <data name="Upload_PaymentRequired_Body" xml:space="preserve">
+    <value>Payment for this event hasn't been completed yet, so photo and video uploads aren't available. Please check back later.</value>
   </data>
   <data name="Ask_AI" xml:space="preserve">
     <value>Ask AI</value>

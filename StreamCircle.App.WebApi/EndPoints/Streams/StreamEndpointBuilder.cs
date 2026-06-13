@@ -8,6 +8,7 @@ using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using StreamCircle.App.WebApi.Services.Messages;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
@@ -133,6 +134,7 @@ internal static class StreamEndpointBuilder
             .AllowAnonymous()
             .Produces<FileItem>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status402PaymentRequired)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         // Anonymous presigned-URL flow: browser uploads directly to R2 (no server bandwidth).
@@ -142,6 +144,7 @@ internal static class StreamEndpointBuilder
             .AllowAnonymous()
             .Produces<PresignResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status402PaymentRequired)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         app.MapPost("/api/events/{eventId:guid}/guest-confirm/{fileId:guid}", GuestConfirm)
@@ -149,6 +152,7 @@ internal static class StreamEndpointBuilder
             .AllowAnonymous()
             .Produces<FileItem>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status402PaymentRequired)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         return app;
@@ -484,6 +488,25 @@ internal static class StreamEndpointBuilder
             .AnyAsync(s => s.EventId == eventId && s.IsActive && s.ExpiresAt > now, ct);
     }
 
+    /// <summary>
+    /// Guest uploads are blocked until the event creator has paid (i.e. its ShortUrl exists).
+    /// Returns a localized HTTP 402 response, or null if uploads are allowed.
+    /// </summary>
+    private static async Task<IResult?> CheckPaymentRequiredAsync(
+        Guid eventId, int creatorUserId, AppDbContext db, CancellationToken ct)
+    {
+        var isPaid = await db.ShortUrlSet.AnyAsync(s => s.EventId == eventId, ct);
+        if (isPaid) return null;
+
+        var langCode = await db.UserSet.AsNoTracking()
+            .Where(u => u.Id == creatorUserId)
+            .Select(u => u.LangCode)
+            .FirstOrDefaultAsync(ct) ?? "en";
+
+        var (title, detail) = UploadPaymentRequiredMessages.Build(langCode);
+        return TypedResults.Problem(detail: detail, statusCode: StatusCodes.Status402PaymentRequired, title: title);
+    }
+
     // ── POST /api/events/{eventId}/guest-upload (anonymous) ──────────────────
     private static async Task<IResult> GuestUpload(
         Guid eventId,
@@ -511,6 +534,13 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("GuestUpload: event {EventId} rejected — status is {Status}.", eventId, ev.Status);
             return TypedResults.BadRequest("This event is no longer accepting uploads.");
+        }
+
+        var paymentCheck = await CheckPaymentRequiredAsync(eventId, ev.UserId, db, ct);
+        if (paymentCheck is not null)
+        {
+            logger.LogWarning("GuestUpload: event {EventId} rejected — payment not completed.", eventId);
+            return paymentCheck;
         }
 
         // Enforce file limit set by the event's plan (0 = unlimited)
@@ -629,6 +659,13 @@ internal static class StreamEndpointBuilder
             return TypedResults.BadRequest("This event is no longer accepting uploads.");
         }
 
+        var paymentCheck = await CheckPaymentRequiredAsync(eventId, ev.UserId, db, ct);
+        if (paymentCheck is not null)
+        {
+            logger.LogWarning("GuestPresign: event {EventId} rejected — payment not completed.", eventId);
+            return paymentCheck;
+        }
+
         if (ev.FileLimit > 0)
         {
             var currentCount = await db.StreamCircleItemSet.CountAsync(s => s.EventId == eventId, ct);
@@ -690,6 +727,13 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("GuestConfirm: event {EventId} rejected — status={Status}.", eventId, ev.Status);
             return TypedResults.BadRequest("This event is no longer accepting uploads.");
+        }
+
+        var paymentCheck = await CheckPaymentRequiredAsync(eventId, ev.UserId, db, ct);
+        if (paymentCheck is not null)
+        {
+            logger.LogWarning("GuestConfirm: event {EventId} rejected — payment not completed.", eventId);
+            return paymentCheck;
         }
 
         var mime = (request.ContentType ?? "").Split(';')[0].Trim().ToLowerInvariant();

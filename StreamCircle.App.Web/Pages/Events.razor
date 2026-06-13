@@ -150,10 +150,20 @@
                             }
                             @if (ev.Status is not ("Cancelled" or "Completed" or "Archived"))
                             {
-                                <button @onclick="() => OpenQrModal(ev)"
-                                        class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
-                                    <span class="material-symbols-outlined text-[16px]">qr_code_2</span> @L["Event_ViewQr"]
-                                </button>
+                                @if (ev.IsPaid)
+                                {
+                                    <button @onclick="() => OpenQrModal(ev)"
+                                            class="flex items-center gap-1 font-caption text-caption text-on-surface-variant hover:bg-surface-variant/50 px-3 py-1.5 rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined text-[16px]">qr_code_2</span> @L["Event_ViewQr"]
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button @onclick="() => OpenPaymentModal(ev)"
+                                            class="flex items-center gap-1 font-caption text-caption text-primary hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined text-[16px]">lock</span> @L["Event_UnlockQr"]
+                                    </button>
+                                }
                             }
 
                             <div class="flex-1"></div>
@@ -406,6 +416,10 @@
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant">
                 @string.Format(L["Event_DeleteConfirmBody"], _deleteTarget.Name)
+                @if (_deleteTarget.IsPaid)
+                {
+                    @(" " + L["Event_DeleteConfirmRefundNotice"])
+                }
             </p>
             <div class="flex gap-3 justify-end pt-2">
                 <button @onclick="() => _deleteTarget = null"
@@ -602,6 +616,57 @@
 }
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     PAYMENT / CURRENCY PICKER MODAL
+════════════════════════════════════════════════════════════════════════════ -->
+@if (_paymentTarget is not null)
+{
+    <div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center px-4" @onclick="ClosePaymentModal">
+        <div class="bg-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4" @onclick:stopPropagation>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-primary">qr_code_2</span>
+                </div>
+                <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface">@L["Event_UnlockTitle"]</h3>
+                    <p class="font-caption text-caption text-on-surface-variant">@_paymentTarget.Name</p>
+                </div>
+            </div>
+
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                @L["Event_UnlockBody"]
+            </p>
+
+            <div class="space-y-1">
+                <label class="font-label-md text-label-md text-on-surface-variant">@L["Event_SelectCurrency"]</label>
+                <select @bind="_selectedCurrency"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow">
+                    <option value="USD">@L["Event_Currency_Usd"]</option>
+                    <option value="EUR">@L["Event_Currency_Eur"]</option>
+                    <option value="TRY">@L["Event_Currency_Try"]</option>
+                </select>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_checkoutError))
+            {
+                <div class="bg-error/10 text-error rounded-lg px-4 py-3 font-body-sm text-body-sm">@_checkoutError</div>
+            }
+
+            <div class="flex gap-3 justify-end pt-2">
+                <button @onclick="ClosePaymentModal" disabled="@_checkoutLoading"
+                        class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 disabled:opacity-50 transition-colors">
+                    @L["Event_Back"]
+                </button>
+                <button @onclick="StartCheckoutAsync" disabled="@_checkoutLoading"
+                        class="flex items-center gap-2 bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                    @if (_checkoutLoading) { <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> }
+                    @L["Event_PayNow"]
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
      COVER ZOOM OVERLAY
 ════════════════════════════════════════════════════════════════════════════ -->
 @if (_zoomedCover is not null)
@@ -723,6 +788,13 @@
     private bool     _qrLoading;
     private bool     _qrBranded;
 
+    // ── Payment / currency picker ────────────────────────────────────────────
+    private EventListItem? _paymentTarget;
+    private string         _selectedCurrency = "USD";
+    private bool           _checkoutLoading;
+    private string         _checkoutError = "";
+    private Guid?          _pendingPaymentEventId;
+
     // ── Copy URL ─────────────────────────────────────────────────────────────
     private bool _urlCopied;
 
@@ -748,6 +820,26 @@
         // Auto-open create drawer when navigated from /events/new
         if (Nav.Uri.TrimEnd('/').EndsWith("/events/new", StringComparison.OrdinalIgnoreCase))
             OpenCreate();
+    }
+
+    // NavigateTo can't be called from OnInitializedAsync — the circuit's JS
+    // interop channel isn't wired up yet there, so it throws
+    // "RemoteNavigationManager has not been initialized". Defer to after the
+    // first render, once the channel is ready.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        // Returning from Stripe checkout — confirm purchase status, then refresh
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query);
+        if (query.TryGetValue("purchaseId", out var purchaseIdValue)
+            && Guid.TryParse(purchaseIdValue, out var purchaseId))
+        {
+            await EventApi.GetPurchaseAsync(purchaseId);
+            _events = await EventApi.GetAllAsync();
+            Nav.NavigateTo("/events", replace: true);
+            StateHasChanged();
+        }
     }
 
     // ── Drawer ────────────────────────────────────────────────────────────────
@@ -790,6 +882,7 @@
         _aiCoverOptions  = null;
         _aiCoverSelected = -1;
         _zoomedCover     = null;
+        TryOpenPendingPaymentModal();
     }
 
     private async Task OnCoverSelected(InputFileChangeEventArgs e)
@@ -854,6 +947,7 @@
                     await UploadCoverAsync(created.Id);
                 _events     = [created, .. _events];
                 _drawerOpen = false;
+                OpenPaymentModal(created);
             }
             else
             {
@@ -900,6 +994,7 @@
             {
                 _events  = [created, .. _events];
                 savedId  = created.Id;
+                _pendingPaymentEventId = created.Id;
             }
             else
             {
@@ -930,6 +1025,7 @@
             // Generation failed — close drawer, event was still saved
             _drawerOpen = false;
             _events     = await EventApi.GetAllAsync();
+            TryOpenPendingPaymentModal();
         }
     }
 
@@ -944,6 +1040,7 @@
         _drawerOpen     = false;
         _events         = await EventApi.GetAllAsync();
         if (!ok) _formError = L["Event_SaveFailed"];
+        TryOpenPendingPaymentModal();
     }
 
     private async Task RegenerateCoverAsync()
@@ -1020,6 +1117,46 @@
             _archiveTarget = null;
         }
         _saving = false;
+    }
+
+    // ── Payment / currency picker ────────────────────────────────────────────
+    private void OpenPaymentModal(EventListItem ev)
+    {
+        _paymentTarget    = ev;
+        _selectedCurrency = "USD";
+        _checkoutError    = "";
+    }
+
+    private void ClosePaymentModal()
+    {
+        if (_checkoutLoading) return;
+        _paymentTarget = null;
+    }
+
+    private void TryOpenPendingPaymentModal()
+    {
+        if (_pendingPaymentEventId is not { } id) return;
+        _pendingPaymentEventId = null;
+        var ev = _events.FirstOrDefault(e => e.Id == id);
+        if (ev is not null) OpenPaymentModal(ev);
+    }
+
+    private async Task StartCheckoutAsync()
+    {
+        if (_paymentTarget is null) return;
+        _checkoutLoading = true;
+        _checkoutError   = "";
+
+        var result = await EventApi.CreateCheckoutAsync(_paymentTarget.Id, _selectedCurrency, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        if (result is not null)
+        {
+            Nav.NavigateTo(result.CheckoutUrl.ToString(), forceLoad: true);
+        }
+        else
+        {
+            _checkoutError   = L["Event_PaymentStartFailed"];
+            _checkoutLoading = false;
+        }
     }
 
     // ── QR Modal ──────────────────────────────────────────────────────────────

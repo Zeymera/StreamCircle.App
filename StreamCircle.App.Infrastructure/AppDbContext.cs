@@ -2,11 +2,14 @@
 using StreamCircle.App.Domain.Emails;
 using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Domain.Users;
+using StreamCircle.App.Infrastructure.Abstractions;
+using StreamCircle.App.Infrastructure.Configurations;
+using StreamCircle.App.Infrastructure.Configurations.Emails;
 using StreamCircle.App.Infrastructure.Configurations.Users;
 
 namespace StreamCircle.App.Infrastructure;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> Options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> Options, IEmailCryptoService Crypto)
     : DbContext(Options)
 {
     public DbSet<User> UserSet => Set<User>();
@@ -29,7 +32,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> Options)
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => base.OnConfiguring(optionsBuilder);
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(UserConfiguration).Assembly);
+        // ICryptoDependentConfiguration implementations need IEmailCryptoService injected via
+        // constructor, so they can't be instantiated by ApplyConfigurationsFromAssembly's
+        // parameterless Activator.CreateInstance — apply them manually instead.
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(UserConfiguration).Assembly,
+            t => !typeof(ICryptoDependentConfiguration).IsAssignableFrom(t));
+
+        modelBuilder.ApplyConfiguration(new UserConfiguration(Crypto));
+        modelBuilder.ApplyConfiguration(new OutboxEmailConfiguration(Crypto));
         base.OnModelCreating(modelBuilder);
     }
 }

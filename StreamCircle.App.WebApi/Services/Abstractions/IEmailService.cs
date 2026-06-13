@@ -17,4 +17,13 @@ internal interface IEmailService
         CancellationToken ct = default);
 
     Task SendAccountDeletedAsync(string toEmail, string firstName, string langCode, CancellationToken ct = default);
+
+    Task SendEventPassActivatedAsync(string toEmail, string firstName, string eventName,
+        string dashboardUrl, string langCode, CancellationToken ct = default);
+
+    Task SendEventDeletedRefundAsync(string toEmail, string firstName, string eventName,
+        string langCode, CancellationToken ct = default);
+
+    Task SendRefundProcessedAsync(string toEmail, string firstName, string eventName,
+        decimal amount, string currency, string langCode, CancellationToken ct = default);
 }

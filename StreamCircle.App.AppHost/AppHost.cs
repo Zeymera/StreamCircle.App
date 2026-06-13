@@ -17,12 +17,15 @@ var r2Bucket      = builder.AddParameter("r2-bucket",        secret: false);
 
 var stripeSecretKey       = builder.AddParameter("stripe-secret-key",         secret: true);
 var stripeWebhookSecret   = builder.AddParameter("stripe-webhook-secret",     secret: true);
-var stripeStarterPriceId  = builder.AddParameter("stripe-starter-price-id",   secret: false);
-var stripeProPriceId      = builder.AddParameter("stripe-pro-price-id",       secret: false);
-var stripeUnlimitedPriceId = builder.AddParameter("stripe-unlimited-price-id", secret: false);
+var stripeEventPassPriceIdUsd = builder.AddParameter("stripe-event-pass-price-id-usd", secret: false);
+var stripeEventPassPriceIdEur = builder.AddParameter("stripe-event-pass-price-id-eur", secret: false);
+var stripeEventPassPriceIdTry = builder.AddParameter("stripe-event-pass-price-id-try", secret: false);
 
 var dpKey       = builder.AddParameter("dp-key",        secret: true);
 var resendApiKey = builder.AddParameter("resend-apikey", secret: true);
+
+var emailEncryptionKey = builder.AddParameter("crypto-email-encryption-key", secret: true);
+var emailHmacKey = builder.AddParameter("crypto-email-hmac-key", secret: true);
 
 var ollama = builder.AddOllama("ollama")
     .WithVolume("ollama-data", "/root/.ollama");    
@@ -41,11 +44,12 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("R2__BucketName", r2Bucket)
     .WithEnvironment("Stripe__SecretKey", stripeSecretKey)
     .WithEnvironment("Stripe__WebhookSecret", stripeWebhookSecret)
-    .WithEnvironment("Stripe__StarterPriceId", stripeStarterPriceId)
-    .WithEnvironment("Stripe__ProPriceId", stripeProPriceId)
-    .WithEnvironment("Stripe__UnlimitedPriceId", stripeUnlimitedPriceId)
-    .WithEnvironment("Stripe__WebBaseUrl", "")
-    .WithEnvironment("Resend__ApiKey", resendApiKey);
+    .WithEnvironment("Stripe__EventPassPriceIdUsd", stripeEventPassPriceIdUsd)
+    .WithEnvironment("Stripe__EventPassPriceIdEur", stripeEventPassPriceIdEur)
+    .WithEnvironment("Stripe__EventPassPriceIdTry", stripeEventPassPriceIdTry)
+    .WithEnvironment("Resend__ApiKey", resendApiKey)
+    .WithEnvironment("Crypto__EmailEncryptionKey", emailEncryptionKey)
+    .WithEnvironment("Crypto__EmailHmacKey", emailHmacKey);
 
 // Declare webapp early so the gateway can reference it for service discovery.
 // Without this, Aspire never injects services__webapp__* env vars into the gateway,
@@ -65,6 +69,7 @@ var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gate
     .WaitFor(webapi);
 
 webapi.WithEnvironment("AppSettings__ShortUrlBase", apiGateway.GetEndpoint("https"));
+webapi.WithEnvironment("Stripe__WebBaseUrl", webapp.GetEndpoint("https"));
 
 webapp
     .WithReference(webapi)
