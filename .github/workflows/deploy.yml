@@ -317,7 +317,7 @@ jobs:
 
               # Start remaining services
               # docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor postgres_backup
-              docker compose up -d --no-deps webapp gateway autoheal docker-monitor postgres_backup
+              docker compose up -d --no-deps webapp gateway autoheal docker-monitor # postgres_backup
 
               docker logout ghcr.io
               rm -rf "$DOCKER_CONFIG"
