@@ -387,6 +387,26 @@ namespace StreamCircle.App.Infrastructure.Migrations
                     b.ToTable("Streams", (string)null);
                 });
 
+            modelBuilder.Entity("StreamCircle.App.Domain.Settings.GlobalSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AllowedFileTypesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<long>("MaxImageBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MaxVideoBytes")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GlobalSettings", (string)null);
+                });
+
             modelBuilder.Entity("StreamCircle.App.Domain.Users.RefreshToken", b =>
                 {
                     b.Property<long>("Id")

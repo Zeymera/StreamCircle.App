@@ -14,64 +14,28 @@ namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
 internal static class StreamEndpointBuilder
 {
-    private const long MaxImageBytes = 50L  * 1024 * 1024;
-    private const long MaxVideoBytes = 500L * 1024 * 1024;
-
-    private static readonly Dictionary<string, (string ext, StreamType st, ImageType it)> _mimeMap
-        = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // ── Images ───────────────────────────────────────────────────────────
-        ["image/jpeg"]       = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        ["image/jpg"]        = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        ["image/png"]        = (".png",  StreamType.Image, ImageType.Png),
-        ["image/gif"]        = (".gif",  StreamType.Image, ImageType.Gif),
-        ["image/webp"]       = (".webp", StreamType.Image, ImageType.Webp),
-        ["image/heic"]       = (".heic", StreamType.Image, ImageType.None),
-        ["image/heif"]       = (".heif", StreamType.Image, ImageType.None),
-        // ── Videos ──────────────────────────────────────────────────────────
-        ["video/mp4"]        = (".mp4",  StreamType.Video, ImageType.None),
-        ["video/quicktime"]  = (".mov",  StreamType.Video, ImageType.None),
-        ["video/mpeg"]       = (".mpeg", StreamType.Video, ImageType.None),
-        ["video/x-msvideo"]  = (".avi",  StreamType.Video, ImageType.None),
-        ["video/x-matroska"] = (".mkv",  StreamType.Video, ImageType.None),
-        // ── Mobile-specific MIME types ────────────────────────────────────────
-        ["video/3gpp"]       = (".3gp",  StreamType.Video, ImageType.None),  // Android
-        ["video/3gpp2"]      = (".3g2",  StreamType.Video, ImageType.None),  // older Android
-        ["video/x-m4v"]      = (".m4v",  StreamType.Video, ImageType.None),  // iOS
-        ["video/mp4v-es"]    = (".mp4",  StreamType.Video, ImageType.None),  // Samsung
-        ["video/x-ms-wmv"]   = (".wmv",  StreamType.Video, ImageType.None),  // Windows
-    };
-
-    // Extension-based fallback when mobile sends application/octet-stream or empty MIME.
-    private static readonly Dictionary<string, (string ext, StreamType st, ImageType it)> _extMap
-        = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [".jpg"]  = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        [".jpeg"] = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        [".png"]  = (".png",  StreamType.Image, ImageType.Png),
-        [".gif"]  = (".gif",  StreamType.Image, ImageType.Gif),
-        [".webp"] = (".webp", StreamType.Image, ImageType.Webp),
-        [".heic"] = (".heic", StreamType.Image, ImageType.None),
-        [".heif"] = (".heif", StreamType.Image, ImageType.None),
-        [".mp4"]  = (".mp4",  StreamType.Video, ImageType.None),
-        [".mov"]  = (".mov",  StreamType.Video, ImageType.None),
-        [".m4v"]  = (".m4v",  StreamType.Video, ImageType.None),
-        [".3gp"]  = (".3gp",  StreamType.Video, ImageType.None),
-        [".3g2"]  = (".3g2",  StreamType.Video, ImageType.None),
-        [".mpeg"] = (".mpeg", StreamType.Video, ImageType.None),
-        [".avi"]  = (".avi",  StreamType.Video, ImageType.None),
-        [".mkv"]  = (".mkv",  StreamType.Video, ImageType.None),
-    };
-
-    private static bool TryResolveMeta(string mime, string fileName,
+    private static bool TryResolveMeta(UploadLimits limits, string mime, string fileName,
         out (string ext, StreamType st, ImageType it) meta)
     {
-        if (_mimeMap.TryGetValue(mime, out meta)) return true;
+        if (limits.MimeMap.TryGetValue(mime, out var mimeMeta))
+        {
+            meta = (mimeMeta.Ext, mimeMeta.St, mimeMeta.It);
+            return true;
+        }
+
         var fileExt = Path.GetExtension(fileName);
-        if (!string.IsNullOrEmpty(fileExt) && _extMap.TryGetValue(fileExt, out meta)) return true;
+        if (!string.IsNullOrEmpty(fileExt) && limits.ExtMap.TryGetValue(fileExt, out var extMeta))
+        {
+            meta = (extMeta.Ext, extMeta.St, extMeta.It);
+            return true;
+        }
+
         meta = default;
         return false;
     }
+
+    private static string SupportedTypesList(UploadLimits limits) =>
+        string.Join(", ", limits.MimeMap.Values.Select(v => v.Ext.TrimStart('.').ToUpperInvariant()).Distinct());
 
     public static IEndpointRouteBuilder MapStreamEndPoints(this IEndpointRouteBuilder app)
     {
@@ -164,6 +128,7 @@ internal static class StreamEndpointBuilder
         HttpContext ctx,
         AppDbContext db,
         ICurrentUserService currentUser,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -172,6 +137,7 @@ internal static class StreamEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Streams");
         var auth   = await currentUser.ResolveAsync(ct);
+        var limits = await uploadSettings.GetAsync(ct);
 
         logger.LogInformation("Upload: request received for event {EventId} by user {UserId}.",
             eventId, auth.Id);
@@ -207,19 +173,21 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("Upload: received file '{FileName}' ({Mime}, reported size={Size} bytes) for event {EventId}.",
             fileName, mime, part.Length, eventId);
 
-        if (!TryResolveMeta(mime, fileName, out var meta))
+        if (!TryResolveMeta(limits, mime, fileName, out var meta))
         {
             logger.LogWarning("Upload: unsupported file type '{Mime}' for file '{FileName}' event {EventId}.",
                 mime, fileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+            return TypedResults.BadRequest(new UploadErrorResponse("unsupported_file_type",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) }));
         }
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         if (part.Length > 0 && part.Length > maxBytes)
         {
             logger.LogWarning("Upload: file '{FileName}' too large ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, part.Length, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return TypedResults.BadRequest(new UploadErrorResponse("file_too_large",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
         }
 
         var fileId = Guid.CreateVersion7();
@@ -234,7 +202,8 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("Upload: file '{FileName}' too large after read ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, bytes.LongLength, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return TypedResults.BadRequest(new UploadErrorResponse("file_too_large",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
         }
 
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
@@ -265,23 +234,27 @@ internal static class StreamEndpointBuilder
         PresignRequest request,
         AppDbContext db,
         ICurrentUserService currentUser,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
         var auth   = await currentUser.ResolveAsync(ct);
+        var limits = await uploadSettings.GetAsync(ct);
         var ev     = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (!ev) return TypedResults.NotFound();
 
         var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
+            return TypedResults.BadRequest(new UploadErrorResponse("unsupported_file_type",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) }));
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         if (request.FileSizeBytes > maxBytes)
-            return TypedResults.BadRequest("File exceeds maximum allowed size.");
+            return TypedResults.BadRequest(new UploadErrorResponse("file_too_large",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
 
         var fileId = Guid.CreateVersion7();
         var (ext, _, _) = meta;
@@ -303,6 +276,7 @@ internal static class StreamEndpointBuilder
         ConfirmUploadRequest request,
         AppDbContext db,
         ICurrentUserService currentUser,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -311,13 +285,15 @@ internal static class StreamEndpointBuilder
     {
         var logger  = loggerFactory.CreateLogger("Streams");
         var auth    = await currentUser.ResolveAsync(ct);
+        var limits  = await uploadSettings.GetAsync(ct);
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
         if (!belongs) return TypedResults.NotFound();
 
         var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
+            return TypedResults.BadRequest(new UploadErrorResponse("unsupported_file_type",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) }));
 
         var subType = request.SubType?.ToLowerInvariant() switch
         {
@@ -512,6 +488,7 @@ internal static class StreamEndpointBuilder
         Guid eventId,
         HttpContext ctx,
         AppDbContext db,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -519,6 +496,7 @@ internal static class StreamEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
+        var limits = await uploadSettings.GetAsync(ct);
 
         logger.LogInformation("GuestUpload: request received for event {EventId} from IP {Ip}.",
             eventId, ctx.Connection.RemoteIpAddress);
@@ -577,21 +555,23 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("GuestUpload: received file '{FileName}' ({Mime}, reported size={Size} bytes) for event {EventId}.",
             fileName, mime, part.Length, eventId);
 
-        if (!TryResolveMeta(mime, fileName, out var meta))
+        if (!TryResolveMeta(limits, mime, fileName, out var meta))
         {
             logger.LogWarning("GuestUpload: unsupported file type '{Mime}' for file '{FileName}' event {EventId}.",
                 mime, fileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+            return TypedResults.BadRequest(new UploadErrorResponse("unsupported_file_type",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) }));
         }
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         // part.Length is -1 on mobile when the browser omits Content-Length for the part.
         // Reject only when the reported size is known and over the limit.
         if (part.Length > 0 && part.Length > maxBytes)
         {
             logger.LogWarning("GuestUpload: file '{FileName}' too large ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, part.Length, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return TypedResults.BadRequest(new UploadErrorResponse("file_too_large",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
         }
 
         var fileId = Guid.CreateVersion7();
@@ -607,7 +587,8 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("GuestUpload: file '{FileName}' too large after read ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, bytes.LongLength, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return TypedResults.BadRequest(new UploadErrorResponse("file_too_large",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
         }
 
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
@@ -641,11 +622,13 @@ internal static class StreamEndpointBuilder
         Guid eventId,
         PresignRequest request,
         AppDbContext db,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
+        var limits = await uploadSettings.GetAsync(ct);
 
         var ev = await db.EventSet.Where(e => e.Id == eventId).FirstOrDefaultAsync(ct);
         if (ev is null)
@@ -677,19 +660,21 @@ internal static class StreamEndpointBuilder
         }
 
         var mime = (request.ContentType ?? "").Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
         {
             logger.LogWarning("GuestPresign: unsupported type '{Mime}' for '{FileName}' event {EventId}.",
                 mime, request.FileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'.");
+            return TypedResults.BadRequest(new UploadErrorResponse("unsupported_file_type",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) }));
         }
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         if (request.FileSizeBytes > maxBytes)
         {
             logger.LogWarning("GuestPresign: '{FileName}' exceeds limit ({Size} > {Max}) for event {EventId}.",
                 request.FileName, request.FileSizeBytes, maxBytes, eventId);
-            return TypedResults.BadRequest("File exceeds maximum allowed size.");
+            return TypedResults.BadRequest(new UploadErrorResponse("file_too_large",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
         }
 
         var fileId = Guid.CreateVersion7();
@@ -709,6 +694,7 @@ internal static class StreamEndpointBuilder
         Guid fileId,
         ConfirmUploadRequest request,
         AppDbContext db,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -716,6 +702,7 @@ internal static class StreamEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
+        var limits = await uploadSettings.GetAsync(ct);
 
         var ev = await db.EventSet.FirstOrDefaultAsync(e => e.Id == eventId, ct);
         if (ev is null)
@@ -737,11 +724,12 @@ internal static class StreamEndpointBuilder
         }
 
         var mime = (request.ContentType ?? "").Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
         {
             logger.LogWarning("GuestConfirm: unsupported type '{Mime}' for '{FileName}' event {EventId}.",
                 mime, request.FileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'.");
+            return TypedResults.BadRequest(new UploadErrorResponse("unsupported_file_type",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) }));
         }
 
         var entryName = string.IsNullOrWhiteSpace(request.FileName) ? $"{fileId}{request.StoredExtension}" : request.FileName;

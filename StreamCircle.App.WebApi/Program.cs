@@ -104,6 +104,7 @@ builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =
 });
 
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IUploadSettingsService, UploadSettingsService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();
 // Dev:  Aspire injects AppSettings__ShortUrlBase = webapp's real HTTPS endpoint (see AppHost.cs).

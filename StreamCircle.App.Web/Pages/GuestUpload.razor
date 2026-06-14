@@ -3,6 +3,7 @@
 @layout LandingLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @implements IDisposable
+@using System.Text.Json
 @inject IStringLocalizer<SharedResource> L
 @inject IHttpClientFactory HttpFactory
 @inject ILogger<GuestUpload> Logger
@@ -391,9 +392,46 @@
         if (item is not null)
         {
             item.State = UploadState.Error;
-            item.Error = string.IsNullOrWhiteSpace(message) ? "upload failed" : message;
+            item.Error = LocalizeUploadError(message);
         }
         return InvokeAsync(StateHasChanged);
+    }
+
+    private string LocalizeUploadError(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return "upload failed";
+
+        try
+        {
+            var error = JsonSerializer.Deserialize<UploadErrorResponse>(message);
+            if (error is not null)
+            {
+                switch (error.Code)
+                {
+                    case "file_too_large" when error.Params.TryGetValue("maxBytes", out var maxBytesStr)
+                                                && long.TryParse(maxBytesStr, out var maxBytes):
+                        return string.Format(L["Upload_Error_FileTooLarge"], FormatBytes(maxBytes));
+                    case "unsupported_file_type" when error.Params.TryGetValue("mime", out var mime)
+                                                       && error.Params.TryGetValue("supported", out var supported):
+                        return string.Format(L["Upload_Error_UnsupportedFileType"], mime, supported);
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Not a structured error response (e.g. a network error message) — fall through.
+        }
+
+        return message;
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        const long mb = 1024 * 1024;
+        const long gb = mb * 1024;
+        return bytes >= gb
+            ? $"{bytes / (double)gb:0.##} GB"
+            : $"{bytes / (double)mb:0.#} MB";
     }
 
     // Re-run the presign → PUT → confirm flow for a file that previously errored.
