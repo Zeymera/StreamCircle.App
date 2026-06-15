@@ -486,12 +486,6 @@
   <data name="Home_ViewDemo" xml:space="preserve">
     <value>Demo bekijken</value>
   </data>
-  <data name="Home_Gallery_Active" xml:space="preserve">
-    <value>Galerij actief</value>
-  </data>
-  <data name="Home_Gallery_PhotoCount" xml:space="preserve">
-    <value>243 foto's geüpload door gasten</value>
-  </data>
   <data name="Home_TrustedBy" xml:space="preserve">
     <value>Vertrouwd door 500+ evenementenplanners</value>
   </data>
@@ -572,12 +566,6 @@
   </data>
   <data name="Home_HighRes_Desc" xml:space="preserve">
     <value>Geen concessies aan kwaliteit. Stream Circle bewaart de originele resolutie van geüploade bestanden.</value>
-  </data>
-  <data name="Home_Showcase_Title" xml:space="preserve">
-    <value>De Stream Circle Galerij</value>
-  </data>
-  <data name="Home_Showcase_Subtitle" xml:space="preserve">
-    <value>Een glimp van perfect vastgelegde momenten.</value>
   </data>
   <data name="Home_Showcase_ViewAll" xml:space="preserve">
     <value>Volledige galerij bekijken</value>

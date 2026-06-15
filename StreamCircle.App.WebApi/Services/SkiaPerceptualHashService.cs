@@ -1,6 +1,5 @@
 using SkiaSharp;
 using StreamCircle.App.WebApi.Services.Abstractions;
-using System.Buffers;
 
 namespace StreamCircle.App.WebApi.Services;
 
@@ -57,9 +56,9 @@ internal sealed class SkiaPerceptualHashService(ILogger<SkiaPerceptualHashServic
     private const int HashBlock = 8;
     private static readonly double[] _dctMatrix = BuildDctMatrix(Size);
 
-    private readonly double[] _pixelsBuffer = ArrayPool<double>.Shared.Rent(Size * Size);
-    private readonly double[] _tempBuffer = ArrayPool<double>.Shared.Rent(Size * Size);
-    private readonly double[] _dctBuffer = ArrayPool<double>.Shared.Rent(Size * Size);
+    private readonly double[] _pixelsBuffer = new double[Size * Size];
+    private readonly double[] _tempBuffer = new double[Size * Size];
+    private readonly double[] _dctBuffer = new double[Size * Size];
     public long? Compute(Stream imageStream)
     {
         try
@@ -85,7 +84,7 @@ internal sealed class SkiaPerceptualHashService(ILogger<SkiaPerceptualHashServic
 
             // 5. Hash değerini oluştur
             ulong hash = 0UL;
-            for (int i = 0; i < 64; i++)
+            for (int i = 0; i < HashBlock * HashBlock; i++)
             {
                 if (coeffs[i] > median)
                     hash |= 1UL << i;
@@ -97,12 +96,6 @@ internal sealed class SkiaPerceptualHashService(ILogger<SkiaPerceptualHashServic
         {
             logger.LogError(ex, "pHash computation failed.");
             return null;
-        }
-        finally
-        {
-            ArrayPool<double>.Shared.Return(_pixelsBuffer);
-            ArrayPool<double>.Shared.Return(_tempBuffer);
-            ArrayPool<double>.Shared.Return(_dctBuffer);
         }
     }
     private static void ResizeToGrayscaleFlat(SKBitmap src, double[] targetBuffer)

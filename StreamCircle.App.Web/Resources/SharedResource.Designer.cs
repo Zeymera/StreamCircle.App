@@ -1672,24 +1672,6 @@ namespace StreamCircle.App.Web.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Gallery Active.
-        /// </summary>
-        public static string Home_Gallery_Active {
-            get {
-                return ResourceManager.GetString("Home_Gallery_Active", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 243 photos uploaded by guests.
-        /// </summary>
-        public static string Home_Gallery_PhotoCount {
-            get {
-                return ResourceManager.GetString("Home_Gallery_PhotoCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Beautifully structured masonry grids generate automatically, ready to share with attendees the moment the event ends..
         /// </summary>
         public static string Home_GalleryFeature_Desc {
@@ -1947,24 +1929,6 @@ namespace StreamCircle.App.Web.Resources {
         public static string Home_ShareBadge {
             get {
                 return ResourceManager.GetString("Home_ShareBadge", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A glimpse into moments captured perfectly..
-        /// </summary>
-        public static string Home_Showcase_Subtitle {
-            get {
-                return ResourceManager.GetString("Home_Showcase_Subtitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The StreamCircle Showcase.
-        /// </summary>
-        public static string Home_Showcase_Title {
-            get {
-                return ResourceManager.GetString("Home_Showcase_Title", resourceCulture);
             }
         }
         

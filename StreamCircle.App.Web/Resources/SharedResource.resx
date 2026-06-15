@@ -486,12 +486,6 @@
   <data name="Home_ViewDemo" xml:space="preserve">
     <value>View Demo</value>
   </data>
-  <data name="Home_Gallery_Active" xml:space="preserve">
-    <value>Gallery Active</value>
-  </data>
-  <data name="Home_Gallery_PhotoCount" xml:space="preserve">
-    <value>243 photos uploaded by guests</value>
-  </data>
   <data name="Home_TrustedBy" xml:space="preserve">
     <value>Trusted by 500+ event planners</value>
   </data>
@@ -572,12 +566,6 @@
   </data>
   <data name="Home_HighRes_Desc" xml:space="preserve">
     <value>Never compromise on quality. Stream Circle preserves the original resolution of uploaded files for professional print and marketing.</value>
-  </data>
-  <data name="Home_Showcase_Title" xml:space="preserve">
-    <value>The Stream Circle Showcase</value>
-  </data>
-  <data name="Home_Showcase_Subtitle" xml:space="preserve">
-    <value>A glimpse into moments captured perfectly.</value>
   </data>
   <data name="Home_Showcase_ViewAll" xml:space="preserve">
     <value>View Full Gallery</value>

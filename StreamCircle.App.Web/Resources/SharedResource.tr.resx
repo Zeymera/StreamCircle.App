@@ -486,12 +486,6 @@
   <data name="Home_ViewDemo" xml:space="preserve">
     <value>Demo İzle</value>
   </data>
-  <data name="Home_Gallery_Active" xml:space="preserve">
-    <value>Galeri Aktif</value>
-  </data>
-  <data name="Home_Gallery_PhotoCount" xml:space="preserve">
-    <value>243 fotoğraf misafirler tarafından yüklendi</value>
-  </data>
   <data name="Home_TrustedBy" xml:space="preserve">
     <value>500+ etkinlik organizatörü tarafından güveniliyor</value>
   </data>
@@ -572,12 +566,6 @@
   </data>
   <data name="Home_HighRes_Desc" xml:space="preserve">
     <value>Kaliteden ödün vermeyin. Stream Circle yüklenen dosyaların orijinal çözünürlüğünü korur.</value>
-  </data>
-  <data name="Home_Showcase_Title" xml:space="preserve">
-    <value>Stream Circle Vitrini</value>
-  </data>
-  <data name="Home_Showcase_Subtitle" xml:space="preserve">
-    <value>Mükemmel şekilde yakalanan anlara bir bakış.</value>
   </data>
   <data name="Home_Showcase_ViewAll" xml:space="preserve">
     <value>Tüm Galeriyi Gör</value>
