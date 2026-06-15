@@ -1617,13 +1617,52 @@
   <data name="Upload_PaymentRequired_Body" xml:space="preserve">
     <value>Payment for this event hasn't been completed yet, so photo and video uploads aren't available. Please check back later.</value>
   </data>
-  <data name="Upload_Error_FileTooLarge" xml:space="preserve">
-    <value>File is too large. Maximum allowed size: {0}.</value>
-  </data>
-  <data name="Upload_Error_UnsupportedFileType" xml:space="preserve">
-    <value>Unsupported file type '{0}'. Supported types: {1}.</value>
-  </data>
   <data name="Ask_AI" xml:space="preserve">
     <value>Ask AI</value>
+  </data>
+  <data name="ApiError_file_too_large" xml:space="preserve">
+    <value>This file is too large. Maximum allowed size: {0}.</value>
+  </data>
+  <data name="ApiError_unsupported_file_type" xml:space="preserve">
+    <value>Unsupported file type '{0}'. Supported types: {1}.</value>
+  </data>
+  <data name="ApiError_payment_required" xml:space="preserve">
+    <value>Payment for this event hasn't been completed yet, so uploads aren't available.</value>
+  </data>
+  <data name="ApiError_event_has_files" xml:space="preserve">
+    <value>This event cannot be deleted while it has uploaded files.</value>
+  </data>
+  <data name="ApiError_validation_failed" xml:space="preserve">
+    <value>One or more fields are invalid. Please check your input and try again.</value>
+  </data>
+  <data name="ApiError_current_password_incorrect" xml:space="preserve">
+    <value>Current password is incorrect.</value>
+  </data>
+  <data name="ApiError_email_already_exists" xml:space="preserve">
+    <value>An account with this email already exists.</value>
+  </data>
+  <data name="ApiError_invalid_credentials" xml:space="preserve">
+    <value>Invalid email address or password.</value>
+  </data>
+  <data name="ApiError_unauthorized" xml:space="preserve">
+    <value>Your session has expired. Please sign in again.</value>
+  </data>
+  <data name="ApiError_forbidden" xml:space="preserve">
+    <value>You don't have permission to do that.</value>
+  </data>
+  <data name="ApiError_reset_link_invalid" xml:space="preserve">
+    <value>This reset link is invalid or has expired. Please request a new one.</value>
+  </data>
+  <data name="ApiError_avatar_too_large" xml:space="preserve">
+    <value>Avatar must be under 256 KB.</value>
+  </data>
+  <data name="ApiError_invalid_avatar_type" xml:space="preserve">
+    <value>Only image files are allowed.</value>
+  </data>
+  <data name="ApiError_no_file" xml:space="preserve">
+    <value>No file was provided.</value>
+  </data>
+  <data name="ApiError_event_not_found" xml:space="preserve">
+    <value>This event could not be found. It may have been deleted.</value>
   </data>
 </root>

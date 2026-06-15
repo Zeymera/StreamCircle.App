@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
 using StreamCircle.App.Contracts.Users.Requests;
+using StreamCircle.App.Web.Extensions;
 using StreamCircle.App.Web.Services;
 using System.Security.Claims;
 
@@ -29,9 +30,10 @@ internal static class AuthEndpoints
                 return Results.Redirect("/login?error=missing");
 
             LoginResponse? response;
+            ApiError? error;
             try
             {
-                response = await api.LoginAsync(username, password);
+                (response, error) = await api.LoginAsync(username, password);
             }
             catch
             {
@@ -39,7 +41,7 @@ internal static class AuthEndpoints
             }
 
             if (response is null)
-                return Results.Redirect("/login?error=invalid");
+                return Results.Redirect($"/login?error={Uri.EscapeDataString(error?.Code ?? "invalid")}");
 
             await SignInWithResponseAsync(ctx, response);
 
@@ -70,7 +72,7 @@ internal static class AuthEndpoints
 
             try
             {
-                var ok = await api.RegisterAsync(new RegisterRequest(
+                var (ok, _) = await api.RegisterAsync(new RegisterRequest(
                     email, password, firstName, lastName,
                     string.IsNullOrWhiteSpace(lang) ? "en" : lang, "Local" ,timeZoneId));
 

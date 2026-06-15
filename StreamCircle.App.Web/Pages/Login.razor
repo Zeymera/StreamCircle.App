@@ -4,6 +4,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider Schemes
 @inject IJSRuntime JS
+@inject IApiErrorLocalizer ApiErrorLocalizer
 <PageTitle>@L["Login_Title"] – Stream Circle</PageTitle>
 
 <div class="min-h-screen bg-background flex flex-col">
@@ -150,10 +151,12 @@
     }
     private string ErrorMessage => Error switch
     {
-        "missing"  => L["Login_Error_Missing"],
-        "invalid"  => L["Login_Error_Invalid"],
-        "server"   => L["Login_Error_Server"],
-        "external" => L["Login_Error_External"],
-        _          => L["Login_Error_Default"]
+        null or ""           => L["Login_Error_Default"],
+        "missing"            => L["Login_Error_Missing"],
+        "invalid"            => L["Login_Error_Invalid"],
+        "unauthorized"       => L["Login_Error_Invalid"],
+        "server"             => L["Login_Error_Server"],
+        "external"           => L["Login_Error_External"],
+        _ => ApiErrorLocalizer.Localize(new ApiError(401, Error, L["Login_Error_Default"], null, null))
     };
 }

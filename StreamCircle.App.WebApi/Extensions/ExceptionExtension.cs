@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
+using StreamCircle.App.Contracts.Common;
 
 namespace StreamCircle.App.WebApi.Extensions;
 
@@ -19,15 +20,11 @@ internal static class ExceptionExtension
             if (!ctx.Response.HasStarted)
             {
                 ctx.Response.StatusCode  = StatusCodes.Status500InternalServerError;
-                ctx.Response.ContentType = "application/problem+json";
+                ctx.Response.ContentType = "application/json";
                 try
                 {
-                    await ctx.Response.WriteAsJsonAsync(new Microsoft.AspNetCore.Mvc.ProblemDetails
-                    {
-                        Status   = StatusCodes.Status500InternalServerError,
-                        Title    = "An unexpected error occurred.",
-                        Instance = ctx.Request.Path
-                    });
+                    await ctx.Response.WriteAsJsonAsync(ApiResponse.Error<object?>(
+                        StatusCodes.Status500InternalServerError, "internal_error", "An unexpected error occurred."));
                 }
                 catch { /* connection may already be gone */ }
             }

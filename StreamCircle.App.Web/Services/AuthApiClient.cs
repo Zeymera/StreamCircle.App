@@ -1,23 +1,24 @@
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
 using StreamCircle.App.Contracts.Users.Requests;
+using StreamCircle.App.Web.Extensions;
 
 namespace StreamCircle.App.Web.Services;
 
 internal sealed class AuthApiClient(HttpClient client)
 {
-    public async Task<LoginResponse?> LoginAsync(string username, string password, CancellationToken ct = default)
+    public async Task<(LoginResponse? Data, ApiError? Error)> LoginAsync(string username, string password, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync("/api/auth/login",
             new LoginRequest(username, password), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<LoginResponse>(ct);
+        return await response.ReadApiResponseAsync<LoginResponse>(ct);
     }
 
-    public async Task<bool> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
+    public async Task<(bool Success, ApiError? Error)> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync("/api/users/register", request, ct);
-        return response.IsSuccessStatusCode;
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
     }
 
     public async Task<LoginResponse?> ExternalLoginAsync(
@@ -26,17 +27,18 @@ internal sealed class AuthApiClient(HttpClient client)
     {
         var response = await client.PostAsJsonAsync("/api/auth/external-login",
             new ExternalLoginRequest(provider, email, displayName, new Uri(avatarUrl ?? string.Empty), lang, timeZoneId), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<LoginResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<LoginResponse>(ct);
+        return data;
     }
 
-    public async Task<bool> ChangePasswordAsync(
+    public async Task<(bool Success, ApiError? Error)> ChangePasswordAsync(
         string currentPassword, string newPassword, CancellationToken ct = default)
     {
         // ApiTokenHandler on this client's pipeline adds the Bearer token automatically.
         var response = await client.PostAsJsonAsync("/api/auth/password-change",
             new PasswordChangeRequest(currentPassword, newPassword), ct);
-        return response.IsSuccessStatusCode;
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
     }
 
     public async Task<bool> ForgotPasswordAsync(string email, string? baseUrl = null, CancellationToken ct = default)
@@ -60,13 +62,12 @@ internal sealed class AuthApiClient(HttpClient client)
         return response.IsSuccessStatusCode;
     }
 
-    public async Task<(bool Success, string? Error)> ResetPasswordAsync(
+    public async Task<(bool Success, ApiError? Error)> ResetPasswordAsync(
         string token, string newPassword, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync("/api/auth/reset-password",
             new ResetPasswordRequest(token, newPassword), ct);
-        if (response.IsSuccessStatusCode) return (true, null);
-        var body = await response.Content.ReadAsStringAsync(ct);
-        return (false, body);
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
     }
 }

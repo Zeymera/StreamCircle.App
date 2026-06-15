@@ -8,6 +8,7 @@
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 @inject IHttpContextAccessor HttpCtx
+@inject IApiErrorLocalizer ApiErrorLocalizer
 <PageTitle>Profile – Stream Circle</PageTitle>
 
 <div class="flex flex-1 w-full max-w-container-max mx-auto overflow-hidden">
@@ -350,7 +351,7 @@
         try
         {
             using var stream = file.OpenReadStream(maxSize);
-            var result = await ProfileApi.UploadAvatarAsync(stream, file.Name, file.ContentType);
+            var (result, error) = await ProfileApi.UploadAvatarAsync(stream, file.Name, file.ContentType);
 
             if (result is not null)
             {
@@ -360,7 +361,7 @@
             }
             else
             {
-                _avatarMessage = "Upload failed. Please try a smaller image.";
+                _avatarMessage = error is not null ? ApiErrorLocalizer.Localize(error) : "Upload failed. Please try a smaller image.";
                 _avatarError   = true;
             }
         }
@@ -386,7 +387,7 @@
 
         _changingPwd = true;
         _pwdMessage  = "";
-        var ok = await AuthApi.ChangePasswordAsync(_currentPwd, _newPwd);
+        var (ok, error) = await AuthApi.ChangePasswordAsync(_currentPwd, _newPwd);
         _changingPwd = false;
 
         if (ok)
@@ -398,7 +399,7 @@
         }
         else
         {
-            _pwdMessage = "Incorrect current password or server error.";
+            _pwdMessage = error is not null ? ApiErrorLocalizer.Localize(error) : "Incorrect current password or server error.";
             _pwdError   = true;
         }
     }

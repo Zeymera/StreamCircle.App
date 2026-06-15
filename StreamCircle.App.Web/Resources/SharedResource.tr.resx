@@ -1617,13 +1617,52 @@
   <data name="Upload_PaymentRequired_Body" xml:space="preserve">
     <value>Bu etkinlik için ödeme henüz tamamlanmadığından fotoğraf ve video yükleyemezsiniz. Lütfen daha sonra tekrar deneyin.</value>
   </data>
-  <data name="Upload_Error_FileTooLarge" xml:space="preserve">
-    <value>Dosya çok büyük. İzin verilen maksimum boyut: {0}.</value>
-  </data>
-  <data name="Upload_Error_UnsupportedFileType" xml:space="preserve">
-    <value>Desteklenmeyen dosya türü '{0}'. Desteklenen türler: {1}.</value>
-  </data>
   <data name="Ask_AI" xml:space="preserve">
     <value>AI Sor</value>
+  </data>
+  <data name="ApiError_file_too_large" xml:space="preserve">
+    <value>Bu dosya çok büyük. İzin verilen maksimum boyut: {0}.</value>
+  </data>
+  <data name="ApiError_unsupported_file_type" xml:space="preserve">
+    <value>Desteklenmeyen dosya türü '{0}'. Desteklenen türler: {1}.</value>
+  </data>
+  <data name="ApiError_payment_required" xml:space="preserve">
+    <value>Bu etkinlik için ödeme henüz tamamlanmadığından yükleme yapılamıyor.</value>
+  </data>
+  <data name="ApiError_event_has_files" xml:space="preserve">
+    <value>Yüklenmiş dosyaları olan bir etkinlik silinemez.</value>
+  </data>
+  <data name="ApiError_validation_failed" xml:space="preserve">
+    <value>Bir veya daha fazla alan geçersiz. Lütfen girdiğiniz bilgileri kontrol edip tekrar deneyin.</value>
+  </data>
+  <data name="ApiError_current_password_incorrect" xml:space="preserve">
+    <value>Geçerli şifre yanlış.</value>
+  </data>
+  <data name="ApiError_email_already_exists" xml:space="preserve">
+    <value>Bu e-posta adresine sahip bir hesap zaten mevcut.</value>
+  </data>
+  <data name="ApiError_invalid_credentials" xml:space="preserve">
+    <value>Geçersiz e-posta adresi veya şifre.</value>
+  </data>
+  <data name="ApiError_unauthorized" xml:space="preserve">
+    <value>Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.</value>
+  </data>
+  <data name="ApiError_forbidden" xml:space="preserve">
+    <value>Bunu yapmak için izniniz yok.</value>
+  </data>
+  <data name="ApiError_reset_link_invalid" xml:space="preserve">
+    <value>Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir bağlantı isteyin.</value>
+  </data>
+  <data name="ApiError_avatar_too_large" xml:space="preserve">
+    <value>Profil fotoğrafı 256 KB'den küçük olmalıdır.</value>
+  </data>
+  <data name="ApiError_invalid_avatar_type" xml:space="preserve">
+    <value>Yalnızca resim dosyalarına izin verilir.</value>
+  </data>
+  <data name="ApiError_no_file" xml:space="preserve">
+    <value>Dosya seçilmedi.</value>
+  </data>
+  <data name="ApiError_event_not_found" xml:space="preserve">
+    <value>Bu etkinlik bulunamadı. Silinmiş olabilir.</value>
   </data>
 </root>

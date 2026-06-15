@@ -1,4 +1,5 @@
 using StreamCircle.App.Contracts.Events.Responses;
+using StreamCircle.App.Web.Extensions;
 using System.Text.RegularExpressions;
 
 namespace StreamCircle.App.Web.EndPoints;
@@ -39,7 +40,8 @@ internal static partial class ShortUrlEndpoints
                     logger.LogWarning("Short code {Code} not found.", code);
                     return Results.Redirect("/not-found");
                 }
-                eventId = await response.Content.ReadFromJsonAsync<Guid>(ct);
+                var (resolvedId, _) = await response.ReadApiResponseAsync<Guid>(ct);
+                eventId = resolvedId;
             }
             catch (Exception ex)
             {
@@ -57,7 +59,7 @@ internal static partial class ShortUrlEndpoints
                 var pubResp = await client.GetAsync(new Uri($"/api/events/{eventId}/public", UriKind.Relative), ct);
                 if (pubResp.IsSuccessStatusCode)
                 {
-                    var info = await pubResp.Content.ReadFromJsonAsync<EventPublicInfo>(ct);
+                    var (info, _) = await pubResp.ReadApiResponseAsync<EventPublicInfo>(ct);
                     if (!string.IsNullOrEmpty(info?.CreatorLangCode))
                     {
                         var uploadUrl  = $"/upload/{eventId}";

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.JSInterop;
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
+using StreamCircle.App.Web.Extensions;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -258,7 +259,7 @@ internal sealed class ApiTokenHandler(
                 return null;
             }
 
-            var result = await response.Content.ReadFromJsonAsync<LoginResponse>(ct);
+            var (result, _) = await response.ReadApiResponseAsync<LoginResponse>(ct);
             if (result is null) return null;
 
             _jwt          = result.Token;

@@ -8,6 +8,7 @@
 @inject EventApiClient EventApi
 @inject GalleryApiClient GalleryApi
 @inject IJSRuntime JS
+@inject IApiErrorLocalizer ApiErrorLocalizer
 
 <PageTitle>@(_event?.Name ?? L["Event_Files"]) – Stream Circle</PageTitle>
 
@@ -67,6 +68,11 @@
                             <span class="material-symbols-outlined">close</span>
                         </button>
                     </div>
+
+                    @if (!string.IsNullOrEmpty(_shareError))
+                    {
+                        <div class="bg-error/10 text-error rounded-lg px-4 py-3 font-body-sm text-body-sm">@_shareError</div>
+                    }
 
                     @if (_shareLoading)
                     {
@@ -594,6 +600,7 @@
     private bool _revoking;
     private bool _generating;
     private int  _selectedExpiryDays = 90;
+    private string? _shareError;
 
     // Status (no raw token — just metadata)
     private StreamCircle.App.Contracts.Events.Responses.EventShareStatusResponse? _shareStatus;
@@ -619,26 +626,35 @@
         _showShareModal = false;
         _shareCopied    = false;
         _newShare       = null;
+        _shareError     = null;
     }
 
     private async Task GenerateShare()
     {
         _generating = true;
-        _newShare   = await GalleryApi.CreateShareAsync(EventId, _selectedExpiryDays);
+        _shareError = null;
+        var (data, error) = await GalleryApi.CreateShareAsync(EventId, _selectedExpiryDays);
+        _newShare   = data;
         _generating = false;
         if (_newShare is not null)
             _shareStatus = new(
                 _newShare.ShareId, true, _newShare.ExpiresAt, _newShare.CreatedAt);
+        else if (error is not null)
+            _shareError = ApiErrorLocalizer.Localize(error);
     }
 
     private async Task RegenerateShare()
     {
         _generating = true;
-        _newShare   = await GalleryApi.CreateShareAsync(EventId, _selectedExpiryDays);
+        _shareError = null;
+        var (data, error) = await GalleryApi.CreateShareAsync(EventId, _selectedExpiryDays);
+        _newShare   = data;
         _generating = false;
         if (_newShare is not null)
             _shareStatus = new(
                 _newShare.ShareId, true, _newShare.ExpiresAt, _newShare.CreatedAt);
+        else if (error is not null)
+            _shareError = ApiErrorLocalizer.Localize(error);
     }
 
     private async Task CopyNewShareLink()
@@ -653,12 +669,17 @@
     private async Task RevokeShare()
     {
         _revoking = true;
-        var ok = await GalleryApi.DeactivateShareAsync(EventId);
+        _shareError = null;
+        var (ok, error) = await GalleryApi.DeactivateShareAsync(EventId);
         _revoking = false;
         if (ok)
         {
             _shareStatus    = new(null, false, null, null);
             _newShare       = null;
+        }
+        else if (error is not null)
+        {
+            _shareError = ApiErrorLocalizer.Localize(error);
         }
     }
 

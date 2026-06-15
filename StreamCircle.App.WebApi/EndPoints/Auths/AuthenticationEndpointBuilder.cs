@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StreamCircle.App.Contracts.Auths.Requests;
 using StreamCircle.App.Contracts.Auths.Responses;
+using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Users.Requests;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
@@ -11,6 +12,7 @@ using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using static StreamCircle.App.WebApi.Extensions.ApiResultExtensions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
@@ -27,16 +29,16 @@ internal static class AuthenticationEndpointBuilder
             .AllowAnonymous()
             .RequireRateLimiting("login")
             .AddEndpointFilter<ValidationFilter<LoginRequest>>()
-            .Produces<LoginResponse>()
-            .ProducesProblem(401)
+            .Produces<ApiResponse<LoginResponse>>()
+            .Produces<ApiResponse<object?>>(StatusCodes.Status401Unauthorized)
             .ProducesProblem(429);
 
         auth.MapPost("/refresh", Refresh)
             .WithName("RefreshToken")
             .AllowAnonymous()
             .AddEndpointFilter<ValidationFilter<RefreshRequest>>()
-            .Produces<LoginResponse>()
-            .ProducesProblem(401);
+            .Produces<ApiResponse<LoginResponse>>()
+            .Produces<ApiResponse<object?>>(StatusCodes.Status401Unauthorized);
 
         auth.MapPost("/password-change", PasswordChange)
             .WithName("PasswordChange")
@@ -44,8 +46,8 @@ internal static class AuthenticationEndpointBuilder
             .AddEndpointFilter<ResolvedUserFilter>()
             .AddEndpointFilter<ValidationFilter<PasswordChangeRequest>>()
             .Produces(204)
-            .ProducesProblem(400)
-            .ProducesProblem(401);
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status401Unauthorized);
 
         auth.MapPost("/logout", Logout)
             .WithName("Logout")
@@ -55,15 +57,15 @@ internal static class AuthenticationEndpointBuilder
         auth.MapPost("/external-login", ExternalLogin)
             .WithName("ExternalLogin")
             .AllowAnonymous()
-            .Produces<LoginResponse>()
-            .ProducesProblem(401);
+            .Produces<ApiResponse<LoginResponse>>()
+            .Produces<ApiResponse<object?>>(StatusCodes.Status401Unauthorized);
 
         auth.MapPost("/forgot-password", ForgotPassword)
             .WithName("ForgotPassword")
             .AllowAnonymous()
             .RequireRateLimiting("forgot-password")
             .AddEndpointFilter<ValidationFilter<ForgotPasswordRequest>>()
-            .Produces(StatusCodes.Status200OK)
+            .Produces<ApiResponse<string>>(StatusCodes.Status200OK)
             .ProducesProblem(429);
 
         auth.MapPost("/reset-password", ResetPassword)
@@ -77,7 +79,7 @@ internal static class AuthenticationEndpointBuilder
     }
 
     // ── POST /api/auth/login ──────────────────────────────────────────────────
-    private static async Task<Results<Ok<LoginResponse>, UnauthorizedHttpResult>> Login(
+    private static async Task<Results<Ok<ApiResponse<LoginResponse>>, JsonHttpResult<ApiResponse<object?>>>> Login(
         LoginRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
@@ -94,7 +96,7 @@ internal static class AuthenticationEndpointBuilder
         if (user is null || !user.HasPassword || !PasswordHasher.Verify(request.Password, user.PasswordHash))
         {
             logger.LogWarning("Login failed — invalid credentials for email {Email}.", request.EmailAddress.MaskEmail());
-            return TypedResults.Unauthorized();
+            return ApiUnauthorized("invalid_credentials", "Invalid email or password.");
         }
 
         var now = time.GetUtcNow();
@@ -119,11 +121,11 @@ internal static class AuthenticationEndpointBuilder
         logger.LogInformation("User {UserId} logged in successfully. Session {SessionId}. IsAdmin={IsAdmin}.",
             user.Id, newSession.SessionId, isAdmin);
 
-        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user, isAdmin));
+        return ApiOk(BuildResponse(token, rawRefreshToken, expiresAt, user, isAdmin));
     }
 
     // ── POST /api/auth/refresh ────────────────────────────────────────────────
-    private static async Task<Results<Ok<LoginResponse>, UnauthorizedHttpResult>> Refresh(
+    private static async Task<Results<Ok<ApiResponse<LoginResponse>>, JsonHttpResult<ApiResponse<object?>>>> Refresh(
         RefreshRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
@@ -141,7 +143,7 @@ internal static class AuthenticationEndpointBuilder
         if (existing is null || !existing.IsActive(now))
         {
             logger.LogWarning("Token refresh failed — token not found or already revoked.");
-            return TypedResults.Unauthorized();
+            return ApiUnauthorized("invalid_refresh_token", "The refresh token is invalid or has expired.");
         }
 
         existing.Revoke(now);
@@ -149,7 +151,7 @@ internal static class AuthenticationEndpointBuilder
         if (user is null)
         {
             logger.LogWarning("Token refresh failed — user {UserId} not found.", existing.UserId);
-            return TypedResults.Unauthorized();
+            return ApiUnauthorized("invalid_refresh_token", "The refresh token is invalid or has expired.");
         }
 
         var rawRefreshToken = JwtTokenService.GenerateRefreshToken();
@@ -167,11 +169,11 @@ internal static class AuthenticationEndpointBuilder
         logger.LogInformation("Token refreshed for user {UserId}. New session {SessionId}.",
             user.Id, newSession.SessionId);
 
-        return TypedResults.Ok(BuildResponse(newToken, rawRefreshToken, expiresAt, user, isAdmin));
+        return ApiOk(BuildResponse(newToken, rawRefreshToken, expiresAt, user, isAdmin));
     }
 
     // ── POST /api/auth/password-change ────────────────────────────────────────
-    private static async Task<Results<NoContent, BadRequest<string>, UnauthorizedHttpResult>> PasswordChange(
+    private static async Task<Results<NoContent, BadRequest<ApiResponse<object?>>, JsonHttpResult<ApiResponse<object?>>>> PasswordChange(
         PasswordChangeRequest request,
         AppDbContext db,
         ICurrentUserService currentUser,
@@ -184,19 +186,21 @@ internal static class AuthenticationEndpointBuilder
         if (user is null)
         {
             logger.LogWarning("Password change rejected — user {UserId} not found.", ctx.Id.Value);
-            return TypedResults.Unauthorized();
+            return ApiUnauthorized("unauthorized", "User not found.");
         }
 
         if (!user.HasPassword)
         {
             logger.LogWarning("Password change rejected — user {UserId} signed in via {Provider}, has no local password.", ctx.Id.Value, user.AuthProvider);
-            return TypedResults.BadRequest($"Your account uses {user.AuthProvider} sign-in. Password change is not available.");
+            return ApiBadRequest("password_change_unavailable",
+                $"Your account uses {user.AuthProvider} sign-in. Password change is not available.",
+                new() { ["provider"] = user.AuthProvider.ToString() });
         }
 
         if (!PasswordHasher.Verify(request.CurrentPassword, user.PasswordHash))
         {
             logger.LogWarning("Password change failed for user {UserId} — incorrect current password.", user.Id);
-            return TypedResults.BadRequest("Current password is incorrect.");
+            return ApiBadRequest("current_password_incorrect", "Current password is incorrect.");
         }
 
         user.UpdatePassword(PasswordHasher.Hash(request.NewPassword));
@@ -235,7 +239,7 @@ internal static class AuthenticationEndpointBuilder
     }
 
     // ── POST /api/auth/external-login ─────────────────────────────────────────
-    private static async Task<Results<Ok<LoginResponse>, UnauthorizedHttpResult>> ExternalLogin(
+    private static async Task<Results<Ok<ApiResponse<LoginResponse>>, JsonHttpResult<ApiResponse<object?>>>> ExternalLogin(
         ExternalLoginRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
@@ -251,7 +255,7 @@ internal static class AuthenticationEndpointBuilder
         if (string.IsNullOrWhiteSpace(request.Email))
         {
             logger.LogWarning("External login rejected — email missing.");
-            return TypedResults.Unauthorized();
+            return ApiUnauthorized("email_missing", "Email is required for external login.");
         }
 
         var emailHash = crypto.Hash(request.Email);
@@ -301,7 +305,7 @@ internal static class AuthenticationEndpointBuilder
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("External login ({Provider}) succeeded for user {UserId}.", request.Provider, user.Id);
-        return TypedResults.Ok(BuildResponse(token, rawRefreshToken, expiresAt, user, isAdmin));
+        return ApiOk(BuildResponse(token, rawRefreshToken, expiresAt, user, isAdmin));
     }
 
     // ── Background: download OAuth profile photo and persist to DB ────────────
@@ -339,7 +343,7 @@ internal static class AuthenticationEndpointBuilder
     }
 
     // ── POST /api/auth/forgot-password ────────────────────────────────────────
-    private static async Task<Ok<string>> ForgotPassword(
+    private static async Task<Ok<ApiResponse<string>>> ForgotPassword(
         ForgotPasswordRequest request,
         HttpContext ctx,
         AppDbContext db,
@@ -373,11 +377,11 @@ internal static class AuthenticationEndpointBuilder
                 request.EmailAddress.MaskEmail());
         }
 
-        return TypedResults.Ok("If that email address is registered, a reset link has been sent.");
+        return ApiOk("If that email address is registered, a reset link has been sent.");
     }
 
     // ── POST /api/auth/reset-password ─────────────────────────────────────────
-    private static async Task<Results<NoContent, BadRequest<string>>> ResetPassword(
+    private static async Task<Results<NoContent, BadRequest<ApiResponse<object?>>>> ResetPassword(
         ResetPasswordRequest request,
         AppDbContext db,
         JwtTokenService tokenService,
@@ -392,7 +396,7 @@ internal static class AuthenticationEndpointBuilder
         if (email is null)
         {
             logger.LogWarning("Password reset rejected — invalid or expired token.");
-            return TypedResults.BadRequest("The reset link is invalid or has expired.");
+            return ApiBadRequest("reset_link_invalid", "The reset link is invalid or has expired.");
         }
 
         var emailHash = crypto.Hash(email);
@@ -401,7 +405,7 @@ internal static class AuthenticationEndpointBuilder
         {
             logger.LogWarning("Password reset rejected — no user found for token email {MaskedEmail}.",
                 email.MaskEmail());
-            return TypedResults.BadRequest("The reset link is invalid or has expired.");
+            return ApiBadRequest("reset_link_invalid", "The reset link is invalid or has expired.");
         }
 
         user.UpdatePassword(PasswordHasher.Hash(request.NewPassword));

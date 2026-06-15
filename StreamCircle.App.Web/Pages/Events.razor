@@ -7,6 +7,7 @@
 @inject EventApiClient EventApi
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject IApiErrorLocalizer ApiErrorLocalizer
 
 <PageTitle>@L["Nav_Events"] – Stream Circle</PageTitle>
 
@@ -421,6 +422,10 @@
                     @(" " + L["Event_DeleteConfirmRefundNotice"])
                 }
             </p>
+            @if (!string.IsNullOrEmpty(_actionError))
+            {
+                <div class="bg-error/10 text-error rounded-lg px-4 py-3 font-body-sm text-body-sm">@_actionError</div>
+            }
             <div class="flex gap-3 justify-end pt-2">
                 <button @onclick="() => _deleteTarget = null"
                         class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
@@ -452,6 +457,10 @@
             <p class="font-body-md text-body-md text-on-surface-variant">
                 @string.Format(L["Event_CancelConfirmBody"], _cancelTarget.Name)
             </p>
+            @if (!string.IsNullOrEmpty(_actionError))
+            {
+                <div class="bg-error/10 text-error rounded-lg px-4 py-3 font-body-sm text-body-sm">@_actionError</div>
+            }
             <div class="flex gap-3 justify-end pt-2">
                 <button @onclick="() => _cancelTarget = null"
                         class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
@@ -483,6 +492,10 @@
             <p class="font-body-md text-body-md text-on-surface-variant">
                 @string.Format(L["Event_ArchiveConfirmBody"], _archiveTarget.Name)
             </p>
+            @if (!string.IsNullOrEmpty(_actionError))
+            {
+                <div class="bg-error/10 text-error rounded-lg px-4 py-3 font-body-sm text-body-sm">@_actionError</div>
+            }
             <div class="flex gap-3 justify-end pt-2">
                 <button @onclick="() => _archiveTarget = null"
                         class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-5 py-2.5 rounded-lg hover:bg-surface-variant/50 transition-colors">
@@ -778,6 +791,7 @@
     private EventListItem? _deleteTarget;
     private EventListItem? _cancelTarget;
     private EventListItem? _archiveTarget;
+    private string? _actionError;
 
     // ── QR modal ──────────────────────────────────────────────────────────────
     private EventListItem? _qrModal;
@@ -918,7 +932,7 @@
 
         if (_editingId.HasValue)
         {
-            var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
+            var (updated, error) = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
@@ -932,12 +946,12 @@
             }
             else
             {
-                _formError = L["Event_SaveFailed"];
+                _formError = error is not null ? ApiErrorLocalizer.Localize(error) : L["Event_SaveFailed"];
             }
         }
         else
         {
-            var created = await EventApi.CreateAsync(new CreateEventRequest(
+            var (created, error) = await EventApi.CreateAsync(new CreateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
 
@@ -951,7 +965,7 @@
             }
             else
             {
-                _formError = L["Event_SaveFailed"];
+                _formError = error is not null ? ApiErrorLocalizer.Localize(error) : L["Event_SaveFailed"];
             }
         }
 
@@ -979,15 +993,15 @@
 
         if (_editingId.HasValue)
         {
-            var updated = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
+            var (updated, error) = await EventApi.UpdateAsync(_editingId.Value, new UpdateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (updated is not null) savedId = _editingId.Value;
-            else _formError = L["Event_SaveFailed"];
+            else _formError = error is not null ? ApiErrorLocalizer.Localize(error) : L["Event_SaveFailed"];
         }
         else
         {
-            var created = await EventApi.CreateAsync(new CreateEventRequest(
+            var (created, error) = await EventApi.CreateAsync(new CreateEventRequest(
                 _formName.Trim(), _formHeader.Trim(), FormDateTime,
                 NullIfEmpty(_formAddress), NullIfEmpty(_formDescription), _formOccasion));
             if (created is not null)
@@ -998,7 +1012,7 @@
             }
             else
             {
-                _formError = L["Event_SaveFailed"];
+                _formError = error is not null ? ApiErrorLocalizer.Localize(error) : L["Event_SaveFailed"];
             }
         }
 
@@ -1034,12 +1048,12 @@
     {
         if (_editingId is null || _aiCoverCacheKey is null || _aiCoverSelected < 0) return;
         _saving = true;
-        var ok = await EventApi.ApplyAiCoverAsync(_editingId.Value, _aiCoverCacheKey, _aiCoverSelected);
+        var (ok, error) = await EventApi.ApplyAiCoverAsync(_editingId.Value, _aiCoverCacheKey, _aiCoverSelected);
         _saving = false;
         _aiCoverOptions = null;
         _drawerOpen     = false;
         _events         = await EventApi.GetAllAsync();
-        if (!ok) _formError = L["Event_SaveFailed"];
+        if (!ok) _formError = error is not null ? ApiErrorLocalizer.Localize(error) : L["Event_SaveFailed"];
         TryOpenPendingPaymentModal();
     }
 
@@ -1062,33 +1076,38 @@
     private async Task UploadCoverAsync(Guid eventId)
     {
         if (_coverFile is null) return;
-        await EventApi.UploadCoverPhotoAsync(eventId, _coverFile);
+        var (ok, error) = await EventApi.UploadCoverPhotoAsync(eventId, _coverFile);
+        if (!ok && error is not null) _formError = ApiErrorLocalizer.Localize(error);
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────
-    private void ConfirmDelete(EventListItem ev) => _deleteTarget = ev;
+    private void ConfirmDelete(EventListItem ev) { _deleteTarget = ev; _actionError = null; }
 
     private async Task ExecuteDeleteAsync()
     {
         if (_deleteTarget is null) return;
         _saving = true;
-        var ok = await EventApi.DeleteAsync(_deleteTarget.Id);
+        var (ok, error) = await EventApi.DeleteAsync(_deleteTarget.Id);
         if (ok)
         {
             _events        = _events.Where(e => e.Id != _deleteTarget.Id).ToList();
             _deleteTarget  = null;
         }
+        else if (error is not null)
+        {
+            _actionError = ApiErrorLocalizer.Localize(error);
+        }
         _saving = false;
     }
 
     // ── Cancel ────────────────────────────────────────────────────────────────
-    private void ConfirmCancel(EventListItem ev) => _cancelTarget = ev;
+    private void ConfirmCancel(EventListItem ev) { _cancelTarget = ev; _actionError = null; }
 
     private async Task ExecuteCancelAsync()
     {
         if (_cancelTarget is null) return;
         _saving = true;
-        var updated = await EventApi.CancelAsync(_cancelTarget.Id);
+        var (updated, error) = await EventApi.CancelAsync(_cancelTarget.Id);
         if (updated is not null)
         {
             var list = _events.ToList();
@@ -1097,17 +1116,21 @@
             _events        = list;
             _cancelTarget  = null;
         }
+        else if (error is not null)
+        {
+            _actionError = ApiErrorLocalizer.Localize(error);
+        }
         _saving = false;
     }
 
     // ── Archive ───────────────────────────────────────────────────────────────
-    private void ConfirmArchive(EventListItem ev) => _archiveTarget = ev;
+    private void ConfirmArchive(EventListItem ev) { _archiveTarget = ev; _actionError = null; }
 
     private async Task ExecuteArchiveAsync()
     {
         if (_archiveTarget is null) return;
         _saving = true;
-        var updated = await EventApi.ArchiveAsync(_archiveTarget.Id);
+        var (updated, error) = await EventApi.ArchiveAsync(_archiveTarget.Id);
         if (updated is not null)
         {
             var list = _events.ToList();
@@ -1115,6 +1138,10 @@
             if (idx >= 0) list[idx] = updated;
             _events        = list;
             _archiveTarget = null;
+        }
+        else if (error is not null)
+        {
+            _actionError = ApiErrorLocalizer.Localize(error);
         }
         _saving = false;
     }
@@ -1147,14 +1174,14 @@
         _checkoutLoading = true;
         _checkoutError   = "";
 
-        var result = await EventApi.CreateCheckoutAsync(_paymentTarget.Id, _selectedCurrency, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        var (result, error) = await EventApi.CreateCheckoutAsync(_paymentTarget.Id, _selectedCurrency, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         if (result is not null)
         {
             Nav.NavigateTo(result.CheckoutUrl.ToString(), forceLoad: true);
         }
         else
         {
-            _checkoutError   = L["Event_PaymentStartFailed"];
+            _checkoutError   = error is not null ? ApiErrorLocalizer.Localize(error) : L["Event_PaymentStartFailed"];
             _checkoutLoading = false;
         }
     }
