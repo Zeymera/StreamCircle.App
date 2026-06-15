@@ -3,8 +3,10 @@
 @layout LandingLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @implements IDisposable
+@using System.Text.Json
 @inject IStringLocalizer<SharedResource> L
 @inject IHttpClientFactory HttpFactory
+@inject IApiErrorLocalizer ApiErrorLocalizer
 @inject ILogger<GuestUpload> Logger
 
 <PageTitle>@(_info?.Name ?? L["Upload_Title"]) – Stream Circle</PageTitle>
@@ -307,8 +309,8 @@
         {
             var client   = HttpFactory.CreateClient("refresh");
             var response = await client.GetAsync(new Uri($"/api/events/{_eventId}/public", UriKind.Relative));
-            if (response.IsSuccessStatusCode)
-                _info = await response.Content.ReadFromJsonAsync<EventPublicInfo>();
+            var (data, _) = await response.ReadApiResponseAsync<EventPublicInfo>();
+            _info = data;
         }
         catch { /* non-critical */ }
 
@@ -326,11 +328,8 @@
         {
             var client   = HttpFactory.CreateClient("refresh");
             var response = await client.GetAsync(new Uri($"/api/events/{_eventId}/live-feed", UriKind.Relative));
-            if (response.IsSuccessStatusCode)
-            {
-                var items = await response.Content.ReadFromJsonAsync<List<FeedItem>>();
-                if (items is not null) _feed = items;
-            }
+            var (data, _) = await response.ReadApiResponseAsync<List<FeedItem>>();
+            if (data is not null) _feed = data;
         }
         catch { /* non-critical */ }
         finally { _feedLoaded = true; }
@@ -391,9 +390,33 @@
         if (item is not null)
         {
             item.State = UploadState.Error;
-            item.Error = string.IsNullOrWhiteSpace(message) ? "upload failed" : message;
+            item.Error = LocalizeUploadError(message);
         }
         return InvokeAsync(StateHasChanged);
+    }
+
+    private static readonly JsonSerializerOptions CaseInsensitiveJson = new() { PropertyNameCaseInsensitive = true };
+
+    private string LocalizeUploadError(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return "upload failed";
+
+        try
+        {
+            var envelope = JsonSerializer.Deserialize<ApiResponse<object?>>(message, CaseInsensitiveJson);
+            if (envelope?.ErrorCode is not null)
+            {
+                var error = new ApiError(envelope.StatusCode, envelope.ErrorCode,
+                    envelope.ErrorDescription ?? "Request failed", envelope.Params, envelope.ValidationErrors);
+                return ApiErrorLocalizer.Localize(error);
+            }
+        }
+        catch (JsonException)
+        {
+            // Not a structured error response (e.g. a network error message) — fall through.
+        }
+
+        return message;
     }
 
     // Re-run the presign → PUT → confirm flow for a file that previously errored.

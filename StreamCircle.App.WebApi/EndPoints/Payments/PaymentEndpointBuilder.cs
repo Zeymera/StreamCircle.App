@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Stripe;
 using Stripe.Checkout;
+using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Payments;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Domain.Enums;
@@ -9,6 +10,7 @@ using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using static StreamCircle.App.WebApi.Extensions.ApiResultExtensions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Payments;
 
@@ -21,16 +23,16 @@ internal static class PaymentEndpointBuilder
            .WithName("CreateCheckout")
            .RequireAuthorization()
            .AddEndpointFilter<ResolvedUserFilter>()
-           .Produces<CreateCheckoutResponse>()
-           .ProducesProblem(StatusCodes.Status400BadRequest);
+           .Produces<ApiResponse<CreateCheckoutResponse>>()
+           .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest);
 
         // ── Authenticated: get purchase status (called on success return) ─
         app.MapGet("/api/payments/purchase/{purchaseId:guid}", GetPurchase)
            .WithName("GetPurchase")
            .RequireAuthorization()
            .AddEndpointFilter<ResolvedUserFilter>()
-           .Produces<PurchaseResponse>()
-           .ProducesProblem(StatusCodes.Status404NotFound);
+           .Produces<ApiResponse<PurchaseResponse>>()
+           .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         // ── Anonymous: Stripe webhook ─────────────────────────────────────
         app.MapPost("/api/stripe/webhook", HandleWebhook)
@@ -55,16 +57,16 @@ internal static class PaymentEndpointBuilder
         var ctx    = await currentUser.ResolveAsync(ct);
         var opts   = stripeOpts.Value;
         if (string.IsNullOrEmpty(opts.SecretKey))
-            return TypedResults.Problem("Payment service is not configured.", statusCode: 503);
+            return ApiProblem(StatusCodes.Status503ServiceUnavailable, "payment_service_unavailable", "Payment service is not configured.");
 
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == request.EventId && e.UserId == ctx.Id!.Value, ct);
         if (ev is null)
-            return TypedResults.NotFound();
+            return ApiNotFound("event_not_found", "Event not found.");
 
         var alreadyPaid = await db.ShortUrlSet.AnyAsync(s => s.EventId == request.EventId, ct);
         if (alreadyPaid)
-            return TypedResults.BadRequest("This event has already been paid for.");
+            return ApiBadRequest("event_already_paid", "This event has already been paid for.");
 
         var currency = request.Currency.Trim().ToUpperInvariant();
         var priceId = currency switch
@@ -76,7 +78,8 @@ internal static class PaymentEndpointBuilder
         };
 
         if (string.IsNullOrEmpty(priceId))
-            return TypedResults.BadRequest($"Unsupported currency '{request.Currency}'. Use USD, EUR, or TRY.");
+            return ApiBadRequest("unsupported_currency", "Unsupported currency. Use USD, EUR, or TRY.",
+                new() { ["currency"] = request.Currency });
 
         var purchase = EventPurchase.Create(ctx.Id!.Value, EventPlan.EventPass, "pending", request.EventId, currency, time);
         db.EventPurchaseSet.Add(purchase);
@@ -133,7 +136,7 @@ internal static class PaymentEndpointBuilder
             logger.LogError(ex, "Stripe session creation failed for user {UserId}, event {EventId}.", ctx.Id.Value, request.EventId);
             db.EventPurchaseSet.Remove(purchase);
             await db.SaveChangesAsync(CancellationToken.None);
-            return TypedResults.Problem("Could not create payment session. Please try again.", statusCode: 502);
+            return ApiProblem(StatusCodes.Status502BadGateway, "payment_session_failed", "Could not create payment session. Please try again.");
         }
 
         // Update purchase with the real Stripe session ID and charged amount
@@ -146,7 +149,7 @@ internal static class PaymentEndpointBuilder
         logger.LogInformation("Stripe checkout session created: purchaseId={PurchaseId} eventId={EventId} currency={Currency} userId={UserId}.",
             purchase.Id, request.EventId, currency, ctx.Id.Value);
 
-        return TypedResults.Ok(new CreateCheckoutResponse(purchase.Id, new Uri(session.Url)));
+        return ApiOk(new CreateCheckoutResponse(purchase.Id, new Uri(session.Url)));
     }
 
     // ── GET /api/payments/purchase/{purchaseId} ───────────────────────────
@@ -169,7 +172,7 @@ internal static class PaymentEndpointBuilder
         if (purchase is null)
         {
             logger.LogWarning("Purchase {PurchaseId} not found for user {UserId}.", purchaseId, ctx.Id!.Value);
-            return TypedResults.NotFound();
+            return ApiNotFound("purchase_not_found", "Purchase not found.");
         }
 
         // If still pending, verify directly against Stripe (handles race vs webhook)
@@ -197,7 +200,7 @@ internal static class PaymentEndpointBuilder
         if (purchase.Status == PurchaseStatus.Completed)
             await ActivateEventPurchaseAsync(db, purchase, urlShorter, emailService, stripeOpts.Value, logger, ct);
 
-        return TypedResults.Ok(new PurchaseResponse(
+        return ApiOk(new PurchaseResponse(
             PurchaseId: purchase.Id,
             PlanId:     purchase.PlanId.ToString(),
             Status:     purchase.Status.ToString(),
@@ -230,7 +233,7 @@ internal static class PaymentEndpointBuilder
         catch (StripeException ex)
         {
             logger.LogWarning(ex, "Webhook signature validation failed.");
-            return TypedResults.BadRequest("Invalid webhook signature.");
+            return ApiBadRequest("invalid_webhook_signature", "Invalid webhook signature.");
         }
 
         logger.LogInformation("Stripe webhook received: type={Type} id={Id}.", stripeEvent.Type, stripeEvent.Id);

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Contacts;
 using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using static StreamCircle.App.WebApi.Extensions.ApiResultExtensions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Contacts;
 
@@ -13,10 +15,10 @@ internal static class ContactEndpointBuilder
             .WithName("SubmitContact")
             .AllowAnonymous()
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest);
     }
 
-    private static async Task<Results<NoContent, BadRequest<string>>> Submit(
+    private static async Task<Results<NoContent, BadRequest<ApiResponse<object?>>>> Submit(
         ContactFormRequest request,
         IEmailService emailService,
         ILoggerFactory loggerFactory,
@@ -33,13 +35,13 @@ internal static class ContactEndpointBuilder
             || string.IsNullOrWhiteSpace(request.Message))
         {
             logger.LogWarning("Contact: rejected — missing required field.");
-            return TypedResults.BadRequest("Missing required field.");
+            return ApiBadRequest("missing_required_field", "Missing required field.");
         }
 
         if (request.Message.Length > 5000 || request.Topic.Length > 200)
         {
             logger.LogWarning("Contact: rejected — payload too large.");
-            return TypedResults.BadRequest("Message or topic too long.");
+            return ApiBadRequest("message_too_long", "Message or topic too long.");
         }
 
         await emailService.SendContactFormAsync(

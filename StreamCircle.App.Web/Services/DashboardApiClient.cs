@@ -1,4 +1,5 @@
 using StreamCircle.App.Contracts.Dashboard;
+using StreamCircle.App.Web.Extensions;
 
 namespace StreamCircle.App.Web.Services;
 
@@ -10,14 +11,14 @@ internal sealed class DashboardApiClient(HttpClient client)
     public async Task<DashboardStatsResponse?> GetStatsAsync(CancellationToken ct = default)
     {
         var response = await client.GetAsync(StatsUri, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<DashboardStatsResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<DashboardStatsResponse>(ct);
+        return data;
     }
 
     public async Task<IReadOnlyList<DashboardEventItem>> GetRecentEventsAsync(CancellationToken ct = default)
     {
         var response = await client.GetAsync(EventsUri, ct);
-        if (!response.IsSuccessStatusCode) return [];
-        return await response.Content.ReadFromJsonAsync<IReadOnlyList<DashboardEventItem>>(ct) ?? [];
+        var (data, _) = await response.ReadApiResponseAsync<IReadOnlyList<DashboardEventItem>>(ct);
+        return data ?? [];
     }
 }

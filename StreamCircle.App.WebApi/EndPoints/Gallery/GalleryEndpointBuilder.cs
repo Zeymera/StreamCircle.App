@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Events.Responses;
 using StreamCircle.App.Contracts.Files;
 using StreamCircle.App.Domain.Events;
@@ -7,6 +8,7 @@ using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
 using System.Security.Cryptography;
 using System.Text;
+using static StreamCircle.App.WebApi.Extensions.ApiResultExtensions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Gallery;
 
@@ -44,7 +46,7 @@ internal static class GalleryEndpointBuilder
     {
         var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (!belongs) return TypedResults.NotFound();
+        if (!belongs) return ApiNotFound("event_not_found", "Event not found.");
 
         var now = time.GetUtcNow();
         var share = await db.EventShareSet.AsNoTracking()
@@ -53,9 +55,9 @@ internal static class GalleryEndpointBuilder
             .FirstOrDefaultAsync(ct);
 
         if (share is null || share.IsExpired(now))
-            return TypedResults.Ok(new EventShareStatusResponse(null, false, null, null));
+            return ApiOk(new EventShareStatusResponse(null, false, null, null));
 
-        return TypedResults.Ok(new EventShareStatusResponse(
+        return ApiOk(new EventShareStatusResponse(
             share.Id, true, share.ExpiresAt, share.CreatedAt));
     }
 
@@ -77,7 +79,7 @@ internal static class GalleryEndpointBuilder
         var auth   = await currentUser.ResolveAsync(ct);
         var ev     = await db.EventSet.AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (ev is null) return TypedResults.NotFound();
+        if (ev is null) return ApiNotFound("event_not_found", "Event not found.");
 
         var now = time.GetUtcNow();
 
@@ -89,7 +91,7 @@ internal static class GalleryEndpointBuilder
         {
             var existingUrl = BuildGalleryUrl(ctx, existing.RawToken, configuration);
             logger.LogInformation("Returning existing share for event {EventId}.", eventId);
-            return TypedResults.Ok(new EventShareResponse(
+            return ApiOk(new EventShareResponse(
                 existing.Id, existing.RawToken, new Uri(existingUrl),
                 true, existing.CreatedAt, existing.ExpiresAt));
         }
@@ -112,7 +114,7 @@ internal static class GalleryEndpointBuilder
         var url = BuildGalleryUrl(ctx, rawToken, configuration);
         logger.LogInformation("Share token created for event {EventId}. Expires in {Days}d.", eventId, expiresInDays);
 
-        return TypedResults.Ok(new EventShareResponse(
+        return ApiOk(new EventShareResponse(
             share.Id, rawToken, new Uri(url), true, share.CreatedAt, share.ExpiresAt));
     }
 
@@ -127,7 +129,7 @@ internal static class GalleryEndpointBuilder
         var logger  = loggerFactory.CreateLogger("Gallery");
         var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(e => e.Id == eventId && e.UserId == auth.Id.Value, ct);
-        if (!belongs) return TypedResults.NotFound();
+        if (!belongs) return ApiNotFound("event_not_found", "Event not found.");
 
         var affected = await db.EventShareSet
             .Where(s => s.EventId == eventId && s.IsActive)
@@ -156,7 +158,7 @@ internal static class GalleryEndpointBuilder
             .Include(s => s.Event)
             .FirstOrDefaultAsync(s => s.TokenHash == tokenHash && s.IsActive, ct);
 
-        if (share?.Event is null) return TypedResults.NotFound();
+        if (share?.Event is null) return ApiNotFound("gallery_not_found", "Gallery not found or no longer available.");
 
         if (share.IsExpired(now))
         {
@@ -165,7 +167,7 @@ internal static class GalleryEndpointBuilder
                 .AsNoTracking()
                 .Where(s => s.Id == share.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsActive, false), CancellationToken.None);
-            return TypedResults.NotFound();
+            return ApiNotFound("gallery_expired", "This gallery link has expired.");
         }
 
         var ev    = share.Event;
@@ -192,7 +194,7 @@ internal static class GalleryEndpointBuilder
         if (ev.CoverImageData is { Length: > 0 })
             coverBase64 = $"data:{ev.CoverContentType};base64,{Convert.ToBase64String(ev.CoverImageData)}";
 
-        return TypedResults.Ok(new GalleryResponse(
+        return ApiOk(new GalleryResponse(
             EventName:        ev.Name,
             EventDescription: ev.Description,
             CoverImageBase64: coverBase64,

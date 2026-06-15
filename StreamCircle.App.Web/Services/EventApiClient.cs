@@ -2,6 +2,7 @@ using StreamCircle.App.Contracts.Events.Requests;
 using StreamCircle.App.Contracts.Events.Responses;
 using StreamCircle.App.Contracts.Files;
 using StreamCircle.App.Contracts.Payments;
+using StreamCircle.App.Web.Extensions;
 
 namespace StreamCircle.App.Web.Services;
 
@@ -12,54 +13,51 @@ internal sealed class EventApiClient(HttpClient client)
     public async Task<IReadOnlyList<EventListItem>> GetAllAsync(CancellationToken ct = default)
     {
         var response = await client.GetAsync(ListUri, ct);
-        if (!response.IsSuccessStatusCode) return [];
-        return await response.Content.ReadFromJsonAsync<IReadOnlyList<EventListItem>>(ct) ?? [];
+        var (data, _) = await response.ReadApiResponseAsync<IReadOnlyList<EventListItem>>(ct);
+        return data ?? [];
     }
 
     public async Task<EventResponse?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var response = await client.GetAsync(new Uri($"/api/events/{id}", UriKind.Relative), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<EventResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<EventResponse>(ct);
+        return data;
     }
 
-    public async Task<EventListItem?> CreateAsync(CreateEventRequest request, CancellationToken ct = default)
+    public async Task<(EventListItem? Data, ApiError? Error)> CreateAsync(CreateEventRequest request, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync(ListUri, request, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<EventListItem>(ct);
+        return await response.ReadApiResponseAsync<EventListItem>(ct);
     }
 
-    public async Task<EventListItem?> UpdateAsync(Guid id, UpdateEventRequest request, CancellationToken ct = default)
+    public async Task<(EventListItem? Data, ApiError? Error)> UpdateAsync(Guid id, UpdateEventRequest request, CancellationToken ct = default)
     {
         var response = await client.PutAsJsonAsync(new Uri($"/api/events/{id}", UriKind.Relative), request, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<EventListItem>(ct);
+        return await response.ReadApiResponseAsync<EventListItem>(ct);
     }
 
-    public async Task<bool> DeleteAsync(Guid id, CancellationToken ct = default)
+    public async Task<(bool Success, ApiError? Error)> DeleteAsync(Guid id, CancellationToken ct = default)
     {
         var response = await client.DeleteAsync(new Uri($"/api/events/{id}", UriKind.Relative), ct);
-        return response.IsSuccessStatusCode;
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
     }
 
-    public async Task<EventListItem?> CancelAsync(Guid id, CancellationToken ct = default)
+    public async Task<(EventListItem? Data, ApiError? Error)> CancelAsync(Guid id, CancellationToken ct = default)
     {
         var response = await client.PostAsync(
             new Uri($"/api/events/{id}/cancel", UriKind.Relative), null, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<EventListItem>(ct);
+        return await response.ReadApiResponseAsync<EventListItem>(ct);
     }
 
-    public async Task<EventListItem?> ArchiveAsync(Guid id, CancellationToken ct = default)
+    public async Task<(EventListItem? Data, ApiError? Error)> ArchiveAsync(Guid id, CancellationToken ct = default)
     {
         var response = await client.PostAsync(
             new Uri($"/api/events/{id}/archive", UriKind.Relative), null, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<EventListItem>(ct);
+        return await response.ReadApiResponseAsync<EventListItem>(ct);
     }
 
-    public async Task<(FileItem? Item, string? Error)> UploadFileAsync(
+    public async Task<(FileItem? Item, ApiError? Error)> UploadFileAsync(
         Guid eventId,
         Microsoft.AspNetCore.Components.Forms.IBrowserFile file,
         CancellationToken ct = default)
@@ -73,23 +71,17 @@ internal sealed class EventApiClient(HttpClient client)
         form.Add(content, "file", file.Name);
         var response = await client.PostAsync(
             new Uri($"/api/events/{eventId}/files/upload", UriKind.Relative), form, ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            var err = await response.Content.ReadAsStringAsync(ct);
-            return (null, err);
-        }
-        var item = await response.Content.ReadFromJsonAsync<FileItem>(ct);
-        return (item, null);
+        return await response.ReadApiResponseAsync<FileItem>(ct);
     }
 
     public async Task<EventFileStats?> GetFileStatsAsync(Guid eventId, CancellationToken ct = default)
     {
         var response = await client.GetAsync(new Uri($"/api/events/{eventId}/stats", UriKind.Relative), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<EventFileStats>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<EventFileStats>(ct);
+        return data;
     }
 
-    public async Task<bool> UploadCoverPhotoAsync(Guid eventId,
+    public async Task<(bool Success, ApiError? Error)> UploadCoverPhotoAsync(Guid eventId,
         Microsoft.AspNetCore.Components.Forms.IBrowserFile file,
         CancellationToken ct = default)
     {
@@ -102,7 +94,8 @@ internal sealed class EventApiClient(HttpClient client)
         form.Add(content, "file", file.Name);
         var response = await client.PostAsync(
             new Uri($"/api/events/{eventId}/cover", UriKind.Relative), form, ct);
-        return response.IsSuccessStatusCode;
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
     }
 
     public async Task<PresignResponse?> PresignAsync(Guid eventId, PresignRequest request,
@@ -110,8 +103,8 @@ internal sealed class EventApiClient(HttpClient client)
     {
         var response = await client.PostAsJsonAsync(
             new Uri($"/api/events/{eventId}/files/presign", UriKind.Relative), request, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<PresignResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<PresignResponse>(ct);
+        return data;
     }
 
     public async Task<FileItem?> ConfirmUploadAsync(Guid eventId, Guid fileId,
@@ -119,8 +112,8 @@ internal sealed class EventApiClient(HttpClient client)
     {
         var response = await client.PostAsJsonAsync(
             new Uri($"/api/events/{eventId}/files/{fileId}/confirm", UriKind.Relative), request, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<FileItem>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<FileItem>(ct);
+        return data;
     }
 
     public async Task<FilePageResponse?> GetFilesAsync(Guid eventId, int page = 1, int size = 20,
@@ -128,8 +121,8 @@ internal sealed class EventApiClient(HttpClient client)
     {
         var response = await client.GetAsync(
             new Uri($"/api/events/{eventId}/files?page={page}&size={size}", UriKind.Relative), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<FilePageResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<FilePageResponse>(ct);
+        return data;
     }
 
     public async Task<bool> DeleteFilesAsync(Guid eventId, IEnumerable<Guid> fileIds,
@@ -147,8 +140,8 @@ internal sealed class EventApiClient(HttpClient client)
     public async Task<EventAnalyticsResponse?> GetAnalyticsAsync(Guid id, CancellationToken ct = default)
     {
         var response = await client.GetAsync(new Uri($"/api/events/{id}/analytics", UriKind.Relative), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<EventAnalyticsResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<EventAnalyticsResponse>(ct);
+        return data;
     }
 
     public async Task<AiCoverOptionsResponse?> GenerateAiCoverOptionsAsync(Guid eventId, CancellationToken ct = default)
@@ -161,27 +154,29 @@ internal sealed class EventApiClient(HttpClient client)
         {
             var response = await client.PostAsync(
                 new Uri($"/api/events/{eventId}/ai-cover", UriKind.Relative), null, ct);
-            if (!response.IsSuccessStatusCode) return null;
-            return await response.Content.ReadFromJsonAsync<AiCoverOptionsResponse>(ct);
+            var (data, _) = await response.ReadApiResponseAsync<AiCoverOptionsResponse>(ct);
+            return data;
         }
         catch (HttpRequestException)  { return null; }
         catch (TaskCanceledException) { return null; }
     }
 
-    public async Task<bool> ApplyAiCoverAsync(Guid eventId, string cacheKey, int index, CancellationToken ct = default)
+    public async Task<(bool Success, ApiError? Error)> ApplyAiCoverAsync(Guid eventId, string cacheKey, int index, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync(
             new Uri($"/api/events/{eventId}/ai-cover/apply", UriKind.Relative),
             new ApplyCoverRequest(Guid.Parse(cacheKey), index), ct);
-        return response.IsSuccessStatusCode;
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
     }
 
-    public async Task<bool> ShareViaEmailAsync(Guid eventId, string recipientEmail, CancellationToken ct = default)
+    public async Task<(bool Success, ApiError? Error)> ShareViaEmailAsync(Guid eventId, string recipientEmail, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync(
             new Uri($"/api/events/{eventId}/share-email", UriKind.Relative),
             new { RecipientEmail = recipientEmail }, ct);
-        return response.IsSuccessStatusCode;
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
     }
 
     public async Task<string?> GetQrPngBase64Async(Guid id, string? color = null, CancellationToken ct = default)
@@ -197,19 +192,18 @@ internal sealed class EventApiClient(HttpClient client)
 
     public static Uri GetQrPngUri(Guid id) => new($"/api/events/{id}/qr.png", UriKind.Relative);
 
-    public async Task<CreateCheckoutResponse?> CreateCheckoutAsync(Guid eventId, string currency, string? langCode = null, CancellationToken ct = default)
+    public async Task<(CreateCheckoutResponse? Data, ApiError? Error)> CreateCheckoutAsync(Guid eventId, string currency, string? langCode = null, CancellationToken ct = default)
     {
         var response = await client.PostAsJsonAsync(
             new Uri("/api/payments/checkout", UriKind.Relative),
             new CreateCheckoutRequest(eventId, currency, langCode), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<CreateCheckoutResponse>(ct);
+        return await response.ReadApiResponseAsync<CreateCheckoutResponse>(ct);
     }
 
     public async Task<PurchaseResponse?> GetPurchaseAsync(Guid purchaseId, CancellationToken ct = default)
     {
         var response = await client.GetAsync(new Uri($"/api/payments/purchase/{purchaseId}", UriKind.Relative), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<PurchaseResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<PurchaseResponse>(ct);
+        return data;
     }
 }

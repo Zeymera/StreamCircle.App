@@ -1,6 +1,7 @@
 using System.IO;
 using System.IO.Compression;
 using Microsoft.EntityFrameworkCore;
+using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Files;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
@@ -8,70 +9,34 @@ using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
-using StreamCircle.App.WebApi.Services.Messages;
+using static StreamCircle.App.WebApi.Extensions.ApiResultExtensions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Auths;
 
 internal static class StreamEndpointBuilder
 {
-    private const long MaxImageBytes = 50L  * 1024 * 1024;
-    private const long MaxVideoBytes = 500L * 1024 * 1024;
-
-    private static readonly Dictionary<string, (string ext, StreamType st, ImageType it)> _mimeMap
-        = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // ── Images ───────────────────────────────────────────────────────────
-        ["image/jpeg"]       = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        ["image/jpg"]        = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        ["image/png"]        = (".png",  StreamType.Image, ImageType.Png),
-        ["image/gif"]        = (".gif",  StreamType.Image, ImageType.Gif),
-        ["image/webp"]       = (".webp", StreamType.Image, ImageType.Webp),
-        ["image/heic"]       = (".heic", StreamType.Image, ImageType.None),
-        ["image/heif"]       = (".heif", StreamType.Image, ImageType.None),
-        // ── Videos ──────────────────────────────────────────────────────────
-        ["video/mp4"]        = (".mp4",  StreamType.Video, ImageType.None),
-        ["video/quicktime"]  = (".mov",  StreamType.Video, ImageType.None),
-        ["video/mpeg"]       = (".mpeg", StreamType.Video, ImageType.None),
-        ["video/x-msvideo"]  = (".avi",  StreamType.Video, ImageType.None),
-        ["video/x-matroska"] = (".mkv",  StreamType.Video, ImageType.None),
-        // ── Mobile-specific MIME types ────────────────────────────────────────
-        ["video/3gpp"]       = (".3gp",  StreamType.Video, ImageType.None),  // Android
-        ["video/3gpp2"]      = (".3g2",  StreamType.Video, ImageType.None),  // older Android
-        ["video/x-m4v"]      = (".m4v",  StreamType.Video, ImageType.None),  // iOS
-        ["video/mp4v-es"]    = (".mp4",  StreamType.Video, ImageType.None),  // Samsung
-        ["video/x-ms-wmv"]   = (".wmv",  StreamType.Video, ImageType.None),  // Windows
-    };
-
-    // Extension-based fallback when mobile sends application/octet-stream or empty MIME.
-    private static readonly Dictionary<string, (string ext, StreamType st, ImageType it)> _extMap
-        = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [".jpg"]  = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        [".jpeg"] = (".jpg",  StreamType.Image, ImageType.Jpeg),
-        [".png"]  = (".png",  StreamType.Image, ImageType.Png),
-        [".gif"]  = (".gif",  StreamType.Image, ImageType.Gif),
-        [".webp"] = (".webp", StreamType.Image, ImageType.Webp),
-        [".heic"] = (".heic", StreamType.Image, ImageType.None),
-        [".heif"] = (".heif", StreamType.Image, ImageType.None),
-        [".mp4"]  = (".mp4",  StreamType.Video, ImageType.None),
-        [".mov"]  = (".mov",  StreamType.Video, ImageType.None),
-        [".m4v"]  = (".m4v",  StreamType.Video, ImageType.None),
-        [".3gp"]  = (".3gp",  StreamType.Video, ImageType.None),
-        [".3g2"]  = (".3g2",  StreamType.Video, ImageType.None),
-        [".mpeg"] = (".mpeg", StreamType.Video, ImageType.None),
-        [".avi"]  = (".avi",  StreamType.Video, ImageType.None),
-        [".mkv"]  = (".mkv",  StreamType.Video, ImageType.None),
-    };
-
-    private static bool TryResolveMeta(string mime, string fileName,
+    private static bool TryResolveMeta(UploadLimits limits, string mime, string fileName,
         out (string ext, StreamType st, ImageType it) meta)
     {
-        if (_mimeMap.TryGetValue(mime, out meta)) return true;
+        if (limits.MimeMap.TryGetValue(mime, out var mimeMeta))
+        {
+            meta = (mimeMeta.Ext, mimeMeta.St, mimeMeta.It);
+            return true;
+        }
+
         var fileExt = Path.GetExtension(fileName);
-        if (!string.IsNullOrEmpty(fileExt) && _extMap.TryGetValue(fileExt, out meta)) return true;
+        if (!string.IsNullOrEmpty(fileExt) && limits.ExtMap.TryGetValue(fileExt, out var extMeta))
+        {
+            meta = (extMeta.Ext, extMeta.St, extMeta.It);
+            return true;
+        }
+
         meta = default;
         return false;
     }
+
+    private static string SupportedTypesList(UploadLimits limits) =>
+        string.Join(", ", limits.MimeMap.Values.Select(v => v.Ext.TrimStart('.').ToUpperInvariant()).Distinct());
 
     public static IEndpointRouteBuilder MapStreamEndPoints(this IEndpointRouteBuilder app)
     {
@@ -81,42 +46,45 @@ internal static class StreamEndpointBuilder
         files.MapPost("/upload", Upload)
             .WithName("UploadFile")
             .DisableAntiforgery()
-            .Produces<FileItem>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .Produces<ApiResponse<FileItem>>(StatusCodes.Status201Created)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         // Step 1: browser asks server for a presigned upload URL
         files.MapPost("/presign", Presign)
             .WithName("PresignUpload")
-            .Produces<PresignResponse>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .Produces<ApiResponse<PresignResponse>>()
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         // Step 2: browser uploads directly to R2, then calls confirm
         files.MapPost("/{fileId:guid}/confirm", Confirm)
             .WithName("ConfirmUpload")
-            .Produces<FileItem>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .Produces<ApiResponse<FileItem>>(StatusCodes.Status201Created)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         files.MapGet("/", GetFiles)
             .WithName("GetFiles")
-            .Produces<FilePageResponse>();
+            .Produces<ApiResponse<FilePageResponse>>()
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         files.MapGet("/download.zip", DownloadZip)
             .WithName("DownloadEventZip")
             .Produces(StatusCodes.Status200OK, contentType: "application/zip")
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         files.MapDelete("/", BulkDelete)
             .WithName("BulkDeleteFiles")
-            .Produces(StatusCodes.Status204NoContent);
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         // Anonymous live feed — shows latest images on the guest upload page
         app.MapGet("/api/events/{eventId:guid}/live-feed", LiveFeed)
             .WithName("LiveFeed")
             .AllowAnonymous()
-            .Produces<IReadOnlyList<FeedItem>>();
+            .Produces<ApiResponse<IReadOnlyList<FeedItem>>>()
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         // File serving — proxied through server (R2 bucket is private)
         app.MapGet("/api/files/{fileId:guid}", ServeFile)
@@ -132,28 +100,28 @@ internal static class StreamEndpointBuilder
             .WithName("GuestUploadFile")
             .DisableAntiforgery()
             .AllowAnonymous()
-            .Produces<FileItem>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status402PaymentRequired)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .Produces<ApiResponse<FileItem>>(StatusCodes.Status201Created)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status402PaymentRequired)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         // Anonymous presigned-URL flow: browser uploads directly to R2 (no server bandwidth).
         // Same validation as GuestUpload (event status, file limit, mime/size guards).
         app.MapPost("/api/events/{eventId:guid}/guest-presign", GuestPresign)
             .WithName("GuestPresign")
             .AllowAnonymous()
-            .Produces<PresignResponse>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status402PaymentRequired)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .Produces<ApiResponse<PresignResponse>>()
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status402PaymentRequired)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         app.MapPost("/api/events/{eventId:guid}/guest-confirm/{fileId:guid}", GuestConfirm)
             .WithName("GuestConfirm")
             .AllowAnonymous()
-            .Produces<FileItem>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status402PaymentRequired)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .Produces<ApiResponse<FileItem>>(StatusCodes.Status201Created)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status402PaymentRequired)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         return app;
     }
@@ -164,6 +132,7 @@ internal static class StreamEndpointBuilder
         HttpContext ctx,
         AppDbContext db,
         ICurrentUserService currentUser,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -172,6 +141,7 @@ internal static class StreamEndpointBuilder
     {
         var logger = loggerFactory.CreateLogger("Streams");
         var auth   = await currentUser.ResolveAsync(ct);
+        var limits = await uploadSettings.GetAsync(ct);
 
         logger.LogInformation("Upload: request received for event {EventId} by user {UserId}.",
             eventId, auth.Id);
@@ -182,14 +152,14 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("Upload: event {EventId} not found or not owned by user {UserId}.",
                 eventId, auth.Id);
-            return TypedResults.NotFound();
+            return ApiNotFound("event_not_found", "Event not found.");
         }
 
         if (!ctx.Request.HasFormContentType)
         {
             logger.LogWarning("Upload: non-multipart request rejected for event {EventId}. ContentType={ContentType}.",
                 eventId, ctx.Request.ContentType);
-            return TypedResults.BadRequest("Multipart expected.");
+            return ApiBadRequest("multipart_expected", "Expected a multipart/form-data request.");
         }
 
         var form = await ctx.Request.ReadFormAsync(ct);
@@ -198,7 +168,7 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("Upload: no 'file' part in form for event {EventId}. Form fields: {Fields}.",
                 eventId, string.Join(",", form.Files.Select(f => f.Name)));
-            return TypedResults.BadRequest("No file.");
+            return ApiBadRequest("no_file", "No file was provided.");
         }
 
         var mime     = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
@@ -207,19 +177,21 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("Upload: received file '{FileName}' ({Mime}, reported size={Size} bytes) for event {EventId}.",
             fileName, mime, part.Length, eventId);
 
-        if (!TryResolveMeta(mime, fileName, out var meta))
+        if (!TryResolveMeta(limits, mime, fileName, out var meta))
         {
             logger.LogWarning("Upload: unsupported file type '{Mime}' for file '{FileName}' event {EventId}.",
                 mime, fileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+            return ApiBadRequest("unsupported_file_type", "This file type isn't supported.",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) });
         }
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         if (part.Length > 0 && part.Length > maxBytes)
         {
             logger.LogWarning("Upload: file '{FileName}' too large ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, part.Length, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         }
 
         var fileId = Guid.CreateVersion7();
@@ -234,7 +206,8 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("Upload: file '{FileName}' too large after read ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, bytes.LongLength, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         }
 
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
@@ -256,7 +229,7 @@ internal static class StreamEndpointBuilder
 
         logger.LogInformation("Upload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, bytes.LongLength, fileId, eventId);
-        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
+        return ApiCreated($"/api/files/{fileId}", ToFileItem(item));
     }
 
     // ── POST /api/events/{eventId}/files/presign ──────────────────────────────
@@ -265,23 +238,27 @@ internal static class StreamEndpointBuilder
         PresignRequest request,
         AppDbContext db,
         ICurrentUserService currentUser,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
         var auth   = await currentUser.ResolveAsync(ct);
+        var limits = await uploadSettings.GetAsync(ct);
         var ev     = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (!ev) return TypedResults.NotFound();
+        if (!ev) return ApiNotFound("event_not_found", "Event not found.");
 
         var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
+            return ApiBadRequest("unsupported_file_type", "This file type isn't supported.",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) });
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         if (request.FileSizeBytes > maxBytes)
-            return TypedResults.BadRequest("File exceeds maximum allowed size.");
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
 
         var fileId = Guid.CreateVersion7();
         var (ext, _, _) = meta;
@@ -293,7 +270,7 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("Presigned URL issued for {FileName} ({Mime}) event {EventId}.",
             request.FileName, mime, eventId);
 
-        return TypedResults.Ok(new PresignResponse(fileId, new Uri(url), ext));
+        return ApiOk(new PresignResponse(fileId, new Uri(url), ext));
     }
 
     // ── POST /api/events/{eventId}/files/{fileId}/confirm ─────────────────────
@@ -303,6 +280,7 @@ internal static class StreamEndpointBuilder
         ConfirmUploadRequest request,
         AppDbContext db,
         ICurrentUserService currentUser,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -311,13 +289,15 @@ internal static class StreamEndpointBuilder
     {
         var logger  = loggerFactory.CreateLogger("Streams");
         var auth    = await currentUser.ResolveAsync(ct);
+        var limits  = await uploadSettings.GetAsync(ct);
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (!belongs) return TypedResults.NotFound();
+        if (!belongs) return ApiNotFound("event_not_found", "Event not found.");
 
         var mime = request.ContentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
+            return ApiBadRequest("unsupported_file_type", "This file type isn't supported.",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) });
 
         var subType = request.SubType?.ToLowerInvariant() switch
         {
@@ -347,7 +327,7 @@ internal static class StreamEndpointBuilder
         if (meta.st == StreamType.Image)
             jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, request.StoredExtension, mime, meta.it));
 
-        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(itemWithId));
+        return ApiCreated($"/api/files/{fileId}", ToFileItem(itemWithId));
     }
 
     // ── GET /api/events/{eventId}/files ───────────────────────────────────────
@@ -362,7 +342,7 @@ internal static class StreamEndpointBuilder
         var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (!belongs) return TypedResults.NotFound();
+        if (!belongs) return ApiNotFound("event_not_found", "Event not found.");
 
         if (page < 1) page = 1;
         if (size < 1 || size > 100) size = 20;
@@ -376,7 +356,7 @@ internal static class StreamEndpointBuilder
             .Take(size)
             .ToListAsync(ct);
 
-        return TypedResults.Ok(new FilePageResponse(items.Select(ToFileItem).ToList(), total, page, size));
+        return ApiOk(new FilePageResponse(items.Select(ToFileItem).ToList(), total, page, size));
     }
 
     // ── DELETE /api/events/{eventId}/files ────────────────────────────────────
@@ -393,7 +373,7 @@ internal static class StreamEndpointBuilder
         var auth    = await currentUser.ResolveAsync(ct);
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (!belongs) return TypedResults.NotFound();
+        if (!belongs) return ApiNotFound("event_not_found", "Event not found.");
 
         var items = await db.StreamCircleItemSet
             .Where(s => s.EventId == eventId && fileIds.Contains(s.Id))
@@ -423,14 +403,14 @@ internal static class StreamEndpointBuilder
         var item = await db.StreamCircleItemSet
             .Include(s => s.Event)
             .FirstOrDefaultAsync(s => s.Id == fileId, ct);
-        if (item is null) return TypedResults.NotFound();
+        if (item is null) return ApiNotFound("file_not_found", "File not found.");
 
         // Authenticated event owners can always access their own files.
         // Anonymous requests are allowed only while the event is open for uploads
         // OR while an active gallery share exists for the event.
         var isAuth = httpCtx.User.Identity?.IsAuthenticated == true;
         if (!isAuth && !await IsAnonymousAccessPermitted(item.EventId, item.Event.Status, db, time, ct))
-            return TypedResults.NotFound();
+            return ApiNotFound("file_not_found", "File not found.");
 
         item.IncrementDownloadCount();
         await db.SaveChangesAsync(CancellationToken.None);
@@ -440,7 +420,7 @@ internal static class StreamEndpointBuilder
             return TypedResults.Redirect(cdnUrl, permanent: false);
 
         var stream = await storage.OpenReadAsync(item.EventId, fileId, item.StoredExtension, ct);
-        if (stream is null) return TypedResults.NotFound();
+        if (stream is null) return ApiNotFound("file_not_found", "File not found.");
 
         var mime = MimeFromExtension(item.StoredExtension);
         return TypedResults.Stream(stream, mime, item.Name, enableRangeProcessing: true);
@@ -458,15 +438,15 @@ internal static class StreamEndpointBuilder
         var item = await db.StreamCircleItemSet.AsNoTracking()
             .Include(s => s.Event)
             .FirstOrDefaultAsync(s => s.Id == fileId, ct);
-        if (item is null) return TypedResults.NotFound();
+        if (item is null) return ApiNotFound("file_not_found", "File not found.");
 
         var isAuth = httpCtx.User.Identity?.IsAuthenticated == true;
         if (!isAuth && !await IsAnonymousAccessPermitted(item.EventId, item.Event.Status, db, time, ct))
-            return TypedResults.NotFound();
+            return ApiNotFound("file_not_found", "File not found.");
 
         var stream = await storage.OpenReadThumbnailAsync(item.EventId, fileId, ct)
                   ?? await storage.OpenReadAsync(item.EventId, fileId, item.StoredExtension, ct);
-        if (stream is null) return TypedResults.NotFound();
+        if (stream is null) return ApiNotFound("file_not_found", "File not found.");
 
         return TypedResults.Stream(stream, "image/jpeg", enableRangeProcessing: false);
     }
@@ -490,21 +470,16 @@ internal static class StreamEndpointBuilder
 
     /// <summary>
     /// Guest uploads are blocked until the event creator has paid (i.e. its ShortUrl exists).
-    /// Returns a localized HTTP 402 response, or null if uploads are allowed.
+    /// Returns an HTTP 402 response, or null if uploads are allowed.
     /// </summary>
     private static async Task<IResult?> CheckPaymentRequiredAsync(
-        Guid eventId, int creatorUserId, AppDbContext db, CancellationToken ct)
+        Guid eventId, AppDbContext db, CancellationToken ct)
     {
         var isPaid = await db.ShortUrlSet.AnyAsync(s => s.EventId == eventId, ct);
         if (isPaid) return null;
 
-        var langCode = await db.UserSet.AsNoTracking()
-            .Where(u => u.Id == creatorUserId)
-            .Select(u => u.LangCode)
-            .FirstOrDefaultAsync(ct) ?? "en";
-
-        var (title, detail) = UploadPaymentRequiredMessages.Build(langCode);
-        return TypedResults.Problem(detail: detail, statusCode: StatusCodes.Status402PaymentRequired, title: title);
+        return ApiProblem(StatusCodes.Status402PaymentRequired, "payment_required",
+            "Payment for this event hasn't been completed yet, so uploads aren't available.");
     }
 
     // ── POST /api/events/{eventId}/guest-upload (anonymous) ──────────────────
@@ -512,6 +487,7 @@ internal static class StreamEndpointBuilder
         Guid eventId,
         HttpContext ctx,
         AppDbContext db,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -519,6 +495,7 @@ internal static class StreamEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
+        var limits = await uploadSettings.GetAsync(ct);
 
         logger.LogInformation("GuestUpload: request received for event {EventId} from IP {Ip}.",
             eventId, ctx.Connection.RemoteIpAddress);
@@ -528,15 +505,15 @@ internal static class StreamEndpointBuilder
         if (ev is null)
         {
             logger.LogWarning("GuestUpload: event {EventId} not found.", eventId);
-            return TypedResults.NotFound();
+            return ApiNotFound("event_not_found", "Event not found.");
         }
         if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
         {
             logger.LogWarning("GuestUpload: event {EventId} rejected — status is {Status}.", eventId, ev.Status);
-            return TypedResults.BadRequest("This event is no longer accepting uploads.");
+            return ApiBadRequest("event_closed", "This event is no longer accepting uploads.");
         }
 
-        var paymentCheck = await CheckPaymentRequiredAsync(eventId, ev.UserId, db, ct);
+        var paymentCheck = await CheckPaymentRequiredAsync(eventId, db, ct);
         if (paymentCheck is not null)
         {
             logger.LogWarning("GuestUpload: event {EventId} rejected — payment not completed.", eventId);
@@ -550,7 +527,8 @@ internal static class StreamEndpointBuilder
             if (currentCount >= ev.FileLimit)
             {
                 logger.LogWarning("GuestUpload: event {EventId} has reached its file limit ({Limit}).", eventId, ev.FileLimit);
-                return TypedResults.BadRequest($"This event has reached its upload limit of {ev.FileLimit} files.");
+                return ApiBadRequest("upload_limit_reached", $"This event has reached its upload limit of {ev.FileLimit} files.",
+                    new() { ["limit"] = ev.FileLimit.ToString(System.Globalization.CultureInfo.InvariantCulture) });
             }
         }
 
@@ -558,7 +536,7 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("GuestUpload: non-multipart request rejected for event {EventId}. ContentType={ContentType}.",
                 eventId, ctx.Request.ContentType);
-            return TypedResults.BadRequest("Multipart expected.");
+            return ApiBadRequest("multipart_expected", "Expected a multipart/form-data request.");
         }
 
         var form = await ctx.Request.ReadFormAsync(ct);
@@ -567,7 +545,7 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("GuestUpload: no 'file' part in form for event {EventId}. Form fields: {Fields}.",
                 eventId, string.Join(",", form.Files.Select(f => f.Name)));
-            return TypedResults.BadRequest("No file.");
+            return ApiBadRequest("no_file", "No file was provided.");
         }
 
         var mime = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
@@ -577,21 +555,23 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("GuestUpload: received file '{FileName}' ({Mime}, reported size={Size} bytes) for event {EventId}.",
             fileName, mime, part.Length, eventId);
 
-        if (!TryResolveMeta(mime, fileName, out var meta))
+        if (!TryResolveMeta(limits, mime, fileName, out var meta))
         {
             logger.LogWarning("GuestUpload: unsupported file type '{Mime}' for file '{FileName}' event {EventId}.",
                 mime, fileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'. Supported: JPEG, PNG, GIF, WEBP, HEIC, MP4, MOV, 3GP.");
+            return ApiBadRequest("unsupported_file_type", "This file type isn't supported.",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) });
         }
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         // part.Length is -1 on mobile when the browser omits Content-Length for the part.
         // Reject only when the reported size is known and over the limit.
         if (part.Length > 0 && part.Length > maxBytes)
         {
             logger.LogWarning("GuestUpload: file '{FileName}' too large ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, part.Length, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         }
 
         var fileId = Guid.CreateVersion7();
@@ -607,7 +587,8 @@ internal static class StreamEndpointBuilder
         {
             logger.LogWarning("GuestUpload: file '{FileName}' too large after read ({Size} bytes > {Max} bytes) for event {EventId}.",
                 fileName, bytes.LongLength, maxBytes, eventId);
-            return TypedResults.BadRequest("File too large.");
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         }
 
         await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(bytes), ct);
@@ -632,7 +613,7 @@ internal static class StreamEndpointBuilder
 
         logger.LogInformation("GuestUpload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, bytes.LongLength, fileId, eventId);
-        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
+        return ApiCreated($"/api/files/{fileId}", ToFileItem(item));
     }
 
     // ── POST /api/events/{eventId}/guest-presign ──────────────────────────────
@@ -641,25 +622,27 @@ internal static class StreamEndpointBuilder
         Guid eventId,
         PresignRequest request,
         AppDbContext db,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
+        var limits = await uploadSettings.GetAsync(ct);
 
         var ev = await db.EventSet.Where(e => e.Id == eventId).FirstOrDefaultAsync(ct);
         if (ev is null)
         {
             logger.LogWarning("GuestPresign: event {EventId} not found.", eventId);
-            return TypedResults.NotFound();
+            return ApiNotFound("event_not_found", "Event not found.");
         }
         if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
         {
             logger.LogWarning("GuestPresign: event {EventId} rejected — status={Status}.", eventId, ev.Status);
-            return TypedResults.BadRequest("This event is no longer accepting uploads.");
+            return ApiBadRequest("event_closed", "This event is no longer accepting uploads.");
         }
 
-        var paymentCheck = await CheckPaymentRequiredAsync(eventId, ev.UserId, db, ct);
+        var paymentCheck = await CheckPaymentRequiredAsync(eventId, db, ct);
         if (paymentCheck is not null)
         {
             logger.LogWarning("GuestPresign: event {EventId} rejected — payment not completed.", eventId);
@@ -672,24 +655,27 @@ internal static class StreamEndpointBuilder
             if (currentCount >= ev.FileLimit)
             {
                 logger.LogWarning("GuestPresign: event {EventId} reached file limit ({Limit}).", eventId, ev.FileLimit);
-                return TypedResults.BadRequest($"This event has reached its upload limit of {ev.FileLimit} files.");
+                return ApiBadRequest("upload_limit_reached", $"This event has reached its upload limit of {ev.FileLimit} files.",
+                    new() { ["limit"] = ev.FileLimit.ToString(System.Globalization.CultureInfo.InvariantCulture) });
             }
         }
 
         var mime = (request.ContentType ?? "").Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
         {
             logger.LogWarning("GuestPresign: unsupported type '{Mime}' for '{FileName}' event {EventId}.",
                 mime, request.FileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'.");
+            return ApiBadRequest("unsupported_file_type", "This file type isn't supported.",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) });
         }
 
-        var maxBytes = meta.st == StreamType.Video ? MaxVideoBytes : MaxImageBytes;
+        var maxBytes = meta.st == StreamType.Video ? limits.MaxVideoBytes : limits.MaxImageBytes;
         if (request.FileSizeBytes > maxBytes)
         {
             logger.LogWarning("GuestPresign: '{FileName}' exceeds limit ({Size} > {Max}) for event {EventId}.",
                 request.FileName, request.FileSizeBytes, maxBytes, eventId);
-            return TypedResults.BadRequest("File exceeds maximum allowed size.");
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         }
 
         var fileId = Guid.CreateVersion7();
@@ -699,7 +685,7 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("GuestPresign: URL issued for '{FileName}' ({Mime}, {Size} bytes, fileId={FileId}) event {EventId}.",
             request.FileName, mime, request.FileSizeBytes, fileId, eventId);
 
-        return TypedResults.Ok(new PresignResponse(fileId, new Uri(url), ext));
+        return ApiOk(new PresignResponse(fileId, new Uri(url), ext));
     }
 
     // ── POST /api/events/{eventId}/guest-confirm/{fileId} ─────────────────────
@@ -709,6 +695,7 @@ internal static class StreamEndpointBuilder
         Guid fileId,
         ConfirmUploadRequest request,
         AppDbContext db,
+        IUploadSettingsService uploadSettings,
         IFileStorageService storage,
         IThumbnailJobQueue jobQueue,
         TimeProvider time,
@@ -716,20 +703,21 @@ internal static class StreamEndpointBuilder
         CancellationToken ct)
     {
         var logger = loggerFactory.CreateLogger("Streams");
+        var limits = await uploadSettings.GetAsync(ct);
 
         var ev = await db.EventSet.FirstOrDefaultAsync(e => e.Id == eventId, ct);
         if (ev is null)
         {
             logger.LogWarning("GuestConfirm: event {EventId} not found.", eventId);
-            return TypedResults.NotFound();
+            return ApiNotFound("event_not_found", "Event not found.");
         }
         if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
         {
             logger.LogWarning("GuestConfirm: event {EventId} rejected — status={Status}.", eventId, ev.Status);
-            return TypedResults.BadRequest("This event is no longer accepting uploads.");
+            return ApiBadRequest("event_closed", "This event is no longer accepting uploads.");
         }
 
-        var paymentCheck = await CheckPaymentRequiredAsync(eventId, ev.UserId, db, ct);
+        var paymentCheck = await CheckPaymentRequiredAsync(eventId, db, ct);
         if (paymentCheck is not null)
         {
             logger.LogWarning("GuestConfirm: event {EventId} rejected — payment not completed.", eventId);
@@ -737,11 +725,12 @@ internal static class StreamEndpointBuilder
         }
 
         var mime = (request.ContentType ?? "").Split(';')[0].Trim().ToLowerInvariant();
-        if (!TryResolveMeta(mime, request.FileName, out var meta))
+        if (!TryResolveMeta(limits, mime, request.FileName, out var meta))
         {
             logger.LogWarning("GuestConfirm: unsupported type '{Mime}' for '{FileName}' event {EventId}.",
                 mime, request.FileName, eventId);
-            return TypedResults.BadRequest($"Unsupported file type '{mime}'.");
+            return ApiBadRequest("unsupported_file_type", "This file type isn't supported.",
+                new() { ["mime"] = mime, ["supported"] = SupportedTypesList(limits) });
         }
 
         var entryName = string.IsNullOrWhiteSpace(request.FileName) ? $"{fileId}{request.StoredExtension}" : request.FileName;
@@ -771,7 +760,7 @@ internal static class StreamEndpointBuilder
         logger.LogInformation("GuestConfirm: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, request.FileSizeBytes, fileId, eventId);
 
-        return TypedResults.Created($"/api/files/{fileId}", ToFileItem(item));
+        return ApiCreated($"/api/files/{fileId}", ToFileItem(item));
     }
 
     // ── GET /api/events/{eventId}/files/download.zip ─────────────────────────
@@ -788,7 +777,7 @@ internal static class StreamEndpointBuilder
 
         var belongs = await db.EventSet.AnyAsync(
             e => e.Id == eventId && e.UserId == auth.Id!.Value, ct);
-        if (!belongs) return TypedResults.NotFound();
+        if (!belongs) return ApiNotFound("event_not_found", "Event not found.");
 
         var items = await db.StreamCircleItemSet
             .AsNoTracking()
@@ -852,13 +841,13 @@ internal static class StreamEndpointBuilder
             .Select(e => new { e.Id, e.Status })
             .FirstOrDefaultAsync(e => e.Id == eventId, ct);
 
-        if (ev is null) return TypedResults.NotFound();
+        if (ev is null) return ApiNotFound("event_not_found", "Event not found.");
 
         // Only expose the feed while the event is open for uploads.
         // Closed, completed, and archived events return an empty feed so guests
         // cannot enumerate photos after the event has ended.
         if (ev.Status is EventStatus.Cancelled or EventStatus.Completed or EventStatus.Archived)
-            return TypedResults.Ok(Array.Empty<FeedItem>());
+            return ApiOk<IReadOnlyList<FeedItem>>(Array.Empty<FeedItem>());
 
         var items = await db.StreamCircleItemSet
             .AsNoTracking()
@@ -868,7 +857,7 @@ internal static class StreamEndpointBuilder
             .Select(s => new FeedItem(s.Id, s.CreatedAt))
             .ToListAsync(ct);
 
-        return TypedResults.Ok(items);
+        return ApiOk<IReadOnlyList<FeedItem>>(items);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

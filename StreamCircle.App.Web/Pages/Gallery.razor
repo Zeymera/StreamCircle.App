@@ -231,8 +231,10 @@ else
             var response = await client.GetAsync(
                 new Uri($"/api/gallery/{Token}?page={page}&size={PageSize}", UriKind.Relative));
             if (response.IsSuccessStatusCode)
-                _gallery = await response.Content
-                    .ReadFromJsonAsync<StreamCircle.App.Contracts.Events.Responses.GalleryResponse>();
+            {
+                var (gallery, _) = await response.ReadApiResponseAsync<StreamCircle.App.Contracts.Events.Responses.GalleryResponse>();
+                _gallery = gallery;
+            }
             else
                 _gallery = null;
         }

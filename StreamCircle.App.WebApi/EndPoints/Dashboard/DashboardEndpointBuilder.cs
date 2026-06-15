@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Dashboard;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using static StreamCircle.App.WebApi.Extensions.ApiResultExtensions;
 
 namespace StreamCircle.App.WebApi.EndPoints.Dashboard;
 
@@ -15,12 +17,12 @@ internal static class DashboardEndpointBuilder
 
         dashboard.MapGet("/stats", GetStats)
             .WithName("GetDashboardStats")
-            .Produces<DashboardStatsResponse>()
+            .Produces<ApiResponse<DashboardStatsResponse>>()
             .ProducesProblem(401);
 
         dashboard.MapGet("/events", GetRecentEvents)
             .WithName("GetDashboardRecentEvents")
-            .Produces<IReadOnlyList<DashboardEventItem>>()
+            .Produces<ApiResponse<IReadOnlyList<DashboardEventItem>>>()
             .ProducesProblem(401);
 
         return app;
@@ -78,7 +80,7 @@ internal static class DashboardEndpointBuilder
         logger.LogDebug("GetStats: user {UserId} — events={Events} active={Active} files={Files}.",
             userId, totalEvents, activeEvents, totalFiles);
 
-        return TypedResults.Ok(new DashboardStatsResponse(
+        return ApiOk(new DashboardStatsResponse(
             TotalEvents:    totalEvents,
             ActiveEvents:   activeEvents,
             TotalFiles:     totalFiles,
@@ -112,6 +114,6 @@ internal static class DashboardEndpointBuilder
                     .FirstOrDefault()))
             .ToListAsync(ct);
 
-        return TypedResults.Ok<IReadOnlyList<DashboardEventItem>>(events);
+        return ApiOk<IReadOnlyList<DashboardEventItem>>(events);
     }
 }

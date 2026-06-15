@@ -104,6 +104,7 @@ builder.Services.AddHttpClient<IOllamaCoverService, OllamaCoverService>(client =
 });
 
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IUploadSettingsService, UploadSettingsService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();
 // Dev:  Aspire injects AppSettings__ShortUrlBase = webapp's real HTTPS endpoint (see AppHost.cs).
@@ -113,8 +114,10 @@ var shortUrlBase = (builder.Configuration["AppSettings:ShortUrlBase"] ?? "https:
 builder.Services.AddScoped<IUrlShorterService>(_ =>
     new UrlShorterService(shortUrlBase));
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
+//After the first thumbnail job Compute returns these arrays to ArrayPool but the singleton still reuses the same references on later jobs
+builder.Services.AddScoped<IPerceptualHashService, SkiaPerceptualHashService>();
+
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
-builder.Services.AddSingleton<IPerceptualHashService, SkiaPerceptualHashService>();
 builder.Services.AddSingleton<IThumbnailJobQueue, ThumbnailJobQueue>();
 builder.Services.AddHostedService<ThumbnailProcessorService>();
 

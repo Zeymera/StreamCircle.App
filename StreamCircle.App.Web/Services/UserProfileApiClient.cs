@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using StreamCircle.App.Contracts.Users.Requests;
 using StreamCircle.App.Contracts.Users.Response;
+using StreamCircle.App.Web.Extensions;
 
 namespace StreamCircle.App.Web.Services;
 
@@ -13,8 +14,8 @@ internal sealed class UserProfileApiClient(HttpClient client)
     public async Task<UserProfileResponse?> GetProfileAsync(CancellationToken ct = default)
     {
         var response = await client.GetAsync(_meUri, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<UserProfileResponse>(ct);
+        return data;
     }
 
     public async Task<UserProfileResponse?> UpdateProfileAsync(
@@ -23,11 +24,11 @@ internal sealed class UserProfileApiClient(HttpClient client)
     {
         var response = await client.PutAsJsonAsync(_meUri,
             new UserUpdateRequest(firstName, lastName, langCode, timeZoneId), ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
+        var (data, _) = await response.ReadApiResponseAsync<UserProfileResponse>(ct);
+        return data;
     }
 
-    public async Task<UserProfileResponse?> UploadAvatarAsync(
+    public async Task<(UserProfileResponse? Data, ApiError? Error)> UploadAvatarAsync(
         Stream imageStream, string fileName, string contentType,
         CancellationToken ct = default)
     {
@@ -37,7 +38,6 @@ internal sealed class UserProfileApiClient(HttpClient client)
         body.Add(sc, "file", fileName);
 
         var response = await client.PostAsync(_avatarUri, body, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        return await response.Content.ReadFromJsonAsync<UserProfileResponse>(ct);
-    }    
+        return await response.ReadApiResponseAsync<UserProfileResponse>(ct);
+    }
 }

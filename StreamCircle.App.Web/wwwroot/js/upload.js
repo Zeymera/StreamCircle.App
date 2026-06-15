@@ -113,7 +113,7 @@ async function processFile(eventId, file, dotnetRef, existingTempId) {
             await dotnetRef.invokeMethodAsync('OnFileError', tempId, text || `presign HTTP ${presignResp.status}`);
             return;
         }
-        const presign = await presignResp.json();   // { fileId, uploadUrl, storedExtension }
+        const presign = (await presignResp.json()).data;   // { fileId, uploadUrl, storedExtension }
 
         // 2) PUT directly to R2
         const put = await putWithRetry(presign.uploadUrl, file, contentType);

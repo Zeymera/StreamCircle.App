@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Domain.Emails;
 using StreamCircle.App.Domain.Events;
+using StreamCircle.App.Domain.Settings;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure.Abstractions;
 using StreamCircle.App.Infrastructure.Configurations;
@@ -28,6 +29,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> Options, IEmailC
 
     public DbSet<Role>     RoleSet     => Set<Role>();
     public DbSet<UserRole> UserRoleSet => Set<UserRole>();
+
+    public DbSet<GlobalSettings> GlobalSettingsSet => Set<GlobalSettings>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => base.OnConfiguring(optionsBuilder);
     protected override void OnModelCreating(ModelBuilder modelBuilder)

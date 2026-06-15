@@ -7,6 +7,7 @@
 @inject NavigationManager Nav
 @inject AuthApiClient Api
 @inject IJSRuntime JS
+@inject IApiErrorLocalizer ApiErrorLocalizer
 
 <PageTitle>@L["Register_Title"] – Stream Circle</PageTitle>
 
@@ -153,7 +154,7 @@
         try
         {
             var tz = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
-            var ok = await Api.RegisterAsync(new RegisterRequest(
+            var (ok, error) = await Api.RegisterAsync(new RegisterRequest(
                 _model.Email,
                 _model.Password,
                 _model.FirstName,
@@ -165,7 +166,7 @@
             if (ok)
                 Nav.NavigateTo("/login?registered=true");
             else
-                _serverError = L["Register_Error_Exists"];
+                _serverError = error is not null ? ApiErrorLocalizer.Localize(error) : L["Register_Error_Exists"];
         }
         catch
         {

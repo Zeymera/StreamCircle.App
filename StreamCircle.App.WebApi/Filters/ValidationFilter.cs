@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using StreamCircle.App.WebApi.Extensions;
 
 namespace StreamCircle.App.WebApi.Filters;
 
@@ -16,7 +17,7 @@ internal sealed class ValidationFilter<T> : IEndpointFilter
 
         var result = await validator.ValidateAsync(argument, context.HttpContext.RequestAborted);
         if (!result.IsValid)
-            return TypedResults.ValidationProblem(result.ToDictionary());
+            return ApiResultExtensions.ApiValidationProblem(result.ToDictionary());
 
         return await next(context);
     }
