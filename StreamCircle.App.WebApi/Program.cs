@@ -114,9 +114,10 @@ var shortUrlBase = (builder.Configuration["AppSettings:ShortUrlBase"] ?? "https:
 builder.Services.AddScoped<IUrlShorterService>(_ =>
     new UrlShorterService(shortUrlBase));
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
-builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
 //After the first thumbnail job Compute returns these arrays to ArrayPool but the singleton still reuses the same references on later jobs
 builder.Services.AddScoped<IPerceptualHashService, SkiaPerceptualHashService>();
+
+builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
 builder.Services.AddSingleton<IThumbnailJobQueue, ThumbnailJobQueue>();
 builder.Services.AddHostedService<ThumbnailProcessorService>();
 
