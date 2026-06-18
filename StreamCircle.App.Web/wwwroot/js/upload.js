@@ -15,7 +15,7 @@ async function maybeConvertHeic(file) {
     if (!isHeic) return file;
 
     try {
-        if (!window.heic2any) {
+        if (!globalThis.heic2any) {
             await new Promise((resolve, reject) => {
                 const s = document.createElement('script');
                 s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.js';
@@ -24,7 +24,7 @@ async function maybeConvertHeic(file) {
                 document.head.appendChild(s);
             });
         }
-        const jpeg = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+        const jpeg = await globalThis.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
         const jpegName = (file.name || 'photo').replace(/\.(heic|heif)$/i, '.jpg');
         return new File([jpeg], jpegName, { type: 'image/jpeg' });
     } catch {
@@ -148,15 +148,15 @@ async function processFile(eventId, file, dotnetRef, existingTempId) {
 }
 
 // Called from Blazor when the user taps the Retry button next to a failed row.
-window.scUpload.retry = function (tempId) {
+globalThis.scUpload.retry = function (tempId) {
     const entry = _inFlight.get(tempId);
     if (!entry) return;
     processFile(entry.eventId, entry.file, entry.dotnetRef, tempId);
 };
 
 // Slideshow helpers — fullscreen toggle is the only piece that needs JS.
-window.scSlideshow = window.scSlideshow || {};
-window.scSlideshow.toggleFullscreen = function () {
+globalThis.scSlideshow = globalThis.scSlideshow || {};
+globalThis.scSlideshow.toggleFullscreen = function () {
     if (!document.fullscreenElement) {
         let el = document.documentElement;
         if (el.requestFullscreen) el.requestFullscreen();
