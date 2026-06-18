@@ -18,7 +18,7 @@ internal static class AuthExtension
          options.SlidingExpiration = false;
          options.Cookie.Name = "StreamCircle.Session";
          options.Cookie.HttpOnly = true;
-         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
          // Lax (not Strict): top-level GET redirects back from external sites (e.g. Stripe
          // Checkout's success/cancel return) must still carry this cookie, or the user
          // lands on /events looking signed-out and gets bounced to /login.
@@ -30,7 +30,7 @@ internal static class AuthExtension
      {
          options.Cookie.Name = "StreamCircle.External";
          options.Cookie.HttpOnly = true;
-         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
          options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
      });
 

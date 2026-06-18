@@ -62,6 +62,13 @@ var app = builder.Build();
 
 app.MapDefaultEndpoints();
 app.UseHttpsRedirection();
+
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+    await next();
+});
+
 app.UseBotPathFilter();   // drops /wp-admin, /.env, /phpmyadmin, ... before YARP
 app.MapReverseProxy();
 

@@ -6,18 +6,24 @@ internal static class CultureEndpoints
 {
     public static IEndpointRouteBuilder MapCultureEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/culture/set", (string culture, string? returnUrl, HttpContext ctx) =>
+        app.MapGet("/culture/set", (string? culture, string? returnUrl, HttpContext ctx) =>
         {
-            // Write the correctly-named culture cookie
+            var supported = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "en", "tr", "nl" };
+            if (string.IsNullOrWhiteSpace(culture) || !supported.Contains(culture))
+                return Results.Redirect("/");
+
             ctx.Response.Cookies.Append(
                 "StreamCircle.Culture",
                 CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
                 new CookieOptions
                 {
-                    Expires     = DateTimeOffset.UtcNow.AddYears(1),
-                    IsEssential = true,
-                    Path        = "/"
-                });          
+                    Expires      = DateTimeOffset.UtcNow.AddYears(1),
+                    IsEssential  = true,
+                    Path         = "/",
+                    HttpOnly     = true,
+                    Secure       = true,
+                    SameSite     = SameSiteMode.Lax
+                });
 
             var redirect = !string.IsNullOrEmpty(returnUrl)
                            && returnUrl.StartsWith('/')
