@@ -38,7 +38,7 @@ internal static class ContactEndpoints
 
             logger.LogInformation("Contact: submission accepted for {Email}.", email);
             return Results.Redirect("/contact?success=true");
-        }).AllowAnonymous().DisableAntiforgery();
+        }).AllowAnonymous();
 
         return app;
     }

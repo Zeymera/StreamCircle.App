@@ -52,7 +52,7 @@ internal static class AuthEndpoints
                 : "/dashboard";
 
             return Results.Redirect(redirect);
-        }).AllowAnonymous().DisableAntiforgery();
+        }).AllowAnonymous();
 
         auth.MapPost("/register", async (
             HttpContext ctx,
@@ -199,7 +199,7 @@ internal static class AuthEndpoints
 
             await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return Results.Redirect("/?deleted=true");
-        }).RequireAuthorization().DisableAntiforgery();
+        }).RequireAuthorization();
 
         return app;
     }

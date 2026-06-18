@@ -52,6 +52,7 @@
                 }
 
                 <form method="post" action="/auth/signin@(ReturnUrl != null ? $"?returnUrl={Uri.EscapeDataString(ReturnUrl)}" : "")">
+                    <AntiForgeryToken />
                     <div class="flex flex-col gap-5">
                         <div>
                             <label class="block font-label-md text-label-md text-on-surface mb-2" for="username">@L["Login_Email"]</label>

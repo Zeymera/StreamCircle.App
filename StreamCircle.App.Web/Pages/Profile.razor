@@ -229,6 +229,7 @@
                             </div>
 
                              <form method="post" action="/auth/profile/delete-account" class="space-y-4">
+                                <AntiForgeryToken />
                                 <div>
                                     <label class="block font-caption text-caption text-on-surface-variant mb-1">
                                         @L["Profile_DeleteAccount_TypeToConfirm"]
