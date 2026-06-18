@@ -4,7 +4,7 @@
 // Blazor pages call window.scUpload.initGuestUploader(opts) once after first render,
 // passing a DotNetObjectReference for state callbacks and the inputs to watch.
 
-window.scUpload = window.scUpload || {};
+globalThis.scUpload = globalThis.scUpload || {};
 
 // Lazily load heic2any and convert HEIC/HEIF → JPEG before upload.
 // On iOS/Safari the browser already converts HEIC to JPEG automatically;
@@ -157,19 +157,19 @@ globalThis.scUpload.retry = function (tempId) {
 // Slideshow helpers — fullscreen toggle is the only piece that needs JS.
 globalThis.scSlideshow = globalThis.scSlideshow || {};
 globalThis.scSlideshow.toggleFullscreen = function () {
-    if (!document.fullscreenElement) {
+    if (document.fullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
         let el = document.documentElement;
         if (el.requestFullscreen) el.requestFullscreen();
         if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-        if (document.webkitExitFullscreen) document.webkitExitFullscreen();
     }
 };
 
 // Wire up one or more native <input type="file"> elements to the upload flow.
 // opts = { dotnetRef, eventId, inputIds: string[], maxFiles?: number }
-window.scUpload.initGuestUploader = function (opts) {
+globalThis.scUpload.initGuestUploader = function (opts) {
     const max = opts.maxFiles || 50;
     let inFlight = 0;
 
