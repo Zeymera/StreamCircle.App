@@ -1,4 +1,4 @@
-﻿window.timeZoneHelper = {
+﻿globalThis.timeZoneHelper = {
     getTimeZone: function () {
         return Intl.DateTimeFormat().resolvedOptions().timeZone;
     }, 
