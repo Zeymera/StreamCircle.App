@@ -4,7 +4,8 @@ set -euo pipefail
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/root/.local/bin:$PATH"
 
 log() {
-    echo "[$(date -Iseconds)] $1"
+    local key="$1"
+    echo "[$(date -Iseconds)] $key"
 }
 
 log "Starting backup"
@@ -12,7 +13,8 @@ log "Starting backup"
 CONTAINER=sc_postgres
 
 get_env() {
-    docker exec "$CONTAINER" printenv "$1" || { log "ERROR: $1 not set in container $CONTAINER"; exit 1; }
+    local key="$1"
+    docker exec "$CONTAINER" printenv "$key" || { log "ERROR: $key not set in container $CONTAINER"; exit 1; }
 }
 
 PGUSER=$(get_env POSTGRES_USER)
@@ -45,7 +47,7 @@ log "Dumping database '$PGDATABASE' to $FILE (via docker exec into $CONTAINER)"
 docker exec -e PGPASSWORD="$PGPASSWORD" "$CONTAINER" \
     pg_dump -U "$PGUSER" -d "$PGDATABASE" -F c -Z 9 > "$FILE"
 
-if [ ! -s "$FILE" ]; then
+if [[ ! -s "$FILE" ]]; then
     log "ERROR: backup file is empty!"
     exit 1
 fi

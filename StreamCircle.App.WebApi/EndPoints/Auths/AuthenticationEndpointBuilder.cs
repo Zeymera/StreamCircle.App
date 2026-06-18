@@ -200,7 +200,7 @@ internal static class AuthenticationEndpointBuilder
         if (!PasswordHasher.Verify(request.CurrentPassword, user.PasswordHash))
         {
             logger.LogWarning("Password change failed for user {UserId} — incorrect current password.", user.Id);
-            return ApiBadRequest("current_password_incorrect", "Current password is incorrect.");
+            return ApiUnauthorized("invalid_credentials", "Invalid email or password.");
         }
 
         user.UpdatePassword(PasswordHasher.Hash(request.NewPassword));

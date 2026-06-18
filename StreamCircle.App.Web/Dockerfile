@@ -28,9 +28,8 @@ FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-
-RUN groupadd --system --gid 1001 appgroup && \
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && \
+    groupadd --system --gid 1001 appgroup && \
     useradd  --system --uid 1001 --gid appgroup appuser && \
     mkdir -p /logs && chown appuser:appgroup /logs
 USER appuser

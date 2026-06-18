@@ -1623,9 +1623,7 @@
   <data name="ApiError_validation_failed" xml:space="preserve">
     <value>Bir veya daha fazla alan geçersiz. Lütfen girdiğiniz bilgileri kontrol edip tekrar deneyin.</value>
   </data>
-  <data name="ApiError_current_password_incorrect" xml:space="preserve">
-    <value>Geçerli şifre yanlış.</value>
-  </data>
+
   <data name="ApiError_email_already_exists" xml:space="preserve">
     <value>Bu e-posta adresine sahip bir hesap zaten mevcut.</value>
   </data>

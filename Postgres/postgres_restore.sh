@@ -4,7 +4,8 @@ set -euo pipefail
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/root/.local/bin:$PATH"
 
 log() {
-    echo "[$(date -Iseconds)] $1"
+    local key="$1"
+    echo "[$(date -Iseconds)] $key"
 }
 
 usage() {
@@ -22,7 +23,7 @@ usage() {
     exit 1
 }
 
-[ $# -eq 2 ] || usage
+[[ $# -eq 2 ]] || usage
 
 BACKUP_FILE="$1"
 DBNAME="$2"
@@ -30,7 +31,8 @@ DBNAME="$2"
 CONTAINER=sc_postgres
 
 get_env() {
-    docker exec "$CONTAINER" printenv "$1" || { log "ERROR: $1 not set in container $CONTAINER"; exit 1; }
+    local key="$1"
+    docker exec "$CONTAINER" printenv "$key" || { log "ERROR: $key not set in container $CONTAINER"; exit 1; }
 }
 
 PGUSER=$(get_env POSTGRES_USER)
@@ -58,7 +60,7 @@ docker cp "$LOCAL_FILE" "$CONTAINER:$CONTAINER_FILE"
 EXISTS=$(docker exec -e PGPASSWORD="$PGPASSWORD" "$CONTAINER" \
     psql -U "$PGUSER" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$DBNAME'")
 
-if [ "$EXISTS" = "1" ]; then
+if [[ "$EXISTS" = "1" ]]; then
     TARGET_DB="${DBNAME}_restore_$(date +%Y%m%d_%H%M%S)"
     log "Database '$DBNAME' already exists - restoring into new database '$TARGET_DB' instead of overwriting it."
 else

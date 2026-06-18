@@ -113,7 +113,7 @@ async function processFile(eventId, file, dotnetRef, existingTempId) {
             await dotnetRef.invokeMethodAsync('OnFileError', tempId, text || `presign HTTP ${presignResp.status}`);
             return;
         }
-        const presign = (await presignResp.json()).data;   // { fileId, uploadUrl, storedExtension }
+        const presign = (await presignResp.json()).data;   // data { fileId, uploadUrl, storedExtension }
 
         // 2) PUT directly to R2
         const put = await putWithRetry(presign.uploadUrl, file, contentType);
@@ -158,12 +158,12 @@ window.scUpload.retry = function (tempId) {
 window.scSlideshow = window.scSlideshow || {};
 window.scSlideshow.toggleFullscreen = function () {
     if (!document.fullscreenElement) {
-        var el = document.documentElement;
+        let el = document.documentElement;
         if (el.requestFullscreen) el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
     } else {
         if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        if (document.webkitExitFullscreen) document.webkitExitFullscreen();
     }
 };
 
