@@ -90,7 +90,7 @@ async function processFile(eventId, file, dotnetRef, existingTempId) {
     // know the server-side fileId. On retry we keep the same tempId so the
     // existing queue row updates in place.
     const tempId = existingTempId
-        || ((crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now() + Math.random()));
+        || crypto?.randomUUID?.() || String(Date.now() + Math.random());
 
     _inFlight.set(tempId, { file, eventId, dotnetRef });
 
