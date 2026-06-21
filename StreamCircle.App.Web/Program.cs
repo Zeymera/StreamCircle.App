@@ -114,6 +114,7 @@ var cspHeaderValue =
     $"media-src 'self' {cdnPublicUrl}; " +
     $"connect-src 'self' {cdnPublicUrl} {r2Origin}; " +
     "worker-src blob: 'self'; " +
+    "object-src 'none'; " +
     "frame-ancestors 'self'; " +
     "base-uri 'self'; " +
     "form-action 'self'";
@@ -129,8 +130,15 @@ app.UseForwardedHeaders();
 
 app.Use(async (ctx, next) =>
 {
-    ctx.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-    ctx.Response.Headers.Append("Content-Security-Policy", cspHeaderValue);
+    // OnStarting runs just before headers are flushed — after Blazor has added its own
+    // "Content-Security-Policy: frame-ancestors 'self'" header. Using Set() here removes
+    // that duplicate and ensures only our complete CSP is sent.
+    ctx.Response.OnStarting(() =>
+    {
+        ctx.Response.Headers.Set("X-Content-Type-Options", "nosniff");
+        ctx.Response.Headers.Set("Content-Security-Policy", cspHeaderValue);
+        return Task.CompletedTask;
+    });
     await next();
 });
 

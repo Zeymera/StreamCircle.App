@@ -25,10 +25,19 @@ internal static class ContactEndpoints
                 return Results.Redirect("/contact?error=missing");
 
             // Use the "refresh" bare client — anonymous endpoint, no auth needed.
-            var client   = factory.CreateClient("refresh");
-            var response = await client.PostAsJsonAsync(
-                new Uri("/api/contact", UriKind.Relative),
-                new ContactFormRequest(firstName, lastName, email, topic, message));
+            var client = factory.CreateClient("refresh");
+            HttpResponseMessage response;
+            try
+            {
+                response = await client.PostAsJsonAsync(
+                    new Uri("/api/contact", UriKind.Relative),
+                    new ContactFormRequest(firstName, lastName, email, topic, message));
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Contact: API call failed for {Email}.", email);
+                return Results.Redirect("/contact?error=server");
+            }
 
             if (!response.IsSuccessStatusCode)
             {
