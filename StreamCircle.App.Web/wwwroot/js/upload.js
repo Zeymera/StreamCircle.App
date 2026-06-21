@@ -82,22 +82,20 @@ const _inFlight = new Map();
 // Process a single File from a native <input type="file">: presign → PUT → confirm.
 // dotnetRef is a DotNetObjectReference exposing OnFileQueued / OnFileDone / OnFileError.
 async function processFile(eventId, file, dotnetRef, existingTempId) {
-    // Convert HEIC/HEIF to JPEG before upload so thumbnails and previews work
-    // in all browsers. On iOS/Safari this is a no-op (browser converts automatically).
-    if (!existingTempId) file = await maybeConvertHeic(file);
-
-    // tempId is the browser-side handle Blazor uses to update queue UI before we
-    // know the server-side fileId. On retry we keep the same tempId so the
-    // existing queue row updates in place.
     const tempId = existingTempId
         || crypto?.randomUUID?.() || String(Date.now() + Math.random());
 
-    _inFlight.set(tempId, { file, eventId, dotnetRef });
-
-    // Only push a "queued" event on the first attempt; on retry the row exists.
+    // Notify Blazor immediately so the UI row appears before HEIC conversion starts.
+    // Conversion can take several seconds; without this the screen looks frozen.
     if (!existingTempId) {
         await dotnetRef.invokeMethodAsync('OnFileQueued', tempId, file.name || 'file');
+        // Convert HEIC/HEIF → JPEG so thumbnails and previews work in all browsers.
+        // On iOS/Safari the browser converts automatically; this handles desktop Chrome/Firefox.
+        file = await maybeConvertHeic(file);
     }
+
+    // Store the converted file so Retry re-uploads the JPEG, not the original HEIC.
+    _inFlight.set(tempId, { file, eventId, dotnetRef });
 
     const contentType = file.type && file.type.length > 0 ? file.type : 'application/octet-stream';
 
