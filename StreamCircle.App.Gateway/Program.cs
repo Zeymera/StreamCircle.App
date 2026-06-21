@@ -65,10 +65,17 @@ app.UseHttpsRedirection();
 
 app.Use(async (ctx, next) =>
 {
+    // OnStarting runs after YARP copies upstream response headers but before they are flushed
+    // to the downstream client. Using the indexer replaces any duplicate from the webapp.
+    // Setting headers after await next() is wrong for streamed responses — by then the full
+    // response (headers + body) has already been sent, causing ERR_QUIC_PROTOCOL_ERROR on HTTP/3.
+    ctx.Response.OnStarting(() =>
+    {
+        ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        ctx.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+        return Task.CompletedTask;
+    });
     await next();
-    // Indexer assignment replaces any value already added by the upstream webapp, preventing duplicates.
-    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    ctx.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
 });
 
 app.UseBotPathFilter();   // drops /wp-admin, /.env, /phpmyadmin, ... before YARP
