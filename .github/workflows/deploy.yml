@@ -240,7 +240,14 @@ jobs:
             ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} << 'SSH'
               set -e
               cd /opt/streamcircle
-              
+
+              # Signal docker-monitor to suppress emails for the duration of this deploy.
+              # The trap removes the lock on exit (success or failure) so alerts resume
+              # automatically even if the deploy script errors out mid-way.
+              mkdir -p /opt/streamcircle/monitor
+              touch /opt/streamcircle/monitor/deploy.lock
+              trap 'rm -f /opt/streamcircle/monitor/deploy.lock' EXIT
+
               DOCKER_CONFIG=$(mktemp -d)
               export DOCKER_CONFIG
               echo "${{ secrets.GITHUB_TOKEN }}" | \

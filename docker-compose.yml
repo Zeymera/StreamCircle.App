@@ -352,14 +352,19 @@ services:
    restart: unless-stopped
    volumes:
      - /var/run/docker.sock:/var/run/docker.sock
+     - /opt/streamcircle/monitor:/monitor:ro
    environment:
      RESEND_APIKEY: ${RESEND_APIKEY}
-     ALERT_EMAIL: ${ALERT_EMAIL}     
+     ALERT_EMAIL: ${ALERT_EMAIL}
    command: |
      sh -c '
      apk add --no-cache curl jq docker-cli &&
      docker events --filter event=restart --filter event=die |
      while read event; do
+       if [ -f /monitor/deploy.lock ]; then
+         echo "Deploy in progress — skipping alert: $$event"
+         continue
+       fi
        echo "Docker event: $$event"
        curl -s -X POST https://api.resend.com/emails \
          -H "Authorization: Bearer $$RESEND_APIKEY" \
