@@ -113,6 +113,7 @@ var cspHeaderValue =
     $"img-src 'self' data: {cdnPublicUrl}; " +
     $"media-src 'self' {cdnPublicUrl}; " +
     $"connect-src 'self' {cdnPublicUrl} {r2Origin}; " +
+    "worker-src blob: 'self'; " +
     "frame-ancestors 'self'; " +
     "base-uri 'self'; " +
     "form-action 'self'";

@@ -219,6 +219,8 @@ services:
       Auth__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
       Auth__Facebook__AppId:      ${FACEBOOK_APP_ID}
       Auth__Facebook__AppSecret:  ${FACEBOOK_APP_SECRET}
+      AppSettings__CdnPublicUrl:    ${R2_CDN_URL}
+      R2__AccountId:                ${R2_ACCOUNT_ID}
       APP_VERSION:                  ${IMAGE_TAG}
       DEPLOY_COMMIT_SHA:            ${DEPLOY_COMMIT_SHA:-local}
       DEPLOY_COMMIT_DATE:           ${DEPLOY_COMMIT_DATE:-}
