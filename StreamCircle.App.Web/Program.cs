@@ -110,7 +110,7 @@ var cspHeaderValue =
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.googletagmanager.com; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src 'self' https://fonts.gstatic.com; " +
-    $"img-src 'self' data: {cdnPublicUrl} https://lh3.googleusercontent.com; " +
+    $"img-src 'self' data: {cdnPublicUrl} https://*.googleusercontent.com; " +
     $"media-src 'self' {cdnPublicUrl}; " +
     $"connect-src 'self' {cdnPublicUrl} {r2Origin}; " +
     "worker-src blob: 'self'; " +
