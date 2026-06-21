@@ -66,9 +66,9 @@ app.UseHttpsRedirection();
 app.Use(async (ctx, next) =>
 {
     await next();
-    // Set() overwrites any value already added by the upstream webapp, preventing duplicates.
-    ctx.Response.Headers.Set("X-Content-Type-Options", "nosniff");
-    ctx.Response.Headers.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    // Indexer assignment replaces any value already added by the upstream webapp, preventing duplicates.
+    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    ctx.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
 });
 
 app.UseBotPathFilter();   // drops /wp-admin, /.env, /phpmyadmin, ... before YARP

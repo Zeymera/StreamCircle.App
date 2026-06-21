@@ -135,8 +135,8 @@ app.Use(async (ctx, next) =>
     // that duplicate and ensures only our complete CSP is sent.
     ctx.Response.OnStarting(() =>
     {
-        ctx.Response.Headers.Set("X-Content-Type-Options", "nosniff");
-        ctx.Response.Headers.Set("Content-Security-Policy", cspHeaderValue);
+        ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        ctx.Response.Headers["Content-Security-Policy"] = cspHeaderValue;
         return Task.CompletedTask;
     });
     await next();
