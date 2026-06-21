@@ -99,6 +99,24 @@ builder.Services.AddAntiforgery(o =>
 // ── FluentValidation (Web form validators) ────────────────────────────────
 builder.Services.AddScoped<IValidator<RegisterFormModel>, RegisterFormValidator>();
 
+// Build CSP once at startup so config values are resolved without per-request allocation.
+var cdnPublicUrl   = builder.Configuration["AppSettings:CdnPublicUrl"] ?? "https://cdn.streamcircle.app";
+var r2AccountId    = builder.Configuration["R2:AccountId"];
+var r2Origin       = !string.IsNullOrEmpty(r2AccountId)
+    ? $"https://{r2AccountId}.r2.cloudflarestorage.com"
+    : "https://*.r2.cloudflarestorage.com";
+var cspHeaderValue =
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.googletagmanager.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com; " +
+    $"img-src 'self' data: {cdnPublicUrl}; " +
+    $"media-src 'self' {cdnPublicUrl}; " +
+    $"connect-src 'self' {cdnPublicUrl} {r2Origin}; " +
+    "frame-ancestors 'self'; " +
+    "base-uri 'self'; " +
+    "form-action 'self'";
+
 var app = builder.Build();
 
 app.SetupExceptionHandler();
@@ -111,16 +129,7 @@ app.UseForwardedHeaders();
 app.Use(async (ctx, next) =>
 {
     ctx.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-    ctx.Response.Headers.Append("Content-Security-Policy",
-        "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; " +
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-        "font-src 'self' https://fonts.gstatic.com; " +
-        "img-src 'self' data:; " +
-        "connect-src 'self'; " +
-        "frame-ancestors 'self'; " +
-        "base-uri 'self'; " +
-        "form-action 'self'");
+    ctx.Response.Headers.Append("Content-Security-Policy", cspHeaderValue);
     await next();
 });
 
