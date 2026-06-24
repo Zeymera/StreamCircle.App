@@ -76,7 +76,7 @@ function putOnce(url, blob, contentType, timeoutMs) {
 }
 
 // Module-level state so Retry can re-run the flow without asking the user to
-// pick the file again. Keyed by tempId → { file, eventId, dotnetRef }.
+// pick the file again. Keyed by tempId → { file, eventId, dotnetRef, isEdited? }.
 const _inFlight = new Map();
 
 // Process a single File from a native <input type="file">: presign → PUT → confirm.
@@ -145,12 +145,64 @@ async function processFile(eventId, file, dotnetRef, existingTempId) {
     }
 }
 
+// Sends an already-edited image blob through the server-side processing endpoint
+// (SkiaSharp normalisation → R2) instead of the direct presign → PUT flow.
+async function processEditedFile(eventId, file, dotnetRef, existingTempId) {
+    const tempId = existingTempId
+        || crypto?.randomUUID?.() || String(Date.now() + Math.random());
+
+    if (!existingTempId) {
+        await dotnetRef.invokeMethodAsync('OnFileQueued', tempId, file.name || 'file');
+    }
+
+    _inFlight.set(tempId, { file, eventId, dotnetRef, isEdited: true });
+
+    try {
+        let resp = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                const body = new FormData();
+                body.append('file', file, file.name);
+                resp = await fetch(`/api/events/${eventId}/guest-upload-edited`, {
+                    method: 'POST',
+                    body,
+                });
+                if (resp.ok) break;
+                if (resp.status >= 400 && resp.status < 500) break; // don't retry 4xx
+            } catch (e) {
+                resp = null;
+                if (attempt < 3) {
+                    await new Promise(r => setTimeout(r, Math.min(1000 * Math.pow(2, attempt - 1), 8000)));
+                }
+            }
+        }
+
+        if (!resp?.ok) {
+            const msg = resp ? await resp.text() : 'network error';
+            await dotnetRef.invokeMethodAsync('OnFileError', tempId, msg || `HTTP ${resp?.status}`);
+            return;
+        }
+
+        await dotnetRef.invokeMethodAsync('OnFileDone', tempId);
+        _inFlight.delete(tempId);
+    } catch (e) {
+        await dotnetRef.invokeMethodAsync('OnFileError', tempId, e?.message || String(e));
+    }
+}
+
 // Called from Blazor when the user taps the Retry button next to a failed row.
 globalThis.scUpload.retry = function (tempId) {
     const entry = _inFlight.get(tempId);
     if (!entry) return;
-    processFile(entry.eventId, entry.file, entry.dotnetRef, tempId);
+    if (entry.isEdited) {
+        processEditedFile(entry.eventId, entry.file, entry.dotnetRef, tempId);
+    } else {
+        processFile(entry.eventId, entry.file, entry.dotnetRef, tempId);
+    }
 };
+
+// Exported so imageEditor.js can call it for HEIC → JPEG conversion before editing.
+globalThis.scUpload.maybeConvertHeic = maybeConvertHeic;
 
 // Slideshow helpers — fullscreen toggle is the only piece that needs JS.
 globalThis.scSlideshow = globalThis.scSlideshow || {};
@@ -173,14 +225,11 @@ globalThis.scUpload.initGuestUploader = function (opts) {
 
     const onChange = (e) => {
         const files = Array.from(e.target.files || []).slice(0, max);
-        // Process in parallel — server semaphore already limits concurrency at the API.
-        // Mobile browsers don't actually parallelise much over a single connection.
         files.forEach(async (f) => {
             inFlight++;
             try { await processFile(opts.eventId, f, opts.dotnetRef); }
             finally { inFlight--; }
         });
-        // Allow re-selecting the same file later.
         e.target.value = '';
     };
 

@@ -20,6 +20,16 @@ internal static class FileProxyEndpoints
         app.MapGet("/api/events/{eventId:guid}/poster", ProxyPoster)
            .AllowAnonymous();
 
+        // In-browser image editor — overwrites an existing file (admin path).
+        app.MapPost("/api/files/{fileId:guid}/overwrite-edit", ProxyOverwriteEdit)
+           .RequireAuthorization()
+           .DisableAntiforgery();
+
+        // Guest-upload-edited proxy (kept for potential future guest editing).
+        app.MapPost("/api/events/{eventId:guid}/guest-upload-edited", ProxyUploadEdited)
+           .AllowAnonymous()
+           .DisableAntiforgery();
+
         // GDPR data-export download. The API endpoint (/api/users/me/export)
         // requires Bearer auth which the browser doesn't have, so the webapp
         // proxies the request, reading the JWT from the user's auth cookie.
@@ -85,6 +95,46 @@ internal static class FileProxyEndpoints
         var stream = await response.Content.ReadAsStreamAsync(ct);
         return Results.Stream(stream, "image/png",
             fileDownloadName: $"poster-{eventId}.png", enableRangeProcessing: false);
+    }
+
+    // Buffers the multipart body before forwarding — direct stream forwarding
+    // causes StreamCopierTelemetry exceptions over HTTP/2.
+    private static async Task<IResult> ForwardMultipart(
+        string apiPath, string? jwt, IHttpClientFactory factory, HttpContext ctx, CancellationToken ct)
+    {
+        using var ms = new MemoryStream();
+        await ctx.Request.Body.CopyToAsync(ms, ct);
+        ms.Position = 0;
+
+        var client = factory.CreateClient("refresh");
+        using var req = new HttpRequestMessage(HttpMethod.Post, new Uri(apiPath, UriKind.Relative));
+        req.Content = new StreamContent(ms);
+        req.Content.Headers.ContentLength = ms.Length;
+        if (!string.IsNullOrEmpty(ctx.Request.ContentType))
+            req.Content.Headers.TryAddWithoutValidation("Content-Type", ctx.Request.ContentType);
+        if (!string.IsNullOrEmpty(jwt))
+            req.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
+
+        var response = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+        var body     = await response.Content.ReadAsStringAsync(ct);
+        return Results.Text(body,
+            response.Content.Headers.ContentType?.ToString() ?? "application/json",
+            statusCode: (int)response.StatusCode);
+    }
+
+    private static Task<IResult> ProxyOverwriteEdit(
+        Guid fileId, HttpContext ctx, IHttpClientFactory factory, CancellationToken ct)
+    {
+        var jwt = ctx.User.FindFirst("jwt")?.Value;
+        return ForwardMultipart($"/api/files/{fileId}/overwrite-edit", jwt, factory, ctx, ct);
+    }
+
+    private static Task<IResult> ProxyUploadEdited(
+        Guid eventId, HttpContext ctx, IHttpClientFactory factory, CancellationToken ct)
+    {
+        var jwt = ctx.User.FindFirst("jwt")?.Value;
+        return ForwardMultipart($"/api/events/{eventId}/guest-upload-edited", jwt, factory, ctx, ct);
     }
 
     private static async Task<IResult> ProxyExport(

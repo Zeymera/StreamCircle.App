@@ -1,8 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using StreamCircle.App.Domain.Enums;
+using StreamCircle.App.Domain.Events;
 using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure.Abstractions;
+#if DEBUG
+using System.Security.Cryptography;
+using System.Text;
+#endif
 
 namespace StreamCircle.App.Infrastructure;
 
@@ -97,5 +103,91 @@ public sealed class DatabaseMigrationService(
             logger.LogDebug("Admin Role assigned to the admin user.");
         }
         logger.LogDebug("Database seeded with admin user.");
+
+#if DEBUG
+        await SeedTestEventAsync(configuration);
+#endif
     }
+
+#if DEBUG
+    private async Task SeedTestEventAsync(IConfiguration cfg)
+    {
+        const string testEmail     = "test@test.com";
+        var          testEmailHash = crypto.Hash(testEmail);
+
+        var testUserId = await appDbContext.UserSet
+            .Where(u => u.EmailHash == testEmailHash)
+            .Select(u => u.Id)
+            .FirstOrDefaultAsync();
+
+        if (testUserId == default)
+        {
+            logger.LogDebug("Test user not found; skipping test event seed.");
+            return;
+        }
+
+        if (await appDbContext.EventSet.AnyAsync(e => e.UserId == testUserId))
+        {
+            logger.LogDebug("Test event already seeded; skipping.");
+            return;
+        }
+
+        var testEvent = Event.Create(
+            testUserId,
+            "Test Wedding Event",
+            "Welcome to Our Special Day!",
+            DateTime.UtcNow.AddDays(30),
+            "Amsterdam, Netherlands",
+            "A test event for development purposes.",
+            EventOccasion.Wedding,
+            fileLimit: EventPlan.EventPass.GetFileLimit());
+
+        testEvent.Activate();
+        appDbContext.EventSet.Add(testEvent);
+        await appDbContext.SaveChangesAsync();
+        logger.LogDebug("Test event created: {EventId}", testEvent.Id);
+
+        var purchase = EventPurchase.Create(
+            testUserId, EventPlan.EventPass,
+            "seed_stripe_session_test", testEvent.Id,
+            "USD", TimeProvider.System);
+        purchase.Complete("seed_payment_intent_test", DateTimeOffset.UtcNow);
+        purchase.LinkEvent();
+        appDbContext.EventPurchaseSet.Add(purchase);
+        await appDbContext.SaveChangesAsync();
+        logger.LogDebug("Test purchase seeded as Used for event {EventId}", testEvent.Id);
+
+        var shortUrlBase = (cfg["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
+        var shortCode    = BuildSeedShortCode(testUserId, testEvent.Id);
+        var originalUrl  = new Uri($"{shortUrlBase}/upload/{testEvent.Id}");
+        var generatedUrl = new Uri($"{shortUrlBase}/{shortCode}");
+        appDbContext.ShortUrlSet.Add(ShortUrl.Create(testEvent.Id, originalUrl, generatedUrl));
+        await appDbContext.SaveChangesAsync();
+        logger.LogDebug("Test ShortUrl seeded: {ShortUrl}", generatedUrl);
+    }
+
+    // Mirrors UrlShorterService.GenerateShortCode so the seed produces the same
+    // code that the payment flow would have generated for this user/event pair.
+    private static string BuildSeedShortCode(int userId, Guid eventId)
+    {
+        var input = $"{userId:N}{eventId:N}";
+        var hash  = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+        return Base62Encode(hash[..6]);
+    }
+
+    private static string Base62Encode(byte[] bytes)
+    {
+        const string chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        var value = 0UL;
+        foreach (var b in bytes)
+            value = value * 256 + b;
+        var sb = new StringBuilder();
+        do
+        {
+            sb.Insert(0, chars[(int)(value % 62)]);
+            value /= 62;
+        } while (value > 0);
+        return sb.ToString();
+    }
+#endif
 }

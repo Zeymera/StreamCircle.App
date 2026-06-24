@@ -43,6 +43,15 @@ public sealed class StreamCircleItem : Entity<Guid>
 
     public void IncrementDownloadCount() => DownloadCount++;
 
+    /// <summary>Replaces the stored file content in-place (admin image edit).</summary>
+    public void OverwriteContent(string storedExtension, long newSizeBytes)
+    {
+        StoredExtension   = storedExtension;
+        FileSizeBytes     = newSizeBytes;
+        Phash             = null;
+        DuplicateOfFileId = null;
+    }
+
     public void SetPerceptualHash(long phash, Guid? duplicateOf)
     {
         Phash = phash;

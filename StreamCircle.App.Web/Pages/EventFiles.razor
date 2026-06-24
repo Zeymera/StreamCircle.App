@@ -329,6 +329,17 @@
                 </button>
             </div>
 
+            @if (_editError is not null)
+            {
+                <div class="flex items-center gap-3 bg-error/10 text-error rounded-xl px-4 py-3 border border-error/20">
+                    <span class="material-symbols-outlined text-[18px]">error</span>
+                    <p class="font-body-md text-body-md flex-1">@_editError</p>
+                    <button @onclick="() => _editError = null" class="text-error hover:text-error/70 transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+            }
+
             <!-- ── File grid ────────────────────────────────────────────────── -->
             @if (_files.Count == 0)
             {
@@ -346,7 +357,7 @@
                     {
                         var selected     = _selected.Contains(file.Id);
                         var isDuplicate  = file.DuplicateOfFileId is not null;
-                        <div class="relative aspect-square rounded-xl overflow-hidden cursor-pointer
+                        <div class="group relative aspect-square rounded-xl overflow-hidden cursor-pointer
                                     border-2 transition-all duration-150
                                     @(selected ? "border-primary shadow-[0_0_0_2px_rgba(var(--md-sys-color-primary),0.3)]" : "border-transparent hover:border-outline-variant/60")"
                              @onclick="() => ToggleSelect(file.Id)">
@@ -359,11 +370,35 @@
                             }
                             else
                             {
-                                <div class="w-full h-full bg-surface-variant flex flex-col items-center justify-center gap-1">
-                                    <span class="material-symbols-outlined text-4xl text-on-surface-variant/50">videocam</span>
-                                    <span class="font-caption text-caption text-on-surface-variant/50 text-[10px]">
-                                        @System.IO.Path.GetExtension(file.OriginalName).TrimStart('.').ToUpperInvariant()
-                                    </span>
+                                @if (file.HasThumbnail)
+                                {
+                                    <img src="@file.ThumbnailUrl" alt="@file.OriginalName"
+                                         class="w-full h-full object-cover" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div data-sc-video-thumb="/api/files/@file.Id"
+                                         class="w-full h-full relative bg-surface-variant">
+                                        <img data-sc-thumb-target alt="@file.OriginalName"
+                                             class="hidden w-full h-full object-cover absolute inset-0" />
+                                        <div data-sc-thumb-placeholder
+                                             class="absolute inset-0 flex flex-col items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined text-4xl text-on-surface-variant/50">videocam</span>
+                                            <span class="font-caption text-caption text-on-surface-variant/50 text-[10px]">
+                                                @System.IO.Path.GetExtension(file.OriginalName).TrimStart('.').ToUpperInvariant()
+                                            </span>
+                                        </div>
+                                    </div>
+                                }
+                                <!-- Clickable play button overlay — always visible for videos -->
+                                <div class="absolute inset-0 flex items-center justify-center z-10"
+                                     @onclick:stopPropagation
+                                     @onclick="() => OpenVideoPlayer(file)">
+                                    <div class="w-12 h-12 rounded-full bg-on-surface/50 backdrop-blur flex items-center justify-center
+                                                hover:bg-primary transition-colors cursor-pointer">
+                                        <span class="material-symbols-outlined text-surface text-[24px]"
+                                              style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                                    </div>
                                 </div>
                             }
 
@@ -387,12 +422,35 @@
 
                             <!-- Hover overlay with filename -->
                             <div class="absolute inset-0 bg-gradient-to-t from-on-surface/50 via-transparent to-transparent
-                                        opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
+                                        opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                                 <div class="absolute bottom-0 left-0 right-0 p-2">
                                     <p class="font-caption text-[10px] text-surface truncate">@file.OriginalName</p>
                                     <p class="font-caption text-[10px] text-surface/70">@FormatSize(file.FileSizeBytes)</p>
                                 </div>
                             </div>
+
+                            @if (file.StreamType == "Image")
+                            {
+                                <!-- Edit button — visible on hover, admin only -->
+                                <div class="absolute bottom-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                                     @onclick:stopPropagation>
+                                    <button @onclick="() => EditImageAsync(file)"
+                                            disabled="@(_editingFileId is not null)"
+                                            title="Edit image"
+                                            class="w-8 h-8 flex items-center justify-center bg-surface/80 backdrop-blur rounded-full
+                                                   shadow hover:bg-primary hover:text-on-primary transition-colors text-on-surface-variant
+                                                   disabled:opacity-50 disabled:cursor-not-allowed">
+                                        @if (_editingFileId == file.Id)
+                                        {
+                                            <span class="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="material-symbols-outlined text-[16px]">edit</span>
+                                        }
+                                    </button>
+                                </div>
+                            }
 
                             @if (selected)
                             {
@@ -435,6 +493,25 @@
         }
     </main>
 </div>
+
+@if (_playingVideo is not null)
+{
+    <div class="fixed inset-0 z-50 bg-on-surface/80 flex items-center justify-center p-4"
+         @onclick="() => _playingVideo = null">
+        <div class="relative w-full max-w-4xl" @onclick:stopPropagation>
+            <video src="/api/files/@_playingVideo.Id"
+                   controls autoplay
+                   class="w-full rounded-xl max-h-[80vh] bg-black">
+            </video>
+            <button @onclick="() => _playingVideo = null"
+                    class="absolute top-2 right-2 w-9 h-9 flex items-center justify-center
+                           rounded-full bg-on-surface/50 backdrop-blur text-surface
+                           hover:bg-on-surface/70 transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+    </div>
+}
 
 @if (_showDeleteConfirm)
 {
@@ -504,6 +581,7 @@
         }
 
         _loading = false;
+        _pendingVideoThumb = true;
     }
 
     private async Task LoadPageAsync()
@@ -515,7 +593,23 @@
             _totalCount = page.TotalCount;
         }
         _selected.Clear();
+        _pendingVideoThumb = true;
     }
+
+    private bool      _pendingVideoThumb;
+    private FileItem? _playingVideo;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || _pendingVideoThumb)
+        {
+            _pendingVideoThumb = false;
+            await JS.InvokeVoidAsync("scVideoThumb.generate");
+        }
+    }
+
+    // ── Video playback ────────────────────────────────────────────────────────
+    private void OpenVideoPlayer(FileItem file) => _playingVideo = file;
 
     // ── Selection ─────────────────────────────────────────────────────────────
     private void ToggleSelect(Guid id)
@@ -682,6 +776,48 @@
             _shareError = ApiErrorLocalizer.Localize(error);
         }
     }
+
+    // ── Image editor ──────────────────────────────────────────────────────────
+    private Guid?   _editingFileId;
+    private string? _editError;
+
+    private async Task EditImageAsync(FileItem file)
+    {
+        if (_editingFileId is not null) return;
+        _editingFileId = file.Id;
+        _editError     = null;
+        StateHasChanged();
+
+        try
+        {
+            var result = await JS.InvokeAsync<ImageEditResult>(
+                "scImageEditor.editAdminImage",
+                $"/api/files/{file.Id}",
+                file.OriginalName,
+                EventId,
+                file.Id);
+
+            if (result.Success)
+            {
+                _stats = await EventApi.GetFileStatsAsync(EventId);
+                await LoadPageAsync();
+            }
+            else if (!result.Cancelled && result.Error is not null)
+            {
+                _editError = result.Error;
+            }
+        }
+        catch (Exception ex)
+        {
+            _editError = ex.Message;
+        }
+        finally
+        {
+            _editingFileId = null;
+        }
+    }
+
+    private sealed record ImageEditResult(bool Success, bool Cancelled, string? Error);
 
     // ── Helpers ───────────────────────────────────────────────────────────────
     private static string FormatSize(long bytes) => bytes switch

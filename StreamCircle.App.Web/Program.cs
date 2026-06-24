@@ -105,14 +105,22 @@ var r2AccountId    = builder.Configuration["R2:AccountId"];
 var r2Origin       = !string.IsNullOrEmpty(r2AccountId)
     ? $"https://{r2AccountId}.r2.cloudflarestorage.com"
     : "https://*.r2.cloudflarestorage.com";
+// In dev, Visual Studio Browser Link, Aspire hot-reload, and the Blazor
+// SignalR hub all connect from different localhost ports (e.g. VS Browser Link
+// negotiates over http://localhost:53966). Allow all localhost HTTP(S)/WS(S)
+// connections only in development.
+var devConnectSrc = builder.Environment.IsDevelopment()
+    ? " http://localhost:* https://localhost:* ws://localhost:* wss://localhost:*"
+    : string.Empty;
+
 var cspHeaderValue =
     "default-src 'self'; " +
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.googletagmanager.com; " +
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; " +
     "font-src 'self' https://fonts.gstatic.com; " +
-    $"img-src 'self' data: {cdnPublicUrl} https://*.googleusercontent.com; " +
+    $"img-src 'self' data: blob: {cdnPublicUrl} https://*.googleusercontent.com; " +
     $"media-src 'self' {cdnPublicUrl}; " +
-    $"connect-src 'self' {cdnPublicUrl} {r2Origin}; " +
+    $"connect-src 'self' {cdnPublicUrl} {r2Origin}{devConnectSrc}; " +
     "worker-src blob: 'self'; " +
     "object-src 'none'; " +
     "frame-ancestors 'self'; " +

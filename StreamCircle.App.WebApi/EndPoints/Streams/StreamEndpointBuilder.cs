@@ -1,5 +1,6 @@
 using System.IO;
 using System.IO.Compression;
+using SkiaSharp;
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Files;
@@ -121,6 +122,27 @@ internal static class StreamEndpointBuilder
             .Produces<ApiResponse<FileItem>>(StatusCodes.Status201Created)
             .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
             .Produces<ApiResponse<object?>>(StatusCodes.Status402PaymentRequired)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
+
+        // Edited images (from the in-browser image editor): sent as multipart,
+        // normalised server-side with SkiaSharp, then stored to R2.
+        app.MapPost("/api/events/{eventId:guid}/guest-upload-edited", GuestUploadEdited)
+            .WithName("GuestUploadEdited")
+            .DisableAntiforgery()
+            .AllowAnonymous()
+            .Produces<ApiResponse<FileItem>>(StatusCodes.Status201Created)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status402PaymentRequired)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
+
+        // Admin image edit — overwrites the existing file in-place (no new DB row).
+        app.MapPost("/api/files/{fileId:guid}/overwrite-edit", OverwriteEdit)
+            .WithName("OverwriteEdit")
+            .RequireAuthorization()
+            .AddEndpointFilter<ResolvedUserFilter>()
+            .DisableAntiforgery()
+            .Produces<ApiResponse<FileItem>>(StatusCodes.Status200OK)
+            .Produces<ApiResponse<object?>>(StatusCodes.Status400BadRequest)
             .Produces<ApiResponse<object?>>(StatusCodes.Status404NotFound);
 
         return app;
@@ -858,6 +880,230 @@ internal static class StreamEndpointBuilder
             .ToListAsync(ct);
 
         return ApiOk<IReadOnlyList<FeedItem>>(items);
+    }
+
+    // ── POST /api/files/{fileId}/overwrite-edit ───────────────────────────────
+    // Admin-only: replaces the R2 object and DB record in-place. No new row is
+    // created, so the file count and limits are unaffected.
+    private static async Task<IResult> OverwriteEdit(
+        Guid fileId,
+        HttpContext ctx,
+        AppDbContext db,
+        ICurrentUserService currentUser,
+        IFileStorageService storage,
+        IThumbnailJobQueue jobQueue,
+        IUploadSettingsService uploadSettings,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+        var auth   = await currentUser.ResolveAsync(ct);
+
+        var item = await db.StreamCircleItemSet
+            .Include(s => s.Event)
+            .FirstOrDefaultAsync(s => s.Id == fileId, ct);
+
+        if (item is null || item.Event.UserId != auth.Id!.Value)
+            return ApiNotFound("file_not_found", "File not found.");
+
+        if (!ctx.Request.HasFormContentType)
+            return ApiBadRequest("multipart_expected", "Expected a multipart/form-data request.");
+
+        var form = await ctx.Request.ReadFormAsync(ct);
+        var part = form.Files.GetFile("file");
+        if (part is null)
+            return ApiBadRequest("no_file", "No file was provided.");
+
+        var limits = await uploadSettings.GetAsync(ct);
+        if (part.Length > 0 && part.Length > limits.MaxImageBytes)
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = limits.MaxImageBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+
+        await using var srcStream = part.OpenReadStream();
+        byte[] normalized;
+        try
+        {
+            normalized = await NormalizeEditedImageAsync(srcStream, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "OverwriteEdit: SkiaSharp normalisation failed for file {FileId}.", fileId);
+            return ApiBadRequest("processing_failed", "The image could not be processed.");
+        }
+
+        const string newExt = ".jpg";
+
+        // Delete the old R2 object if the extension changes (e.g. .png → .jpg).
+        if (!string.Equals(item.StoredExtension, newExt, StringComparison.OrdinalIgnoreCase))
+            await storage.DeleteAsync(item.EventId, fileId, item.StoredExtension, ct);
+
+        await storage.SaveAsync(item.EventId, fileId, newExt, new MemoryStream(normalized), ct);
+
+        // Invalidate the stale thumbnail so the job regenerates it.
+        await storage.DeleteThumbnailAsync(item.EventId, fileId, ct);
+
+        item.OverwriteContent(newExt, normalized.LongLength);
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        jobQueue.Enqueue(new ThumbnailJob(item.EventId, fileId, newExt, "image/jpeg", item.ImageType));
+
+        logger.LogInformation(
+            "OverwriteEdit: SUCCESS fileId={FileId} eventId={EventId} newSize={Size}.",
+            fileId, item.EventId, normalized.LongLength);
+
+        return ApiOk(ToFileItem(item));
+    }
+
+    // ── POST /api/events/{eventId}/guest-upload-edited ────────────────────────
+    // Receives an edited image blob (multipart), normalises it with SkiaSharp
+    // (caps dimensions to 3840 px, re-encodes as JPEG 88), then stores to R2.
+    private static async Task<IResult> GuestUploadEdited(
+        Guid eventId,
+        HttpContext ctx,
+        AppDbContext db,
+        IUploadSettingsService uploadSettings,
+        IFileStorageService storage,
+        IThumbnailJobQueue jobQueue,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Streams");
+        var limits = await uploadSettings.GetAsync(ct);
+
+        var ev = await db.EventSet.FirstOrDefaultAsync(e => e.Id == eventId, ct);
+        if (ev is null) return ApiNotFound("event_not_found", "Event not found.");
+        if (ev.Status is EventStatus.Archived or EventStatus.Cancelled or EventStatus.Completed)
+            return ApiBadRequest("event_closed", "This event is no longer accepting uploads.");
+
+        var paymentCheck = await CheckPaymentRequiredAsync(eventId, db, ct);
+        if (paymentCheck is not null) return paymentCheck;
+
+        if (ev.FileLimit > 0)
+        {
+            var count = await db.StreamCircleItemSet.CountAsync(s => s.EventId == eventId, ct);
+            if (count >= ev.FileLimit)
+                return ApiBadRequest("upload_limit_reached",
+                    $"This event has reached its upload limit of {ev.FileLimit} files.",
+                    new() { ["limit"] = ev.FileLimit.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+        }
+
+        if (!ctx.Request.HasFormContentType)
+            return ApiBadRequest("multipart_expected", "Expected a multipart/form-data request.");
+
+        var form = await ctx.Request.ReadFormAsync(ct);
+        var part = form.Files.GetFile("file");
+        if (part is null) return ApiBadRequest("no_file", "No file was provided.");
+
+        var mime     = part.ContentType.Split(';')[0].Trim().ToLowerInvariant();
+        var fileName = string.IsNullOrWhiteSpace(part.FileName) ? "" : part.FileName;
+
+        if (!TryResolveMeta(limits, mime, fileName, out var meta) || meta.st != StreamType.Image)
+            return ApiBadRequest("unsupported_file_type", "Only image files are accepted for edited uploads.",
+                new() { ["mime"] = mime });
+
+        if (part.Length > 0 && part.Length > limits.MaxImageBytes)
+            return ApiBadRequest("file_too_large", "This file is too large.",
+                new() { ["maxBytes"] = limits.MaxImageBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+
+        await using var srcStream = part.OpenReadStream();
+        byte[] normalized;
+        try
+        {
+            normalized = await NormalizeEditedImageAsync(srcStream, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "GuestUploadEdited: SkiaSharp normalisation failed for event {EventId}.", eventId);
+            return ApiBadRequest("processing_failed", "The image could not be processed.");
+        }
+
+        if (normalized.LongLength > limits.MaxImageBytes)
+            return ApiBadRequest("file_too_large", "This file is too large after processing.",
+                new() { ["maxBytes"] = limits.MaxImageBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+
+        var fileId          = Guid.CreateVersion7();
+        const string ext    = ".jpg";
+        const string outMime = "image/jpeg";
+
+        await storage.SaveAsync(eventId, fileId, ext, new MemoryStream(normalized), ct);
+
+        var entryName = string.IsNullOrWhiteSpace(fileName)
+            ? $"{fileId}.jpg"
+            : Path.GetFileNameWithoutExtension(fileName) + ".jpg";
+
+        var item = StreamCircleItem.CreateWithId(
+            id:              fileId,
+            eventId:         eventId,
+            name:            entryName,
+            storedExtension: ext,
+            container:       eventId.ToString(),
+            fileSizeBytes:   normalized.LongLength,
+            time:            time,
+            streamType:      StreamType.Image,
+            imageType:       meta.it,
+            imageSubType:    ImageSubType.Other);
+
+        if (ev.Status == EventStatus.Waiting) ev.Activate();
+
+        db.StreamCircleItemSet.Add(item);
+        var stats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ev.UserId, ct);
+        stats?.OnFileUploaded(time.GetUtcNow());
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, ext, outMime, meta.it));
+
+        logger.LogInformation(
+            "GuestUploadEdited: SUCCESS '{Name}' ({Size} bytes, fileId={FileId}) for event {EventId}.",
+            entryName, normalized.LongLength, fileId, eventId);
+
+        return ApiCreated($"/api/files/{fileId}", ToFileItem(item));
+    }
+
+    // Decodes the image, resizes if any dimension exceeds 3840 px, then re-encodes
+    // as JPEG at quality 88. Falls back to the raw bytes if SkiaSharp can't decode.
+    private static async Task<byte[]> NormalizeEditedImageAsync(Stream source, CancellationToken ct)
+    {
+        const int MaxPx   = 3840;
+        const int Quality = 88;
+
+        var buf = new MemoryStream();
+        await source.CopyToAsync(buf, ct);
+        buf.Position = 0;
+
+        return await Task.Run(() =>
+        {
+            using var codec = SKCodec.Create(buf);
+            if (codec is null) { buf.Position = 0; return buf.ToArray(); }
+
+            using var src = SKBitmap.Decode(codec);
+            if (src is null) { buf.Position = 0; return buf.ToArray(); }
+
+            SKBitmap bitmap;
+            bool resized = false;
+            if (src.Width > MaxPx || src.Height > MaxPx)
+            {
+                float scale = Math.Min((float)MaxPx / src.Width, (float)MaxPx / src.Height);
+                var   info  = new SKImageInfo((int)(src.Width * scale), (int)(src.Height * scale));
+                bitmap  = src.Resize(info, SKSamplingOptions.Default) ?? src;
+                resized = bitmap != src;
+            }
+            else
+            {
+                bitmap = src;
+            }
+
+            try
+            {
+                using var image   = SKImage.FromBitmap(bitmap);
+                using var encoded = image.Encode(SKEncodedImageFormat.Jpeg, Quality);
+                return encoded.ToArray();
+            }
+            finally
+            {
+                if (resized) bitmap.Dispose();
+            }
+        }, ct);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
