@@ -119,7 +119,7 @@ internal sealed class ThumbnailService(ILogger<ThumbnailService> logger) : IThum
         }
 
         canvas.Translate(-src.Width / 2f, -src.Height / 2f);
-        canvas.DrawBitmap(src, 0, 0);
+        canvas.DrawBitmap(src, 0, 0, SKSamplingOptions.Default);
         return dest;
     }
 }

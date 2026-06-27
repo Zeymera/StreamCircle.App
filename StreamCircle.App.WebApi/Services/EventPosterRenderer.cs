@@ -65,7 +65,11 @@ internal static class EventPosterRenderer
                     srcRect = new SKRect(0, oy, src.Width, oy + scaledH);
                 }
                 using var paint = new SKPaint { IsAntialias = true };
-                canvas.DrawBitmap(src, srcRect, coverRect, paint);
+                
+                canvas.DrawBitmap(src, srcRect, coverRect, new SKSamplingOptions { 
+                
+                }, paint);
+                
 
                 // Subtle gradient overlay at bottom to blend with panel
                 using var fade = new SKPaint
@@ -168,7 +172,7 @@ internal static class EventPosterRenderer
                 using var qrBg = new SKPaint { Color = SKColors.White, IsAntialias = true };
                 canvas.DrawRoundRect(qrBgRect, 14, 14, qrBg);
                 using var qrPaint = new SKPaint { IsAntialias = true };
-                canvas.DrawBitmap(qrBitmap, qrRect, qrPaint);
+                canvas.DrawBitmap(qrBitmap, qrRect, SKSamplingOptions.Default, qrPaint);
                 y += QrSize + 20f;
             }
         }

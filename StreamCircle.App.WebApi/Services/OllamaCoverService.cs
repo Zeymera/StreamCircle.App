@@ -240,7 +240,7 @@ internal sealed class OllamaCoverService(
             case 2: DrawVariantSplit(canvas, W, H, gradStart, gradEnd, accent); break;
         }
 
-        DrawText(canvas, theme, ev, W, H, accent, variant);
+        DrawText(canvas, theme, ev, W, accent, variant);
 
         using var image = SKImage.FromBitmap(bitmap);
         using var data  = image.Encode(SKEncodedImageFormat.Jpeg, 92);
@@ -323,12 +323,13 @@ internal sealed class OllamaCoverService(
 
         // Geometric accent diamond
         using var diamond = new SKPaint { Color = accent.WithAlpha(50), IsAntialias = true };
-        var path = new SKPath();
-        path.MoveTo(W - 80, 20);
-        path.LineTo(W - 20, H / 2f);
-        path.LineTo(W - 80, H - 20);
-        path.LineTo(W - 140, H / 2f);
-        path.Close();
+        using var path = new SKPath();
+        using SKPathBuilder pathBuilder = new(path);
+        pathBuilder.MoveTo(W - 80, 20);
+        pathBuilder.LineTo(W - 20, H / 2f);
+        pathBuilder.LineTo(W - 80, H - 20);
+        pathBuilder.LineTo(W - 140, H / 2f);
+        pathBuilder.Close();        
         c.DrawPath(path, diamond);
 
         // Top accent line
@@ -338,7 +339,7 @@ internal sealed class OllamaCoverService(
 
     // ── Text layer (shared across all variants) ───────────────────────────────
 
-    private static void DrawText(SKCanvas c, CoverTheme theme, Event ev, int W, int H, SKColor accent, int variant)
+    private static void DrawText(SKCanvas c, CoverTheme theme, Event ev, int W, SKColor accent, int variant)
     {
         using var boldFace   = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold);
         using var normalFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Normal);

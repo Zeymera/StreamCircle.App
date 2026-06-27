@@ -378,7 +378,7 @@ internal static class StreamEndpointBuilder
             .Take(size)
             .ToListAsync(ct);
 
-        return ApiOk(new FilePageResponse(items.Select(ToFileItem).ToList(), total, page, size));
+        return ApiOk(new FilePageResponse([.. items.Select(ToFileItem)], total, page, size));
     }
 
     // ── DELETE /api/events/{eventId}/files ────────────────────────────────────
@@ -869,7 +869,7 @@ internal static class StreamEndpointBuilder
         // Closed, completed, and archived events return an empty feed so guests
         // cannot enumerate photos after the event has ended.
         if (ev.Status is EventStatus.Cancelled or EventStatus.Completed or EventStatus.Archived)
-            return ApiOk<IReadOnlyList<FeedItem>>(Array.Empty<FeedItem>());
+            return ApiOk<IReadOnlyList<FeedItem>>([]);
 
         var items = await db.StreamCircleItemSet
             .AsNoTracking()
