@@ -19,6 +19,9 @@ internal sealed class UserStatsConfiguration : IEntityTypeConfiguration<UserStat
         builder.Property(s => s.TotalFiles).IsRequired().HasDefaultValue(0);
         builder.Property(s => s.TotalUploadCount).IsRequired().HasDefaultValue(0L);
         builder.Property(s => s.TotalDownloadCount).IsRequired().HasDefaultValue(0L);
+        builder.Property(s => s.TotalDeletedFiles).IsRequired().HasDefaultValue(0);
+        builder.Property(s => s.TotalDeletedImages).IsRequired().HasDefaultValue(0);
+        builder.Property(s => s.TotalDeletedVideos).IsRequired().HasDefaultValue(0);
         builder.Property(s => s.LastUpdatedAt).IsRequired();
 
         builder.HasOne(s => s.User)

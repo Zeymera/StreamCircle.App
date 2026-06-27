@@ -34,8 +34,8 @@
         <!-- Stats -->
         @if (_loading)
         {
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop">
-                @for (var i = 0; i < 3; i++)
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter-desktop">
+                @for (var i = 0; i < 4; i++)
                 {
                     <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 animate-pulse h-36"></div>
                 }
@@ -43,7 +43,7 @@
         }
         else
         {
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-mobile md:gap-gutter-desktop">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter-desktop">
                 <!-- Total Files -->
                 <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
                     <div class="flex items-center justify-between mb-4">
@@ -81,6 +81,20 @@
                     <div class="font-display-lg text-display-lg text-on-surface">@(_stats?.TotalEvents ?? 0)</div>
                     <div class="font-caption text-caption text-on-surface-variant mt-2">
                         <a href="/events" class="hover:text-primary transition-colors">@L["Dashboard_ViewAll"] →</a>
+                    </div>
+                </div>
+
+                <!-- Deleted Files -->
+                <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_10px_25px_rgba(37,99,235,0.1)] transition-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-body-md text-body-md text-on-surface-variant">@L["Dashboard_DeletedFiles"]</h3>
+                        <div class="w-10 h-10 rounded-full bg-error/10 flex items-center justify-center text-error">
+                            <span class="material-symbols-outlined">delete</span>
+                        </div>
+                    </div>
+                    <div class="font-display-lg text-display-lg text-on-surface">@(_stats?.DeletedFiles.ToString("N0") ?? "0")</div>
+                    <div class="font-caption text-caption text-on-surface-variant mt-2">
+                        @string.Format(L["Dashboard_DeletedFiles_Desc"], _stats?.DeletedImages ?? 0, _stats?.DeletedVideos ?? 0)
                     </div>
                 </div>
             </div>

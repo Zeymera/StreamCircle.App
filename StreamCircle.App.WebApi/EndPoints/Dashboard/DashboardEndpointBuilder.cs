@@ -45,6 +45,7 @@ internal static class DashboardEndpointBuilder
         // Fallback: count from source tables if stats record not yet initialised
         int totalEvents, totalFiles;
         long totalUploads, totalDownloads;
+        int deletedFiles, deletedImages, deletedVideos;
 
         if (stats is not null)
         {
@@ -52,6 +53,9 @@ internal static class DashboardEndpointBuilder
             totalFiles     = stats.TotalFiles;
             totalUploads   = stats.TotalUploadCount;
             totalDownloads = stats.TotalDownloadCount;
+            deletedFiles   = stats.TotalDeletedFiles;
+            deletedImages  = stats.TotalDeletedImages;
+            deletedVideos  = stats.TotalDeletedVideos;
         }
         else
         {
@@ -64,11 +68,15 @@ internal static class DashboardEndpointBuilder
                     Files     = g.Count(),
                     Uploads   = g.Sum(s => (long)s.UploadCount),
                     Downloads = g.Sum(s => (long)s.DownloadCount),
-                })
-                .FirstOrDefaultAsync(ct);
+                }).FirstOrDefaultAsync(ct);
+
             totalFiles     = fileAgg?.Files     ?? 0;
             totalUploads   = fileAgg?.Uploads   ?? 0;
             totalDownloads = fileAgg?.Downloads ?? 0;
+            // Deleted counts are not recoverable from live data; start at 0 until UserStats is initialised
+            deletedFiles   = 0;
+            deletedImages  = 0;
+            deletedVideos  = 0;
         }
 
         var today        = time.GetUtcNow().UtcDateTime.Date;
@@ -77,15 +85,18 @@ internal static class DashboardEndpointBuilder
               && e.DateTime.Date >= today
               && e.Status != EventStatus.Cancelled, ct);
 
-        logger.LogDebug("GetStats: user {UserId} — events={Events} active={Active} files={Files}.",
-            userId, totalEvents, activeEvents, totalFiles);
+        logger.LogDebug("GetStats: user {UserId} — events={Events} active={Active} files={Files} deleted={Deleted}.",
+            userId, totalEvents, activeEvents, totalFiles, deletedFiles);
 
         return ApiOk(new DashboardStatsResponse(
             TotalEvents:    totalEvents,
             ActiveEvents:   activeEvents,
             TotalFiles:     totalFiles,
             TotalUploads:   (int)totalUploads,
-            TotalDownloads: (int)totalDownloads));
+            TotalDownloads: (int)totalDownloads,
+            DeletedFiles:   deletedFiles,
+            DeletedImages:  deletedImages,
+            DeletedVideos:  deletedVideos));
     }
 
     private static async Task<IResult> GetRecentEvents(

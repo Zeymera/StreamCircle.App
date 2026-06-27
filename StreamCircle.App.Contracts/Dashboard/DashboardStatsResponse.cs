@@ -5,4 +5,7 @@ public sealed record DashboardStatsResponse(
     int ActiveEvents,
     int TotalFiles,
     int TotalUploads,
-    int TotalDownloads);
+    int TotalDownloads,
+    int DeletedFiles,
+    int DeletedImages,
+    int DeletedVideos);

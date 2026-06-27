@@ -1230,6 +1230,12 @@
   <data name="Dashboard_TotalEvents" xml:space="preserve">
     <value>Toplam Etkinlik</value>
   </data>
+  <data name="Dashboard_DeletedFiles" xml:space="preserve">
+    <value>Silinen Dosyalar</value>
+  </data>
+  <data name="Dashboard_DeletedFiles_Desc" xml:space="preserve">
+    <value>{0} fotoğraf · {1} video</value>
+  </data>
   <data name="Dashboard_ViewAll" xml:space="preserve">
     <value>Tümünü Gör</value>
   </data>

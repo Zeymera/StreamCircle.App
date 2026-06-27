@@ -6,6 +6,7 @@ using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Files;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Domain.Events;
+using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Filters;
 using StreamCircle.App.WebApi.Services;
@@ -388,6 +389,7 @@ internal static class StreamEndpointBuilder
         AppDbContext db,
         ICurrentUserService currentUser,
         IFileStorageService storage,
+        TimeProvider time,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -401,11 +403,22 @@ internal static class StreamEndpointBuilder
             .Where(s => s.EventId == eventId && fileIds.Contains(s.Id))
             .ToListAsync(ct);
 
+        var userStats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == auth.Id!.Value, ct);
+        var now       = time.GetUtcNow();
+
+        if (userStats is null)
+        {
+            userStats = UserStats.Create(auth.Id!.Value, time);
+            db.UserStatsSet.Add(userStats);
+            logger.LogInformation("BulkDelete: initialising UserStats for user {UserId}.", auth.Id!.Value);
+        }
+
         foreach (var item in items)
         {
             await storage.DeleteAsync(eventId, item.Id, item.StoredExtension, ct);
             await storage.DeleteThumbnailAsync(eventId, item.Id, ct);
             db.StreamCircleItemSet.Remove(item);
+            userStats.OnFileRemoved(now, item.StreamType);
         }
 
         await db.SaveChangesAsync(ct);

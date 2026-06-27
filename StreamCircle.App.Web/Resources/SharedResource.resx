@@ -1230,6 +1230,12 @@
   <data name="Dashboard_TotalEvents" xml:space="preserve">
     <value>Total Events</value>
   </data>
+  <data name="Dashboard_DeletedFiles" xml:space="preserve">
+    <value>Deleted Files</value>
+  </data>
+  <data name="Dashboard_DeletedFiles_Desc" xml:space="preserve">
+    <value>{0} photos · {1} videos</value>
+  </data>
   <data name="Dashboard_ViewAll" xml:space="preserve">
     <value>View All</value>
   </data>
