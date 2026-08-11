@@ -10,6 +10,7 @@
 		<PackageReference Include="Aspire.Hosting.PostgreSQL" />
 		<PackageReference Include="CommunityToolkit.Aspire.Hosting.Ollama" />
 		<PackageReference Include="MessagePack" />
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\StreamCircle.App.Gateway\StreamCircle.App.Gateway.csproj" />
