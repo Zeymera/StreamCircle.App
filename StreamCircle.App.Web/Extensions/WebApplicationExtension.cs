@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Localization;
+using StreamCircle.App.Contracts.Common;
 using System.Globalization;
 
 namespace StreamCircle.App.Web.Extensions;
@@ -31,7 +32,7 @@ internal static class WebApplicationExtension
 
     public static WebApplication SetupLocalization(this WebApplication webApplication)
     {
-        var supportedCultures = new[] { new CultureInfo("en"), new CultureInfo("tr"), new CultureInfo("nl") };
+        var supportedCultures = SupportedLanguages.Codes.Select(c => new CultureInfo(c)).ToArray();
         webApplication.UseRequestLocalization(new RequestLocalizationOptions
         {
             DefaultRequestCulture = new RequestCulture("en"),

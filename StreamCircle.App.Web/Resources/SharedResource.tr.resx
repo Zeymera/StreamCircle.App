@@ -1191,6 +1191,69 @@
   <data name="ResetPwd_Error_Invalid" xml:space="preserve">
     <value>Sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value>
   </data>
+  <data name="VerifyEmail_Title" xml:space="preserve">
+    <value>E-postanızı doğrulayın</value>
+  </data>
+  <data name="VerifyEmail_Subtitle" xml:space="preserve">
+    <value>E-postanıza bir bağlantı ve 6 haneli bir kod gönderdik. Bağlantıya tıklayın ya da aşağıya kodu girin.</value>
+  </data>
+  <data name="VerifyEmail_Verifying" xml:space="preserve">
+    <value>E-postanız doğrulanıyor…</value>
+  </data>
+  <data name="VerifyEmail_Email" xml:space="preserve">
+    <value>E-posta adresi</value>
+  </data>
+  <data name="VerifyEmail_Code" xml:space="preserve">
+    <value>Doğrulama kodu</value>
+  </data>
+  <data name="VerifyEmail_Button" xml:space="preserve">
+    <value>E-postayı Doğrula</value>
+  </data>
+  <data name="VerifyEmail_DidntGetIt" xml:space="preserve">
+    <value>Almadınız mı?</value>
+  </data>
+  <data name="VerifyEmail_ResendButton" xml:space="preserve">
+    <value>Kodu tekrar gönder</value>
+  </data>
+  <data name="VerifyEmail_Resent" xml:space="preserve">
+    <value>Bu adres kayıtlı ve henüz doğrulanmadıysa, yeni bir kod ve bağlantı yolda.</value>
+  </data>
+  <data name="VerifyEmail_DoneTitle" xml:space="preserve">
+    <value>E-posta doğrulandı!</value>
+  </data>
+  <data name="VerifyEmail_DoneDesc" xml:space="preserve">
+    <value>E-posta adresiniz onaylandı. Artık hesabınıza giriş yapabilirsiniz.</value>
+  </data>
+  <data name="VerifyEmail_GoToLogin" xml:space="preserve">
+    <value>Girişe git</value>
+  </data>
+  <data name="VerifyEmail_Error_EmailRequired" xml:space="preserve">
+    <value>Lütfen e-posta adresinizi girin.</value>
+  </data>
+  <data name="VerifyEmail_Error_CodeRequired" xml:space="preserve">
+    <value>Lütfen e-postanızdaki 6 haneli kodu girin.</value>
+  </data>
+  <data name="VerifyEmail_Error_CodeInvalid" xml:space="preserve">
+    <value>Bu kod geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value>
+  </data>
+  <data name="VerifyEmail_Error_LinkInvalid" xml:space="preserve">
+    <value>Bu doğrulama bağlantısı geçersiz veya süresi dolmuş. Bunun yerine e-postanızdaki kodu girin ya da yeni bir tane isteyin.</value>
+  </data>
+  <data name="VerifyEmail_Error_Server" xml:space="preserve">
+    <value>Bir şeyler yanlış gitti. Lütfen daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="Login_EmailVerified" xml:space="preserve">
+    <value>E-postanız doğrulandı. Artık giriş yapabilirsiniz.</value>
+  </data>
+  <data name="ApiError_email_not_verified" xml:space="preserve">
+    <value>Giriş yapmadan önce lütfen e-posta adresinizi doğrulayın.</value>
+  </data>
+  <data name="ApiError_verification_link_invalid" xml:space="preserve">
+    <value>Bu doğrulama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value>
+  </data>
+  <data name="ApiError_verification_code_invalid" xml:space="preserve">
+    <value>Bu kod geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin.</value>
+  </data>
   <data name="Dashboard_Overview" xml:space="preserve">
     <value>Genel Bakış</value>
   </data>

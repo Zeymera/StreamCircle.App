@@ -21,6 +21,9 @@ public sealed class User : Entity<int>
 
     public string? TimeZoneId { get; private set; }
 
+    public DateTime? EmailVerifiedAt { get; private set; }
+    public bool IsEmailVerified => EmailVerifiedAt is not null;
+
     private readonly List<RefreshToken> _refreshTokens = [];
     private readonly List<UserRole>     _userRoles     = [];
     public IReadOnlyCollection<UserRole> UserRoles => _userRoles.AsReadOnly();
@@ -50,6 +53,8 @@ public sealed class User : Entity<int>
     }
 
     public void SetTimeZone(string timeZoneId) => TimeZoneId = timeZoneId;
+
+    public void VerifyEmail(DateTimeOffset now) => EmailVerifiedAt = now.UtcDateTime;
 
     public static User Create(string emailAddress, string emailHash, string firstName, string lastName,
         string authProvider = "Local", string? langCode = "en", string? timeZoneId = null)

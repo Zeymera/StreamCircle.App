@@ -38,6 +38,20 @@ internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider ti
         return QueueAsync(email, ct);
     }
 
+    public Task SendEmailVerificationAsync(string toEmail, string firstName, string verificationLink, string code, string langCode, CancellationToken ct = default)
+    {
+        var (subject, htmlBody) = EmailVerificationTemplate.Build(firstName, verificationLink, code, langCode);
+
+        var email = OutboxEmail.Create(
+            from: From,
+            to: toEmail,
+            subject: subject,
+            htmlBody: htmlBody,
+            createdAt: timeProvider.GetUtcNow().UtcDateTime);
+
+        return QueueAsync(email, ct);
+    }
+
     public Task SendEventShareLinkAsync(string toEmail, string eventName, string eventHeader,
         string uploadUrl, string langCode, CancellationToken ct = default)
     {

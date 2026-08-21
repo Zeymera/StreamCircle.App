@@ -13,6 +13,9 @@ internal static class ValidatorExtension
         services.AddScoped<IValidator<Contracts.Events.Requests.UpdateEventRequest>, Validators.UpdateEventRequestValidator>();
         services.AddScoped<IValidator<Contracts.Users.Requests.ForgotPasswordRequest>, Validators.ForgotPasswordRequestValidator>();
         services.AddScoped<IValidator<Contracts.Users.Requests.ResetPasswordRequest>, Validators.ResetPasswordRequestValidator>();
+        services.AddScoped<IValidator<Contracts.Users.Requests.VerifyEmailRequest>, Validators.VerifyEmailRequestValidator>();
+        services.AddScoped<IValidator<Contracts.Users.Requests.VerifyEmailCodeRequest>, Validators.VerifyEmailCodeRequestValidator>();
+        services.AddScoped<IValidator<Contracts.Users.Requests.ResendVerificationRequest>, Validators.ResendVerificationRequestValidator>();
         return services;
     }
 }

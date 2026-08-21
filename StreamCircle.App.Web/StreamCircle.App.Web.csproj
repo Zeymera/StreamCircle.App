@@ -8,6 +8,13 @@
 		<LangVersion>13</LangVersion>
 		<UserSecretsId>9074d436-0b3e-4d2d-9057-9a3c5278e190</UserSecretsId>
 		<RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+		<!-- NavigateTo() otherwise redirects by throwing NavigationException, which our
+		     GlobalErrorBoundary (an <ErrorBoundary> wrapping the whole app) intercepts before
+		     the framework can turn it into a real redirect - breaking any NavigateTo call made
+		     from a component lifecycle method (e.g. the culture-language redirect in
+		     VerifyEmail.razor / ResetPassword.razor). This is the officially recommended fix
+		     for .NET 10+ and is the default in new Blazor Web App templates. -->
+		<BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
 	</PropertyGroup>
 
 	<ItemGroup>

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Localization;
+using StreamCircle.App.Contracts.Common;
 
 namespace StreamCircle.App.Web.EndPoints;
 
@@ -8,7 +9,7 @@ internal static class CultureEndpoints
     {
         app.MapGet("/culture/set", (string? culture, string? returnUrl, HttpContext ctx) =>
         {
-            var supported = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "en", "tr", "nl" };
+            var supported = new HashSet<string>(SupportedLanguages.Codes, StringComparer.OrdinalIgnoreCase);
             if (string.IsNullOrWhiteSpace(culture) || !supported.Contains(culture))
                 return Results.Redirect("/");
 

@@ -15,6 +15,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> Options, IEmailC
 {
     public DbSet<User> UserSet => Set<User>();
     public DbSet<RefreshToken> RefreshTokenSet => Set<RefreshToken>();
+    public DbSet<EmailVerificationCode> EmailVerificationCodeSet => Set<EmailVerificationCode>();
     public DbSet<UserStats> UserStatsSet => Set<UserStats>();
     public DbSet<UserAudit> UserAuditSet => Set<UserAudit>();
 

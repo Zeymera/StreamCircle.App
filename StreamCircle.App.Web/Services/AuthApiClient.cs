@@ -70,4 +70,40 @@ internal sealed class AuthApiClient(HttpClient client)
         var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
         return (error is null, error);
     }
+
+    public async Task<(bool Success, ApiError? Error)> VerifyEmailAsync(string token, CancellationToken ct = default)
+    {
+        var response = await client.PostAsJsonAsync("/api/auth/verify-email",
+            new VerifyEmailRequest(token), ct);
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
+    }
+
+    public async Task<(bool Success, ApiError? Error)> VerifyEmailCodeAsync(
+        string email, string code, CancellationToken ct = default)
+    {
+        var response = await client.PostAsJsonAsync("/api/auth/verify-email-code",
+            new VerifyEmailCodeRequest(email, code), ct);
+        var (_, error) = await response.ReadApiResponseAsync<object?>(ct);
+        return (error is null, error);
+    }
+
+    public async Task<bool> ResendVerificationAsync(string email, string? baseUrl = null, CancellationToken ct = default)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/auth/resend-verification")
+        {
+            Content = JsonContent.Create(new ResendVerificationRequest(email)),
+        };
+
+        // Same reasoning as ForgotPasswordAsync above: forward the real host so the API
+        // can build a verification link pointing back to the domain the user is on.
+        if (!string.IsNullOrWhiteSpace(baseUrl) && Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri))
+        {
+            req.Headers.TryAddWithoutValidation("X-Original-Host",   uri.Authority);
+            req.Headers.TryAddWithoutValidation("X-Original-Scheme", uri.Scheme);
+        }
+
+        var response = await client.SendAsync(req, ct);
+        return response.IsSuccessStatusCode;
+    }
 }

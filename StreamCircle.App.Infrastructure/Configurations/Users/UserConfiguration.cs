@@ -50,10 +50,13 @@ public sealed class UserConfiguration(IEmailCryptoService crypto) : IEntityTypeC
 
         builder.Property(p => p.TimeZoneId).HasMaxLength(120);
 
+        builder.Property(u => u.EmailVerifiedAt);
+
         builder.Property(u => u.AvatarData);
         builder.Property(u => u.AvatarContentType).HasMaxLength(50);
 
         builder.Ignore(f => f.DisplayName);
+        builder.Ignore(f => f.IsEmailVerified);
 
 
         builder.HasAuditType<User, UserAudit>();

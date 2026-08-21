@@ -1,12 +1,11 @@
 using FluentValidation;
+using StreamCircle.App.Contracts.Common;
 using StreamCircle.App.Contracts.Users.Requests;
 
 namespace StreamCircle.App.WebApi.Validators;
 
 internal sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 {
-    private static readonly string[] _supportedLangs = ["en", "tr", "nl"];
-
     public RegisterRequestValidator()
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
@@ -30,6 +29,6 @@ internal sealed class RegisterRequestValidator : AbstractValidator<RegisterReque
 
         RuleFor(x => x.LangCode)
             .NotEmpty()
-            .Must(c => _supportedLangs.Contains(c)).WithMessage("Language must be one of: en, tr, nl.");
+            .Must(c => SupportedLanguages.Codes.Contains(c)).WithMessage("Language must be one of: en, tr, nl.");
     }
 }

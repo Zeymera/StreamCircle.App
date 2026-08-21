@@ -1191,6 +1191,69 @@
   <data name="ResetPwd_Error_Invalid" xml:space="preserve">
     <value>The reset link is invalid or has expired. Please request a new one.</value>
   </data>
+  <data name="VerifyEmail_Title" xml:space="preserve">
+    <value>Verify your email</value>
+  </data>
+  <data name="VerifyEmail_Subtitle" xml:space="preserve">
+    <value>We sent a link and a 6-digit code to your email. Click the link, or enter the code below.</value>
+  </data>
+  <data name="VerifyEmail_Verifying" xml:space="preserve">
+    <value>Verifying your email…</value>
+  </data>
+  <data name="VerifyEmail_Email" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="VerifyEmail_Code" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+  <data name="VerifyEmail_Button" xml:space="preserve">
+    <value>Verify Email</value>
+  </data>
+  <data name="VerifyEmail_DidntGetIt" xml:space="preserve">
+    <value>Didn't get it?</value>
+  </data>
+  <data name="VerifyEmail_ResendButton" xml:space="preserve">
+    <value>Resend code</value>
+  </data>
+  <data name="VerifyEmail_Resent" xml:space="preserve">
+    <value>If that address is registered and not yet verified, a new code and link are on their way.</value>
+  </data>
+  <data name="VerifyEmail_DoneTitle" xml:space="preserve">
+    <value>Email verified!</value>
+  </data>
+  <data name="VerifyEmail_DoneDesc" xml:space="preserve">
+    <value>Your email address has been confirmed. You can now sign in to your account.</value>
+  </data>
+  <data name="VerifyEmail_GoToLogin" xml:space="preserve">
+    <value>Go to login</value>
+  </data>
+  <data name="VerifyEmail_Error_EmailRequired" xml:space="preserve">
+    <value>Please enter your email address.</value>
+  </data>
+  <data name="VerifyEmail_Error_CodeRequired" xml:space="preserve">
+    <value>Please enter the 6-digit code from your email.</value>
+  </data>
+  <data name="VerifyEmail_Error_CodeInvalid" xml:space="preserve">
+    <value>That code is invalid or has expired. Please request a new one.</value>
+  </data>
+  <data name="VerifyEmail_Error_LinkInvalid" xml:space="preserve">
+    <value>This verification link is invalid or has expired. Enter the code from your email instead, or request a new one.</value>
+  </data>
+  <data name="VerifyEmail_Error_Server" xml:space="preserve">
+    <value>Something went wrong. Please try again later.</value>
+  </data>
+  <data name="Login_EmailVerified" xml:space="preserve">
+    <value>Your email has been verified. You can now sign in.</value>
+  </data>
+  <data name="ApiError_email_not_verified" xml:space="preserve">
+    <value>Please verify your email address before logging in.</value>
+  </data>
+  <data name="ApiError_verification_link_invalid" xml:space="preserve">
+    <value>This verification link is invalid or has expired. Please request a new one.</value>
+  </data>
+  <data name="ApiError_verification_code_invalid" xml:space="preserve">
+    <value>That code is invalid or has expired. Please request a new one.</value>
+  </data>
   <data name="Dashboard_Overview" xml:space="preserve">
     <value>Overview</value>
   </data>

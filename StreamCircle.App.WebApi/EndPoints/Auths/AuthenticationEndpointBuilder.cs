@@ -75,6 +75,30 @@ internal static class AuthenticationEndpointBuilder
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest);
 
+        auth.MapPost("/verify-email", VerifyEmail)
+            .WithName("VerifyEmail")
+            .AllowAnonymous()
+            .AddEndpointFilter<ValidationFilter<VerifyEmailRequest>>()
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
+        auth.MapPost("/verify-email-code", VerifyEmailCode)
+            .WithName("VerifyEmailCode")
+            .AllowAnonymous()
+            .RequireRateLimiting("verify-email-code")
+            .AddEndpointFilter<ValidationFilter<VerifyEmailCodeRequest>>()
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(429);
+
+        auth.MapPost("/resend-verification", ResendVerification)
+            .WithName("ResendVerification")
+            .AllowAnonymous()
+            .RequireRateLimiting("resend-verification")
+            .AddEndpointFilter<ValidationFilter<ResendVerificationRequest>>()
+            .Produces<ApiResponse<string>>(StatusCodes.Status200OK)
+            .ProducesProblem(429);
+
         return app;
     }
 
@@ -97,6 +121,12 @@ internal static class AuthenticationEndpointBuilder
         {
             logger.LogWarning("Login failed — invalid credentials for email {Email}.", request.EmailAddress.MaskEmail());
             return ApiUnauthorized("invalid_credentials", "Invalid email or password.");
+        }
+
+        if (!user.IsEmailVerified)
+        {
+            logger.LogWarning("Login blocked for user {UserId} — email not verified.", user.Id);
+            return ApiForbidden("email_not_verified", "Please verify your email address before logging in.");
         }
 
         var now = time.GetUtcNow();
@@ -274,6 +304,9 @@ internal static class AuthenticationEndpointBuilder
                 firstName = request.Email.Split('@')[0];
 
             user = User.Create(request.Email, emailHash, firstName, lastName, request.Provider, request.Lang, request.TimeZoneId);
+            // The OAuth provider (Google/Facebook) already verified this email address,
+            // so there's nothing for our own verification flow to add here.
+            user.VerifyEmail(time.GetUtcNow());
             db.UserSet.Add(user);
             await db.SaveChangesAsync(ct);
             logger.LogInformation(
@@ -419,6 +452,143 @@ internal static class AuthenticationEndpointBuilder
 
         logger.LogInformation("Password reset completed for user {UserId}. All sessions revoked.", user.Id);
         return TypedResults.NoContent();
+    }
+
+    // ── POST /api/auth/verify-email ───────────────────────────────────────────
+    // Verifies via the link in the email (a self-contained, signed JWT — no DB lookup needed to validate it).
+    private static async Task<Results<NoContent, BadRequest<ApiResponse<object?>>>> VerifyEmail(
+        VerifyEmailRequest request,
+        HttpContext ctx,
+        AppDbContext db,
+        JwtTokenService tokenService,
+        IEmailCryptoService crypto,
+        IEmailService emailService,
+        IConfiguration configuration,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        var email = tokenService.ValidateEmailVerificationToken(request.Token, logger);
+        if (email is null)
+        {
+            logger.LogWarning("Email verification rejected — invalid or expired token.");
+            return ApiBadRequest("verification_link_invalid", "The verification link is invalid or has expired.");
+        }
+
+        var emailHash = crypto.Hash(email);
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailHash == emailHash, ct);
+        if (user is null)
+        {
+            logger.LogWarning("Email verification rejected — no user found for token email {MaskedEmail}.", email.MaskEmail());
+            return ApiBadRequest("verification_link_invalid", "The verification link is invalid or has expired.");
+        }
+
+        if (!user.IsEmailVerified)
+        {
+            user.VerifyEmail(time.GetUtcNow());
+            await db.SaveChangesAsync(ct);
+
+            var baseUrl = BuildBaseUrl(ctx, configuration);
+            await emailService.SendWelcomeEmailAsync(user.EmailAddress, user.FirstName, user.LangCode, baseUrl, ct);
+            logger.LogInformation("Email verified via link for user {UserId}.", user.Id);
+        }
+
+        return TypedResults.NoContent();
+    }
+
+    // ── POST /api/auth/verify-email-code ──────────────────────────────────────
+    // Verifies via the 6-digit code from the same email — needs a DB lookup since the
+    // code isn't self-contained (short OTPs can't safely embed their own signature).
+    private static async Task<Results<NoContent, BadRequest<ApiResponse<object?>>>> VerifyEmailCode(
+        VerifyEmailCodeRequest request,
+        HttpContext ctx,
+        AppDbContext db,
+        IEmailCryptoService crypto,
+        IEmailService emailService,
+        IConfiguration configuration,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+        var now    = time.GetUtcNow();
+
+        var emailHash = crypto.Hash(request.EmailAddress);
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailHash == emailHash, ct);
+        if (user is null)
+        {
+            logger.LogWarning("Email code verification rejected — unknown email {MaskedEmail}.", request.EmailAddress.MaskEmail());
+            return ApiBadRequest("verification_code_invalid", "The verification code is invalid or has expired.");
+        }
+
+        // Already verified (e.g. the user clicked the link first) — treat as success.
+        if (user.IsEmailVerified)
+            return TypedResults.NoContent();
+
+        var record = await db.EmailVerificationCodeSet
+            .Where(c => c.UserId == user.Id && c.ConsumedAt == null)
+            .OrderByDescending(c => c.CreatedAt)
+            .FirstOrDefaultAsync(ct);
+
+        if (record is null || !record.IsUsable(now))
+        {
+            logger.LogWarning("Email code verification rejected for user {UserId} — no usable code.", user.Id);
+            return ApiBadRequest("verification_code_invalid", "The verification code is invalid or has expired.");
+        }
+
+        if (EmailVerificationCodeGenerator.HashCode(request.Code) != record.CodeHash)
+        {
+            record.RegisterFailedAttempt();
+            await db.SaveChangesAsync(ct);
+            logger.LogWarning("Email code verification failed for user {UserId} — incorrect code (attempt {Attempt}).",
+                user.Id, record.AttemptCount);
+            return ApiBadRequest("verification_code_invalid", "The verification code is invalid or has expired.");
+        }
+
+        record.Consume(now);
+        user.VerifyEmail(now);
+        await db.SaveChangesAsync(ct);
+
+        var baseUrl = BuildBaseUrl(ctx, configuration);
+        await emailService.SendWelcomeEmailAsync(user.EmailAddress, user.FirstName, user.LangCode, baseUrl, ct);
+
+        logger.LogInformation("Email verified via code for user {UserId}.", user.Id);
+        return TypedResults.NoContent();
+    }
+
+    // ── POST /api/auth/resend-verification ────────────────────────────────────
+    private static async Task<Ok<ApiResponse<string>>> ResendVerification(
+        ResendVerificationRequest request,
+        HttpContext ctx,
+        AppDbContext db,
+        JwtTokenService tokenService,
+        IEmailCryptoService crypto,
+        IEmailService emailService,
+        IConfiguration configuration,
+        TimeProvider time,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct)
+    {
+        var logger = loggerFactory.CreateLogger("Auth");
+
+        var emailHash = crypto.Hash(request.EmailAddress);
+        var user = await db.UserSet.FirstOrDefaultAsync(u => u.EmailHash == emailHash, ct);
+
+        if (user is not null && !user.IsEmailVerified)
+        {
+            var baseUrl = BuildBaseUrl(ctx, configuration);
+            await EmailVerificationIssuer.IssueAsync(db, tokenService, emailService, time, user, baseUrl, ct);
+            logger.LogInformation("Verification email re-queued for user {UserId}.", user.Id);
+        }
+        else
+        {
+            logger.LogDebug("Resend-verification request for unknown or already-verified account: {MaskedEmail}.",
+                request.EmailAddress.MaskEmail());
+        }
+
+        return ApiOk("If that email address is registered and not yet verified, a new verification email has been sent.");
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

@@ -41,7 +41,12 @@ internal static class AuthEndpoints
             }
 
             if (response is null)
+            {
+                if (error?.Code == "email_not_verified")
+                    return Results.Redirect($"/verify-email?email={Uri.EscapeDataString(username)}");
+
                 return Results.Redirect($"/login?error={Uri.EscapeDataString(error?.Code ?? "invalid")}");
+            }
 
             await SignInWithResponseAsync(ctx, response);
 
@@ -83,7 +88,7 @@ internal static class AuthEndpoints
                 return Results.Redirect("/register?error=server");
             }
 
-            return Results.Redirect("/login?registered=true");
+            return Results.Redirect($"/verify-email?email={Uri.EscapeDataString(email)}");
         }).AllowAnonymous().DisableAntiforgery();
 
         // ── Social / OAuth ─────────────────────────────────────────────────────

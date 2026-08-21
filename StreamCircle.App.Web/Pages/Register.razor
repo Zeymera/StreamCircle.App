@@ -164,7 +164,7 @@
                 tz));
 
             if (ok)
-                Nav.NavigateTo("/login?registered=true");
+                Nav.NavigateTo($"/verify-email?email={Uri.EscapeDataString(_model.Email)}");
             else
                 _serverError = error is not null ? ApiErrorLocalizer.Localize(error) : L["Register_Error_Exists"];
         }

@@ -8,6 +8,7 @@ using StreamCircle.App.Domain.Users;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.Infrastructure.Abstractions;
 using StreamCircle.App.WebApi.Filters;
+using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
 using static StreamCircle.App.WebApi.Extensions.ApiResultExtensions;
 
@@ -165,6 +166,7 @@ internal static class UserEndpointBuilder
     // ── POST /api/users/register ──────────────────────────────────────────────
     private static async Task<Results<Created<ApiResponse<UserResponse>>, Conflict<ApiResponse<object?>>>> Register(
         RegisterRequest request, HttpContext ctx, AppDbContext db, IEmailCryptoService crypto, IEmailService emailService,
+        JwtTokenService tokenService, TimeProvider time,
         IConfiguration configuration, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var logger    = loggerFactory.CreateLogger("Users");
@@ -198,9 +200,11 @@ internal static class UserEndpointBuilder
             ? $"{headerScheme}://{headerHost}".TrimEnd('/')
             : (configuration["AppSettings:ShortUrlBase"] ?? "https://streamcircle.app").TrimEnd('/');
 
-        await emailService.SendWelcomeEmailAsync(user.EmailAddress, user.FirstName, user.LangCode, baseUrl, ct);
+        // Hard-gated on email verification: the welcome email goes out once they confirm
+        // (see AuthenticationEndpointBuilder.VerifyEmail / VerifyEmailCode), not here.
+        await EmailVerificationIssuer.IssueAsync(db, tokenService, emailService, time, user, baseUrl, ct);
 
-        logger.LogInformation("User {UserId} registered successfully. Welcome email queued to {BaseUrl}.", user.Id, baseUrl);
+        logger.LogInformation("User {UserId} registered successfully. Verification email queued to {BaseUrl}.", user.Id, baseUrl);
         return ApiCreated($"/api/users/{user.Id}",
             new UserResponse(user.Id, user.EmailAddress, user.DisplayName));
     }

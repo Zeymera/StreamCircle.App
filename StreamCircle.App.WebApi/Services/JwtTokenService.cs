@@ -69,6 +69,65 @@ internal sealed class JwtTokenService(IOptions<JwtSecurityTokenOption> options, 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
+    public string GenerateEmailVerificationToken(string email)
+    {
+        var key         = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, email),
+            new Claim("purpose", "email-verify"),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("D")),
+        };
+        // Always use UTC time for token expiration. Client timezone differences are handled by ClockSkew tolerance.
+        var verifyNow = time.GetUtcNow().UtcDateTime;
+        var token = new JwtSecurityToken(
+            issuer:            options.Value.Issuer,
+            audience:          options.Value.Audience,
+            claims:            claims,
+            notBefore:         verifyNow,
+            expires:           verifyNow.AddHours(24),
+            signingCredentials: credentials);
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    public string? ValidateEmailVerificationToken(string token, ILogger? logger = null)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
+        try
+        {
+            var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+            var principal = handler.ValidateToken(token,
+                new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey         = key,
+                    ValidateIssuer           = true,
+                    ValidIssuer              = options.Value.Issuer,
+                    ValidateAudience         = true,
+                    ValidAudience            = options.Value.Audience,
+                    ValidateLifetime         = true,
+                    ClockSkew                = TimeSpan.FromMinutes(10),
+                }, out _);
+
+            var purpose = principal.FindFirstValue("purpose");
+            if (purpose != "email-verify")
+            {
+                logger?.LogWarning("Email verification token purpose mismatch. Expected='email-verify', Got='{Purpose}'", purpose ?? "null");
+                return null;
+            }
+
+            return principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning("Email verification token validation failed ({ExceptionType}): {Reason}",
+                ex.GetType().Name, ex.Message);
+            return null;
+        }
+    }
+
     public string? ValidatePasswordResetToken(string token, ILogger? logger = null)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SigningKey));
