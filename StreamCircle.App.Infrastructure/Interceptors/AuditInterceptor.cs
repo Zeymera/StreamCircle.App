@@ -139,7 +139,7 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor, T
                     .Where(kv => AuditDisplayNameRegistry.ResolveIgnore(p.EntityType, kv.Key) == false)
                     .ToDictionary(
                         kv => AuditDisplayNameRegistry.Resolve(p.EntityType, kv.Key),
-                        kv => kv.Value)),
+                        kv => AuditDisplayNameRegistry.ApplyMask(p.EntityType, kv.Key, kv.Value))),
             EntityState.Modified => BuildModifiedSnapshot(p),
             _ => "{}"
         };
@@ -156,7 +156,11 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor, T
             if (Equals(oldVal, newVal)) continue;
 
             var displayKey = AuditDisplayNameRegistry.Resolve(p.EntityType, prop);
-            changes[displayKey] = new { old = oldVal, @new = newVal };
+            changes[displayKey] = new
+            {
+                old = AuditDisplayNameRegistry.ApplyMask(p.EntityType, prop, oldVal),
+                @new = AuditDisplayNameRegistry.ApplyMask(p.EntityType, prop, newVal)
+            };
         }
 
         return JsonSerializer.Serialize(changes);
@@ -179,7 +183,7 @@ public sealed class AuditInterceptor(IHttpContextAccessor httpContextAccessor, T
                  .Where(kv => AuditDisplayNameRegistry.ResolveIgnore(entityType, kv.Name) == false)
             .ToDictionary(
                 p => AuditDisplayNameRegistry.Resolve(entityType, p.Name),
-                p => entry.CurrentValues[p]);
+                p => AuditDisplayNameRegistry.ApplyMask(entityType, p.Name, entry.CurrentValues[p]));
     }
 
     private string ResolveUser() =>

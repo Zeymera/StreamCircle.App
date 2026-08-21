@@ -27,6 +27,20 @@ public static class EntityTypeBuilderAuditExtensions
         return builder;
     }
 
+    // Unlike IgnoreAudit (drops the field entirely), the masked value still shows up in
+    // the audit JSON — useful for fields where "something changed" is worth keeping but
+    // the literal value is PII (e.g. a person's name).
+    public static EntityTypeBuilder<T> MaskAudit<T, TProp>(
+        this EntityTypeBuilder<T> builder,
+        Expression<Func<T, TProp>> property,
+        Func<TProp?, TProp?> mask) where T : class
+    {
+        if (property.Body is MemberExpression member)
+            AuditDisplayNameRegistry.MaskRegister(typeof(T), member.Member.Name, v => mask((TProp?)v));
+
+        return builder;
+    }
+
     public static EntityTypeBuilder<T> HasAuditType<T, TLog>(
         this EntityTypeBuilder<T> builder)
         where T : class

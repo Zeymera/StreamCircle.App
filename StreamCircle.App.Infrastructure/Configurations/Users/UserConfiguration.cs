@@ -61,6 +61,18 @@ public sealed class UserConfiguration(IEmailCryptoService crypto) : IEntityTypeC
 
         builder.HasAuditType<User, UserAudit>();
         builder.IgnoreAudit(e => e.PasswordHash);
-        builder.IgnoreAudit(e => e.EmailHash);        
+        builder.IgnoreAudit(e => e.EmailHash);
+        // EmailAddress is encrypted at rest in this table specifically so it isn't sitting
+        // around in plaintext — capturing it into the audit Snapshot would defeat that, and
+        // there's no user-facing "change email" flow that would make the history useful.
+        builder.IgnoreAudit(e => e.EmailAddress);
+        // Unlike email there IS an edit flow for these (PUT /api/users/me), so instead of
+        // dropping them entirely we keep "something changed" visible without the PII itself.
+        builder.MaskAudit(e => e.FirstName, MaskName);
+        builder.MaskAudit(e => e.LastName, MaskName);
     }
+
+    // Keeps the first character and masks the rest, e.g. "Ozler" -> "O****".
+    private static string? MaskName(string? value) =>
+        string.IsNullOrEmpty(value) || value.Length <= 1 ? value : $"{value[0]}{new string('*', value.Length - 1)}";
 }
