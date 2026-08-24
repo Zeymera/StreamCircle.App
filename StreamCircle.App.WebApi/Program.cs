@@ -1,3 +1,4 @@
+using Azure.Communication.Email;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
@@ -16,6 +17,7 @@ using StreamCircle.App.WebApi.EndPoints.Streams.Users;
 using StreamCircle.App.WebApi.Extensions;
 using StreamCircle.App.WebApi.Services;
 using StreamCircle.App.WebApi.Services.Abstractions;
+using StreamCircle.App.WebApi.Services.Emails;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(k =>
@@ -85,8 +87,31 @@ builder.Services.AddHostedService<EventActivationService>();
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
+// ── Email transport ──────────────────────────────────────────────────────
+// Email:Provider selects which transport the outbox processor uses to
+// actually deliver mail; both are registered so switching is a config change,
+// not a deploy. Defaults to "Resend" — the ACS migration flips this once the
+// ACS domain/connection string is verified in each environment.
 builder.Services.AddResend(opts =>
     opts.ApiToken = builder.Configuration["Resend:ApiKey"] ?? "");
+
+var acsConnectionString = builder.Configuration["Acs:ConnectionString"];
+if (!string.IsNullOrWhiteSpace(acsConnectionString))
+    builder.Services.AddSingleton(new EmailClient(acsConnectionString));
+
+var emailProvider = builder.Configuration["Email:Provider"] ?? "Resend";
+if (string.Equals(emailProvider, "Acs", StringComparison.OrdinalIgnoreCase))
+{
+    if (string.IsNullOrWhiteSpace(acsConnectionString))
+        throw new InvalidOperationException("Email:Provider is set to 'Acs' but Acs:ConnectionString is not configured.");
+
+    builder.Services.AddTransient<IOutboundEmailSender, AcsOutboundEmailSender>();
+}
+else
+{
+    builder.Services.AddTransient<IOutboundEmailSender, ResendOutboundEmailSender>();
+}
+
 builder.Services.AddTransient<IEmailService, OutboxEmailService>();
 builder.Services.AddHostedService<EmailOutboxProcessorService>();
 builder.Services.AddHostedService<ArchiveReminderService>();

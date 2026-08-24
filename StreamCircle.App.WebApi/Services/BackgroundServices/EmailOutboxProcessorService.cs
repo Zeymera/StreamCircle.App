@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using Resend;
 using StreamCircle.App.Domain.Emails;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.WebApi.Extensions;
+using StreamCircle.App.WebApi.Services.Abstractions;
 
 namespace StreamCircle.App.WebApi.Services;
 
@@ -41,7 +41,7 @@ internal sealed class EmailOutboxProcessorService(
 
         using var scope  = scopeFactory.CreateScope();
         var dbContext    = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var resend       = scope.ServiceProvider.GetRequiredService<IResend>();
+        var emailSender  = scope.ServiceProvider.GetRequiredService<IOutboundEmailSender>();
         var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
         var executionStrategy = dbContext.Database.CreateExecutionStrategy();
@@ -89,20 +89,23 @@ internal sealed class EmailOutboxProcessorService(
                 email.Id, email.Subject, email.To.MaskEmail());
             try
             {
-                var message = new EmailMessage
+                var result = await emailSender.SendAsync(email.From, email.To, email.Subject, email.HtmlBody, ct);
+                if (result.Success)
                 {
-                    From     = email.From,
-                    Subject  = email.Subject,
-                    HtmlBody = email.HtmlBody,
-                };
-                message.To.Add(email.To);
-
-                await resend.EmailSendAsync(message, ct);
-                email.MarkSent(now);
-                sent++;
-                logger.LogInformation(
-                    "Email outbox: email {Id} delivered successfully to {To}.",
-                    email.Id, email.To.MaskEmail());
+                    email.MarkSent(now);
+                    sent++;
+                    logger.LogInformation(
+                        "Email outbox: email {Id} delivered successfully to {To}.",
+                        email.Id, email.To.MaskEmail());
+                }
+                else
+                {
+                    email.MarkFailed(result.Error ?? "Unknown error", now);
+                    failed++;
+                    logger.LogError(
+                        "Email outbox: failed to deliver email {Id} to {To}. Error={Error}",
+                        email.Id, email.To.MaskEmail(), result.Error);
+                }
             }
             catch (Exception ex)
             {

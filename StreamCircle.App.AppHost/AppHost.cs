@@ -24,6 +24,12 @@ var stripeEventPassPriceIdTry = builder.AddParameter("stripe-event-pass-price-id
 var dpKey       = builder.AddParameter("dp-key",        secret: true);
 var resendApiKey = builder.AddParameter("resend-apikey", secret: true);
 
+// ACS email — added alongside Resend during the migration; not yet the
+// default. Set Parameters:email-provider = "Acs" via user-secrets locally
+// to test it (see Commands/azure-acs-email-provision.ps1 for provisioning).
+var acsConnectionString = builder.AddParameter("acs-connection-string", secret: true);
+var emailProvider       = builder.AddParameter("email-provider", value: "Resend");
+
 var emailEncryptionKey = builder.AddParameter("crypto-email-encryption-key", secret: true);
 var emailHmacKey = builder.AddParameter("crypto-email-hmac-key", secret: true);
 
@@ -48,6 +54,8 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("Stripe__EventPassPriceIdEur", stripeEventPassPriceIdEur)
     .WithEnvironment("Stripe__EventPassPriceIdTry", stripeEventPassPriceIdTry)
     .WithEnvironment("Resend__ApiKey", resendApiKey)
+    .WithEnvironment("Acs__ConnectionString", acsConnectionString)
+    .WithEnvironment("Email__Provider", emailProvider)
     .WithEnvironment("Crypto__EmailEncryptionKey", emailEncryptionKey)
     .WithEnvironment("Crypto__EmailHmacKey", emailHmacKey);
 

@@ -4,6 +4,7 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="AWSSDK.S3" />
+		<PackageReference Include="Azure.Communication.Email" />
 		<PackageReference Include="FluentValidation" />
 		<PackageReference Include="Resend" />
 		<PackageReference Include="SkiaSharp" />

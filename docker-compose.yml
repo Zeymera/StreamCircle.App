@@ -182,6 +182,8 @@ services:
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
       Resend__ApiKey:       ${RESEND_APIKEY}
+      Acs__ConnectionString: ${ACS_CONNECTION_STRING}
+      Email__Provider:      ${EMAIL_PROVIDER:-Resend}
       OLLAMA_QWEN3_URI:     http://ollama:11434
       OLLAMA_QWEN3_MODEL:   qwen3:1.7b
       Crypto__EmailEncryptionKey: ${CRYPTO_EMAIL_ENCYRPTION_KEY}

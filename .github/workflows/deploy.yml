@@ -166,7 +166,9 @@ jobs:
           STRIPE_EVENT_PASS_PRICE_ID_TRY: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_TRY }}  # checked
           
           RESEND_APIKEY:                ${{ secrets.RESEND_APIKEY }}        # checked
-          
+          ACS_CONNECTION_STRING:        ${{ secrets.ACS_CONNECTION_STRING }} # checked
+          EMAIL_PROVIDER:               ${{ vars.EMAIL_PROVIDER }}          # checked
+
           DOMAIN:                       ${{ vars.DOMAIN }}                      # checked
           
           R2_BACKUP_BUCKET:             ${{ vars.R2_BACKUP_BUCKET }}            # checked
@@ -207,6 +209,8 @@ jobs:
             # printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
             printf 'RESEND_APIKEY=%s\n'             "${RESEND_APIKEY}"
+            printf 'ACS_CONNECTION_STRING=%s\n'     "${ACS_CONNECTION_STRING}"
+            printf 'EMAIL_PROVIDER=%s\n'            "${EMAIL_PROVIDER}"
             printf 'LOGGING_FILEPATH=%s\n'          "${LOGGING_FILEPATH}"
             printf 'ALERT_EMAIL=%s\n'               "${ALERT_EMAIL}"
             printf 'DEPLOY_COMMIT_SHA=%s\n'          "${{ needs.build.outputs.commit_sha_short }}"
