@@ -41,4 +41,27 @@
 	  <Compile Remove="Resources\SharedResource.Designer.cs" />
 	</ItemGroup>
 
+	<!-- Compiles the Tailwind utility classes used across the .razor files into a static
+	     wwwroot/css/tailwind.css, replacing the cdn.tailwindcss.com runtime JIT script. That
+	     script had to download and scan the DOM before any class applied, so every page load
+	     flashed unstyled markup (e.g. the header logo rendering at native size) until it ran.
+
+	     wwwroot content is globbed once at MSBuild evaluation time, before any target below
+	     runs - so on a machine that never had tailwind.css yet, THIS build's own static web
+	     assets manifest won't include the file it's about to generate (the next build will).
+	     The Docker image (see StreamCircle.App.Web/Dockerfile) sidesteps that entirely by
+	     compiling tailwind.css in its own Node stage and copying it in before `dotnet publish`
+	     runs at all, which is also why these targets no-op once the file already exists -
+	     the SDK container has no Node/npm installed. For local dev, run `npm install && npm
+	     run build:css` once in this folder right after cloning so the very first build/F5
+	     already has it; `npm run watch:css` keeps it live while editing Tailwind classes. -->
+	<Target Name="TailwindInstall" BeforeTargets="Build;Publish"
+	        Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/css/tailwind.css') And !Exists('$(MSBuildProjectDirectory)/node_modules')">
+		<Exec Command="npm install" WorkingDirectory="$(MSBuildProjectDirectory)" />
+	</Target>
+	<Target Name="TailwindBuild" BeforeTargets="Build;Publish" DependsOnTargets="TailwindInstall"
+	        Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/css/tailwind.css')">
+		<Exec Command="npm run build:css" WorkingDirectory="$(MSBuildProjectDirectory)" />
+	</Target>
+
 </Project>

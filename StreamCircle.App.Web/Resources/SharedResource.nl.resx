@@ -567,9 +567,6 @@
   <data name="Home_HighRes_Desc" xml:space="preserve">
     <value>Geen concessies aan kwaliteit. Stream Circle bewaart de originele resolutie van geüploade bestanden.</value>
   </data>
-  <data name="Home_Showcase_ViewAll" xml:space="preserve">
-    <value>Volledige galerij bekijken</value>
-  </data>
   <data name="Home_CTA_Title" xml:space="preserve">
     <value>Klaar om uw evenement te upgraden?</value>
   </data>

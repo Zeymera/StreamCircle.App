@@ -567,9 +567,6 @@
   <data name="Home_HighRes_Desc" xml:space="preserve">
     <value>Never compromise on quality. Stream Circle preserves the original resolution of uploaded files for professional print and marketing.</value>
   </data>
-  <data name="Home_Showcase_ViewAll" xml:space="preserve">
-    <value>View Full Gallery</value>
-  </data>
   <data name="Home_CTA_Title" xml:space="preserve">
     <value>Ready to upgrade your event?</value>
   </data>

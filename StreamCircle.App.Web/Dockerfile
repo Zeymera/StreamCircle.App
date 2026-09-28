@@ -3,6 +3,18 @@ WORKDIR /app
 EXPOSE 8080
 ENV HTTP_PORTS=8080
 
+# Compiles the Tailwind utility classes used across the .razor files into a static
+# wwwroot/css/tailwind.css *before* `dotnet publish` runs, since the dotnet SDK image below
+# has no Node/npm and wwwroot content is globbed once at MSBuild evaluation time - a target
+# hook inside the .csproj can't reliably inject a freshly generated file into that same
+# evaluation. See StreamCircle.App.Web.csproj's TailwindBuild target for the local-dev path.
+FROM node:20-alpine AS css-build
+WORKDIR /src/StreamCircle.App.Web
+COPY StreamCircle.App.Web/package.json StreamCircle.App.Web/package-lock.json ./
+RUN npm ci
+COPY StreamCircle.App.Web/ ./
+RUN npm run build:css
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -20,6 +32,7 @@ COPY StreamCircle.App.Infrastructure/ StreamCircle.App.Infrastructure/
 COPY StreamCircle.App.Domain/    StreamCircle.App.Domain/
 COPY StreamCircle.App.Contracts/ StreamCircle.App.Contracts/
 COPY StreamCircle.App.ServiceDefaults/ StreamCircle.App.ServiceDefaults/
+COPY --from=css-build /src/StreamCircle.App.Web/wwwroot/css/tailwind.css StreamCircle.App.Web/wwwroot/css/tailwind.css
 
 RUN dotnet publish StreamCircle.App.Web/StreamCircle.App.Web.csproj \
     -c Release -o /app/publish --no-restore

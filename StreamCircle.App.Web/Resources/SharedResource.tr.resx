@@ -567,9 +567,6 @@
   <data name="Home_HighRes_Desc" xml:space="preserve">
     <value>Kaliteden ödün vermeyin. Stream Circle yüklenen dosyaların orijinal çözünürlüğünü korur.</value>
   </data>
-  <data name="Home_Showcase_ViewAll" xml:space="preserve">
-    <value>Tüm Galeriyi Gör</value>
-  </data>
   <data name="Home_CTA_Title" xml:space="preserve">
     <value>Etkinliğinizi yükseltmeye hazır mısınız?</value>
   </data>
