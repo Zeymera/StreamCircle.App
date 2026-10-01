@@ -198,6 +198,7 @@ services:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
       - backend
+      - db_network
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -376,7 +377,7 @@ services:
 networks:
   backend:
     driver: bridge
-  db-network:
+  db_network:
     name: db_network
     external: true
 
