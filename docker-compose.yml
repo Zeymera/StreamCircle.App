@@ -80,8 +80,6 @@ services:
       ls -laR /logs &&
       echo '[✓] Log directories initialized successfully'
       "
-    networks:
-      - db_network
 
   # ── Ollama (local LLM for AI cover generation) ─────────────────────────────
   # Runs CPU-only. Model (qwen3:1.7b, ~1.4 GB) is pulled by ollama-init on first
