@@ -1717,4 +1717,22 @@
   <data name="ApiError_event_not_found" xml:space="preserve">
     <value>Dit evenement is niet gevonden. Het is mogelijk verwijderd.</value>
   </data>
+  <data name="Company_Title" xml:space="preserve">
+    <value>Bedrijfsgegevens</value>
+  </data>
+  <data name="Company_TradeName" xml:space="preserve">
+    <value>Handelsnaam</value>
+  </data>
+  <data name="Company_Kvk" xml:space="preserve">
+    <value>KVK-nummer</value>
+  </data>
+  <data name="Company_RegDate" xml:space="preserve">
+    <value>Inschrijfdatum</value>
+  </data>
+  <data name="Company_RegDate_Value" xml:space="preserve">
+    <value>21 augustus 2026</value>
+  </data>
+  <data name="Footer_CompanyLine" xml:space="preserve">
+    <value>Zeymera · KVK-nummer 42144409</value>
+  </data>
 </root>
