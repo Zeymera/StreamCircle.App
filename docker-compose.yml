@@ -275,6 +275,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       AllowedHosts:           "*"
       LOGGING_FILEPATH:       /logs
+      Health__WebApiUrl:      http://webapi:8080
+      Health__WebAppUrl:      http://webapp:8080
       #OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       #OTEL_SERVICE_NAME:           streamcircle-gateway
     depends_on:

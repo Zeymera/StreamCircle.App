@@ -124,7 +124,9 @@ public static class Extensions
             {
                 name = e.Key,
                 status = e.Value.Status.ToString(),
-                durationMs = (long)e.Value.Duration.TotalMilliseconds
+                description = e.Value.Description,
+                durationMs = (long)e.Value.Duration.TotalMilliseconds,
+                data = e.Value.Data
             })
         }, cancellationToken: context.RequestAborted);
     }

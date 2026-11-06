@@ -6,6 +6,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddFileLogging("gateway");
 
+// Aggregate downstream health so https://<domain>/health shows the whole stack.
+// "postgres" is the API's DB check, relayed via the API's /health/pg-health.
+builder.Services.AddHealthChecks()
+    .AddDownstreamHealthCheck("webapi", builder.Configuration["Health:WebApiUrl"], "/health/live")
+    .AddDownstreamHealthCheck("postgres", builder.Configuration["Health:WebApiUrl"], "/health/pg-health")
+    .AddDownstreamHealthCheck("webapp", builder.Configuration["Health:WebAppUrl"], "/health/live");
+
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
     .AddServiceDiscoveryDestinationResolver();
@@ -61,6 +68,11 @@ if (builder.Environment.IsProduction())
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
+app.MapHealthChecks("/health/pg-health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = r => r.Name == "postgres",
+    ResponseWriter = Microsoft.Extensions.Hosting.Extensions.WriteHealthResponse
+});
 app.UseHttpsRedirection();
 
 app.Use(async (ctx, next) =>

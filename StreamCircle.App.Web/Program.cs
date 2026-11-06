@@ -18,6 +18,12 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 builder.AddServiceDefaults();
 builder.AddFileLogging("webapp");
 
+// /health shows the stack in one JSON: webapp ("self") + API + PostgreSQL (relayed from the API).
+var apiBase = builder.Configuration["ApiGateway:BaseUrl"];
+builder.Services.AddHealthChecks()
+    .AddDownstreamHealthCheck("webapi", apiBase, "/health/live")
+    .AddDownstreamHealthCheck("postgres", apiBase, "/health/pg-health");
+
 // ── Data Protection ───────────────────────────────────────────────────────
 // Production: DataProtection:Key env var (64-byte base64) → fixed key works
 //             across container restarts and multiple machines.
@@ -167,6 +173,11 @@ app.MapSeoEndpoints();
 app.MapShortUrlEndpoints();
 
 app.MapDefaultEndpoints();
+app.MapHealthChecks("/health/pg-health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = r => r.Name == "postgres",
+    ResponseWriter = Microsoft.Extensions.Hosting.Extensions.WriteHealthResponse
+});
 
 app.MapRazorComponents<StreamCircle.App.Web.App>()
     .AddInteractiveServerRenderMode()

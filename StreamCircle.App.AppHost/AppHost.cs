@@ -76,6 +76,8 @@ var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
 var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gateway")
     .WithReference(webapi)
     .WithReference(webapp)
+    .WithEnvironment("Health__WebApiUrl", webapi.GetEndpoint("http"))
+    .WithEnvironment("Health__WebAppUrl", webapp.GetEndpoint("http"))
     .WaitFor(webapi);
 
 webapi.WithEnvironment("AppSettings__ShortUrlBase", apiGateway.GetEndpoint("https"));
