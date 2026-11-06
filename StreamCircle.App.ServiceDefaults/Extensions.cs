@@ -109,12 +109,42 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// JSON health response: overall status plus one entry per check. Exception details
+    /// are deliberately omitted so failures don't leak internals to callers.
+    /// </summary>
+    public static Task WriteHealthResponse(Microsoft.AspNetCore.Http.HttpContext context, HealthReport report)
+    {
+        context.Response.ContentType = "application/json";
+        return System.Text.Json.JsonSerializer.SerializeAsync(context.Response.Body, new
+        {
+            status = report.Status.ToString(),
+            totalMs = (long)report.TotalDuration.TotalMilliseconds,
+            checks = report.Entries.Select(e => new
+            {
+                name = e.Key,
+                status = e.Value.Status.ToString(),
+                durationMs = (long)e.Value.Duration.TotalMilliseconds
+            })
+        }, cancellationToken: context.RequestAborted);
+    }
+
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         // All health checks must pass for app to be considered ready to accept traffic after starting
-        app.MapHealthChecks(HealthEndpointPath);
+        app.MapHealthChecks(HealthEndpointPath, new HealthCheckOptions
+        {
+            ResponseWriter = WriteHealthResponse
+        });
+
+        // Liveness only: no dependency checks run, so "checks" is empty.
+        app.MapHealthChecks(HealthEndpointPath + "/live", new HealthCheckOptions
+        {
+            Predicate = _ => false,
+            ResponseWriter = WriteHealthResponse
+        });
 
         // Only health checks tagged with the "live" tag must pass for app to be considered alive
         app.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions

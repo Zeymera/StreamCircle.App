@@ -85,7 +85,8 @@ builder.Services.SetupValidators();
 builder.Services.InstallInfrastructure();
 builder.Services.AddHostedService<EventActivationService>();
 builder.Services.AddHealthChecks()
-    .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
+    .AddCheck<DatabaseHealthCheck>("postgres", tags: ["ready"])
+    .AddCheck<WebAppHealthCheck>("webapp", tags: ["ready"]);
 
 // ── Email transport ──────────────────────────────────────────────────────
 // Email:Provider selects which transport the outbox processor uses to
@@ -200,6 +201,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();    
 }
 app.MapDefaultEndpoints();
+// PostgreSQL-only health: /health/pg-health
+app.MapHealthChecks("/health/pg-health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = r => r.Name == "postgres",
+    ResponseWriter = Microsoft.Extensions.Hosting.Extensions.WriteHealthResponse
+});
 app.MapAuthenticationEndPoints();
 app.MapDashboardEndPoints();
 app.MapUserEndPoints();

@@ -175,6 +175,7 @@ services:
       Stripe__EventPassPriceIdEur: ${STRIPE_EVENT_PASS_PRICE_ID_EUR}
       Stripe__EventPassPriceIdTry: ${STRIPE_EVENT_PASS_PRICE_ID_TRY}
       Stripe__WebBaseUrl:        https://${DOMAIN}
+      WebApp__HealthUrl:         http://webapp:8080/health/live
       # OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       # OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
