@@ -57,13 +57,15 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
     .WithEnvironment("Acs__ConnectionString", acsConnectionString)
     .WithEnvironment("Email__Provider", emailProvider)
     .WithEnvironment("Crypto__EmailEncryptionKey", emailEncryptionKey)
-    .WithEnvironment("Crypto__EmailHmacKey", emailHmacKey);
+    .WithEnvironment("Crypto__EmailHmacKey", emailHmacKey)
+    .WithHttpHealthCheck("/health");
 
 // Declare webapp early so the gateway can reference it for service discovery.
 // Without this, Aspire never injects services__webapp__* env vars into the gateway,
 // so YARP's https+http://webapp destination can't resolve and falls back to
 // DNS lookup of "webapp:443" — which fails in dev.
-var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp");
+var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
+    .WithHttpHealthCheck("/health");
 
 // Gateway must be declared before setting gateway-relative env vars on webapi.
 // References both webapi and webapp so YARP's service-discovery destination
@@ -78,6 +80,7 @@ var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gate
 
 webapi.WithEnvironment("AppSettings__ShortUrlBase", apiGateway.GetEndpoint("https"));
 webapi.WithEnvironment("Stripe__WebBaseUrl", webapp.GetEndpoint("https"));
+webapi.WithEnvironment("WebApp__HealthUrl", ReferenceExpression.Create($"{webapp.GetEndpoint("http")}/health/live"));
 
 webapp
     .WithReference(webapi)
