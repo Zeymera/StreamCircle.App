@@ -69,6 +69,8 @@ public sealed class DownstreamHealthCheck(IHttpClientFactory httpClientFactory, 
 public static class DownstreamHealthCheckExtensions
 {
     /// <summary>Adds a check that probes <paramref name="baseUrl"/> + <paramref name="path"/> (blank base = not configured).</summary>
+    // baseUrl comes straight from configuration (a string); parsing happens inside.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1054:URI parameters should not be strings", Justification = "Value is read from configuration as a string.")]
     public static IHealthChecksBuilder AddDownstreamHealthCheck(
         this IHealthChecksBuilder builder, string name, string? baseUrl, string path)
     {
