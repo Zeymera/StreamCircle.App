@@ -12,7 +12,7 @@ namespace StreamCircle.App.Web.Pages;
 /// to initialize UserStateService concurrently.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "<Pending>")]
-public abstract class AuthenticatedPageBase : ComponentBase
+public abstract class AuthenticatedPageBase : ComponentBase, IDisposable
 {
     [Inject] private AuthenticationStateProvider AuthStateProvider { get; set; } = default!;
     [Inject] private UserStateService UserState { get; set; } = default!;
@@ -42,9 +42,30 @@ public abstract class AuthenticatedPageBase : ComponentBase
 
     protected override sealed async Task OnInitializedAsync()
     {
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
         Auth = await AuthStateProvider.GetAuthenticationStateAsync();
         UserState.Initialize(Auth.User);
         await OnPageInitializedAsync();
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> task) =>
+        _ = InvokeAsync(async () =>
+        {
+            Auth = await task;
+            UserState.Initialize(Auth.User);
+            StateHasChanged();
+        });
+
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing)
+            AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
     }
 
     protected virtual Task OnPageInitializedAsync() => Task.CompletedTask;

@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject AuthenticationStateProvider AuthStateProvider
 
@@ -62,12 +63,26 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        Apply(await AuthStateProvider.GetAuthenticationStateAsync());
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> task) =>
+        _ = InvokeAsync(async () =>
+        {
+            Apply(await task);
+            StateHasChanged();
+        });
+
+    private void Apply(AuthenticationState auth)
+    {
         _displayName = auth.User.FindFirst("display_name")?.Value
                     ?? auth.User.Identity?.Name
                     ?? "";
         _initials = BuildInitials(_displayName);
     }
+
+    public void Dispose() => AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
 
     private static string BuildInitials(string name)
     {

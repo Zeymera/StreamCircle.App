@@ -9,6 +9,7 @@ using System.Security.Claims;
 
 // External OAuth cookie scheme name — only lives long enough to transfer claims to our session
 namespace StreamCircle.App.Web.EndPoints;
+
 file static class ExternalScheme { public const string Name = "ExternalCookies"; }
 
 internal static class AuthEndpoints
@@ -51,7 +52,7 @@ internal static class AuthEndpoints
             await SignInWithResponseAsync(ctx, response);
 
             var redirect = !string.IsNullOrEmpty(returnUrl)
-                           && returnUrl.StartsWith('/')
+                           && returnUrl.StartsWith('/', StringComparison.Ordinal)
                            && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative)
                 ? returnUrl
                 : "/dashboard";
@@ -64,12 +65,12 @@ internal static class AuthEndpoints
             AuthApiClient api) =>
         {
             var form = ctx.Request.Form;
-            var firstName   = form["firstName"].ToString().Trim();
-            var lastName    = form["lastName"].ToString().Trim();
-            var email       = form["email"].ToString().Trim();
-            var password    = form["password"].ToString();
-            var lang        = form["langCode"].ToString();
-            var timeZoneId  = form["timeZoneId"].ToString();
+            var firstName = form["firstName"].ToString().Trim();
+            var lastName = form["lastName"].ToString().Trim();
+            var email = form["email"].ToString().Trim();
+            var password = form["password"].ToString();
+            var lang = form["langCode"].ToString();
+            var timeZoneId = form["timeZoneId"].ToString();
 
             if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)
                 || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -79,7 +80,7 @@ internal static class AuthEndpoints
             {
                 var (ok, _) = await api.RegisterAsync(new RegisterRequest(
                     email, password, firstName, lastName,
-                    string.IsNullOrWhiteSpace(lang) ? "en" : lang, "Local" ,timeZoneId));
+                    string.IsNullOrWhiteSpace(lang) ? "en" : lang, "Local", timeZoneId));
 
                 if (!ok) return Results.Redirect("/register?error=exists");
             }
@@ -101,21 +102,21 @@ internal static class AuthEndpoints
             return Results.Challenge(props, [provider]);
         }).AllowAnonymous();
 
-        auth.MapGet("/external/callback", async (HttpContext ctx, AuthApiClient api, string ? returnUrl) =>
+        auth.MapGet("/external/callback", async (HttpContext ctx, AuthApiClient api, string? returnUrl) =>
         {
             var result = await ctx.AuthenticateAsync(ExternalScheme.Name);
             if (!result.Succeeded)
                 return Results.Redirect("/login?error=external");
 
             var principal = result.Principal;
-            var email     = principal?.FindFirst(ClaimTypes.Email)?.Value;
+            var email = principal?.FindFirst(ClaimTypes.Email)?.Value;
 
             if (string.IsNullOrEmpty(email))
                 return Results.Redirect("/login?error=external");
 
             // Prefer structured given/family name over the combined display name
             var firstName = principal?.FindFirst(ClaimTypes.GivenName)?.Value;
-            var lastName  = principal?.FindFirst(ClaimTypes.Surname)?.Value;
+            var lastName = principal?.FindFirst(ClaimTypes.Surname)?.Value;
             string? displayName;
             if (!string.IsNullOrEmpty(firstName) || !string.IsNullOrEmpty(lastName))
                 displayName = $"{firstName} {lastName}".Trim();
@@ -130,12 +131,12 @@ internal static class AuthEndpoints
 
             var provider = result.Properties?.Items[".AuthScheme"] ?? "unknown";
             var timeZoneId = "UTC";
-            if(ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.UserPreferences"))
+            if (ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.UserPreferences"))
             {
                 timeZoneId = ctx.Request.Cookies["StreamCircle.UserPreferences"];
             }
             var lang = "en";
-            if(ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.Culture"))
+            if (ctx.Request.Cookies.Any(k => k.Key == "StreamCircle.Culture"))
             {
                 var culteCookieValue = ctx.Request.Cookies["StreamCircle.Culture"];
                 //c=tr|uic=tr
@@ -152,7 +153,7 @@ internal static class AuthEndpoints
             await SignInWithResponseAsync(ctx, response);
 
             var redirect = !string.IsNullOrEmpty(returnUrl)
-                           && returnUrl.StartsWith('/')
+                           && returnUrl.StartsWith('/', StringComparison.Ordinal)
                            && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative)
                 ? returnUrl : "/dashboard";
             return Results.Redirect(redirect);
@@ -184,7 +185,7 @@ internal static class AuthEndpoints
         // field == "DELETE" so a random POST can't wipe an account.
         auth.MapPost("/profile/delete-account", async (HttpContext ctx, IHttpClientFactory clientFactory) =>
         {
-            var form    = await ctx.Request.ReadFormAsync();
+            var form = await ctx.Request.ReadFormAsync();
             var confirm = form["confirm"].ToString();
             if (!string.Equals(confirm, "DELETE", StringComparison.Ordinal))
                 return Results.Redirect("/profile?error=confirm-missing");
@@ -197,7 +198,7 @@ internal static class AuthEndpoints
                 new Uri("/api/users/me", UriKind.Relative));
             req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
 
-            var client   = clientFactory.CreateClient("refresh");
+            var client = clientFactory.CreateClient("refresh");
             var response = await client.SendAsync(req);
             if (!response.IsSuccessStatusCode)
                 return Results.Redirect("/profile?error=delete-failed");

@@ -1,8 +1,10 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.1">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
+		<Features>runtime-async=on</Features>
 		<IsAspireHost>true</IsAspireHost>
+		<NoWarn>$(NoWarn);ASPIRE010</NoWarn>
 		<UserSecretsId>8c797c4a-5030-4e1f-9393-0cf44e603d2f</UserSecretsId>
 	</PropertyGroup>
 

@@ -27,7 +27,7 @@ internal static class CultureEndpoints
                 });
 
             var redirect = !string.IsNullOrEmpty(returnUrl)
-                           && returnUrl.StartsWith('/')
+                           && returnUrl.StartsWith('/', StringComparison.Ordinal)
                            && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative)
                 ? returnUrl
                 : "/";

@@ -2,7 +2,7 @@
 @layout LandingLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @inject IHttpClientFactory HttpFactory
-@inject IJSRuntime JS
+@inject JsService Js
 @inject NavigationManager Nav
 
 <PageTitle>@(_gallery?.EventName ?? "Gallery") – Stream Circle</PageTitle>
@@ -209,8 +209,8 @@ else
     {
         try
         {
-            var tzId = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
-            _userTz = TimeZoneInfo.FindSystemTimeZoneById(tzId);
+            var tzId = await Js.InvokeAsync<string>("timeZoneHelper.getTimeZone");
+            _userTz = TimeZoneInfo.FindSystemTimeZoneById(tzId ?? "UTC");
         }
         catch { _userTz = TimeZoneInfo.Utc; }
 
@@ -243,14 +243,14 @@ else
 
     private async Task CopyLink()
     {
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", CurrentUrl);
+        await Js.InvokeVoidAsync("navigator.clipboard.writeText", CurrentUrl);
         _copied = true;
         await Task.Delay(2000);
         _copied = false;
     }
 
     private async Task DownloadFile(string url, string name)
-        => await JS.InvokeVoidAsync("triggerDownload", url, name);
+        => await Js.InvokeVoidAsync("triggerDownload", url, name);
 
     private void OpenLightbox(string url, string name)
     {

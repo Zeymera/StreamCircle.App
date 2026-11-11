@@ -7,7 +7,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject EventApiClient EventApi
 @inject GalleryApiClient GalleryApi
-@inject IJSRuntime JS
+@inject JsService Js
 @inject IApiErrorLocalizer ApiErrorLocalizer
 
 <PageTitle>@(_event?.Name ?? L["Event_Files"]) – Stream Circle</PageTitle>
@@ -604,7 +604,8 @@
         if (firstRender || _pendingVideoThumb)
         {
             _pendingVideoThumb = false;
-            await JS.InvokeVoidAsync("scVideoThumb.generate");
+            // Failures are expected if the user navigates away before the JS finishes
+            await Js.InvokeVoidAsync("scVideoThumb.generate");
         }
     }
 
@@ -661,7 +662,7 @@
         {
             var file = _files.FirstOrDefault(f => f.Id == id);
             if (file is null) continue;
-            await JS.InvokeVoidAsync("triggerDownload", file.FileUrl, file.OriginalName);
+            await Js.InvokeVoidAsync("triggerDownload", file.FileUrl, file.OriginalName);
         }
     }
 
@@ -754,7 +755,7 @@
     private async Task CopyNewShareLink()
     {
         if (_newShare is null) return;
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _newShare.GalleryUrl);
+        if (!await Js.InvokeVoidAsync("navigator.clipboard.writeText", _newShare.GalleryUrl)) return;
         _shareCopied = true;
         await Task.Delay(2000);
         _shareCopied = false;
@@ -790,14 +791,18 @@
 
         try
         {
-            var result = await JS.InvokeAsync<ImageEditResult>(
+            var result = await Js.InvokeAsync<ImageEditResult>(
                 "scImageEditor.editAdminImage",
                 $"/api/files/{file.Id}",
                 file.OriginalName,
                 EventId,
                 file.Id);
 
-            if (result.Success)
+            if (result is null)
+            {
+                _editError = "The image editor could not be opened.";
+            }
+            else if (result.Success)
             {
                 _stats = await EventApi.GetFileStatsAsync(EventId);
                 await LoadPageAsync();

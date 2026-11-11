@@ -268,7 +268,7 @@
     </p>
 </footer>
 
-@inject IJSRuntime JS
+@inject JsService Js
 
 @code {
     [Parameter] public string EventCode { get; set; } = string.Empty;
@@ -346,7 +346,7 @@
         if (!firstRender || _eventId == Guid.Empty) return;
 
         _jsRef = DotNetObjectReference.Create(this);
-        await JS.InvokeVoidAsync("scUpload.initGuestUploader", new
+        await Js.InvokeVoidAsync("scUpload.initGuestUploader", new
         {
             dotnetRef = _jsRef,
             eventId   = _eventId,
@@ -430,6 +430,6 @@
         item.Error = null;
         StateHasChanged();
 
-        await JS.InvokeVoidAsync("scUpload.retry", tempId);
+        await Js.InvokeVoidAsync("scUpload.retry", tempId);
     }
 }

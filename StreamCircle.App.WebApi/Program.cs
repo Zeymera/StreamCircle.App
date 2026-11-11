@@ -2,7 +2,6 @@ using Azure.Communication.Email;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
-using Resend;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.Infrastructure.Abstractions;
@@ -33,7 +32,7 @@ builder.AddFileLogging("webapi");
 builder.Services.AddOpenApi();
 
 builder.Services.AddOptions<JwtSecurityTokenOption>()
-    .Bind(builder.Configuration.GetSection("JwtSetting"))    
+    .Bind(builder.Configuration.GetSection("JwtSetting"))
     .Validate(options =>
     {
         if (string.IsNullOrWhiteSpace(options.SigningKey))
@@ -66,7 +65,7 @@ builder.Services.AddOptions<DatabaseConnectionStringOption>()
     {
         options.ConnectionString = builder.Configuration.GetConnectionString("StreamCircle")!;
     })
-    .Validate(options => !string.IsNullOrWhiteSpace(options.ConnectionString),"Connection string cannot be empty.")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.ConnectionString), "Connection string cannot be empty.")
     .ValidateOnStart();
 
 
@@ -88,31 +87,10 @@ builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgres", tags: ["ready"])
     .AddCheck<WebAppHealthCheck>("webapp", tags: ["ready"]);
 
-// ── Email transport ──────────────────────────────────────────────────────
-// Email:Provider selects which transport the outbox processor uses to
-// actually deliver mail; both are registered so switching is a config change,
-// not a deploy. Defaults to "Resend" — the ACS migration flips this once the
-// ACS domain/connection string is verified in each environment.
-builder.Services.AddResend(opts =>
-    opts.ApiToken = builder.Configuration["Resend:ApiKey"] ?? "");
-
 var acsConnectionString = builder.Configuration["Acs:ConnectionString"];
 if (!string.IsNullOrWhiteSpace(acsConnectionString))
     builder.Services.AddSingleton(new EmailClient(acsConnectionString));
-
-var emailProvider = builder.Configuration["Email:Provider"] ?? "Resend";
-if (string.Equals(emailProvider, "Acs", StringComparison.OrdinalIgnoreCase))
-{
-    if (string.IsNullOrWhiteSpace(acsConnectionString))
-        throw new InvalidOperationException("Email:Provider is set to 'Acs' but Acs:ConnectionString is not configured.");
-
-    builder.Services.AddTransient<IOutboundEmailSender, AcsOutboundEmailSender>();
-}
-else
-{
-    builder.Services.AddTransient<IOutboundEmailSender, ResendOutboundEmailSender>();
-}
-
+builder.Services.AddTransient<IOutboundEmailSender, AcsOutboundEmailSender>();
 builder.Services.AddTransient<IEmailService, OutboxEmailService>();
 builder.Services.AddHostedService<EmailOutboxProcessorService>();
 builder.Services.AddHostedService<ArchiveReminderService>();
@@ -198,7 +176,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();    
+    app.MapOpenApi();
 }
 app.MapDefaultEndpoints();
 // PostgreSQL-only health: /health/pg-health

@@ -1,5 +1,5 @@
 @inject NavigationManager Nav
-@inject IJSRuntime JS
+@inject JsService Js
 @implements IDisposable
 
 @* Invisible component — fires GA4 page_view on initial load and every navigation *@
@@ -24,11 +24,7 @@
 
     private async Task FirePageViewAsync(string url)
     {
-        try
-        {
-            await JS.InvokeVoidAsync("gaPageView", url, "");
-        }
-        catch { }
+        await Js.InvokeVoidAsync("gaPageView", url, "");
     }
 
     public void Dispose() => Nav.LocationChanged -= OnLocationChanged;

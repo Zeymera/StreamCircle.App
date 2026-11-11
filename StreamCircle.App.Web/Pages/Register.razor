@@ -6,7 +6,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Nav
 @inject AuthApiClient Api
-@inject IJSRuntime JS
+@inject JsService Js
 @inject IApiErrorLocalizer ApiErrorLocalizer
 
 <PageTitle>@L["Register_Title"] – Stream Circle</PageTitle>
@@ -155,7 +155,7 @@
         _loading = true;       
         try
         {
-            var tz = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
+            var tz = await Js.InvokeAsync<string>("timeZoneHelper.getTimeZone");
             var (ok, error) = await Api.RegisterAsync(new RegisterRequest(
                 _model.Email,
                 _model.Password,
@@ -163,7 +163,7 @@
                 _model.LastName,
                 _model.LangCode,
                 "Local",
-                tz));
+                tz ?? "UTC"));
 
             if (ok)
                 Nav.NavigateTo($"/verify-email?email={Uri.EscapeDataString(_model.Email)}");

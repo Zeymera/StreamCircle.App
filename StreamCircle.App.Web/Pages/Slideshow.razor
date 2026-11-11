@@ -5,7 +5,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject EventApiClient EventApi
 @inject NavigationManager Nav
-@inject IJSRuntime JS
+@inject JsService Js
 @using StreamCircle.App.Contracts.Files
 
 <PageTitle>@L["Slideshow_Title"] – Stream Circle</PageTitle>
@@ -200,7 +200,7 @@
     private async Task ToggleFullscreen()
     {
         _isFullscreen = !_isFullscreen;
-        await JS.InvokeVoidAsync("scSlideshow.toggleFullscreen");
+        await Js.InvokeVoidAsync("scSlideshow.toggleFullscreen");
     }
 
     private void Exit() => Nav.NavigateTo($"/events/{EventId}/files");

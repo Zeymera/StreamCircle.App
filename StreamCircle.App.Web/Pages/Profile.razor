@@ -5,7 +5,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject UserProfileApiClient ProfileApi
 @inject AuthApiClient AuthApi
-@inject IJSRuntime JS
+@inject JsService Js
 @inject NavigationManager Nav
 @inject IHttpContextAccessor HttpCtx
 @inject IApiErrorLocalizer ApiErrorLocalizer
@@ -311,7 +311,7 @@
             _infoError = true;
             return;
         }
-        var tz = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
+        var tz = await Js.InvokeAsync<string>("timeZoneHelper.getTimeZone");
         _saving = true;
         _infoMessage = "";
         var result = await ProfileApi.UpdateProfileAsync(

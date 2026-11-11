@@ -77,12 +77,12 @@ internal sealed class OllamaCoverService(
             if (idx >= 0) raw = raw[(idx + 8)..].Trim();
             if (raw.StartsWith("```", StringComparison.Ordinal))
             {
-                var nl  = raw.IndexOf('\n');
+                var nl = raw.IndexOf('\n');
                 var end = raw.LastIndexOf("```", StringComparison.Ordinal);
                 if (nl >= 0 && end > nl) raw = raw[(nl + 1)..end].Trim();
             }
             var start = raw.IndexOf('{');
-            var stop  = raw.LastIndexOf('}');
+            var stop = raw.LastIndexOf('}');
             return start >= 0 && stop > start ? raw[start..(stop + 1)] : raw;
         }
 #pragma warning restore CA1307, CA1865
@@ -150,7 +150,7 @@ internal sealed class OllamaCoverService(
 
             logger.LogDebug("Ollama raw theme response for {EventId}: {Content}", ev.Id, content);
 
-            var json  = ExtractJson(content);
+            var json = ExtractJson(content);
             if (json is null)
             {
                 logger.LogWarning("ExtractJson returned null for event {EventId}.", ev.Id);
@@ -183,41 +183,41 @@ internal sealed class OllamaCoverService(
 
     private static string OccasionToneHint(EventOccasion occasion) => occasion switch
     {
-        EventOccasion.Wedding     => "romantic, timeless, elegant, heartfelt",
-        EventOccasion.Engagement  => "romantic, hopeful, intimate, joyful",
-        EventOccasion.Birthday    => "playful, celebratory, fun, warm",
-        EventOccasion.Party       => "energetic, exciting, vibrant, bold",
-        EventOccasion.Concert     => "electric, powerful, loud, passionate",
-        EventOccasion.Graduation  => "proud, inspiring, hopeful, triumphant",
-        EventOccasion.Corporate   => "professional, modern, sharp, confident",
-        EventOccasion.Conference  => "insightful, professional, forward-thinking",
+        EventOccasion.Wedding => "romantic, timeless, elegant, heartfelt",
+        EventOccasion.Engagement => "romantic, hopeful, intimate, joyful",
+        EventOccasion.Birthday => "playful, celebratory, fun, warm",
+        EventOccasion.Party => "energetic, exciting, vibrant, bold",
+        EventOccasion.Concert => "electric, powerful, loud, passionate",
+        EventOccasion.Graduation => "proud, inspiring, hopeful, triumphant",
+        EventOccasion.Corporate => "professional, modern, sharp, confident",
+        EventOccasion.Conference => "insightful, professional, forward-thinking",
         EventOccasion.Anniversary => "sentimental, warm, nostalgic, loving",
-        EventOccasion.BabyShower  => "soft, joyful, tender, sweet",
-        EventOccasion.Festival    => "festive, cultural, vibrant, communal",
-        _                         => "warm, inviting, memorable, genuine",
+        EventOccasion.BabyShower => "soft, joyful, tender, sweet",
+        EventOccasion.Festival => "festive, cultural, vibrant, communal",
+        _ => "warm, inviting, memorable, genuine",
     };
 
     // Occasion-specific palettes used as fallback when Ollama is unavailable
     // or returns invalid colors. Dark gradients ensure white text readability.
     private static CoverTheme OccasionTheme(EventOccasion occasion) => occasion switch
     {
-        EventOccasion.Wedding     => new(["#2d1b69", "#8b4a6b"], "#f9c5d1", "Two souls, one forever"),
-        EventOccasion.Engagement  => new(["#831843", "#9f1239"], "#fda4af", "Where love says yes"),
-        EventOccasion.Birthday    => new(["#4c1d95", "#1d4ed8"], "#a78bfa", "Another year, more joy"),
-        EventOccasion.Party       => new(["#be185d", "#c2410c"], "#fbbf24", "Tonight we celebrate"),
-        EventOccasion.Concert     => new(["#09090b", "#18181b"], "#e879f9", "Feel every beat"),
-        EventOccasion.Graduation  => new(["#1e3a5f", "#064e3b"], "#34d399", "The beginning of everything"),
-        EventOccasion.Corporate   => new(["#0f172a", "#1e293b"], "#38bdf8", "Ideas that shape tomorrow"),
-        EventOccasion.Conference  => new(["#1e1b4b", "#0f172a"], "#818cf8", "Knowledge in every moment"),
+        EventOccasion.Wedding => new(["#2d1b69", "#8b4a6b"], "#f9c5d1", "Two souls, one forever"),
+        EventOccasion.Engagement => new(["#831843", "#9f1239"], "#fda4af", "Where love says yes"),
+        EventOccasion.Birthday => new(["#4c1d95", "#1d4ed8"], "#a78bfa", "Another year, more joy"),
+        EventOccasion.Party => new(["#be185d", "#c2410c"], "#fbbf24", "Tonight we celebrate"),
+        EventOccasion.Concert => new(["#09090b", "#18181b"], "#e879f9", "Feel every beat"),
+        EventOccasion.Graduation => new(["#1e3a5f", "#064e3b"], "#34d399", "The beginning of everything"),
+        EventOccasion.Corporate => new(["#0f172a", "#1e293b"], "#38bdf8", "Ideas that shape tomorrow"),
+        EventOccasion.Conference => new(["#1e1b4b", "#0f172a"], "#818cf8", "Knowledge in every moment"),
         EventOccasion.Anniversary => new(["#4a044e", "#831843"], "#f0abfc", "Years of beautiful memories"),
-        EventOccasion.BabyShower  => new(["#1e40af", "#4c1d95"], "#93c5fd", "New love is on its way"),
-        EventOccasion.Festival    => new(["#78350f", "#7c2d12"], "#fcd34d", "Celebrate together"),
-        _                         => new(["#1e293b", "#0f172a"], "#60a5fa", "Moments worth remembering"),
+        EventOccasion.BabyShower => new(["#1e40af", "#4c1d95"], "#93c5fd", "New love is on its way"),
+        EventOccasion.Festival => new(["#78350f", "#7c2d12"], "#fcd34d", "Celebrate together"),
+        _ => new(["#1e293b", "#0f172a"], "#60a5fa", "Moments worth remembering"),
     };
 
     private static bool IsValidHex(string? value) =>
         !string.IsNullOrWhiteSpace(value) && SKColor.TryParse(
-            value.StartsWith('#') ? value : "#" + value, out _);
+            value.StartsWith('#', StringComparison.OrdinalIgnoreCase) ? value : "#" + value, out _);
 
     // ── SkiaSharp rendering ───────────────────────────────────────────────────
 
@@ -230,8 +230,8 @@ internal sealed class OllamaCoverService(
         canvas.Clear(SKColors.Black);
 
         var gradStart = ParseColor(theme.GradientStart, SKColor.Parse("#1e293b"));
-        var gradEnd   = ParseColor(theme.GradientEnd,   SKColor.Parse("#0f172a"));
-        var accent    = ParseColor(theme.AccentColor,   SKColor.Parse("#60a5fa"));
+        var gradEnd = ParseColor(theme.GradientEnd, SKColor.Parse("#0f172a"));
+        var accent = ParseColor(theme.AccentColor, SKColor.Parse("#60a5fa"));
 
         switch (variant % 3)
         {
@@ -243,7 +243,7 @@ internal sealed class OllamaCoverService(
         DrawText(canvas, theme, ev, W, accent, variant);
 
         using var image = SKImage.FromBitmap(bitmap);
-        using var data  = image.Encode(SKEncodedImageFormat.Jpeg, 92);
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 92);
         return data.ToArray();
     }
 
@@ -329,7 +329,7 @@ internal sealed class OllamaCoverService(
         pathBuilder.LineTo(W - 20, H / 2f);
         pathBuilder.LineTo(W - 80, H - 20);
         pathBuilder.LineTo(W - 140, H / 2f);
-        pathBuilder.Close();        
+        pathBuilder.Close();
         c.DrawPath(path, diamond);
 
         // Top accent line
@@ -341,28 +341,28 @@ internal sealed class OllamaCoverService(
 
     private static void DrawText(SKCanvas c, CoverTheme theme, Event ev, int W, SKColor accent, int variant)
     {
-        using var boldFace   = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold);
+        using var boldFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold);
         using var normalFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Normal);
         using var italicFace = SKTypeface.FromFamilyName("Arial", SKFontStyle.Italic);
 
         float textX = variant == 2 ? 55f : 60f;
-        float maxW  = variant == 2 ? W / 2f - 80 : W - 140;
+        float maxW = variant == 2 ? W / 2f - 80 : W - 140;
 
         // Branding label
-        using var brandFont  = new SKFont(normalFace, 11);
+        using var brandFont = new SKFont(normalFace, 11);
         using var brandPaint = new SKPaint { Color = SKColors.White.WithAlpha(130), IsAntialias = true };
         c.DrawText("STREAM CIRCLE", textX, 46, SKTextAlign.Left, brandFont, brandPaint);
 
         // AI tagline / slogan (below brand, before event header)
         if (!string.IsNullOrWhiteSpace(theme.Tagline))
         {
-            using var sloganFont  = new SKFont(italicFace, 15);
+            using var sloganFont = new SKFont(italicFace, 15);
             using var sloganPaint = new SKPaint { Color = accent.WithAlpha(220), IsAntialias = true };
             c.DrawText(Truncate(theme.Tagline, sloganFont, maxW + 60), textX, 76, SKTextAlign.Left, sloganFont, sloganPaint);
         }
 
         // Event header (main title)
-        using var headerFont  = new SKFont(boldFace, 42);
+        using var headerFont = new SKFont(boldFace, 42);
         using var headerPaint = new SKPaint { Color = SKColors.White, IsAntialias = true };
 
         var headerLines = WordWrap(ev.EventHeader, maxW, headerFont);
@@ -375,13 +375,13 @@ internal sealed class OllamaCoverService(
         y += 8;
 
         // Event name
-        using var nameFont  = new SKFont(normalFace, 19);
+        using var nameFont = new SKFont(normalFace, 19);
         using var namePaint = new SKPaint { Color = SKColors.White.WithAlpha(180), IsAntialias = true };
         c.DrawText(Truncate(ev.Name, nameFont, maxW + 20), textX, y, SKTextAlign.Left, nameFont, namePaint);
         y += 30;
 
         // Date + location
-        using var detailFont  = new SKFont(normalFace, 14);
+        using var detailFont = new SKFont(normalFace, 14);
         using var detailPaint = new SKPaint { Color = accent, IsAntialias = true };
         c.DrawText(
             ev.DateTime.ToString("dddd, dd MMMM yyyy · HH:mm", System.Globalization.CultureInfo.InvariantCulture),
@@ -399,7 +399,7 @@ internal sealed class OllamaCoverService(
     {
         var lines = new List<string>();
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var line  = string.Empty;
+        var line = string.Empty;
 
         foreach (var word in words)
         {
@@ -428,7 +428,7 @@ internal sealed class OllamaCoverService(
     private static SKColor ParseColor(string? hex, SKColor fallback)
     {
         if (string.IsNullOrWhiteSpace(hex)) return fallback;
-        var normalized = hex.StartsWith('#') ? hex : "#" + hex;
+        var normalized = hex.StartsWith('#', StringComparison.OrdinalIgnoreCase) ? hex : "#" + hex;
         return SKColor.TryParse(normalized, out var parsed) ? parsed : fallback;
     }
 
@@ -441,12 +441,12 @@ internal sealed class OllamaCoverService(
         [property: JsonPropertyName("content")] string? Content);
 
     private sealed record CoverTheme(
-        [property: JsonPropertyName("colors")]  List<string>? Colors,
-        [property: JsonPropertyName("accent")]  string?       Accent,
-        [property: JsonPropertyName("tagline")] string        Tagline)
+        [property: JsonPropertyName("colors")] List<string>? Colors,
+        [property: JsonPropertyName("accent")] string? Accent,
+        [property: JsonPropertyName("tagline")] string Tagline)
     {
         public string GradientStart => Colors?.ElementAtOrDefault(0) ?? "#1e293b";
-        public string GradientEnd   => Colors?.ElementAtOrDefault(1) ?? "#0f172a";
-        public string AccentColor   => Accent ?? "#60a5fa";
+        public string GradientEnd => Colors?.ElementAtOrDefault(1) ?? "#0f172a";
+        public string AccentColor => Accent ?? "#60a5fa";
     }
 }

@@ -70,6 +70,8 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserStateService>();
+builder.Services.AddScoped<JsService>();
+builder.Services.AddScoped<LocalStorageService>();
 builder.Services.AddScoped<ApiTokenHandler>();
 builder.Services.AddScoped<IApiErrorHandler, ApiErrorHandler>();
 builder.Services.AddScoped<IApiErrorLocalizer, ApiErrorLocalizer>();

@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject AuthenticationStateProvider AuthStateProvider
 @inject UserStateService UserState
@@ -50,8 +51,19 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        Apply(await AuthStateProvider.GetAuthenticationStateAsync());
+    }
 
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> task) =>
+        _ = InvokeAsync(async () =>
+        {
+            Apply(await task);
+            StateHasChanged();
+        });
+
+    private void Apply(AuthenticationState auth)
+    {
         // Populate UserStateService so ApiTokenHandler can read tokens without calling
         // GetAuthenticationStateAsync itself (per Microsoft's recommended pattern).
         UserState.Initialize(auth.User);
@@ -61,6 +73,8 @@
                     ?? "";
         _initials = BuildInitials(_displayName);
     }
+
+    public void Dispose() => AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
 
     private static string BuildInitials(string name)
     {

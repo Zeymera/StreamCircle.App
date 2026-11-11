@@ -5,7 +5,7 @@
 @inherits AuthenticatedPageBase
 @inject IStringLocalizer<SharedResource> L
 @inject EventApiClient EventApi
-@inject IJSRuntime JS
+@inject JsService Js
 @inject NavigationManager Nav
 @inject IApiErrorLocalizer ApiErrorLocalizer
 
@@ -815,7 +815,7 @@
     private async Task CopyUrlAsync()
     {
         if (string.IsNullOrEmpty(_contentUrl)) return;
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _contentUrl);
+        if (!await Js.InvokeVoidAsync("navigator.clipboard.writeText", _contentUrl)) return;
         _urlCopied = true;
         await Task.Delay(2000);
         _urlCopied = false;
@@ -1218,7 +1218,7 @@
 
     private async Task PrintQrAsync()
     {
-        await JS.InvokeVoidAsync("window.print");
+        await Js.InvokeVoidAsync("window.print");
     }
 
     private string BuildMailtoLink()

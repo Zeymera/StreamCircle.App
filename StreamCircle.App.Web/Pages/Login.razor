@@ -3,7 +3,7 @@
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @inject IStringLocalizer<SharedResource> L
 @inject Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider Schemes
-@inject IJSRuntime JS
+@inject JsService Js
 @inject IApiErrorLocalizer ApiErrorLocalizer
 <PageTitle>@L["Login_Title"] – Stream Circle</PageTitle>
 
@@ -155,8 +155,8 @@
     {
         if (firstRender)
         {
-            var timeZone = await JS.InvokeAsync<string>("timeZoneHelper.getTimeZone");
-            await JS.InvokeVoidAsync("timeZoneHelper.setTimeZone", timeZone);
+            var timeZone = await Js.InvokeAsync<string>("timeZoneHelper.getTimeZone");
+            await Js.InvokeVoidAsync("timeZoneHelper.setTimeZone", timeZone);
         }
     }
     private string ErrorMessage => Error switch
