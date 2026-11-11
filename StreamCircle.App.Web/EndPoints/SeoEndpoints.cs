@@ -21,12 +21,11 @@ internal static class SeoEndpoints
 
     public static IEndpointRouteBuilder MapSeoEndpoints(this IEndpointRouteBuilder app)
     {
-        // /sitemap.xml — per-domain (scheme + host pulled from the request, so the
-        // same handler serves correct URLs for streamcircle.app, streamcircle.nl,
-        // and anindapaylas.tr).
-        app.MapGet("/sitemap.xml", (HttpContext ctx) =>
+        // /sitemap.xml — always lists the canonical domain (streamcircle.app), whatever
+        // domain it is requested on, so every <loc> matches the <link rel="canonical"> tag.
+        app.MapGet("/sitemap.xml", () =>
         {
-            var baseUrl = $"{ctx.Request.Scheme}://{ctx.Request.Host}";
+            const string baseUrl = "https://streamcircle.app";
             var today   = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
             var sb = new StringBuilder(2048);

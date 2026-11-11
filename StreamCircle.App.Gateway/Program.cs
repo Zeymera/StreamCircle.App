@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.Rewrite;
 using StreamCircle.App.Gateway;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -91,6 +92,11 @@ app.Use(async (ctx, next) =>
 });
 
 app.UseBotPathFilter();   // drops /wp-admin, /.env, /phpmyadmin, ... before YARP
+
+// www -> non-www within the same domain only (never across domains).
+// HTTP -> HTTPS is already handled by UseHttpsRedirection above.
+app.UseRewriter(new RewriteOptions().AddRedirectToNonWwwPermanent());
+
 app.MapReverseProxy();
 
 app.Run();

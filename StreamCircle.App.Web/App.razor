@@ -1,4 +1,5 @@
 @inject IStringLocalizer<SharedResource> L
+@inject NavigationManager Nav
 @{
     // Browser uses lang= to pick native date/time picker locale (12h vs 24h,
     // dd.MM vs MM/dd, etc.). Pull it from the negotiated culture so first-time
@@ -88,6 +89,7 @@
         })();
     </script>
 
+    <link rel="canonical" href="@CanonicalUrl" />
     <HeadOutlet />
 </head>
 <body class="bg-background text-on-surface font-body-md text-body-md antialiased">
@@ -234,3 +236,15 @@
     </script>
 </body>
 </html>
+
+@code {
+    // All three domains serve the same site; tell Google streamcircle.app is the main one.
+    private string CanonicalUrl
+    {
+        get
+        {
+            var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+            return "https://streamcircle.app/" + path;
+        }
+    }
+}
