@@ -1,7 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using System.Net.Http.Json;
-using static System.Net.WebRequestMethods;
-
 var builder = DistributedApplication.CreateBuilder(args);
 // infrastructure
 var postgres = builder.AddPostgres("postgres")
@@ -11,35 +7,35 @@ var postgres = builder.AddPostgres("postgres")
 var jwtSigningKey = builder.AddParameter("jwt-signing-key", secret: true);
 
 var r2AccessKeyId = builder.AddParameter("r2-access-key-id", secret: true);
-var r2SecretKey   = builder.AddParameter("r2-secret-key",    secret: true);
-var r2AccountId   = builder.AddParameter("r2-account-id",    secret: false);
-var r2Bucket      = builder.AddParameter("r2-bucket",        secret: false);
+var r2SecretKey = builder.AddParameter("r2-secret-key", secret: true);
+var r2AccountId = builder.AddParameter("r2-account-id", secret: false);
+var r2Bucket = builder.AddParameter("r2-bucket", secret: false);
 
-var stripeSecretKey       = builder.AddParameter("stripe-secret-key",         secret: true);
-var stripeWebhookSecret   = builder.AddParameter("stripe-webhook-secret",     secret: true);
+var stripeSecretKey = builder.AddParameter("stripe-secret-key", secret: true);
+var stripeWebhookSecret = builder.AddParameter("stripe-webhook-secret", secret: true);
 var stripeEventPassPriceIdUsd = builder.AddParameter("stripe-event-pass-price-id-usd", secret: false);
 var stripeEventPassPriceIdEur = builder.AddParameter("stripe-event-pass-price-id-eur", secret: false);
 var stripeEventPassPriceIdTry = builder.AddParameter("stripe-event-pass-price-id-try", secret: false);
 
-var dpKey       = builder.AddParameter("dp-key",        secret: true);
+var dpKey = builder.AddParameter("dp-key", secret: true);
 var resendApiKey = builder.AddParameter("resend-apikey", secret: true);
 
 // ACS email — added alongside Resend during the migration; not yet the
 // default. Set Parameters:email-provider = "Acs" via user-secrets locally
 // to test it (see Commands/azure-acs-email-provision.ps1 for provisioning).
 var acsConnectionString = builder.AddParameter("acs-connection-string", secret: true);
-var emailProvider       = builder.AddParameter("email-provider", value: "Resend");
+var emailProvider = builder.AddParameter("email-provider", value: "Resend");
 
 var emailEncryptionKey = builder.AddParameter("crypto-email-encryption-key", secret: true);
 var emailHmacKey = builder.AddParameter("crypto-email-hmac-key", secret: true);
 
 var ollama = builder.AddOllama("ollama")
-    .WithVolume("ollama-data", "/root/.ollama");    
+    .WithVolume("ollama-data", "/root/.ollama");
 
 var ollamaModel = ollama.AddModel("qwen3:1.7b");
 
 // backend
-var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
+var webapi = builder.AddDotnetProject("webapi", "../StreamCircle.App.WebApi/StreamCircle.App.WebApi.csproj")
     .WithReference(postgres)
     .WithReference(ollamaModel)
     .WaitFor(postgres)
@@ -64,7 +60,7 @@ var webapi = builder.AddProject<Projects.StreamCircle_App_WebApi>("webapi")
 // Without this, Aspire never injects services__webapp__* env vars into the gateway,
 // so YARP's https+http://webapp destination can't resolve and falls back to
 // DNS lookup of "webapp:443" — which fails in dev.
-var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
+var webapp = builder.AddDotnetProject("webapp", "../StreamCircle.App.Web/StreamCircle.App.Web.csproj")
     .WithHttpHealthCheck("/health");
 
 // Gateway must be declared before setting gateway-relative env vars on webapi.
@@ -73,7 +69,7 @@ var webapp = builder.AddProject<Projects.StreamCircle_App_Web>("webapp")
 // Does NOT WaitFor(webapp) — that would create a circular wait (webapp waits
 // for webapi; gateway waits for webapi too, and webapp doesn't need the
 // gateway to be up before it can start serving requests).
-var apiGateway = builder.AddProject<Projects.StreamCircle_App_Gateway>("api-gateway")
+var apiGateway = builder.AddDotnetProject("api-gateway", "../StreamCircle.App.Gateway/StreamCircle.App.Gateway.csproj")
     .WithReference(webapi)
     .WithReference(webapp)
     .WithEnvironment("Health__WebApiUrl", webapi.GetEndpoint("http"))

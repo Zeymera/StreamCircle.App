@@ -8,5 +8,6 @@
 	</ItemGroup>
 	<PropertyGroup>
 		<LangVersion>13</LangVersion>
+		<TargetFramework>net11.0</TargetFramework>
 	</PropertyGroup>
 </Project>

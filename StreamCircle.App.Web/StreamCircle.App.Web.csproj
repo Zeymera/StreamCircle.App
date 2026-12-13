@@ -19,6 +19,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Bcl.Cryptography" />
 		<PackageReference Include="Microsoft.Extensions.Http.Resilience" />
 		<PackageReference Include="Microsoft.Extensions.ServiceDiscovery" />
 		<PackageReference Include="MudBlazor" />
@@ -56,12 +57,10 @@
 	     the SDK container has no Node/npm installed. For local dev, run `npm install && npm
 	     run build:css` once in this folder right after cloning so the very first build/F5
 	     already has it; `npm run watch:css` keeps it live while editing Tailwind classes. -->
-	<Target Name="TailwindInstall" BeforeTargets="Build;Publish"
-	        Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/css/tailwind.css') And !Exists('$(MSBuildProjectDirectory)/node_modules')">
+	<Target Name="TailwindInstall" BeforeTargets="Build;Publish" Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/css/tailwind.css') And !Exists('$(MSBuildProjectDirectory)/node_modules')">
 		<Exec Command="npm install" WorkingDirectory="$(MSBuildProjectDirectory)" />
 	</Target>
-	<Target Name="TailwindBuild" BeforeTargets="Build;Publish" DependsOnTargets="TailwindInstall"
-	        Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/css/tailwind.css')">
+	<Target Name="TailwindBuild" BeforeTargets="Build;Publish" DependsOnTargets="TailwindInstall" Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/css/tailwind.css')">
 		<Exec Command="npm run build:css" WorkingDirectory="$(MSBuildProjectDirectory)" />
 	</Target>
 

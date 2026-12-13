@@ -1,20 +1,16 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+﻿<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<Features>runtime-async=on</Features>
-		<IsAspireHost>true</IsAspireHost>
-		<NoWarn>$(NoWarn);ASPIRE010</NoWarn>
 		<UserSecretsId>8c797c4a-5030-4e1f-9393-0cf44e603d2f</UserSecretsId>
+		<TargetFramework>net11.0</TargetFramework>
 	</PropertyGroup>
-
 	<ItemGroup>
+		<PackageReference Include="Aspire.Hosting.AppHost" />		
+		<PackageReference Include="Aspire.Hosting.Dotnet" />
 		<PackageReference Include="Aspire.Hosting.PostgreSQL" />
 		<PackageReference Include="CommunityToolkit.Aspire.Hosting.Ollama" />
-		<PackageReference Include="MessagePack" />
-		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
-	</ItemGroup>
-	<ItemGroup>
 		<ProjectReference Include="..\StreamCircle.App.Gateway\StreamCircle.App.Gateway.csproj" />
 		<ProjectReference Include="..\StreamCircle.App.WebApi\StreamCircle.App.WebApi.csproj" />
 		<ProjectReference Include="..\StreamCircle.App.Web\StreamCircle.App.Web.csproj" />
