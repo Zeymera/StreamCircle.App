@@ -3,76 +3,76 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <NoWarn>$(NoWarn);NU1507</NoWarn>
   </PropertyGroup>
-	<ItemGroup Label="Aspire">
-		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
-		<PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
-		<PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
-	</ItemGroup>
-	<ItemGroup Label="Security">
-		<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-		<PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
-		<PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
-	</ItemGroup>
-
-	<ItemGroup Label="Data">
-		<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
-		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
-		<PackageVersion Include="Npgsql.OpenTelemetry" Version="11.0.0" />
-	</ItemGroup>
-	<ItemGroup Label="Logging">
-		<PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
-		<PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
-	</ItemGroup>
-	<ItemGroup Label="Extensions">
-		<PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.7" />
-		<PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.7" />
-		<PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.6" />
-		<PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
-		<PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
-		<PackageVersion Include="Microsoft.Extensions.ServiceDiscovery.Yarp" Version="11.1.0" />
-		<PackageVersion Include="Microsoft.Extensions.AI" Version="11.1.0" />
-		<PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.7" />
-    </ItemGroup>
-	<ItemGroup Label="OpenTelemetry">
-		<PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
-		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
-		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
-		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
-		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
-	</ItemGroup>
-	<ItemGroup Label="AspNetCore">
-		<PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
-		<PackageVersion Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.15" />
-		<PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.AspNetCore.Authentication.Facebook" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.7" />
-		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.7" />
-		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.7" PrivateAssets="all" />
-		<PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
-	</ItemGroup>
-	<ItemGroup Label="Validation">
-		<PackageVersion Include="FluentValidation" Version="12.2.0" />
-	</ItemGroup>
-  <ItemGroup>	  
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.4.3" />
+  <ItemGroup Label="Aspire">
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+  <ItemGroup Label="Security">
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup Label="Data">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageVersion Include="Npgsql.OpenTelemetry" Version="11.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="Logging">
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="Extensions">
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.6" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery.Yarp" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.7" />
+  </ItemGroup>
+  <ItemGroup Label="OpenTelemetry">
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
+  </ItemGroup>
+  <ItemGroup Label="AspNetCore">
+    <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.Facebook" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.7" PrivateAssets="all" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup Label="Validation">
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
     <PackageVersion Include="Azure.Communication.Email" Version="1.1.0" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Ollama" Version="17.0.0" />
     <PackageVersion Include="MessagePack" Version="4.1.1" />
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
-    <PackageVersion Include="QRCoder" Version="1.9.0" />
-    <PackageVersion Include="Stripe.net" Version="53.2.1" />
+    <PackageVersion Include="QRCoder" Version="1.10.0" />
+    <PackageVersion Include="Stripe.net" Version="53.3.0" />
     <PackageVersion Include="System.Drawing.Common" Version="10.0.7" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.18.0" />
   </ItemGroup>
   <!-- ── UI Components ─────────────────────────────────────────────────── -->
-  <ItemGroup  Label="Mud">
-    <PackageVersion Include="MudBlazor" Version="9.15.0" />
+  <ItemGroup Label="Mud">
+    <PackageVersion Include="MudBlazor" Version="9.17.0" />
   </ItemGroup>
 </Project>

@@ -11,6 +11,7 @@
 		<PackageReference Include="Aspire.Hosting.Dotnet" />
 		<PackageReference Include="Aspire.Hosting.PostgreSQL" />
 		<PackageReference Include="CommunityToolkit.Aspire.Hosting.Ollama" />
+		<PackageReference Include="YamlDotNet" />
 		<ProjectReference Include="..\StreamCircle.App.Gateway\StreamCircle.App.Gateway.csproj" />
 		<ProjectReference Include="..\StreamCircle.App.WebApi\StreamCircle.App.WebApi.csproj" />
 		<ProjectReference Include="..\StreamCircle.App.Web\StreamCircle.App.Web.csproj" />
