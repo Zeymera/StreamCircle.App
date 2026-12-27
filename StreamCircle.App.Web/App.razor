@@ -227,7 +227,8 @@
 
         window.triggerDownload = function (url, fileName) {
             const a = document.createElement('a');
-            a.href = url;
+            // Mark real file downloads so the API counts them (viewing/previews are not counted).
+            a.href = /^\/api\/files\/[0-9a-f-]{36}$/i.test(url) ? url + '?download=1' : url;
             a.download = fileName || 'download';
             document.body.appendChild(a);
             a.click();

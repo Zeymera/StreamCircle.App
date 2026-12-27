@@ -919,11 +919,36 @@
         _coverPreview = null;
     }
 
-    private async Task SaveEventAsync()
+    // Mirrors the API validators (Create/UpdateEventRequestValidator) so the user gets a clear,
+    // localized message naming the field instead of a generic "invalid" error from the server.
+    private string? ValidateEventForm()
     {
         if (string.IsNullOrWhiteSpace(_formName) || string.IsNullOrWhiteSpace(_formHeader))
+            return L["Event_ValidationNameHeader"];
+
+        (string Label, string? Value, int Max)[] limits =
+        [
+            (L["Event_Name"],        _formName?.Trim(),        100),
+            (L["Event_Header"],      _formHeader?.Trim(),      200),
+            (L["Event_Address"],     _formAddress?.Trim(),     150),
+            (L["Event_Description"], _formDescription?.Trim(), 2000),
+        ];
+
+        foreach (var (label, value, max) in limits)
         {
-            _formError = L["Event_ValidationNameHeader"];
+            if (value is not null && value.Length > max)
+                return string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    L["Event_ValidationTooLong"], label, value.Length, max);
+        }
+        return null;
+    }
+
+    private async Task SaveEventAsync()
+    {
+        var validationError = ValidateEventForm();
+        if (validationError is not null)
+        {
+            _formError = validationError;
             return;
         }
 
@@ -980,9 +1005,10 @@
     // ── Save & Generate AI Cover ──────────────────────────────────────────────
     private async Task SaveWithAiCoverAsync()
     {
-        if (string.IsNullOrWhiteSpace(_formName) || string.IsNullOrWhiteSpace(_formHeader))
+        var validationError = ValidateEventForm();
+        if (validationError is not null)
         {
-            _formError = L["Event_ValidationNameHeader"];
+            _formError = validationError;
             return;
         }
 

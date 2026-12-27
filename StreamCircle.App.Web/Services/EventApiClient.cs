@@ -62,7 +62,7 @@ internal sealed class EventApiClient(HttpClient client)
         Microsoft.AspNetCore.Components.Forms.IBrowserFile file,
         CancellationToken ct = default)
     {
-        const long maxSize = 500L * 1024 * 1024;
+        const long maxSize = 750L * 1024 * 1024;
         await using var stream = file.OpenReadStream(maxAllowedSize: maxSize, cancellationToken: ct);
         using var content = new StreamContent(stream);
         content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(

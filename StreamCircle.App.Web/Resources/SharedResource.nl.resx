@@ -1530,6 +1530,9 @@
   <data name="Event_ValidationNameHeader" xml:space="preserve">
     <value>Evenementnaam en -kop zijn verplicht.</value>
   </data>
+  <data name="Event_ValidationTooLong" xml:space="preserve">
+    <value>{0} is te lang ({1} tekens). Het maximum is {2} tekens.</value>
+  </data>
   <data name="Event_SaveFailed" xml:space="preserve">
     <value>Het evenement kon niet worden opgeslagen. Probeer het opnieuw.</value>
   </data>

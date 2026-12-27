@@ -24,7 +24,7 @@ internal sealed class CreateEventRequestValidator : AbstractValidator<CreateEven
             .When(x => x.Address is not null);
 
         RuleFor(x => x.Description)
-            .MaximumLength(500).WithMessage("Description must be at most 500 characters.")
+            .MaximumLength(2000).WithMessage("Description must be at most 2000 characters.")
             .When(x => x.Description is not null);
     }
 }

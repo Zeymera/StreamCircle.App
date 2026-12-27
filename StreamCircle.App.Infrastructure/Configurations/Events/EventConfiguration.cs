@@ -24,7 +24,7 @@ public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         // viewer's TZ). Use "timestamp without time zone" so Npgsql doesn't
         // try to attach UTC semantics to it.
         builder.Property(u => u.DateTime).IsRequired();//.HasColumnType("timestamp without time zone"); ;
-        builder.Property(u => u.Description).HasMaxLength(500);
+        builder.Property(u => u.Description).HasMaxLength(2000);
         builder.Property(u => u.Status).IsRequired().HasDefaultValue(EventStatus.Waiting);
         builder.Property(u => u.Occasion).IsRequired().HasDefaultValue(EventOccasion.Other);
         builder.Property(u => u.FileLimit).IsRequired().HasDefaultValue(0);
