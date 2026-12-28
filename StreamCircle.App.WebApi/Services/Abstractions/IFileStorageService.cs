@@ -15,7 +15,12 @@ internal interface IFileStorageService
     /// Returns a short-lived presigned GET URL for the original file. Used by ffmpeg to read just the
     /// bytes it needs (HTTP range requests) instead of downloading a multi-hundred-MB video.
     /// </summary>
-    string GeneratePresignedDownloadUrl(Guid eventId, Guid fileId, string extension, TimeSpan lifetime);
+    /// <remarks>
+    /// When <paramref name="attachmentFileName"/> is set, the URL forces <c>Content-Disposition: attachment</c>
+    /// so the browser saves the file instead of playing it. The bytes come straight from R2.
+    /// </remarks>
+    string GeneratePresignedDownloadUrl(
+        Guid eventId, Guid fileId, string extension, TimeSpan lifetime, string? attachmentFileName = null);
 
     /// <summary>Server-side upload for small files (e.g. cover photos).</summary>
     Task SaveAsync(Guid eventId, Guid fileId, string extension, Stream content, CancellationToken ct);

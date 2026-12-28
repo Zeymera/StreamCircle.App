@@ -130,7 +130,8 @@ internal sealed class R2FileStorageService : IFileStorageService, IDisposable
         return url;
     }
 
-    public string GeneratePresignedDownloadUrl(Guid eventId, Guid fileId, string extension, TimeSpan lifetime)
+    public string GeneratePresignedDownloadUrl(
+        Guid eventId, Guid fileId, string extension, TimeSpan lifetime, string? attachmentFileName = null)
     {
         var request = new GetPreSignedUrlRequest
         {
@@ -139,6 +140,14 @@ internal sealed class R2FileStorageService : IFileStorageService, IDisposable
             Verb       = HttpVerb.GET,
             Expires    = _time.GetUtcNow().UtcDateTime.Add(lifetime),
         };
+        if (!string.IsNullOrEmpty(attachmentFileName))
+        {
+            // ASCII fallback name plus an RFC 5987 UTF-8 name so non-Latin file names survive.
+            var ascii = new string(attachmentFileName
+                .Select(c => c is < ' ' or > '~' or '"' or '\\' ? '_' : c).ToArray());
+            request.ResponseHeaderOverrides.ContentDisposition =
+                $"attachment; filename=\"{ascii}\"; filename*=UTF-8''{Uri.EscapeDataString(attachmentFileName)}";
+        }
         return _s3.GetPreSignedURL(request);
     }
 
