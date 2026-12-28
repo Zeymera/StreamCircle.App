@@ -10,8 +10,13 @@ internal sealed class ThumbnailProcessorService(
     IServiceScopeFactory scopeFactory,
     ILogger<ThumbnailProcessorService> logger) : BackgroundService
 {
+    // Max videos queued per startup for backfill, so a big backlog can't flood the (single) worker at once.
+    private const int BackfillBatchSize = 200;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        await EnqueueMissingVideoThumbnailsAsync(stoppingToken);
+
         await foreach (var job in queue.ReadAllAsync(stoppingToken))
         {
             try   { await ProcessJobAsync(job); }
@@ -20,6 +25,55 @@ internal sealed class ThumbnailProcessorService(
                 logger.LogError(ex, "[ThumbnailPipeline] Unhandled error for fileId={FileId}.", job.FileId);
             }
         }
+    }
+
+    // Videos uploaded before video thumbnails existed (or whose job was lost on restart) have
+    // ThumbnailReady = false. Queue them once at startup; idempotent, so re-running is harmless.
+    private async Task EnqueueMissingVideoThumbnailsAsync(CancellationToken ct)
+    {
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var pending = await db.StreamCircleItemSet
+                .AsNoTracking()
+                .Where(s => s.StreamType == StreamType.Video && !s.ThumbnailReady)
+                .OrderBy(s => s.CreatedAt)
+                .Take(BackfillBatchSize)
+                .Select(s => new { s.EventId, s.Id, s.StoredExtension, s.ImageType })
+                .ToListAsync(ct);
+
+            foreach (var v in pending)
+                queue.Enqueue(new ThumbnailJob(v.EventId, v.Id, v.StoredExtension, "video/mp4", v.ImageType, IsVideo: true));
+
+            if (pending.Count > 0)
+                logger.LogInformation("[ThumbnailPipeline] Queued {Count} existing video(s) for thumbnail backfill.", pending.Count);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "[ThumbnailPipeline] Video thumbnail backfill skipped.");
+        }
+    }
+
+    private async Task ProcessVideoJobAsync(ThumbnailJob job, IFileStorageService storage, IVideoThumbnailService videoThumbs, AppDbContext db)
+    {
+        // ffmpeg reads straight from R2 with range requests — the video is never buffered in memory.
+        var url = storage.GeneratePresignedDownloadUrl(job.EventId, job.FileId, job.Extension, TimeSpan.FromMinutes(10));
+
+        await using var frame = await videoThumbs.GenerateAsync(new Uri(url), CancellationToken.None);
+        if (frame is null)
+        {
+            logger.LogWarning("[ThumbnailPipeline] No video thumbnail produced for fileId={FileId}.", job.FileId);
+            return;
+        }
+
+        await storage.SaveThumbnailAsync(job.EventId, job.FileId, frame, CancellationToken.None);
+        await db.StreamCircleItemSet
+            .Where(s => s.Id == job.FileId)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ThumbnailReady, true), CancellationToken.None);
+
+        logger.LogInformation("[ThumbnailPipeline] Video thumbnail saved for fileId={FileId}.", job.FileId);
     }
 
     private async Task ProcessJobAsync(ThumbnailJob job)
@@ -32,6 +86,12 @@ internal sealed class ThumbnailProcessorService(
 
         logger.LogInformation("[ThumbnailPipeline] Starting for fileId={FileId} ext={Ext} mime={Mime} event={EventId}.",
             job.FileId, job.Extension, job.Mime, job.EventId);
+
+        if (job.IsVideo)
+        {
+            await ProcessVideoJobAsync(job, storage, scope.ServiceProvider.GetRequiredService<IVideoThumbnailService>(), db);
+            return;
+        }
 
         var original = await storage.OpenReadAsync(job.EventId, job.FileId, job.Extension, CancellationToken.None);
         if (original is null)

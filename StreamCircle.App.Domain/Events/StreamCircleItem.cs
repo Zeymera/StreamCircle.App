@@ -41,6 +41,13 @@ public sealed class StreamCircleItem : Entity<Guid>
     /// <summary>If this image is a near-duplicate of another upload in the same event, this points to the earlier one.</summary>
     public Guid?        DuplicateOfFileId  { get; private set; }
 
+    /// <summary>
+    /// True once a server-generated thumbnail exists in storage. Images always have one conceptually
+    /// (see HasThumbnail mapping); this flag is what tells the UI a *video* thumbnail is ready, so it
+    /// can fall back to browser frame capture until then.
+    /// </summary>
+    public bool         ThumbnailReady     { get; private set; }
+
     public void IncrementDownloadCount() => DownloadCount++;
 
     /// <summary>Replaces the stored file content in-place (admin image edit).</summary>

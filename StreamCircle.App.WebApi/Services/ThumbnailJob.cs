@@ -7,4 +7,5 @@ internal sealed record ThumbnailJob(
     Guid FileId,
     string Extension,
     string Mime,
-    ImageType ImageType);
+    ImageType ImageType,
+    bool IsVideo = false);

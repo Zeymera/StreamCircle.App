@@ -185,7 +185,7 @@ internal static class GalleryEndpointBuilder
             OriginalName:  f.Name,
             StreamType:    f.StreamType.ToString(),
             FileSizeBytes: f.FileSizeBytes,
-            HasThumbnail:  f.StreamType == Domain.Enums.StreamType.Image,
+            HasThumbnail:  f.StreamType == Domain.Enums.StreamType.Image || f.ThumbnailReady,
             FileUrl:       new Uri($"/api/files/{f.Id}", UriKind.Relative),
             ThumbnailUrl:  new Uri($"/api/files/{f.Id}/thumbnail", UriKind.Relative),
             CreatedAt:     f.CreatedAt)).ToList();
