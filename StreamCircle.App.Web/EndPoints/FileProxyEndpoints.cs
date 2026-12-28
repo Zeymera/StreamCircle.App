@@ -20,6 +20,11 @@ internal static class FileProxyEndpoints
         app.MapGet("/api/events/{eventId:guid}/poster", ProxyPoster)
            .AllowAnonymous();
 
+        // "Download all" ZIP (owner only). The API needs a Bearer token, which the browser doesn't
+        // have, so this reads the JWT from the auth cookie and forwards it.
+        app.MapGet("/api/events/{eventId:guid}/files/download.zip", ProxyEventZip)
+           .RequireAuthorization();
+
         // In-browser image editor — overwrites an existing file (admin path).
         app.MapPost("/api/files/{fileId:guid}/overwrite-edit", ProxyOverwriteEdit)
            .RequireAuthorization()
@@ -88,6 +93,29 @@ internal static class FileProxyEndpoints
                     ?? fileId.ToString();
         var stream   = await response.Content.ReadAsStreamAsync(ct);
         return Results.Stream(stream, mime, fileDownloadName: fileName, enableRangeProcessing: true);
+    }
+
+    private static async Task<IResult> ProxyEventZip(
+        Guid eventId, HttpContext ctx, IHttpClientFactory factory, CancellationToken ct)
+    {
+        var jwt = ctx.User.FindFirst("jwt")?.Value;
+        if (string.IsNullOrEmpty(jwt)) return Results.Unauthorized();
+
+        var client   = factory.CreateClient("files-no-redirect");
+        var response = await SendAsync(client, $"/api/events/{eventId}/files/download.zip", jwt, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            response.Dispose();
+            return Results.NotFound();
+        }
+
+        // The ZIP is assembled on the fly from many R2 objects, so unlike single files it has to be
+        // streamed through the server.
+        var fileName = response.Content.Headers.ContentDisposition?.FileNameStar
+                    ?? response.Content.Headers.ContentDisposition?.FileName?.Trim('"')
+                    ?? $"event-{eventId}.zip";
+        var stream = await response.Content.ReadAsStreamAsync(ct);
+        return Results.Stream(stream, "application/zip", fileDownloadName: fileName);
     }
 
     private static async Task<HttpResponseMessage> SendAsync(
