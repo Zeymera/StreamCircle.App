@@ -11,6 +11,12 @@ internal interface IFileStorageService
     /// </summary>
     string? GetPublicDownloadUrl(Guid eventId, Guid fileId, string extension);
 
+    /// <summary>
+    /// Returns a short-lived presigned GET URL for the original file. Used by ffmpeg to read just the
+    /// bytes it needs (HTTP range requests) instead of downloading a multi-hundred-MB video.
+    /// </summary>
+    string GeneratePresignedDownloadUrl(Guid eventId, Guid fileId, string extension, TimeSpan lifetime);
+
     /// <summary>Server-side upload for small files (e.g. cover photos).</summary>
     Task SaveAsync(Guid eventId, Guid fileId, string extension, Stream content, CancellationToken ct);
 

@@ -120,6 +120,7 @@ builder.Services.AddScoped<IUrlShorterService>(_ =>
 builder.Services.AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>();
 builder.Services.AddSingleton<IPerceptualHashService, SkiaPerceptualHashService>();
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
+builder.Services.AddSingleton<IVideoThumbnailService, VideoThumbnailService>();
 builder.Services.AddSingleton<IThumbnailJobQueue, ThumbnailJobQueue>();
 builder.Services.AddHostedService<ThumbnailProcessorService>();
 

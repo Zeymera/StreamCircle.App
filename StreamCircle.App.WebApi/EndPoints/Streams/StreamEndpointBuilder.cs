@@ -247,8 +247,7 @@ internal static class StreamEndpointBuilder
         uploadStats?.OnFileUploaded(time.GetUtcNow());
         await db.SaveChangesAsync(ct);
 
-        if (streamType == StreamType.Image)
-            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, ext, mime, imageType));
+        jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, ext, mime, imageType, IsVideo: streamType == StreamType.Video));
 
         logger.LogInformation("Upload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, bytes.LongLength, fileId, eventId);
@@ -347,8 +346,7 @@ internal static class StreamEndpointBuilder
 
         logger.LogInformation("Upload confirmed: {FileId} for event {EventId}.", fileId, eventId);
 
-        if (meta.st == StreamType.Image)
-            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, request.StoredExtension, mime, meta.it));
+        jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, request.StoredExtension, mime, meta.it, IsVideo: meta.st == StreamType.Video));
 
         return ApiCreated($"/api/files/{fileId}", ToFileItem(itemWithId));
     }
@@ -659,8 +657,7 @@ internal static class StreamEndpointBuilder
         guestStats?.OnFileUploaded(time.GetUtcNow());
         await db.SaveChangesAsync(CancellationToken.None);
 
-        if (streamType == StreamType.Image)
-            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, ext, mime, imageType));
+        jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, ext, mime, imageType, IsVideo: streamType == StreamType.Video));
 
         logger.LogInformation("GuestUpload: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, bytes.LongLength, fileId, eventId);
@@ -805,8 +802,7 @@ internal static class StreamEndpointBuilder
         guestConfirmStats?.OnFileUploaded(time.GetUtcNow());
         await db.SaveChangesAsync(CancellationToken.None);
 
-        if (meta.st == StreamType.Image)
-            jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, request.StoredExtension, mime, meta.it));
+        jobQueue.Enqueue(new ThumbnailJob(eventId, fileId, request.StoredExtension, mime, meta.it, IsVideo: meta.st == StreamType.Video));
 
         logger.LogInformation("GuestConfirm: SUCCESS '{Name}' ({Mime}, {Size} bytes, fileId={FileId}) for event {EventId}.",
             entryName, mime, request.FileSizeBytes, fileId, eventId);
@@ -1141,7 +1137,7 @@ internal static class StreamEndpointBuilder
         OriginalName:      item.Name,
         StreamType:        item.StreamType.ToString(),
         FileSizeBytes:     item.FileSizeBytes,
-        HasThumbnail:      item.StreamType == StreamType.Image,
+        HasThumbnail:      item.StreamType == StreamType.Image || item.ThumbnailReady,
         FileUrl:           new Uri($"/api/files/{item.Id}", UriKind.Relative),
         ThumbnailUrl:      new Uri($"/api/files/{item.Id}/thumbnail", UriKind.Relative),
         CreatedAt:         item.CreatedAt,

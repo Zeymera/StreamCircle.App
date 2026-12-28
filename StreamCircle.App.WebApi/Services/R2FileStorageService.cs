@@ -130,6 +130,18 @@ internal sealed class R2FileStorageService : IFileStorageService, IDisposable
         return url;
     }
 
+    public string GeneratePresignedDownloadUrl(Guid eventId, Guid fileId, string extension, TimeSpan lifetime)
+    {
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = _opts.BucketName,
+            Key        = FileKey(eventId, fileId, extension),
+            Verb       = HttpVerb.GET,
+            Expires    = _time.GetUtcNow().UtcDateTime.Add(lifetime),
+        };
+        return _s3.GetPreSignedURL(request);
+    }
+
     // ── Thumbnail (server uploads after client confirms) ──────────────────────
     public async Task SaveThumbnailAsync(Guid eventId, Guid fileId, Stream thumbnail, CancellationToken ct)
     {

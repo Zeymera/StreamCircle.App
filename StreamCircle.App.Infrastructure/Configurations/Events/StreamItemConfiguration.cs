@@ -25,6 +25,7 @@ public sealed class StreamCircleConfiguration : IEntityTypeConfiguration<StreamC
         builder.Property(u => u.DownloadCount).IsRequired().HasDefaultValue(0);
         builder.Property(u => u.UploadCount).IsRequired().HasDefaultValue(0);
         builder.Property(u => u.EventId).IsRequired();
+        builder.Property(u => u.ThumbnailReady).IsRequired().HasDefaultValue(false);
         builder.Property(u => u.StreamType).HasColumnType("int").HasConversion(new EnumToNumberConverter<StreamType, int>());
         builder.Property(u => u.ImageType).HasColumnType("int").HasConversion(new EnumToNumberConverter<ImageType, int>());
         builder.Property(u => u.ImageSubType).HasColumnType("int").HasConversion(new EnumToNumberConverter<ImageSubType, int>());
