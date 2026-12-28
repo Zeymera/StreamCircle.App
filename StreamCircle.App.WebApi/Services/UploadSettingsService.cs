@@ -19,7 +19,9 @@ internal sealed class UploadSettingsService(AppDbContext db, IMemoryCache cache)
         if (cache.TryGetValue(CacheKey, out UploadLimits? cached) && cached is not null)
             return cached;
 
-        var settings = await db.GlobalSettingsSet.AsNoTracking().FirstAsync(ct);
+        // Single-row table; explicit OrderBy keeps the result deterministic (and silences EF's
+        // "First without OrderBy" warning).
+        var settings = await db.GlobalSettingsSet.AsNoTracking().OrderBy(s => s.Id).FirstAsync(ct);
 
         var allowed = JsonSerializer.Deserialize<List<AllowedFileType>>(settings.AllowedFileTypesJson) ?? [];
 

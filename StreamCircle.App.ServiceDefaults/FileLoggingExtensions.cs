@@ -68,6 +68,9 @@ public static class FileLoggingExtensions
                 : LogEventLevel.Information)
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .MinimumLevel.Override("System",    LogEventLevel.Warning)
+            // Polly logs 2 Information lines per outbound HttpClient call (every health probe).
+            // Retries and failures are still logged — they are Warning or above.
+            .MinimumLevel.Override("Polly",     LogEventLevel.Warning)
             .WriteTo.File(
                 path:                    filePath,
                 rollingInterval:         RollingInterval.Day,
