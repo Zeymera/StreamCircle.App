@@ -432,7 +432,7 @@ internal static class StreamEndpointBuilder
     // this same URL without the flag, so they never inflate the numbers.
     private static async Task<IResult> ServeFile(
         Guid fileId,
-        bool? download,
+        string? download,
         HttpContext httpCtx,
         AppDbContext db,
         ICurrentUserService currentUser,
@@ -452,7 +452,8 @@ internal static class StreamEndpointBuilder
         if (!isAuth && !await IsAnonymousAccessPermitted(item.EventId, item.Event.Status, db, time, ct))
             return ApiNotFound("file_not_found", "File not found.");
 
-        if (download == true)
+        // Taken as a string: a bool parameter would 400 on "?download=1" (bool binding accepts only true/false).
+        if (download is "1" || string.Equals(download, "true", StringComparison.OrdinalIgnoreCase))
         {
             var viewer = await currentUser.ResolveAsync(ct);
             var ownerId = item.Event.UserId;

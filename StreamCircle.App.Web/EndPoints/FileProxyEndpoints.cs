@@ -54,11 +54,13 @@ internal static class FileProxyEndpoints
     }
 
     private static async Task<IResult> ProxyFile(
-        Guid fileId, bool? download, IHttpClientFactory factory, CancellationToken ct)
+        Guid fileId, string? download, IHttpClientFactory factory, CancellationToken ct)
     {
         var client   = factory.CreateClient("refresh");
         // Forward the explicit-download flag so only real downloads are counted by the API.
-        var path     = download == true ? $"/api/files/{fileId}?download=1" : $"/api/files/{fileId}";
+        // String, not bool: "?download=1" would fail bool binding with a 400.
+        var isDownload = download is "1" || string.Equals(download, "true", StringComparison.OrdinalIgnoreCase);
+        var path     = isDownload ? $"/api/files/{fileId}?download=1" : $"/api/files/{fileId}";
         var response = await client.GetAsync(
             new Uri(path, UriKind.Relative),
             HttpCompletionOption.ResponseHeadersRead, ct);
