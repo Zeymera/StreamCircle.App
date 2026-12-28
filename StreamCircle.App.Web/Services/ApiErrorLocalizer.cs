@@ -21,6 +21,11 @@ internal sealed class ApiErrorLocalizer(IStringLocalizer<SharedResource> localiz
         var @params = error.Params ?? new Dictionary<string, string>();
         return error.Code switch
         {
+            // The generic text alone doesn't say which field failed — show the specific messages
+            // from the API (e.g. "Description must be at most 2000 characters.").
+            "validation_failed" when error.ValidationErrors is { Count: > 0 } errors
+                => string.Join(' ', errors.Values.SelectMany(m => m).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct()),
+
             "file_too_large" when @params.TryGetValue("maxBytes", out var maxBytesStr)
                                    && long.TryParse(maxBytesStr, out var maxBytes)
                 => string.Format(CultureInfo.CurrentCulture, key.Value, FormatBytes(maxBytes)),

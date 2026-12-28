@@ -118,7 +118,10 @@ internal sealed class EmailOutboxProcessorService(
         }
 
         await dbContext.SaveChangesAsync(ct);
-        logger.LogInformation(
+
+        // The processor ticks every 30 s; an empty batch is noise at Information level.
+        var level = sent + failed > 0 ? LogLevel.Information : LogLevel.Debug;
+        logger.Log(level,
             "Email outbox: batch complete — {Sent} sent, {Failed} failed.",
             sent, failed);
     }

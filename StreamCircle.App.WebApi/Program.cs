@@ -22,7 +22,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(k =>
 {
     k.AddServerHeader = false;
-    k.Limits.MaxRequestBodySize = 600L * 1024 * 1024;
+    k.Limits.MaxRequestBodySize = 800L * 1024 * 1024;
 });
 
 
@@ -130,10 +130,10 @@ builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stri
 builder.Services.Configure<R2Options>(builder.Configuration.GetSection("R2"));
 builder.Services.AddSingleton<IFileStorageService, R2FileStorageService>();
 
-// Allow large multipart uploads (images up to 50 MB, videos up to 500 MB per file)
+// Allow large multipart uploads (images up to 50 MB, videos up to 750 MB per file)
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
 {
-    o.MultipartBodyLengthLimit = 500L * 1024 * 1024;
+    o.MultipartBodyLengthLimit = 750L * 1024 * 1024;
 });
 
 builder.Services.AddCors();

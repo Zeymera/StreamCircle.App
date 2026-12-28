@@ -54,11 +54,13 @@ internal static class FileProxyEndpoints
     }
 
     private static async Task<IResult> ProxyFile(
-        Guid fileId, IHttpClientFactory factory, CancellationToken ct)
+        Guid fileId, bool? download, IHttpClientFactory factory, CancellationToken ct)
     {
         var client   = factory.CreateClient("refresh");
+        // Forward the explicit-download flag so only real downloads are counted by the API.
+        var path     = download == true ? $"/api/files/{fileId}?download=1" : $"/api/files/{fileId}";
         var response = await client.GetAsync(
-            new Uri($"/api/files/{fileId}", UriKind.Relative),
+            new Uri(path, UriKind.Relative),
             HttpCompletionOption.ResponseHeadersRead, ct);
 
         if (!response.IsSuccessStatusCode) return Results.NotFound();

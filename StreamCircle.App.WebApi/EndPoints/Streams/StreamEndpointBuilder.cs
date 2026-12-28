@@ -427,10 +427,15 @@ internal static class StreamEndpointBuilder
     }
 
     // ── GET /api/files/{fileId} ───────────────────────────────────────────────
+    // Only an explicit "?download=1" counts as a download, and only when the caller isn't the
+    // event owner. Viewing, previews, video playback/frame capture and the image editor all use
+    // this same URL without the flag, so they never inflate the numbers.
     private static async Task<IResult> ServeFile(
         Guid fileId,
+        bool? download,
         HttpContext httpCtx,
         AppDbContext db,
+        ICurrentUserService currentUser,
         IFileStorageService storage,
         TimeProvider time,
         CancellationToken ct)
@@ -447,8 +452,18 @@ internal static class StreamEndpointBuilder
         if (!isAuth && !await IsAnonymousAccessPermitted(item.EventId, item.Event.Status, db, time, ct))
             return ApiNotFound("file_not_found", "File not found.");
 
-        item.IncrementDownloadCount();
-        await db.SaveChangesAsync(CancellationToken.None);
+        if (download == true)
+        {
+            var viewer = await currentUser.ResolveAsync(ct);
+            var ownerId = item.Event.UserId;
+            if (viewer.Id.Value != ownerId)
+            {
+                item.IncrementDownloadCount();
+                var ownerStats = await db.UserStatsSet.FirstOrDefaultAsync(s => s.UserId == ownerId, CancellationToken.None);
+                ownerStats?.OnFileDownloaded(time.GetUtcNow());
+                await db.SaveChangesAsync(CancellationToken.None);
+            }
+        }
 
         var cdnUrl = storage.GetPublicDownloadUrl(item.EventId, fileId, item.StoredExtension);
         if (cdnUrl is not null)
