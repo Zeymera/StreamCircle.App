@@ -54,16 +54,31 @@ internal static class FileProxyEndpoints
     }
 
     private static async Task<IResult> ProxyFile(
-        Guid fileId, string? download, IHttpClientFactory factory, CancellationToken ct)
+        Guid fileId, string? download, HttpContext ctx, IHttpClientFactory factory, CancellationToken ct)
     {
-        var client   = factory.CreateClient("refresh");
+        var client   = factory.CreateClient("files-no-redirect");
         // Forward the explicit-download flag so only real downloads are counted by the API.
         // String, not bool: "?download=1" would fail bool binding with a 400.
         var isDownload = download is "1" || string.Equals(download, "true", StringComparison.OrdinalIgnoreCase);
         var path     = isDownload ? $"/api/files/{fileId}?download=1" : $"/api/files/{fileId}";
-        var response = await client.GetAsync(
-            new Uri(path, UriKind.Relative),
-            HttpCompletionOption.ResponseHeadersRead, ct);
+
+        // Forward the signed-in user's JWT so the API can recognise the event owner (owner downloads
+        // aren't counted). If the token is stale the API answers 401, so retry anonymously.
+        var jwt = ctx.User.FindFirst("jwt")?.Value;
+        var response = await SendAsync(client, path, jwt, ct);
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && jwt is not null)
+        {
+            response.Dispose();
+            response = await SendAsync(client, path, null, ct);
+        }
+
+        // The API redirects downloads and videos to R2. Hand that redirect to the browser so the
+        // file comes straight from Cloudflare instead of being streamed through this server.
+        if ((int)response.StatusCode is >= 300 and < 400 && response.Headers.Location is { } location)
+        {
+            response.Dispose();
+            return Results.Redirect(location.ToString(), permanent: false);
+        }
 
         if (!response.IsSuccessStatusCode) return Results.NotFound();
 
@@ -73,6 +88,15 @@ internal static class FileProxyEndpoints
                     ?? fileId.ToString();
         var stream   = await response.Content.ReadAsStreamAsync(ct);
         return Results.Stream(stream, mime, fileDownloadName: fileName, enableRangeProcessing: true);
+    }
+
+    private static async Task<HttpResponseMessage> SendAsync(
+        HttpClient client, string path, string? jwt, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        if (!string.IsNullOrEmpty(jwt))
+            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
+        return await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
     }
 
     private static async Task<IResult> ProxyCoverImage(

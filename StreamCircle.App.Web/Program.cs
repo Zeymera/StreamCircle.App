@@ -89,6 +89,11 @@ builder.Services.AddHttpClient("api-transport", c => c.BaseAddress = gatewayUri)
 // Bare client for token refresh / logout — no auth handler to avoid circular calls.
 builder.Services.AddHttpClient("refresh", c => c.BaseAddress = gatewayUri);
 
+// Same, but never follows redirects: file downloads/playback are redirected to R2 and the
+// browser must follow that redirect itself, so the bytes never pass through this server.
+builder.Services.AddHttpClient("files-no-redirect", c => c.BaseAddress = gatewayUri)
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
 // Each typed API client is Scoped (one per Blazor circuit).
 // ApiTokenHandler is also Scoped, so it lives in the same circuit scope and can safely
 // call AuthenticationStateProvider.GetAuthenticationStateAsync() when needed.

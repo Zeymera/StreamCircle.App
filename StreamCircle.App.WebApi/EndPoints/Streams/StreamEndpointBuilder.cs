@@ -451,7 +451,8 @@ internal static class StreamEndpointBuilder
             return ApiNotFound("file_not_found", "File not found.");
 
         // Taken as a string: a bool parameter would 400 on "?download=1" (bool binding accepts only true/false).
-        if (download is "1" || string.Equals(download, "true", StringComparison.OrdinalIgnoreCase))
+        var isDownload = download is "1" || string.Equals(download, "true", StringComparison.OrdinalIgnoreCase);
+        if (isDownload)
         {
             var viewer = await currentUser.ResolveAsync(ct);
             var ownerId = item.Event.UserId;
@@ -464,14 +465,28 @@ internal static class StreamEndpointBuilder
             }
         }
 
-        var cdnUrl = storage.GetPublicDownloadUrl(item.EventId, fileId, item.StoredExtension);
-        if (cdnUrl is not null)
-            return TypedResults.Redirect(cdnUrl, permanent: false);
+        var mime = MimeFromExtension(item.StoredExtension);
 
+        // Downloads and video playback go browser <-> R2 directly, so large files never pass through
+        // this server. Downloads get a presigned URL that forces "attachment"; playback uses the CDN
+        // URL when configured, else a presigned URL (R2 supports range requests for seeking).
+        if (isDownload)
+            return TypedResults.Redirect(
+                storage.GeneratePresignedDownloadUrl(
+                    item.EventId, fileId, item.StoredExtension, TimeSpan.FromHours(1), item.Name),
+                permanent: false);
+
+        if (mime.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
+            return TypedResults.Redirect(
+                storage.GetPublicDownloadUrl(item.EventId, fileId, item.StoredExtension)
+                ?? storage.GeneratePresignedDownloadUrl(
+                    item.EventId, fileId, item.StoredExtension, TimeSpan.FromHours(4)),
+                permanent: false);
+
+        // Images stay proxied: the in-browser image editor fetch()es them and needs same-origin bytes.
         var stream = await storage.OpenReadAsync(item.EventId, fileId, item.StoredExtension, ct);
         if (stream is null) return ApiNotFound("file_not_found", "File not found.");
 
-        var mime = MimeFromExtension(item.StoredExtension);
         return TypedResults.Stream(stream, mime, item.Name, enableRangeProcessing: true);
     }
 
