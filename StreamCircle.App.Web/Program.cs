@@ -70,6 +70,8 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserStateService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<DownloadTicketStore>();
 builder.Services.AddScoped<JsService>();
 builder.Services.AddScoped<LocalStorageService>();
 builder.Services.AddScoped<ApiTokenHandler>();

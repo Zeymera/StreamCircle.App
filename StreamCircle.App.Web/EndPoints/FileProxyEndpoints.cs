@@ -1,3 +1,5 @@
+using StreamCircle.App.Web.Services;
+
 namespace StreamCircle.App.Web.EndPoints;
 
 /// <summary>
@@ -20,10 +22,11 @@ internal static class FileProxyEndpoints
         app.MapGet("/api/events/{eventId:guid}/poster", ProxyPoster)
            .AllowAnonymous();
 
-        // "Download all" ZIP (owner only). The API needs a Bearer token, which the browser doesn't
-        // have, so this reads the JWT from the auth cookie and forwards it.
+        // "Download all" ZIP (owner only). The API needs a fresh Bearer token, which a plain browser
+        // navigation can't send and the auth cookie no longer holds, so the page first obtains a
+        // short-lived single-use ticket from the live circuit (see DownloadTicketStore).
         app.MapGet("/api/events/{eventId:guid}/files/download.zip", ProxyEventZip)
-           .RequireAuthorization();
+           .AllowAnonymous();
 
         // In-browser image editor — overwrites an existing file (admin path).
         app.MapPost("/api/files/{fileId:guid}/overwrite-edit", ProxyOverwriteEdit)
@@ -96,9 +99,9 @@ internal static class FileProxyEndpoints
     }
 
     private static async Task<IResult> ProxyEventZip(
-        Guid eventId, HttpContext ctx, IHttpClientFactory factory, CancellationToken ct)
+        Guid eventId, string? ticket, DownloadTicketStore tickets, IHttpClientFactory factory, CancellationToken ct)
     {
-        var jwt = ctx.User.FindFirst("jwt")?.Value;
+        var jwt = tickets.Redeem(ticket, eventId);
         if (string.IsNullOrEmpty(jwt)) return Results.Unauthorized();
 
         var client   = factory.CreateClient("files-no-redirect");

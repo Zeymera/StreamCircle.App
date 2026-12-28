@@ -9,6 +9,8 @@
 @inject GalleryApiClient GalleryApi
 @inject JsService Js
 @inject IApiErrorLocalizer ApiErrorLocalizer
+@inject UserStateService UserState
+@inject DownloadTicketStore DownloadTickets
 
 <PageTitle>@(_event?.Name ?? L["Event_Files"]) – Stream Circle</PageTitle>
 
@@ -306,11 +308,11 @@
                 </a>
 
                 <!-- Download All as ZIP -->
-                <a href="/api/events/@EventId/files/download.zip" download
-                   class="flex items-center gap-1.5 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-surface-variant/40 transition-colors">
+                <button @onclick="DownloadAllAsync"
+                        class="flex items-center gap-1.5 border border-outline-variant text-on-surface-variant font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-surface-variant/40 transition-colors">
                     <span class="material-symbols-outlined text-[16px]">archive</span>
                     <span class="hidden sm:inline">@L["Files_DownloadAll"]</span>
-                </a>
+                </button>
 
                 <!-- Delete -->
                 <button @onclick="ConfirmDelete"
@@ -655,6 +657,18 @@
         }
     }
 
+
+    private async Task DownloadAllAsync()
+    {
+        // Any authenticated API call makes the circuit refresh its JWT if it is (nearly) expired.
+        // The cookie's copy goes stale, so hand the fresh one over via a one-time ticket instead.
+        await EventApi.GetFileStatsAsync(EventId);
+        if (string.IsNullOrEmpty(UserState.Jwt)) return;
+
+        var ticket = DownloadTickets.Issue(UserState.Jwt, EventId);
+        await Js.InvokeVoidAsync("triggerDownload",
+            $"/api/events/{EventId}/files/download.zip?ticket={ticket}", $"event-{EventId}.zip");
+    }
 
     private async Task DownloadSelectedAsync()
     {
