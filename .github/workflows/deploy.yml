@@ -288,13 +288,8 @@ jobs:
               #   esac
               # done
 
-              # Start postgres first (no-op if already running and healthy)
-              docker compose up -d postgres
-              echo "Waiting for postgres to be healthy..."
-              until [ "$(docker inspect --format='{{.State.Health.Status}}' sc_postgres)" = "healthy" ]; do
-                sleep 2
-              done
-              echo "Postgres is healthy."
+              # Postgres/RabbitMQ come from the shared Infra stack; it must already be running.
+              docker network inspect "${INFRA_NETWORK_NAME:-infra-net}" >/dev/null
 
               # Initialize log directories with proper permissions
               echo "Initializing log directories..."

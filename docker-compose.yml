@@ -1,35 +1,8 @@
 services:
 
-  # ── PostgreSQL ─────────────────────────────────────────────────────────────
-  postgres:
-    image: postgres:18.4
-    container_name: sc_postgres
-    restart: unless-stopped
-    environment:
-      PGDATA:            /var/lib/postgresql/docker
-      POSTGRES_DB:       streamcircle
-      POSTGRES_USER:     sc_user
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      R2_BACKUP_BUCKET: ${R2_BACKUP_BUCKET}
-      R2_BACKUP_ENDPOINT: ${R2_BACKUP_ENDPOINT}
-      R2_BACKUP_SUBFOLDER: ${R2_BACKUP_SUBFOLDER}
-      R2_BACKUP_ACCESS_KEY_ID: ${R2_BACKUP_ACCESS_KEY_ID}
-      R2_BACKUP_SECRET_ACCESS_KEY: ${R2_BACKUP_SECRET_ACCESS_KEY}
-    volumes:
-      - postgres-data:/var/lib/postgresql/docker
-    networks:
-      - db_network
-    ports:
-      - "127.0.0.1:5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sc_user -d streamcircle"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s    
-    logging:
-      driver: "json-file"
-      options: { max-size: "100m", max-file: "10" }
+  # PostgreSQL and RabbitMQ are provided by the shared Infra stack
+  # (infra-postgres:5432, infra-rabbitmq:5672) on the external infra-net network.
+  # The streamcircle database and sc_user role must exist there (see PR notes).
 
   # postgres_backup:
   #   image: ghcr.io/${GITHUB_REPOSITORY}/postgres-backup:${IMAGE_TAG:-latest}
@@ -143,8 +116,6 @@ services:
     restart: unless-stopped
     user: "1001:1001"
     depends_on:
-      postgres:
-        condition: service_healthy
       init-logs:
         condition: service_completed_successfully
       ollama:
@@ -154,8 +125,8 @@ services:
       AllowedHosts:            "*"
       LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
-        Host=postgres;Port=5432;Database=streamcircle;
-        Username=sc_user;Password=${POSTGRES_PASSWORD}
+        Host=${POSTGRES_HOST:-infra-postgres};Port=${POSTGRES_PORT:-5432};Database=${STREAMCIRCLE_DB_NAME:-streamcircle};
+        Username=${STREAMCIRCLE_DB_USER:-sc_user};Password=${POSTGRES_PASSWORD}
       JwtSetting__SigningKey:  ${JWT_SIGNING_KEY}
       R2__AccessKeyId:         ${R2_ACCESS_KEY_ID}
       R2__SecretKey:           ${R2_SECRET_KEY}
@@ -199,7 +170,7 @@ services:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
       - backend
-      - db_network
+      - infra
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -380,12 +351,10 @@ services:
 networks:
   backend:
     driver: bridge
-  db_network:
-    name: db_network
+  infra:
+    name: ${INFRA_NETWORK_NAME:-infra-net}
     external: true
 
 volumes:
-  postgres-data:
-    driver: local
   ollama_data:
     driver: local
