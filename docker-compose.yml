@@ -40,6 +40,7 @@ services:
         condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Metrics__PrometheusPort: "9464"
       AllowedHosts:            "*"
       LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
@@ -87,8 +88,9 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
-      - backend
-      - infra
+      backend:
+      infra:
+        aliases: [streamcircle-webapi]
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -102,6 +104,7 @@ services:
     # No port mapping — only reachable through the YARP gateway
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Metrics__PrometheusPort: "9464"
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       LOGGING_FILEPATH:     /logs
@@ -136,7 +139,9 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
-      - backend
+      backend:
+      infra:
+        aliases: [streamcircle-webapp]
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -162,6 +167,7 @@ services:
       - ${LOGGING_FILEPATH:-./logs}/gateway:/logs
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Metrics__PrometheusPort: "9464"
       AllowedHosts:           "*"
       LOGGING_FILEPATH:       /logs
       Health__WebApiUrl:      http://webapi:8080
@@ -185,7 +191,9 @@ services:
     labels:
       autoheal: "true"
     networks:
-      - backend
+      backend:
+      infra:
+        aliases: [streamcircle-gateway]
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }

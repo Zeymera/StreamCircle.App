@@ -76,6 +76,16 @@ public static class Extensions
 
             });
 
+        // Prometheus scrape endpoint on its own listener (not Kestrel), so it is never routed
+        // through the public gateway. Enabled only when Metrics:PrometheusPort is set
+        // (docker-compose sets the port to 9464 for infra-net scraping).
+        var prometheusPort = int.TryParse(builder.Configuration["Metrics:PrometheusPort"], out var port) ? port : 0;
+        if (prometheusPort > 0)
+        {
+            builder.Services.AddOpenTelemetry()
+                .WithMetrics(m => m.AddPrometheusHttpListener(o => { o.Host = "+"; o.Port = prometheusPort; }));
+        }
+
         builder.AddOpenTelemetryExporters();
 
         return builder;
