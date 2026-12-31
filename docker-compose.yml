@@ -4,31 +4,6 @@ services:
   # (infra-postgres:5432, infra-rabbitmq:5672) on the external infra-net network.
   # The streamcircle database and sc_user role must exist there (see PR notes).
 
-  # postgres_backup:
-  #   image: ghcr.io/${GITHUB_REPOSITORY}/postgres-backup:${IMAGE_TAG:-latest}
-  #   container_name: sc_pg_backup
-  #   depends_on:
-  #     - postgres
-  #   networks:
-  #     - backend
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pgrep cron || exit 1"]
-  #     interval: 30s
-  #     timeout: 5s
-  #     retries: 3
-  #   labels:
-  #     autoheal: "true"
-  #     autoheal.stop.timeout: 60
-  #   environment:
-  #     PGHOST: postgres
-  #     PGDATABASE: streamcircle
-  #     PGUSER: sc_user
-  #     PGPASSWORD: ${POSTGRES_PASSWORD}
-  #     R2_BUCKET: ${R2_BACKUP_BUCKET}
-  #     R2_ENDPOINT: ${R2_BACKUP_ENDPOINT}
-  #     R2_SUBFOLDER: streamcircle
-  #     AWS_ACCESS_KEY_ID: ${R2_BACKUP_ACCESS_KEY_ID}
-  #     AWS_SECRET_ACCESS_KEY: ${R2_BACKUP_SECRET_ACCESS_KEY}
 
   # ── Log Directory Initializer ──────────────────────────────────────────────
   # Ensures log directories exist with proper permissions before services start.
