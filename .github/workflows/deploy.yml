@@ -286,21 +286,7 @@ jobs:
               if [ -n "$PULL_SERVICES" ]; then
                 echo "Pulling rebuilt images:$PULL_SERVICES"
                 docker compose pull $PULL_SERVICES
-              fi
-
-              # For services NOT rebuilt: pull :latest and re-tag as current SHA so
-              # docker-compose can resolve the image by SHA tag at `up` time.
-              # for svc in webapi webapp gateway; do
-              #   case " $PULL_SERVICES " in
-              #     *" $svc "*) ;;
-              #     *)
-              #       img_name="$svc"
-              #       echo "$svc not rebuilt — pulling latest and tagging as $SHA"
-              #       docker pull "$REPO/$img_name:latest"
-              #       docker tag  "$REPO/$img_name:latest" "$REPO/$img_name:$SHA"
-              #       ;;
-              #   esac
-              # done
+              fi        
 
               # Postgres/RabbitMQ come from the shared Infra stack; it must already be running.
               docker network inspect "${INFRA_NETWORK_NAME:-infra-net}" >/dev/null
