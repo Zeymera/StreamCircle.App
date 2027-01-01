@@ -22,14 +22,27 @@ var proxy = builder.Services.AddReverseProxy()
 // Optional Grafana route: only registered when Gateway:GrafanaAppUrl (GRAFANA_APP_URL) is set.
 // Matches that host only (Order 0, ahead of /api and the catch-all) and forwards the original Host
 // header so Grafana's root_url redirects work. YARP proxies WebSockets (Grafana Live) by default.
+// The gateway is the only way into the site, so a bad value must not stop it: the route is skipped
+// and a warning is logged once the host is built.
 string? grafanaHost = null;
-var grafanaAppUrl = builder.Configuration["Gateway:GrafanaAppUrl"];
-if (!string.IsNullOrWhiteSpace(grafanaAppUrl))
-{
-    grafanaHost = new Uri(grafanaAppUrl).Host;
-    var grafanaUrl = builder.Configuration["Gateway:GrafanaUrl"];
-    if (string.IsNullOrWhiteSpace(grafanaUrl)) grafanaUrl = "http://infra-grafana:3000";
+string? grafanaWarning = null;
+var grafanaAppUrl = builder.Configuration["Gateway:GrafanaAppUrl"]?.Trim();
+var grafanaUrl = builder.Configuration["Gateway:GrafanaUrl"]?.Trim();
+if (string.IsNullOrEmpty(grafanaUrl)) grafanaUrl = "http://infra-grafana:3000";
 
+if (!string.IsNullOrEmpty(grafanaAppUrl))
+{
+    var grafanaAppUri = AsHttpUri(grafanaAppUrl);
+    if (grafanaAppUri is null)
+        grafanaWarning = $"Gateway:GrafanaAppUrl (GRAFANA_APP_URL) '{grafanaAppUrl}' is not an absolute http(s) URL such as https://monitor.example.com; the Grafana route is disabled.";
+    else if (AsHttpUri(grafanaUrl) is null)
+        grafanaWarning = $"Gateway:GrafanaUrl (GRAFANA_URL) '{grafanaUrl}' is not an absolute http(s) URL such as http://infra-grafana:3000; the Grafana route is disabled.";
+    else
+        grafanaHost = grafanaAppUri.Host;
+}
+
+if (grafanaHost is not null)
+{
     proxy.LoadFromMemory(
         [
             new RouteConfig
@@ -103,6 +116,9 @@ if (builder.Environment.IsProduction())
 
 var app = builder.Build();
 
+if (grafanaWarning is not null)
+    app.Logger.LogWarning("{Message}", grafanaWarning);
+
 app.MapDefaultEndpoints();
 app.MapHealthChecks("/health/pg-health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
@@ -141,3 +157,12 @@ static string GetBaseDomain(string hostName)
     var parts = hostName.Split('.');
     return parts.Length > 2 ? string.Join('.', parts[^2..]) : hostName;
 }
+
+// "monitor.example.com" has no scheme and "host:8080" parses as an absolute URI whose scheme is "host",
+// so only an http(s) URL with a host counts.
+static Uri? AsHttpUri(string value) =>
+    Uri.TryCreate(value, UriKind.Absolute, out var uri)
+    && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+    && !string.IsNullOrEmpty(uri.Host)
+        ? uri
+        : null;
