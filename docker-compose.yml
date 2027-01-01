@@ -73,7 +73,6 @@ services:
       # OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
-      Resend__ApiKey:       ${RESEND_APIKEY}
       Acs__ConnectionString: ${ACS_CONNECTION_STRING}
       Email__Provider:      ${EMAIL_PROVIDER:-Resend}
       OLLAMA_QWEN3_URI:     ${OLLAMA_URL:-http://infra-ollama:11434}

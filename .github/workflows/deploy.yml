@@ -2,7 +2,7 @@ name: Build & Deploy
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 env:
@@ -122,6 +122,44 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
+      # ── Create/update the app database and its restricted roles on the shared Postgres ──
+      # Uses the Postgres superuser only for this step; the running app never sees it.
+      - name: Provision application database
+        env:
+          POSTGRES_USER:                       ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD:                   ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_HOST:                       ${{ vars.POSTGRES_HOST }}
+          APP_DATABASE_NAME:                   ${{ vars.APP_DATABASE_NAME }}
+          APP_DATABASE_USER:                   ${{ vars.APP_DATABASE_USER }}
+          APP_DATABASE_USER_PASSWORD:          ${{ secrets.APP_DATABASE_USER_PASSWORD }}
+          APP_DATABASE_MIGRATOR_USER:          ${{ vars.APP_DATABASE_MIGRATOR_USER }}
+          APP_DATABASE_MIGRATOR_USER_PASSWORD: ${{ secrets.APP_DATABASE_MIGRATOR_USER_PASSWORD }}
+        run: |
+          for v in POSTGRES_USER POSTGRES_PASSWORD APP_DATABASE_NAME APP_DATABASE_USER APP_DATABASE_USER_PASSWORD \
+                   APP_DATABASE_MIGRATOR_USER APP_DATABASE_MIGRATOR_USER_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::$v is not set"; exit 1; }
+          done
+          {
+            printf 'PGHOST=%s\n'     "${POSTGRES_HOST:-infra-postgres}"
+            printf 'PGUSER=%s\n'     "${POSTGRES_USER}"
+            printf 'PGPASSWORD=%s\n' "${POSTGRES_PASSWORD}"
+            printf 'APP_DATABASE_NAME=%s\n'                   "${APP_DATABASE_NAME}"
+            printf 'APP_DATABASE_USER=%s\n'                   "${APP_DATABASE_USER}"
+            printf 'APP_DATABASE_USER_PASSWORD=%s\n'          "${APP_DATABASE_USER_PASSWORD}"
+            printf 'APP_DATABASE_MIGRATOR_USER=%s\n'          "${APP_DATABASE_MIGRATOR_USER}"
+            printf 'APP_DATABASE_MIGRATOR_USER_PASSWORD=%s\n' "${APP_DATABASE_MIGRATOR_USER_PASSWORD}"
+          } > provision.env
+          chmod 600 provision.env
+          scp -o StrictHostKeyChecking=no provision.env Postgres/provision-app-database.sh \
+            ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}:/opt/streamcircle/
+          ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} \
+            "cd /opt/streamcircle && chmod 600 provision.env && \
+             docker run --rm --network infra-net --env-file provision.env \
+               -v /opt/streamcircle/provision-app-database.sh:/provision.sh:ro \
+               postgres:17-alpine sh -c 'apk add -q --no-cache bash && bash /provision.sh'; \
+             rc=\$?; rm -f provision.env; exit \$rc"
+          rm -f provision.env
+
       # ── Write .env locally so secrets are available, then sync both files ──
       - name: Write .env  
         env:  
@@ -143,6 +181,7 @@ jobs:
           # ASPIRE_BROWSER_TOKEN:         ${{ secrets.ASPIRE_BROWSER_TOKEN }} # checked
           DATAPROTECTION_KEY:           ${{ secrets.DATAPROTECTION_KEY }}   # checked
           LOGGING_FILEPATH:             ${{ vars.LOGGING_FILEPATH }}            # checked
+          POSTGRES_HOST:                ${{ vars.POSTGRES_HOST }}
           
           GOOGLE_CLIENT_ID:             ${{ secrets.GOOGLE_CLIENT_ID }}      # checked
           GOOGLE_CLIENT_SECRET:         ${{ secrets.GOOGLE_CLIENT_SECRET }}  # checked
@@ -156,7 +195,6 @@ jobs:
           STRIPE_EVENT_PASS_PRICE_ID_EUR: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_EUR }}  # checked
           STRIPE_EVENT_PASS_PRICE_ID_TRY: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_TRY }}  # checked
           
-          RESEND_APIKEY:                ${{ secrets.RESEND_APIKEY }}        # checked
           ACS_CONNECTION_STRING:        ${{ secrets.ACS_CONNECTION_STRING }} # checked
           EMAIL_PROVIDER:               ${{ vars.EMAIL_PROVIDER }}          # checked
 
@@ -197,10 +235,10 @@ jobs:
             printf 'STRIPE_EVENT_PASS_PRICE_ID_TRY=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_TRY}"
             # printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
-            printf 'RESEND_APIKEY=%s\n'             "${RESEND_APIKEY}"
             printf 'ACS_CONNECTION_STRING=%s\n'     "${ACS_CONNECTION_STRING}"
             printf 'EMAIL_PROVIDER=%s\n'            "${EMAIL_PROVIDER}"
             printf 'LOGGING_FILEPATH=%s\n'          "${LOGGING_FILEPATH}"
+            printf 'POSTGRES_HOST=%s\n'             "${POSTGRES_HOST}"
             printf 'DEPLOY_COMMIT_SHA=%s\n'          "${{ needs.build.outputs.commit_sha_short }}"
             printf 'DEPLOY_COMMIT_DATE=%s\n'         "${{ needs.build.outputs.commit_date }}"
             printf 'DEPLOY_RUN_NUMBER=%s\n'          "${{ needs.build.outputs.deploy_run_number }}"
@@ -208,43 +246,6 @@ jobs:
             printf 'CRYPTO_EMAIL_ENCYRPTION_KEY=%s\n' "${CRYPTO_EMAIL_ENCYRPTION_KEY}"
             printf 'CRYPTO_EMAIL_HMAC_KEY=%s\n'       "${CRYPTO_EMAIL_HMAC_KEY}"
           } > .env
-
-      # ── Create/update the app database and its restricted roles on the shared Postgres ──
-      # Uses the Postgres superuser only for this step; the running app never sees it.
-      - name: Provision application database
-        env:
-          POSTGRES_USER:                       ${{ secrets.POSTGRES_USER }}
-          POSTGRES_PASSWORD:                   ${{ secrets.POSTGRES_PASSWORD }}
-          APP_DATABASE_NAME:                   ${{ vars.APP_DATABASE_NAME }}
-          APP_DATABASE_USER:                   ${{ vars.APP_DATABASE_USER }}
-          APP_DATABASE_USER_PASSWORD:          ${{ secrets.APP_DATABASE_USER_PASSWORD }}
-          APP_DATABASE_MIGRATOR_USER:          ${{ vars.APP_DATABASE_MIGRATOR_USER }}
-          APP_DATABASE_MIGRATOR_USER_PASSWORD: ${{ secrets.APP_DATABASE_MIGRATOR_USER_PASSWORD }}
-        run: |
-          for v in POSTGRES_USER POSTGRES_PASSWORD APP_DATABASE_NAME APP_DATABASE_USER APP_DATABASE_USER_PASSWORD \
-                   APP_DATABASE_MIGRATOR_USER APP_DATABASE_MIGRATOR_USER_PASSWORD; do
-            [ -n "${!v}" ] || { echo "::error::$v is not set"; exit 1; }
-          done
-          {
-            printf 'PGHOST=infra-postgres\n'
-            printf 'PGUSER=%s\n'     "${POSTGRES_USER}"
-            printf 'PGPASSWORD=%s\n' "${POSTGRES_PASSWORD}"
-            printf 'APP_DATABASE_NAME=%s\n'                   "${APP_DATABASE_NAME}"
-            printf 'APP_DATABASE_USER=%s\n'                   "${APP_DATABASE_USER}"
-            printf 'APP_DATABASE_USER_PASSWORD=%s\n'          "${APP_DATABASE_USER_PASSWORD}"
-            printf 'APP_DATABASE_MIGRATOR_USER=%s\n'          "${APP_DATABASE_MIGRATOR_USER}"
-            printf 'APP_DATABASE_MIGRATOR_USER_PASSWORD=%s\n' "${APP_DATABASE_MIGRATOR_USER_PASSWORD}"
-          } > provision.env
-          chmod 600 provision.env
-          scp -o StrictHostKeyChecking=no provision.env Postgres/provision-app-database.sh \
-            ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}:/opt/streamcircle/
-          ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} \
-            "cd /opt/streamcircle && chmod 600 provision.env && \
-             docker run --rm --network infra-net --env-file provision.env \
-               -v /opt/streamcircle/provision-app-database.sh:/provision.sh:ro \
-               postgres:17-alpine sh -c 'apk add -q --no-cache bash && bash /provision.sh'; \
-             rc=\$?; rm -f provision.env; exit \$rc"
-          rm -f provision.env
 
       - name: Sync files
         run: |
