@@ -1,61 +1,9 @@
 services:
 
-  # ── PostgreSQL ─────────────────────────────────────────────────────────────
-  postgres:
-    image: postgres:18.4
-    container_name: sc_postgres
-    restart: unless-stopped
-    environment:
-      PGDATA:            /var/lib/postgresql/docker
-      POSTGRES_DB:       streamcircle
-      POSTGRES_USER:     sc_user
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      R2_BACKUP_BUCKET: ${R2_BACKUP_BUCKET}
-      R2_BACKUP_ENDPOINT: ${R2_BACKUP_ENDPOINT}
-      R2_BACKUP_SUBFOLDER: ${R2_BACKUP_SUBFOLDER}
-      R2_BACKUP_ACCESS_KEY_ID: ${R2_BACKUP_ACCESS_KEY_ID}
-      R2_BACKUP_SECRET_ACCESS_KEY: ${R2_BACKUP_SECRET_ACCESS_KEY}
-    volumes:
-      - postgres-data:/var/lib/postgresql/docker
-    networks:
-      - db_network
-    ports:
-      - "127.0.0.1:5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sc_user -d streamcircle"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s    
-    logging:
-      driver: "json-file"
-      options: { max-size: "100m", max-file: "10" }
+  # PostgreSQL and RabbitMQ are provided by the shared Infra stack
+  # (infra-postgres:5432, infra-rabbitmq:5672) on the external infra-net network.
+  # The streamcircle database and sc_user role must exist there (see PR notes).
 
-  # postgres_backup:
-  #   image: ghcr.io/${GITHUB_REPOSITORY}/postgres-backup:${IMAGE_TAG:-latest}
-  #   container_name: sc_pg_backup
-  #   depends_on:
-  #     - postgres
-  #   networks:
-  #     - backend
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pgrep cron || exit 1"]
-  #     interval: 30s
-  #     timeout: 5s
-  #     retries: 3
-  #   labels:
-  #     autoheal: "true"
-  #     autoheal.stop.timeout: 60
-  #   environment:
-  #     PGHOST: postgres
-  #     PGDATABASE: streamcircle
-  #     PGUSER: sc_user
-  #     PGPASSWORD: ${POSTGRES_PASSWORD}
-  #     R2_BUCKET: ${R2_BACKUP_BUCKET}
-  #     R2_ENDPOINT: ${R2_BACKUP_ENDPOINT}
-  #     R2_SUBFOLDER: streamcircle
-  #     AWS_ACCESS_KEY_ID: ${R2_BACKUP_ACCESS_KEY_ID}
-  #     AWS_SECRET_ACCESS_KEY: ${R2_BACKUP_SECRET_ACCESS_KEY}
 
   # ── Log Directory Initializer ──────────────────────────────────────────────
   # Ensures log directories exist with proper permissions before services start.
@@ -81,61 +29,6 @@ services:
       echo '[✓] Log directories initialized successfully'
       "
 
-  # ── Ollama (local LLM for AI cover generation) ─────────────────────────────
-  # Runs CPU-only. Model (qwen3:1.7b, ~1.4 GB) is pulled by ollama-init on first
-  # start and persists in the ollama_data volume across restarts.
-  # WebApi reaches it via http://ollama:11434 on the backend network — never
-  # exposed to the internet.
-
-  ollama:
-    image: ollama/ollama:latest
-    container_name: sc_ollama
-    restart: unless-stopped
-    volumes:
-      - ollama_data:/root/.ollama
-    environment:
-      # Keep the model resident in RAM forever instead of unloading after 5 min idle.
-      # Without this, the first cover-generation request after any idle period pays
-      # a ~5–10 s cold-load penalty on top of inference, and 3 parallel requests
-      # all trying to load the model at once was hitting the 60 s API timeout.
-      OLLAMA_KEEP_ALIVE: "-1"
-      # Cap parallel requests so 3 simultaneous cover generations don't fight each
-      # other for the same CPU cores on this small (3.7 GB) server.
-      OLLAMA_NUM_PARALLEL: "1"
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
-    logging:
-      driver: "json-file"
-      options: { max-size: "50m", max-file: "5" }
-
-  # # One-shot: pulls the model into the shared volume so Ollama is ready when
-  # # webapi first calls it. Re-runs are no-ops if the model is already present.
-  ollama-init:
-    image: ollama/ollama:latest
-    container_name: sc_ollama_init
-    restart: no
-    depends_on:
-      ollama:
-        condition: service_healthy
-    volumes:
-      - ollama_data:/root/.ollama
-    environment:
-      OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - >
-        echo '[Ollama] Pulling qwen3:1.7b (one-time, ~1.4 GB)...' &&
-        ollama pull qwen3:1.7b &&
-        echo '[✓] Ollama model ready.'
-    networks:
-      - backend
-
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapi:latest
@@ -143,19 +36,16 @@ services:
     restart: unless-stopped
     user: "1001:1001"
     depends_on:
-      postgres:
-        condition: service_healthy
       init-logs:
         condition: service_completed_successfully
-      ollama:
-        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Metrics__PrometheusPort: "9464"
       AllowedHosts:            "*"
       LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
-        Host=postgres;Port=5432;Database=streamcircle;
-        Username=sc_user;Password=${POSTGRES_PASSWORD}
+        Host=${POSTGRES_HOST:-infra-postgres};Port=${POSTGRES_PORT:-5432};Database=${STREAMCIRCLE_DB_NAME:-streamcircle};
+        Username=${STREAMCIRCLE_DB_USER:-sc_user};Password=${POSTGRES_PASSWORD}
       JwtSetting__SigningKey:  ${JWT_SIGNING_KEY}
       R2__AccessKeyId:         ${R2_ACCESS_KEY_ID}
       R2__SecretKey:           ${R2_SECRET_KEY}
@@ -183,8 +73,8 @@ services:
       Resend__ApiKey:       ${RESEND_APIKEY}
       Acs__ConnectionString: ${ACS_CONNECTION_STRING}
       Email__Provider:      ${EMAIL_PROVIDER:-Resend}
-      OLLAMA_QWEN3_URI:     http://ollama:11434
-      OLLAMA_QWEN3_MODEL:   qwen3:1.7b
+      OLLAMA_QWEN3_URI:     ${OLLAMA_URL:-http://infra-ollama:11434}
+      OLLAMA_QWEN3_MODEL:   ${OLLAMA_MODEL:-qwen3:1.7b}
       Crypto__EmailEncryptionKey: ${CRYPTO_EMAIL_ENCYRPTION_KEY}
       Crypto__EmailHmacKey: ${CRYPTO_EMAIL_HMAC_KEY}
     healthcheck:
@@ -193,13 +83,12 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    labels:
-      autoheal: "true"
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
-      - backend
-      - db_network
+      backend:
+      infra:
+        aliases: [streamcircle-webapi]
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -213,6 +102,7 @@ services:
     # No port mapping — only reachable through the YARP gateway
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Metrics__PrometheusPort: "9464"
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       LOGGING_FILEPATH:     /logs
@@ -242,12 +132,12 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    labels:
-      autoheal: "true"
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
-      - backend
+      backend:
+      infra:
+        aliases: [streamcircle-webapp]
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -273,6 +163,7 @@ services:
       - ${LOGGING_FILEPATH:-./logs}/gateway:/logs
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Metrics__PrometheusPort: "9464"
       AllowedHosts:           "*"
       LOGGING_FILEPATH:       /logs
       Health__WebApiUrl:      http://webapi:8080
@@ -293,10 +184,10 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    labels:
-      autoheal: "true"
     networks:
-      - backend
+      backend:
+      infra:
+        aliases: [streamcircle-gateway]
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -330,62 +221,10 @@ services:
   #     driver: "json-file"
   #     options: { max-size: "100m", max-file: "10" }
 
-  # ── Autoheal ───────────────────────────────────────────────────────────────
-  # Monitors containers with label autoheal=true and restarts them when
-  # they become unhealthy. Docker does not natively restart on unhealthy status.
-  autoheal:
-    image: willfarrell/autoheal:latest
-    container_name: sc_autoheal
-    restart: unless-stopped
-    environment:
-      AUTOHEAL_CONTAINER_LABEL: autoheal   # only restart containers with autoheal=true label
-      AUTOHEAL_INTERVAL:        30          # check every 30 seconds
-      AUTOHEAL_START_PERIOD:    60          # wait 60s before first check (let containers warm up)
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - backend
-    logging:
-      driver: "json-file"
-      options: { max-size: "100m", max-file: "10" }
- # --Docker Event Monitor with Resend Email Alerts────────────────────────────────
- # Listens to Docker events and sends email alerts via Resend API when containers restart or die
-  docker-monitor:
-   image: alpine:3.20
-   container_name: sc_docker_monitor
-   restart: unless-stopped
-   volumes:
-     - /var/run/docker.sock:/var/run/docker.sock
-     - /opt/streamcircle/monitor:/monitor:ro
-   environment:
-     RESEND_APIKEY: ${RESEND_APIKEY}
-     ALERT_EMAIL: ${ALERT_EMAIL}
-   command: |
-     sh -c '
-     apk add --no-cache curl jq docker-cli &&
-     docker events --filter event=restart --filter event=die |
-     while read event; do
-       if [ -f /monitor/deploy.lock ]; then
-         echo "Deploy in progress — skipping alert: $$event"
-         continue
-       fi
-       echo "Docker event: $$event"
-       curl -s -X POST https://api.resend.com/emails \
-         -H "Authorization: Bearer $$RESEND_APIKEY" \
-         -H "Content-Type: application/json" \
-         -d "{\"from\":\"Docker Monitor <alerts@streamcircle.app>\",\"to\":[\"$$ALERT_EMAIL\"],\"subject\":\"Docker Alert\",\"text\":\"$$event\"}"
-     done
-     '
-
 networks:
   backend:
     driver: bridge
-  db_network:
-    name: db_network
+  infra:
+    name: ${INFRA_NETWORK_NAME:-infra-net}
     external: true
 
-volumes:
-  postgres-data:
-    driver: local
-  ollama_data:
-    driver: local

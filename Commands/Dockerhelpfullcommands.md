@@ -37,16 +37,16 @@ ssh -L 18888:localhost:18888 root@49.13.55.0
 
 
   1. Check if the DataProtectionKeys table exists:
-  docker exec sc_postgres psql -U sc_user -d streamcircle -c "\dt"
+  docker exec infra-postgres psql -U sc_user -d streamcircle -c "\dt"
 
   2. Check webapp logs for errors:
   docker logs sc_webapp --tail 100 2>&1 | grep -i "key\|protect\|antiforg\|error\|fail"
 
 
 
-  docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT * FROM "OutboxEmail";' # connect to the postgres
+  docker exec infra-postgres psql -U sc_user -d streamcircle -c 'SELECT * FROM "OutboxEmail";' # connect to the postgres
 
-docker exec sc_postgres psql -U sc_user -d streamcircle -c 'SELECT tablename FROM pg_tables WHERE schemaname = ''public'';'
+docker exec infra-postgres psql -U sc_user -d streamcircle -c 'SELECT tablename FROM pg_tables WHERE schemaname = ''public'';'
 
   docker compose down -v # Stop and remove containers, networks, volumes (data will be lost)
 
