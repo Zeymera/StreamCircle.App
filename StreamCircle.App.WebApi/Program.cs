@@ -189,7 +189,7 @@ app.MapDefaultEndpoints();
 app.MapHealthChecks("/health/pg-health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
     Predicate = r => r.Name == "postgres",
-    ResponseWriter = Microsoft.Extensions.Hosting.Extensions.WriteHealthResponse
+    ResponseWriter = Extensions.WriteHealthResponse
 });
 app.MapAuthenticationEndPoints();
 app.MapDashboardEndPoints();
