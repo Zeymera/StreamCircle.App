@@ -1,7 +1,8 @@
 #!/bin/bash
 # Idempotent. Creates/updates the application database and its two roles on the shared Postgres:
-#   migrator  owns the database and schema public: DML + DDL (used for EF migrations)
-#   app       data access only: SELECT/INSERT/UPDATE/DELETE + sequences, no DDL (used at runtime)
+#   migrator  owns the database and every application schema (public, audits, ...): DML + DDL (used for EF migrations)
+#   app       data access only: SELECT/INSERT/UPDATE/DELETE + sequences, no DDL (used at runtime),
+#             in every application schema of the database (public, audits, ...)
 # Neither role is a superuser, and neither can connect to any other database on the server
 # (CONNECT is revoked from PUBLIC on every other database; roles that could connect before keep an
 # explicit grant, so other applications are unaffected).
@@ -37,23 +38,32 @@ SQL
 
 echo "Schema privileges in $APP_DATABASE_NAME"
 "${PSQL[@]}" -d "$APP_DATABASE_NAME" <<'SQL'
--- objects that already exist (e.g. a database migrated under an older role) move to the migrator
+-- the migrator owns every application schema (public, audits, ...) and the objects in it, so EF migrations can
+-- create new tables and alter existing ones there. Objects that already exist under another owner (a database
+-- migrated under an older role, or created by hand) move to the migrator; system schemas are left alone
 SELECT format('ALTER %s %I.%I OWNER TO %I',
               CASE c.relkind WHEN 'S' THEN 'SEQUENCE' WHEN 'v' THEN 'VIEW' WHEN 'm' THEN 'MATERIALIZED VIEW' ELSE 'TABLE' END,
               n.nspname, c.relname, :'mig')
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relkind IN ('r','p','S','v','m')
+WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' AND c.relkind IN ('r','p','S','v','m')
   AND pg_get_userbyid(c.relowner) <> :'mig'
   -- sequences owned by a column follow their table
   AND NOT (c.relkind = 'S' AND EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype IN ('a','i'))) \gexec
-SELECT format('ALTER SCHEMA public OWNER TO %I', :'mig') \gexec
+SELECT format('ALTER SCHEMA %I OWNER TO %I', nspname, :'mig')
+FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema' \gexec
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-SELECT format('GRANT USAGE ON SCHEMA public TO %I', :'app') \gexec
-SELECT format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO %I', :'app') \gexec
-SELECT format('GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO %I', :'app') \gexec
--- tables/sequences the migrator creates later are usable by the app user automatically
-SELECT format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', :'mig', :'app') \gexec
-SELECT format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO %I', :'mig', :'app') \gexec
+-- the app user gets data access in EVERY application schema (public, audits, ...): all but the system schemas
+SELECT format('GRANT USAGE ON SCHEMA %I TO %I', nspname, :'app')
+FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema' \gexec
+SELECT format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA %I TO %I', nspname, :'app')
+FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema' \gexec
+SELECT format('GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA %I TO %I', nspname, :'app')
+FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema' \gexec
+-- schemas, tables and sequences the migrator creates later are usable by the app user automatically, in any
+-- schema (no IN SCHEMA): EF creates "audits" in the first migration, which runs after this script
+SELECT format('ALTER DEFAULT PRIVILEGES FOR ROLE %I GRANT USAGE ON SCHEMAS TO %I', :'mig', :'app') \gexec
+SELECT format('ALTER DEFAULT PRIVILEGES FOR ROLE %I GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', :'mig', :'app') \gexec
+SELECT format('ALTER DEFAULT PRIVILEGES FOR ROLE %I GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO %I', :'mig', :'app') \gexec
 SQL
 
 echo "Isolation: app and migrator roles may connect to $APP_DATABASE_NAME only"
