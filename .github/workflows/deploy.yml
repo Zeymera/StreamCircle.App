@@ -159,7 +159,6 @@ jobs:
           DOMAIN:                       ${{ vars.DOMAIN }}                      # checked
           
 
-          ALERT_EMAIL:                    ${{ vars.ALERT_EMAIL }}   # checked
           CRYPTO_EMAIL_ENCYRPTION_KEY:    ${{ secrets.CRYPTO_EMAIL_ENCYRPTION_KEY }}  # checked
           CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
 
@@ -194,7 +193,6 @@ jobs:
             printf 'ACS_CONNECTION_STRING=%s\n'     "${ACS_CONNECTION_STRING}"
             printf 'EMAIL_PROVIDER=%s\n'            "${EMAIL_PROVIDER}"
             printf 'LOGGING_FILEPATH=%s\n'          "${LOGGING_FILEPATH}"
-            printf 'ALERT_EMAIL=%s\n'               "${ALERT_EMAIL}"
             printf 'DEPLOY_COMMIT_SHA=%s\n'          "${{ needs.build.outputs.commit_sha_short }}"
             printf 'DEPLOY_COMMIT_DATE=%s\n'         "${{ needs.build.outputs.commit_date }}"
             printf 'DEPLOY_RUN_NUMBER=%s\n'          "${{ needs.build.outputs.deploy_run_number }}"
@@ -222,12 +220,6 @@ jobs:
               set -e
               cd /opt/streamcircle
 
-              # Signal docker-monitor to suppress emails for the duration of this deploy.
-              # The trap removes the lock on exit (success or failure) so alerts resume
-              # automatically even if the deploy script errors out mid-way.
-              mkdir -p /opt/streamcircle/monitor
-              touch /opt/streamcircle/monitor/deploy.lock
-              trap 'rm -f /opt/streamcircle/monitor/deploy.lock' EXIT
 
               DOCKER_CONFIG=$(mktemp -d)
               export DOCKER_CONFIG
@@ -282,8 +274,7 @@ jobs:
               sleep 20
 
               # Start remaining services
-              # docker compose up -d --no-deps webapp gateway aspire-dashboard autoheal docker-monitor
-              docker compose up -d --no-deps webapp gateway autoheal docker-monitor
+              docker compose up -d --no-deps webapp gateway
 
               docker logout ghcr.io
               rm -rf "$DOCKER_CONFIG"

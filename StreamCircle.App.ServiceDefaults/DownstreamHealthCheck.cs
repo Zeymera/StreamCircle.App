@@ -8,7 +8,7 @@ namespace Microsoft.Extensions.Hosting;
 /// <summary>
 /// Probes another service's health endpoint so a single /health page can show the whole stack
 /// (API, PostgreSQL, web app). Failures are reported as Degraded (HTTP 200) so container
-/// healthchecks / autoheal don't restart this service just because a dependency is down.
+/// container healthchecks don't restart this service just because a dependency is down.
 /// </summary>
 public sealed class DownstreamHealthCheck(IHttpClientFactory httpClientFactory, Uri? url, string name) : IHealthCheck
 {

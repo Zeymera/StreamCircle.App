@@ -83,8 +83,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    labels:
-      autoheal: "true"
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
@@ -134,8 +132,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    labels:
-      autoheal: "true"
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
@@ -188,8 +184,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    labels:
-      autoheal: "true"
     networks:
       backend:
       infra:
@@ -226,53 +220,6 @@ services:
   #   logging:
   #     driver: "json-file"
   #     options: { max-size: "100m", max-file: "10" }
-
-  # ── Autoheal ───────────────────────────────────────────────────────────────
-  # Monitors containers with label autoheal=true and restarts them when
-  # they become unhealthy. Docker does not natively restart on unhealthy status.
-  autoheal:
-    image: willfarrell/autoheal:latest
-    container_name: sc_autoheal
-    restart: unless-stopped
-    environment:
-      AUTOHEAL_CONTAINER_LABEL: autoheal   # only restart containers with autoheal=true label
-      AUTOHEAL_INTERVAL:        30          # check every 30 seconds
-      AUTOHEAL_START_PERIOD:    60          # wait 60s before first check (let containers warm up)
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - backend
-    logging:
-      driver: "json-file"
-      options: { max-size: "100m", max-file: "10" }
- # --Docker Event Monitor with Resend Email Alerts────────────────────────────────
- # Listens to Docker events and sends email alerts via Resend API when containers restart or die
-  docker-monitor:
-   image: alpine:3.20
-   container_name: sc_docker_monitor
-   restart: unless-stopped
-   volumes:
-     - /var/run/docker.sock:/var/run/docker.sock
-     - /opt/streamcircle/monitor:/monitor:ro
-   environment:
-     RESEND_APIKEY: ${RESEND_APIKEY}
-     ALERT_EMAIL: ${ALERT_EMAIL}
-   command: |
-     sh -c '
-     apk add --no-cache curl jq docker-cli &&
-     docker events --filter event=restart --filter event=die |
-     while read event; do
-       if [ -f /monitor/deploy.lock ]; then
-         echo "Deploy in progress — skipping alert: $$event"
-         continue
-       fi
-       echo "Docker event: $$event"
-       curl -s -X POST https://api.resend.com/emails \
-         -H "Authorization: Bearer $$RESEND_APIKEY" \
-         -H "Content-Type: application/json" \
-         -d "{\"from\":\"Docker Monitor <alerts@streamcircle.app>\",\"to\":[\"$$ALERT_EMAIL\"],\"subject\":\"Docker Alert\",\"text\":\"$$event\"}"
-     done
-     '
 
 networks:
   backend:
