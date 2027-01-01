@@ -37,5 +37,19 @@ public static partial class DependencyInjectionService
 
         });
         return services;
-    }   
+    }
+
+    /// <summary>
+    /// Creates a context that connects with the migrator role (owner of the database, allowed DDL).
+    /// The regular <see cref="AppDbContext"/> uses the restricted app role, which cannot run migrations.
+    /// </summary>
+    public static AppDbContext CreateMigratorContext(IServiceProvider sp, string migratorConnectionString)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(migratorConnectionString, npgsqlOptions => npgsqlOptions.MigrationsHistoryTable("Migratons"))
+            .AddInterceptors(new AuditInterceptor(
+                sp.GetRequiredService<IHttpContextAccessor>(),
+                sp.GetRequiredService<TimeProvider>()));
+        return new AppDbContext(optionsBuilder.Options, sp.GetRequiredService<IEmailCryptoService>());
+    }
 }

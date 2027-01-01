@@ -2,7 +2,7 @@ services:
 
   # PostgreSQL and RabbitMQ are provided by the shared Infra stack
   # (infra-postgres:5432, infra-rabbitmq:5672) on the external infra-net network.
-  # The streamcircle database and sc_user role must exist there (see PR notes).
+  # The database and its restricted roles are created by the deploy workflow (postgres/provision-app-database.sh).
 
 
   # ── Log Directory Initializer ──────────────────────────────────────────────
@@ -44,8 +44,11 @@ services:
       AllowedHosts:            "*"
       LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
-        Host=${POSTGRES_HOST:-infra-postgres};Port=${POSTGRES_PORT:-5432};Database=${STREAMCIRCLE_DB_NAME:-streamcircle};
-        Username=${STREAMCIRCLE_DB_USER:-sc_user};Password=${POSTGRES_PASSWORD}
+        Host=${POSTGRES_HOST:-infra-postgres};Port=${POSTGRES_PORT:-5432};Database=${APP_DATABASE_NAME};
+        Username=${APP_DATABASE_USER};Password=${APP_DATABASE_USER_PASSWORD}
+      ConnectionStrings__StreamCircleMigrator: >-
+        Host=${POSTGRES_HOST:-infra-postgres};Port=${POSTGRES_PORT:-5432};Database=${APP_DATABASE_NAME};
+        Username=${APP_DATABASE_MIGRATOR_USER};Password=${APP_DATABASE_MIGRATOR_USER_PASSWORD}
       JwtSetting__SigningKey:  ${JWT_SIGNING_KEY}
       R2__AccessKeyId:         ${R2_ACCESS_KEY_ID}
       R2__SecretKey:           ${R2_SECRET_KEY}
