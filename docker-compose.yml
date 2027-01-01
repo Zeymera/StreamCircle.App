@@ -72,7 +72,6 @@ services:
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
       Acs__ConnectionString: ${ACS_CONNECTION_STRING}
-      Email__Provider:      ${EMAIL_PROVIDER:-Acs}
       OLLAMA_QWEN3_URI:     ${OLLAMA_URL:-http://infra-ollama:11434}
       OLLAMA_QWEN3_MODEL:   ${OLLAMA_MODEL:-qwen3:1.7b}
       Crypto__EmailEncryptionKey: ${CRYPTO_EMAIL_ENCYRPTION_KEY}

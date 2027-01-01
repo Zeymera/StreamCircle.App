@@ -2,8 +2,8 @@ namespace StreamCircle.App.WebApi.Services.Abstractions;
 
 /// <summary>
 /// Low-level transport for actually delivering a queued <see cref="Domain.Emails.OutboxEmail"/>.
-/// Swappable so the outbox processor doesn't care whether the wire provider is
-/// Resend or Azure Communication Services (see Email:Provider configuration).
+/// Swappable so the outbox processor doesn't care which wire provider delivers the mail
+/// (Azure Communication Services today).
 /// </summary>
 internal interface IOutboundEmailSender
 {

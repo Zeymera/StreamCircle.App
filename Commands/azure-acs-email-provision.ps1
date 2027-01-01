@@ -1,7 +1,6 @@
 <#
 .SYNOPSIS
-    Provisions Azure Communication Services (ACS) Email as code, for the
-    Resend -> ACS migration (see Program.cs Email:Provider switch).
+    Provisions Azure Communication Services (ACS) Email as code (the WebApi's mail transport).
 
 .DESCRIPTION
     Creates (idempotently — safe to re-run; each step checks whether its
@@ -183,8 +182,6 @@ Write-Host ""
 Write-Host " Next steps:"                                                     -ForegroundColor Green
 Write-Host "   Local dev (run from StreamCircle.App.AppHost):"
 Write-Host "     dotnet user-secrets set `"Parameters:acs-connection-string`" `"<connection-string>`""
-Write-Host "     dotnet user-secrets set `"Parameters:email-provider`" `"Acs`"          # to actually switch over locally"
 Write-Host "   Deploy (GitHub):"
 Write-Host "     gh secret set ACS_CONNECTION_STRING --body `"<connection-string>`""
-Write-Host "     gh variable set EMAIL_PROVIDER --body Acs                              # once verified, to switch prod over"
 Write-Host "=================================================================" -ForegroundColor Green

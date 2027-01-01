@@ -207,7 +207,6 @@ jobs:
           STRIPE_EVENT_PASS_PRICE_ID_TRY: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_TRY }}  # checked
           
           ACS_CONNECTION_STRING:          ${{ secrets.ACS_CONNECTION_STRING }} # checked
-          EMAIL_PROVIDER:                 ${{ vars.EMAIL_PROVIDER }}          # checked
 
           DOMAIN:                         ${{ vars.DOMAIN }}                      # checked
           GRAFANA_APP_URL:                ${{ vars.GRAFANA_APP_URL }}
@@ -247,7 +246,6 @@ jobs:
             printf 'STRIPE_EVENT_PASS_PRICE_ID_TRY=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_TRY}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
             printf 'ACS_CONNECTION_STRING=%s\n'     "${ACS_CONNECTION_STRING}"
-            printf 'EMAIL_PROVIDER=%s\n'            "${EMAIL_PROVIDER}"
             printf 'LOGGING_FILEPATH=%s\n'          "${LOGGING_FILEPATH}"
             printf 'POSTGRES_HOST=%s\n'             "${POSTGRES_HOST}"
             printf 'DEPLOY_COMMIT_SHA=%s\n'          "${{ needs.build.outputs.commit_sha_short }}"

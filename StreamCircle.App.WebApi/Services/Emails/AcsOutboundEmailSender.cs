@@ -5,7 +5,7 @@ using StreamCircle.App.WebApi.Services.Abstractions;
 namespace StreamCircle.App.WebApi.Services.Emails;
 
 /// <summary>
-/// Azure Communication Services transport. Selected via Email:Provider = "Acs".
+/// Azure Communication Services transport.
 /// </summary>
 internal sealed class AcsOutboundEmailSender(EmailClient emailClient) : IOutboundEmailSender
 {
@@ -31,7 +31,7 @@ internal sealed class AcsOutboundEmailSender(EmailClient emailClient) : IOutboun
             : OutboundEmailSendResult.Failed($"ACS send status: {operation.Value.Status}");
     }
 
-    // OutboxEmail.From is stored as "Display Name <address>" (Resend's format). ACS only
+    // OutboxEmail.From is stored as "Display Name <address>". ACS only
     // accepts the bare address here — the display name is configured on the domain's
     // verified MailFrom address in the Azure portal/CLI instead.
     private static string ExtractAddress(string from)
