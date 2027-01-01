@@ -40,6 +40,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Postgres", "Postgres", "{1B
 		Postgres\postgres_backup.sh = Postgres\postgres_backup.sh
 		Postgres\postgres_restore.md = Postgres\postgres_restore.md
 		Postgres\postgres_restore.sh = Postgres\postgres_restore.sh
+		Postgres\provision-app-database.sh = Postgres\provision-app-database.sh
+		Postgres\README.md = Postgres\README.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DockerCommands", "DockerCommands", "{04EE2565-455E-4C4C-8604-A4D68E5F1901}"
