@@ -256,6 +256,11 @@ jobs:
             printf 'CRYPTO_EMAIL_HMAC_KEY=%s\n'       "${CRYPTO_EMAIL_HMAC_KEY}"
           } > .env
 
+          # Docker Compose interpolates $NAME inside .env values, so a password like "ab$xy" silently becomes "ab"
+          # (the database role, created from provision.env, keeps the real one => 28P01 password authentication failed).
+          # Double every $ so the secrets reach the containers unchanged.
+          sed -i 's/\$/$$/g' .env
+
       - name: Sync files
         run: |
           scp -o StrictHostKeyChecking=no docker-compose.yml .env \
@@ -286,12 +291,12 @@ jobs:
               REPO="ghcr.io/${{ needs.build.outputs.repo_lower }}"
               SHA="${{ github.sha }}"
 
-              PULL_SERVICES=""
-              [ "${{ needs.build.outputs.webapi_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapi"
-              [ "${{ needs.build.outputs.webapp_built }}"  = "true" ] && PULL_SERVICES="$PULL_SERVICES webapp"
-              [ "${{ needs.build.outputs.gateway_built }}" = "true" ] && PULL_SERVICES="$PULL_SERVICES gateway"
+              # Always pull all three (:latest). Pulling only what CI rebuilt in THIS run leaves the server on the old
+              # images when an earlier run built them but failed before this step (e.g. during provisioning).
+              # Unchanged images are a cheap no-op.
+              PULL_SERVICES="webapi webapp gateway"
 
-              # Pull freshly built images (SHA + latest tags already pushed by CI)
+              # Pull the images CI pushed (SHA + latest tags)
               if [ -n "$PULL_SERVICES" ]; then
                 echo "Pulling rebuilt images:$PULL_SERVICES"
                 docker compose pull $PULL_SERVICES
