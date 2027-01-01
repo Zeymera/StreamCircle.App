@@ -1,6 +1,7 @@
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Rewrite;
 using StreamCircle.App.Gateway;
+using Yarp.ReverseProxy.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,9 +15,43 @@ builder.Services.AddHealthChecks()
     .AddDownstreamHealthCheck("postgres", builder.Configuration["Health:WebApiUrl"], "/health/pg-health")
     .AddDownstreamHealthCheck("webapp", builder.Configuration["Health:WebAppUrl"], "/health/live");
 
-builder.Services.AddReverseProxy()
+var proxy = builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
     .AddServiceDiscoveryDestinationResolver();
+
+// Optional Grafana route: only registered when Gateway:GrafanaAppUrl (GRAFANA_APP_URL) is set.
+// Matches that host only (Order 0, ahead of /api and the catch-all) and forwards the original Host
+// header so Grafana's root_url redirects work. YARP proxies WebSockets (Grafana Live) by default.
+string? grafanaHost = null;
+var grafanaAppUrl = builder.Configuration["Gateway:GrafanaAppUrl"];
+if (!string.IsNullOrWhiteSpace(grafanaAppUrl))
+{
+    grafanaHost = new Uri(grafanaAppUrl).Host;
+    var grafanaUrl = builder.Configuration["Gateway:GrafanaUrl"];
+    if (string.IsNullOrWhiteSpace(grafanaUrl)) grafanaUrl = "http://infra-grafana:3000";
+
+    proxy.LoadFromMemory(
+        [
+            new RouteConfig
+            {
+                RouteId = "grafana-route",
+                ClusterId = "grafana",
+                Order = 0,
+                Match = new RouteMatch { Hosts = [grafanaHost], Path = "{**catch-all}" },
+                Transforms = [new Dictionary<string, string> { ["RequestHeaderOriginalHost"] = "true" }]
+            }
+        ],
+        [
+            new ClusterConfig
+            {
+                ClusterId = "grafana",
+                Destinations = new Dictionary<string, DestinationConfig>
+                {
+                    ["destination1"] = new() { Address = grafanaUrl }
+                }
+            }
+        ]);
+}
 
 
 if (builder.Environment.IsProduction())
@@ -91,7 +126,7 @@ app.Use(async (ctx, next) =>
     await next();
 });
 
-app.UseBotPathFilter();   // drops /wp-admin, /.env, /phpmyadmin, ... before YARP
+app.UseBotPathFilter(grafanaHost);   // drops /wp-admin, /.env, /phpmyadmin, ... before YARP (not for the Grafana host)
 
 // www -> non-www within the same domain only (never across domains).
 // HTTP -> HTTPS is already handled by UseHttpsRedirection above.

@@ -12,10 +12,18 @@ internal static partial class BotPathFilter
         RegexOptions.IgnoreCase)]
     private static partial Regex Pattern();
 
-    public static IApplicationBuilder UseBotPathFilter(this IApplicationBuilder app)
+    public static IApplicationBuilder UseBotPathFilter(this IApplicationBuilder app, string? exemptHost = null)
     {
         return app.Use(async (ctx, next) =>
         {
+            // The Grafana host is a different app; these path rules are for the main site only.
+            if (exemptHost is not null
+                && ctx.Request.Host.Host.Equals(exemptHost, StringComparison.OrdinalIgnoreCase))
+            {
+                await next();
+                return;
+            }
+
             var path = ctx.Request.Path.Value;
             if (!string.IsNullOrEmpty(path) && Pattern().IsMatch(path))
             {
