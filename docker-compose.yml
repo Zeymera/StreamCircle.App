@@ -40,7 +40,7 @@ services:
         condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: "9464"
+      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
       AllowedHosts:            "*"
       LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
@@ -69,8 +69,6 @@ services:
       Stripe__EventPassPriceIdTry: ${STRIPE_EVENT_PASS_PRICE_ID_TRY}
       Stripe__WebBaseUrl:        https://${DOMAIN}
       WebApp__HealthUrl:         http://webapp:8080/health/live
-      # OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
-      # OTEL_SERVICE_NAME:           streamcircle-webapi
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
       Acs__ConnectionString: ${ACS_CONNECTION_STRING}
@@ -104,7 +102,7 @@ services:
     # No port mapping — only reachable through the YARP gateway
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: "9464"
+      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       LOGGING_FILEPATH:     /logs
@@ -121,8 +119,6 @@ services:
       DEPLOY_COMMIT_DATE:           ${DEPLOY_COMMIT_DATE:-}
       DEPLOY_RUN_NUMBER:            ${DEPLOY_RUN_NUMBER:-0}
       DEPLOY_RUN_ID:                ${DEPLOY_RUN_ID:-}
-      # OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
-      # OTEL_SERVICE_NAME:           streamcircle-webapp
     depends_on:
       webapi:
         condition: service_healthy
@@ -165,13 +161,11 @@ services:
       - ${LOGGING_FILEPATH:-./logs}/gateway:/logs
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: "9464"
+      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
       AllowedHosts:           "*"
       LOGGING_FILEPATH:       /logs
       Health__WebApiUrl:      http://webapi:8080
       Health__WebAppUrl:      http://webapp:8080
-      #OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
-      #OTEL_SERVICE_NAME:           streamcircle-gateway
     depends_on:
       webapp:
         condition: service_healthy

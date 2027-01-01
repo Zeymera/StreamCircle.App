@@ -17,6 +17,7 @@ public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
+    private const string PrometheusScrapePath = "/metrics";
 
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
@@ -76,19 +77,61 @@ public static class Extensions
 
             });
 
-        // Prometheus scrape endpoint on its own listener (not Kestrel), so it is never routed
-        // through the public gateway. Enabled only when Metrics:PrometheusPort is set
-        // (docker-compose sets the port to 9464 for infra-net scraping).
-        var prometheusPort = int.TryParse(builder.Configuration["Metrics:PrometheusPort"], out var port) ? port : 0;
-        if (prometheusPort > 0)
-        {
-            builder.Services.AddOpenTelemetry()
-                .WithMetrics(m => m.AddPrometheusHttpListener(o => { o.Host = "+"; o.Port = prometheusPort; }));
-        }
+        AddPrometheusScrapeEndpoint(builder);
 
         builder.AddOpenTelemetryExporters();
 
         return builder;
+    }
+
+    // Prometheus scrape endpoint on its own listener (not Kestrel), so it is never routed through
+    // the public gateway. Enabled only when Metrics:PrometheusPort is set (docker-compose sets 9464).
+    // Infra's Prometheus scrapes http://streamcircle-<service>:9464/metrics over infra-net
+    // (Infra/prometheus/targets/streamcircle.yml). A port value that is not usable disables the
+    // endpoint with a warning; it must never stop the app from starting.
+    private static void AddPrometheusScrapeEndpoint(IHostApplicationBuilder builder)
+    {
+        var setting = builder.Configuration["Metrics:PrometheusPort"];
+        if (string.IsNullOrWhiteSpace(setting))
+        {
+            return;
+        }
+
+        if (!int.TryParse(setting, out var port) || port is < 1 or > 65535)
+        {
+            builder.Services.AddHostedService(sp => new PrometheusDisabledNotice(
+                sp.GetRequiredService<ILoggerFactory>().CreateLogger("StreamCircle.Prometheus"), setting));
+            return;
+        }
+
+        builder.Services.AddOpenTelemetry()
+            .WithMetrics(metrics => metrics.AddPrometheusHttpListener(o =>
+            {
+                o.Port = port;
+                o.ScrapeEndpointPath = PrometheusScrapePath;
+
+                // The exporter parses Host as a URI host, so the wildcard "+" cannot be set through it
+                // (it threw UriFormatException at startup). Swap it into the prefix afterwards: all
+                // interfaces and any Host header, which is what a scrape for streamcircle-<service>:9464 sends.
+                o.ConfigureHttpListener = (_, listener) =>
+                {
+                    listener.Prefixes.Clear();
+                    listener.Prefixes.Add($"http://+:{port}{PrometheusScrapePath}/");
+                };
+            }));
+    }
+
+    private sealed class PrometheusDisabledNotice(ILogger logger, string setting) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            logger.LogWarning(
+                "Prometheus scrape endpoint disabled: Metrics:PrometheusPort '{Value}' is not a valid TCP port (1-65535).",
+                setting);
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
