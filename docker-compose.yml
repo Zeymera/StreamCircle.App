@@ -166,6 +166,9 @@ services:
       LOGGING_FILEPATH:       /logs
       Health__WebApiUrl:      http://webapi:8080
       Health__WebAppUrl:      http://webapp:8080
+      # Optional Grafana route (empty = no route). GRAFANA_APP_URL is the public URL, e.g. https://monitoring.<domain>
+      Gateway__GrafanaAppUrl: ${GRAFANA_APP_URL:-}
+      Gateway__GrafanaUrl:    ${GRAFANA_URL:-http://infra-grafana:3000}
     depends_on:
       webapp:
         condition: service_healthy
