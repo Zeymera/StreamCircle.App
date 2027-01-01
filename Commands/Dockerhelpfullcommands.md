@@ -31,7 +31,7 @@ docker system df # Check disk usage by Docker — if the disk is full, container
 
 #aspire access
 
-ssh -L 18888:localhost:18888 root@49.13.55.0
+ssh -L 18888:localhost:18888 root@<server-ip>
 
  http://localhost:18888
 
