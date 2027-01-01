@@ -6,7 +6,9 @@
 # (CONNECT is revoked from PUBLIC on every other database; roles that could connect before keep an
 # explicit grant, so other applications are unaffected).
 #
-# Connection (superuser): PGHOST, PGPORT, PGUSER, PGPASSWORD. Needs psql >= 15 (\getenv).
+# Connection (superuser): PGHOST, PGUSER, PGPASSWORD (PGPORT optional). The deploy workflow streams this
+# script into bash inside the Postgres container: docker exec -i --env-file provision.env <container> bash -s
+# Needs psql >= 15 (\getenv), which is the server's own psql there.
 # Secrets are read from the environment by psql itself; they never appear on a command line.
 set -euo pipefail
 : "${APP_DATABASE_NAME:?}" "${APP_DATABASE_USER:?}" "${APP_DATABASE_USER_PASSWORD:?}"

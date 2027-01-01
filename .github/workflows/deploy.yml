@@ -122,9 +122,16 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      # ── Create/update the app database and its restricted roles on the shared Postgres ──
-      # Uses the Postgres superuser only for this step; the running app never sees it.
-      - name: Provision application database
+      # ── Step 1: create/update the application database, its users and their permissions ──
+      # Connects to the Postgres container (POSTGRES_HOST) as the superuser (POSTGRES_USER / POSTGRES_PASSWORD)
+      # and runs Postgres/provision-app-database.sh inside it. The script is idempotent and does:
+      #   1. roles        create the migrator (owns the DB, runs EF migrations) and the app (runtime) login roles
+      #   2. database     create the database owned by the migrator and close it to PUBLIC
+      #   3. permissions  app role: SELECT/INSERT/UPDATE/DELETE + sequences, also on tables created later
+      #   4. isolation    both roles may connect to this database only
+      # It runs inside the server's own container, so psql is always the server's version: no client image,
+      # Docker network or port to configure. The superuser is used only in this step; the app never sees it.
+      - name: Create application database, users and permissions
         env:
           POSTGRES_USER:                       ${{ secrets.POSTGRES_USER }}
           POSTGRES_PASSWORD:                   ${{ secrets.POSTGRES_PASSWORD }}
@@ -139,8 +146,13 @@ jobs:
                    APP_DATABASE_MIGRATOR_USER APP_DATABASE_MIGRATOR_USER_PASSWORD; do
             [ -n "${!v}" ] || { echo "::error::$v is not set"; exit 1; }
           done
+          # POSTGRES_HOST is the name of the Postgres container (the same name the app connects to).
+          # It is placed into a remote command line, so allow plain names only.
+          PG_HOST="${POSTGRES_HOST:-infra-postgres}"
+          [[ "$PG_HOST" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::POSTGRES_HOST must be a plain host/container name"; exit 1; }
+          trap 'rm -f provision.env' EXIT
           {
-            printf 'PGHOST=%s\n'     "${POSTGRES_HOST:-infra-postgres}"
+            printf 'PGHOST=%s\n'     "${PG_HOST}"
             printf 'PGUSER=%s\n'     "${POSTGRES_USER}"
             printf 'PGPASSWORD=%s\n' "${POSTGRES_PASSWORD}"
             printf 'APP_DATABASE_NAME=%s\n'                   "${APP_DATABASE_NAME}"
@@ -150,15 +162,13 @@ jobs:
             printf 'APP_DATABASE_MIGRATOR_USER_PASSWORD=%s\n' "${APP_DATABASE_MIGRATOR_USER_PASSWORD}"
           } > provision.env
           chmod 600 provision.env
-          scp -o StrictHostKeyChecking=no provision.env Postgres/provision-app-database.sh \
+          scp -o StrictHostKeyChecking=no provision.env \
             ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}:/opt/streamcircle/
+          # The script is streamed over ssh into `bash` inside the container (needs a Debian-based Postgres image).
           ssh -o StrictHostKeyChecking=no ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }} \
             "cd /opt/streamcircle && chmod 600 provision.env && \
-             docker run --rm --network infra-net --env-file provision.env \
-               -v /opt/streamcircle/provision-app-database.sh:/provision.sh:ro \
-               postgres:17-alpine sh -c 'apk add -q --no-cache bash && bash /provision.sh'; \
-             rc=\$?; rm -f provision.env; exit \$rc"
-          rm -f provision.env
+             docker exec -i --env-file provision.env '${PG_HOST}' bash -s; \
+             rc=\$?; rm -f provision.env; exit \$rc" < Postgres/provision-app-database.sh
 
       # ── Write .env locally so secrets are available, then sync both files ──
       - name: Write .env  
