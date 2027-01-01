@@ -159,7 +159,12 @@ var app = builder.Build();
 try
 {
     using var scope = app.Services.CreateScope();
-    var appDbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // Migrations need DDL rights: use the migrator connection when configured, else the app connection.
+    var migratorConnectionString = builder.Configuration.GetConnectionString("StreamCircleMigrator");
+    using var migratorContext = string.IsNullOrWhiteSpace(migratorConnectionString)
+        ? null
+        : DependencyInjectionService.CreateMigratorContext(scope.ServiceProvider, migratorConnectionString);
+    var appDbContext = migratorContext ?? scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var crypto = scope.ServiceProvider.GetRequiredService<IEmailCryptoService>();
     var migrationLogger = scope.ServiceProvider.GetRequiredService<ILogger<DatabaseMigrationService>>();
     await new DatabaseMigrationService(appDbContext, crypto, builder.Configuration, migrationLogger).MigrateAsync();
