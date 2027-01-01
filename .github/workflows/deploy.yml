@@ -166,7 +166,8 @@ jobs:
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/
           # The script is streamed over ssh into `bash` inside the container (needs a Debian-based Postgres image).
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            "mkdir /opt/streamcircle && \
+            "rm -rf /opt/streamcircle && \
+             mkdir -p /opt/streamcircle && \
              cd /opt/streamcircle && chmod 600 provision.env && \
              docker exec -i --env-file provision.env '${PG_HOST}' bash -s; \
              rc=\$?; rm -f /opt/streamcircle; exit \$rc" < Postgres/provision-app-database.sh
@@ -179,38 +180,36 @@ jobs:
           APP_DATABASE_USER_PASSWORD:          ${{ secrets.APP_DATABASE_USER_PASSWORD }}
           APP_DATABASE_MIGRATOR_USER:          ${{ vars.APP_DATABASE_MIGRATOR_USER }}
           APP_DATABASE_MIGRATOR_USER_PASSWORD: ${{ secrets.APP_DATABASE_MIGRATOR_USER_PASSWORD }}
-          ADMIN_PASS:                   ${{ secrets.ADMIN_PASS }}           # checked
-          TEST_USER_PASS:               ${{ secrets.TEST_USER_PASS }}        # checked 
+          ADMIN_PASS:                     ${{ secrets.ADMIN_PASS }}           # checked
+          TEST_USER_PASS:                 ${{ secrets.TEST_USER_PASS }}        # checked 
           
-          R2_ACCESS_KEY_ID:             ${{ secrets.R2_ACCESS_KEY_ID }}        # checked
-          R2_SECRET_KEY:                ${{ secrets.R2_SECRET_KEY }}        # checked
-          R2_ACCOUNT_ID:                ${{ secrets.R2_ACCOUNT_ID }}          # checked
-          R2_BUCKET_NAME:               ${{ vars.R2_BUCKET_NAME }}            # checked
-          R2_CDN_URL:                   ${{ vars.R2_CDN_URL }}                  # checked
+          R2_ACCESS_KEY_ID:               ${{ secrets.R2_ACCESS_KEY_ID }}        # checked
+          R2_SECRET_KEY:                  ${{ secrets.R2_SECRET_KEY }}        # checked
+          R2_ACCOUNT_ID:                  ${{ secrets.R2_ACCOUNT_ID }}          # checked
+          R2_BUCKET_NAME:                 ${{ vars.R2_BUCKET_NAME }}            # checked
+          R2_CDN_URL:                     ${{ vars.R2_CDN_URL }}                  # checked
 
-          JWT_SIGNING_KEY:              ${{ secrets.JWT_SIGNING_KEY }}      # checked
-          # ASPIRE_BROWSER_TOKEN:         ${{ secrets.ASPIRE_BROWSER_TOKEN }} # checked
-          DATAPROTECTION_KEY:           ${{ secrets.DATAPROTECTION_KEY }}   # checked
-          LOGGING_FILEPATH:             ${{ vars.LOGGING_FILEPATH }}            # checked
-          POSTGRES_HOST:                ${{ vars.POSTGRES_HOST }}
+          JWT_SIGNING_KEY:                ${{ secrets.JWT_SIGNING_KEY }}      # checked
+          DATAPROTECTION_KEY:             ${{ secrets.DATAPROTECTION_KEY }}   # checked
+          LOGGING_FILEPATH:               ${{ vars.LOGGING_FILEPATH }}            # checked
+          POSTGRES_HOST:                  ${{ vars.POSTGRES_HOST }}
           
-          GOOGLE_CLIENT_ID:             ${{ secrets.GOOGLE_CLIENT_ID }}      # checked
-          GOOGLE_CLIENT_SECRET:         ${{ secrets.GOOGLE_CLIENT_SECRET }}  # checked
+          GOOGLE_CLIENT_ID:               ${{ secrets.GOOGLE_CLIENT_ID }}      # checked
+          GOOGLE_CLIENT_SECRET:           ${{ secrets.GOOGLE_CLIENT_SECRET }}  # checked
           
-          FACEBOOK_APP_ID:              ${{ secrets.FACEBOOK_APP_ID }}       # checked
-          FACEBOOK_APP_SECRET:          ${{ secrets.FACEBOOK_APP_SECRET }}   # checked
+          FACEBOOK_APP_ID:                ${{ secrets.FACEBOOK_APP_ID }}       # checked
+          FACEBOOK_APP_SECRET:            ${{ secrets.FACEBOOK_APP_SECRET }}   # checked
           
-          STRIPE_SECRET_KEY:            ${{ secrets.STRIPE_SECRET_KEY }}     # checked
-          STRIPE_WEBHOOK_SECRET:        ${{ secrets.STRIPE_WEBHOOK_SECRET }} # checked
+          STRIPE_SECRET_KEY:              ${{ secrets.STRIPE_SECRET_KEY }}     # checked
+          STRIPE_WEBHOOK_SECRET:          ${{ secrets.STRIPE_WEBHOOK_SECRET }} # checked
           STRIPE_EVENT_PASS_PRICE_ID_USD: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_USD }}  # checked
           STRIPE_EVENT_PASS_PRICE_ID_EUR: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_EUR }}  # checked
           STRIPE_EVENT_PASS_PRICE_ID_TRY: ${{ vars.STRIPE_EVENT_PASS_PRICE_ID_TRY }}  # checked
           
-          ACS_CONNECTION_STRING:        ${{ secrets.ACS_CONNECTION_STRING }} # checked
-          EMAIL_PROVIDER:               ${{ vars.EMAIL_PROVIDER }}          # checked
+          ACS_CONNECTION_STRING:          ${{ secrets.ACS_CONNECTION_STRING }} # checked
+          EMAIL_PROVIDER:                 ${{ vars.EMAIL_PROVIDER }}          # checked
 
-          DOMAIN:                       ${{ vars.DOMAIN }}                      # checked
-          
+          DOMAIN:                         ${{ vars.DOMAIN }}                      # checked
 
           CRYPTO_EMAIL_ENCYRPTION_KEY:    ${{ secrets.CRYPTO_EMAIL_ENCYRPTION_KEY }}  # checked
           CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
@@ -244,7 +243,6 @@ jobs:
             printf 'STRIPE_EVENT_PASS_PRICE_ID_USD=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_USD}"
             printf 'STRIPE_EVENT_PASS_PRICE_ID_EUR=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_EUR}"
             printf 'STRIPE_EVENT_PASS_PRICE_ID_TRY=%s\n' "${STRIPE_EVENT_PASS_PRICE_ID_TRY}"
-            # printf 'ASPIRE_BROWSER_TOKEN=%s\n'      "${ASPIRE_BROWSER_TOKEN}"
             printf 'DATAPROTECTION_KEY=%s\n'        "${DATAPROTECTION_KEY}"
             printf 'ACS_CONNECTION_STRING=%s\n'     "${ACS_CONNECTION_STRING}"
             printf 'EMAIL_PROVIDER=%s\n'            "${EMAIL_PROVIDER}"
@@ -326,10 +324,10 @@ jobs:
               # surfaced once because old image layers / build cache / stopped
               # containers were piling up. Keep last 48h so a quick rollback can
               # still pull the previous image from the local cache.
-              echo "Pruning Docker artifacts older than 48h..."
-              docker image     prune -af --filter "until=48h" || true
-              docker container prune -f  --filter "until=48h" || true
-              docker builder   prune -af --filter "until=48h" || true
+              echo "Pruning Docker artifacts older than 24h..."
+              docker image     prune -af --filter "until=24h" || true
+              docker container prune -f  --filter "until=24h" || true
+              docker builder   prune -af --filter "until=24h" || true
               docker volume    prune -f                       || true
               df -h | head -5
               echo "Deploy complete."
