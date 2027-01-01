@@ -166,7 +166,7 @@ jobs:
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/
           # The script is streamed over ssh into `bash` inside the container (needs a Debian-based Postgres image).
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            "mkdir /opt/streamcircle
+            "mkdir /opt/streamcircle && \
              cd /opt/streamcircle && chmod 600 provision.env && \
              docker exec -i --env-file provision.env '${PG_HOST}' bash -s; \
              rc=\$?; rm -f /opt/streamcircle; exit \$rc" < Postgres/provision-app-database.sh
