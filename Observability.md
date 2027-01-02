@@ -111,8 +111,8 @@ Every signal of every service carries:
 - Receive OTLP on 4317 (gRPC) and, if wanted, 4318 (HTTP). The apps send to the address in `OTEL_EXPORTER_OTLP_ENDPOINT`.
 - Resource attributes to use as labels: `service.name` (`webapi`, `webapp`, `gateway`), `service.namespace`, `service.version`,
   `service.instance.id` (per process start; not a metric label), `deployment.environment.name`.
-- The services no longer open the Prometheus scrape port 9464 (`Metrics:PrometheusPort` and the `METRICS_PROMETHEUS_PORT` variable are
-  gone). `prometheus/targets/streamcircle.yml` of the Infra project has nothing to scrape any more; the metrics arrive through the collector.
+- Prometheus does not scrape these services and they open no metrics port; their metrics reach it only through the collector. A scrape
+  target for them in the Infra project (`prometheus/targets/streamcircle.yml`) is not needed and can be deleted.
 - Order of the rollout: collector first, then the GitHub variable `OTEL_EXPORTER_OTLP_ENDPOINT` (and optionally the protocol and resource
   attributes), then the deploy of this project.
 - The deploy applies one migration (`OutboxEmails.TraceParent`, a nullable column) when the WebApi starts.

@@ -90,9 +90,8 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
-      backend:
-      infra:
-        aliases: [streamcircle-webapi]
+      - backend
+      - infra
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -140,9 +139,8 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
-      backend:
-      infra:
-        aliases: [streamcircle-webapp]
+      - backend
+      - infra
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -194,9 +192,8 @@ services:
       retries: 3
       start_period: 60s
     networks:
-      backend:
-      infra:
-        aliases: [streamcircle-gateway]
+      - backend
+      - infra
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
