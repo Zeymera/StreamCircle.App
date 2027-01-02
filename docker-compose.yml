@@ -92,6 +92,7 @@ services:
       OLLAMA_QWEN3_MODEL:   ${OLLAMA_MODEL:-qwen3:1.7b}
       Crypto__EmailEncryptionKey: ${CRYPTO_EMAIL_ENCYRPTION_KEY}
       Crypto__EmailHmacKey: ${CRYPTO_EMAIL_HMAC_KEY}
+    # No port mapping — reached by the shared gateway (zeymera-gateway) as sc_webapi:8080 on infra-net
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
