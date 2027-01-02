@@ -1,7 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 WORKDIR /app
-EXPOSE 8080
-ENV HTTP_PORTS=8080
 
 # Compiles the Tailwind utility classes used across the .razor files into a static
 # wwwroot/css/tailwind.css *before* `dotnet publish` runs, since the dotnet SDK image below
