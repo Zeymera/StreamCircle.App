@@ -101,12 +101,8 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
-      backend:
-      infra:
-        aliases:
-          # The shared gateway still calls the API (its routes and health probes) as sc_webapi:8080. Remove this alias when
-          # its configuration says sc_streamcircle_webapi.
-          - sc_webapi
+      - backend
+      - infra
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -117,7 +113,7 @@ services:
     container_name: sc_streamcircle_webapp
     restart: unless-stopped
     user: "1001:1001"
-    # No port mapping: only reachable through the shared public gateway, over infra-net on port 8080 (see the alias below)
+    # No port mapping: only reachable through the shared public gateway, over infra-net on port 8080
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
@@ -157,12 +153,8 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
-      backend:
-      infra:
-        aliases:
-          # The shared gateway still calls the web app (its routes and health probes) as sc_webapp:8080. Remove this alias
-          # when its configuration says sc_streamcircle_webapp.
-          - sc_webapp
+      - backend
+      - infra
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
