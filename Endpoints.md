@@ -690,13 +690,10 @@ A wrapper like:
 {
   "data": { /* ... */ },
   "error": "file_too_large",
-  "errorDescription": "File is too large. Maximum allowed size: 500 MB.",
-  "requestStartTime": "2026-06-14T17:32:10.120Z",
-  "requestFinishTime": "2026-06-14T17:32:11.340Z"
+  "errorDescription": "File is too large. Maximum allowed size: 500 MB."
 }
 ```
 would be a **breaking change** for every consumer (WebApp's `EventApiClient`, `upload.js`, mobile clients if any) since today's responses are unwrapped DTOs, raw bytes/streams (QR PNGs, ZIP downloads, thumbnails), and a `Guid`/string in a couple of spots. Worth discussing before committing:
 - **Scope**: apply only to JSON endpoints (not file/stream endpoints), and only to new/changed endpoints first, or do a coordinated big-bang rewrite + client update?
-- **Timing fields**: `RequestStartTime`/`RequestFinishTime` are usually better as response headers (`Server-Timing`) or middleware-emitted logs than JSON body fields, since they bloat every payload and most clients never read them.
 - **Error shape**: the `UploadErrorResponse { Code, Params }` pattern just introduced for uploads is a good fit for an `error`/`errorDescription`-style field — could be generalized as the `error` part of an envelope rather than introducing a second error format.
 - **Migration path**: introducing `ApiResponse<T>` as a result-wrapping convention in new endpoints, with a middleware/filter that wraps `TypedResults` automatically, would avoid touching every handler at once.
