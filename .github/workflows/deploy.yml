@@ -215,7 +215,10 @@ jobs:
           GRAFANA_APP_URL:                ${{ vars.GRAFANA_APP_URL }}
 
           # OpenTelemetry (all optional; empty = nothing is exported). Variables are created by the owner, not by this workflow.
+          # The endpoint (for example http://otel-collector) and its port (for example 4317) are joined below into the one full URL
+          # that the apps and docker-compose.yml read as OTEL_EXPORTER_OTLP_ENDPOINT.
           OTEL_EXPORTER_OTLP_ENDPOINT:    ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_ENDPOINT_PORT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT_PORT }}
           OTEL_EXPORTER_OTLP_PROTOCOL:    ${{ vars.OTEL_EXPORTER_OTLP_PROTOCOL }}
           OTEL_RESOURCE_ATTRIBUTES:       ${{ vars.OTEL_RESOURCE_ATTRIBUTES }}
 
@@ -223,6 +226,21 @@ jobs:
           CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
 
         run: |
+          # OTLP endpoint = OTEL_EXPORTER_OTLP_ENDPOINT + ":" + OTEL_EXPORTER_OTLP_ENDPOINT_PORT, written as one URL.
+          #   endpoint empty                               -> nothing is written (no export)
+          #   port empty                                   -> the endpoint as it is
+          #   endpoint already ends with :digits           -> the endpoint as it is (the port is not added twice)
+          # Blanks and line breaks are dropped (a pasted value would break the .env file); a port that is not a number is ignored.
+          OTLP_ENDPOINT="${OTEL_EXPORTER_OTLP_ENDPOINT//[[:space:]]/}"
+          OTLP_PORT="${OTEL_EXPORTER_OTLP_ENDPOINT_PORT//[[:space:]]/}"
+          if [ -n "$OTLP_ENDPOINT" ] && [ -n "$OTLP_PORT" ] && ! [[ "${OTLP_ENDPOINT%/}" =~ :[0-9]+$ ]]; then
+            if [[ "$OTLP_PORT" =~ ^[0-9]+$ ]]; then
+              OTLP_ENDPOINT="${OTLP_ENDPOINT%/}:${OTLP_PORT}"
+            else
+              echo "::warning::OTEL_EXPORTER_OTLP_ENDPOINT_PORT is not a number, so it is ignored"
+            fi
+          fi
+
           # Use printf to safely write each value — prevents shell expansion
           # of special characters ($, !, \, `) that corrupt heredoc output.
           {
@@ -243,7 +261,7 @@ jobs:
             printf 'R2_CDN_URL=%s\n'         "${R2_CDN_URL}"
             printf 'DOMAIN=%s\n'             "${DOMAIN}"
             printf 'GRAFANA_APP_URL=%s\n'    "${GRAFANA_APP_URL}"
-            printf 'OTEL_EXPORTER_OTLP_ENDPOINT=%s\n' "${OTEL_EXPORTER_OTLP_ENDPOINT}"
+            [ -z "$OTLP_ENDPOINT" ] || printf 'OTEL_EXPORTER_OTLP_ENDPOINT=%s\n' "${OTLP_ENDPOINT}"
             printf 'OTEL_EXPORTER_OTLP_PROTOCOL=%s\n' "${OTEL_EXPORTER_OTLP_PROTOCOL}"
             printf 'OTEL_RESOURCE_ATTRIBUTES=%s\n'    "${OTEL_RESOURCE_ATTRIBUTES}"
             printf 'GOOGLE_CLIENT_ID=%s\n'   "${GOOGLE_CLIENT_ID}"

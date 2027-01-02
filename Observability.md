@@ -32,6 +32,12 @@ The code reads only the standard OpenTelemetry variables. Nothing is in `appsett
 service (empty by default). The deploy workflow writes them to `/opt/streamcircle/.env` from the **optional** GitHub variables of
 the same names. Until the endpoint variable exists, nothing is exported. The Aspire AppHost sets its own `OTEL_*` values for development.
 
+The endpoint comes in two variables, and the workflow joins them into the one full URL that is written as `OTEL_EXPORTER_OTLP_ENDPOINT`
+(the apps and compose keep reading a single URL): `OTEL_EXPORTER_OTLP_ENDPOINT` (for example `http://otel-collector`, no port) and
+`OTEL_EXPORTER_OTLP_ENDPOINT_PORT` (for example `4317`). Endpoint empty: nothing is written and nothing is exported. Port empty, or the
+endpoint already ends with `:digits`: the endpoint as it is (the port is never added twice). Blanks are dropped, a port that is not a
+number is ignored with a warning. Port 4317 is gRPC, the default; for 4318 also set `OTEL_EXPORTER_OTLP_PROTOCOL` to `http/protobuf`.
+
 **If the collector is down the apps keep working.** Export runs on background threads, in bounded queues; what cannot be sent is
 dropped (no disk buffer), memory stays flat and requests do not slow down. With `http/protobuf` the exporter takes its `HttpClient`
 from `IHttpClientFactory`; the standard resilience handler is removed from those three named clients (`AddOpenTelemetryExporters`),
@@ -113,8 +119,8 @@ Every signal of every service carries:
   `service.instance.id` (per process start; not a metric label), `deployment.environment.name`.
 - Prometheus does not scrape these services and they open no metrics port; their metrics reach it only through the collector. A scrape
   target for them in the Infra project (`prometheus/targets/streamcircle.yml`) is not needed and can be deleted.
-- Order of the rollout: collector first, then the GitHub variable `OTEL_EXPORTER_OTLP_ENDPOINT` (and optionally the protocol and resource
-  attributes), then the deploy of this project.
+- Order of the rollout: collector first, then the GitHub variables `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_ENDPOINT_PORT`
+  (and optionally the protocol and resource attributes), then the deploy of this project.
 - The deploy applies one migration (`OutboxEmails.TraceParent`, a nullable column) when the WebApi starts.
 
 ## Add a source
