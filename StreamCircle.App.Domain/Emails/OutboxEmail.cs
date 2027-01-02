@@ -19,6 +19,9 @@ public sealed class OutboxEmail : NonAuditableEntity<int>
     public string? ErrorMessage { get; private set; }
     public int RetryCount { get; private set; }
 
+    /// <summary>W3C traceparent of the request that queued the e-mail, so the send continues that trace. Null for older rows.</summary>
+    public string? TraceParent { get; private set; }
+
     public static OutboxEmail Create(string from, string to, string subject, string htmlBody, DateTime createdAt) =>
         new()
         {
@@ -29,6 +32,8 @@ public sealed class OutboxEmail : NonAuditableEntity<int>
             Status = OutboxEmailStatus.Pending,
             CreatedAt = createdAt,
         };
+
+    public void SetTraceParent(string? traceParent) => TraceParent = traceParent;
 
     public void MarkProcessing(DateTime lockedAt)
     {

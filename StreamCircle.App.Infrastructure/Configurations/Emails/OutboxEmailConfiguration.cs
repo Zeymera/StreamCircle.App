@@ -28,6 +28,8 @@ internal sealed class OutboxEmailConfiguration(IEmailCryptoService crypto) : IEn
                .HasConversion<string>()
                .HasMaxLength(20);
         builder.Property(e => e.ErrorMessage).HasMaxLength(2000);
+        // "00-<32 hex trace id>-<16 hex span id>-<2 hex flags>" is always 55 characters.
+        builder.Property(e => e.TraceParent).HasMaxLength(55);
 
         builder.HasIndex(e => new { e.Status, e.CreatedAt });
     }

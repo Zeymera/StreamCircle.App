@@ -35,17 +35,18 @@ internal static class ContactEndpoints
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Contact: API call failed for {Email}.", email);
+                logger.LogError(ex, "Contact: API call failed.");
                 return Results.Redirect("/contact?error=server");
             }
 
             if (!response.IsSuccessStatusCode)
             {
-                logger.LogWarning("Contact: API returned {Status} for {Email}.", response.StatusCode, email);
+                logger.LogWarning("Contact: API returned {Status}.", response.StatusCode);
                 return Results.Redirect("/contact?error=server");
             }
 
-            logger.LogInformation("Contact: submission accepted for {Email}.", email);
+            // The API logs the submission with a masked address; the form values are not logged here.
+            logger.LogInformation("Contact: submission accepted.");
             return Results.Redirect("/contact?success=true");
         }).AllowAnonymous();
 

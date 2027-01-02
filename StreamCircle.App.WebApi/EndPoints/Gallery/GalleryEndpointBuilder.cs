@@ -222,10 +222,11 @@ internal static class GalleryEndpointBuilder
 
     private static string BuildGalleryUrl(HttpContext ctx, string rawToken, IConfiguration configuration)
     {
-        // The WebApp calls the API internally over http://webapi:8080, so ctx.Request.Host
+        // The WebApp calls the API internally over the Docker network, so ctx.Request.Host
         // is the internal Docker hostname, not the public domain. Read the real host and
-        // scheme from headers forwarded by the YARP gateway, just like BuildBaseUrl does
-        // in AuthenticationEndpointBuilder. Falls back to AppSettings:ShortUrlBase.
+        // scheme from the X-Original-Host / X-Original-Scheme headers the web app forwards,
+        // just like BuildBaseUrl does in AuthenticationEndpointBuilder.
+        // Falls back to AppSettings:ShortUrlBase.
         var host   = FirstHeaderValue(ctx.Request.Headers["X-Original-Host"].ToString());
         var scheme = FirstHeaderValue(ctx.Request.Headers["X-Original-Scheme"].ToString());
 

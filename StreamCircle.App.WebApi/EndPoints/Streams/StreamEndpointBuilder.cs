@@ -561,8 +561,8 @@ internal static class StreamEndpointBuilder
         var logger = loggerFactory.CreateLogger("Streams");
         var limits = await uploadSettings.GetAsync(ct);
 
-        logger.LogInformation("GuestUpload: request received for event {EventId} from IP {Ip}.",
-            eventId, ctx.Connection.RemoteIpAddress);
+        // The caller's IP address is personal data and is deliberately not logged.
+        logger.LogInformation("GuestUpload: request received for event {EventId}.", eventId);
 
         var ev = await db.EventSet
             .FirstOrDefaultAsync(e => e.Id == eventId, ct);

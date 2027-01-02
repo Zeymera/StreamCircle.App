@@ -3,6 +3,16 @@ services:
   # PostgreSQL and RabbitMQ are provided by the shared Infra stack
   # (infra-postgres:5432, infra-rabbitmq:5672) on the external infra-net network.
   # The database and its restricted roles are created by the deploy workflow (postgres/provision-app-database.sh).
+  #
+  # The way in from the internet is the shared public gateway (its own repository and compose project). It is the only
+  # application on ports 80 and 443 (it holds the certificates and ends TLS) and reaches webapi and webapp over infra-net on
+  # port 8080. No service here publishes a host port.
+  #
+  # Gateway header: webapi and webapp answer 403 to a request without the header X-StreamCircle-Gateway, which the shared
+  # gateway adds to every request it forwards; /health and /alive stay open for the health checks.
+  # GATEWAY_SHARED_SECRET is the header value. The deploy workflow writes it to .env from the GitHub secret of the same name;
+  # the shared gateway needs the same value (GATEWAY_SECRET_STREAMCIRCLE in its compose project). Required: without it the
+  # services do not start and `docker compose` refuses to run.
 
 
   # ── Log Directory Initializer ──────────────────────────────────────────────
@@ -32,7 +42,7 @@ services:
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapi:latest
-    container_name: sc_webapi
+    container_name: sc_streamcircle_webapi
     restart: unless-stopped
     user: "1001:1001"
     depends_on:
@@ -40,7 +50,13 @@ services:
         condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
+      Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
+      # OpenTelemetry: logs, traces and metrics leave only as OTLP to the collector of the Infra stack (it is on
+      # infra-net, which every service here joins). Empty endpoint = nothing is exported. Protocol: grpc or http/protobuf.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
+      OTEL_SERVICE_NAME:           webapi
+      OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       AllowedHosts:            "*"
       LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
@@ -88,7 +104,10 @@ services:
     networks:
       backend:
       infra:
-        aliases: [streamcircle-webapi]
+        aliases:
+          # The shared gateway still calls the API (its routes and health probes) as sc_webapi:8080. Remove this alias when
+          # its configuration says sc_streamcircle_webapi.
+          - sc_webapi
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -96,17 +115,23 @@ services:
   # ── Blazor Web App ─────────────────────────────────────────────────────────
   webapp:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapp:latest
-    container_name: sc_webapp
+    container_name: sc_streamcircle_webapp
     restart: unless-stopped
     user: "1001:1001"
-    # No port mapping — reached by the shared gateway (zeymera-gateway) as sc_webapp:8080 on infra-net
+    # No port mapping: only reachable through the shared public gateway, over infra-net on port 8080 (see the alias below)
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
+      Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
+      OTEL_SERVICE_NAME:           webapp
+      OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       LOGGING_FILEPATH:     /logs
-      ApiGateway__BaseUrl:  http://webapi:8080
+      # Container name, not the service name: "webapi" also exists in other projects on infra-net, and every call to this
+      # address carries the gateway secret, which must only ever reach our own API.
+      ApiGateway__BaseUrl:  http://sc_streamcircle_webapi:8080
       DataProtection__Key:  ${DATAPROTECTION_KEY}
       Auth__Google__ClientId:     ${GOOGLE_CLIENT_ID}
       Auth__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
@@ -135,7 +160,10 @@ services:
     networks:
       backend:
       infra:
-        aliases: [streamcircle-webapp]
+        aliases:
+          # The shared gateway still calls the web app (its routes and health probes) as sc_webapp:8080. Remove this alias
+          # when its configuration says sc_streamcircle_webapp.
+          - sc_webapp
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }

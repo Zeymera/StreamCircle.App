@@ -8,4 +8,6 @@ internal sealed record ThumbnailJob(
     string Extension,
     string Mime,
     ImageType ImageType,
-    bool IsVideo = false);
+    bool IsVideo = false,
+    // W3C traceparent of the request that queued the job (set by ThumbnailJobQueue), so the processing continues that trace.
+    string? TraceParent = null);

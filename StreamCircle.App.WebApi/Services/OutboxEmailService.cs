@@ -160,6 +160,9 @@ internal sealed class OutboxEmailService(AppDbContext dbContext, TimeProvider ti
 
     private async Task QueueAsync(OutboxEmail email, CancellationToken ct)
     {
+        // The send happens later in EmailOutboxProcessorService; it continues the trace of this request (or job run).
+        email.SetTraceParent(AppTelemetry.CurrentTraceParent());
+
         dbContext.OutboxEmailSet.Add(email);
         await dbContext.SaveChangesAsync(ct);
     }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Infrastructure;
@@ -18,12 +19,21 @@ internal sealed class ThumbnailProcessorService(
         await EnqueueMissingVideoThumbnailsAsync(stoppingToken);
 
         await foreach (var job in queue.ReadAllAsync(stoppingToken))
+            await HandleJobAsync(job);
+    }
+
+    // A method of its own, so the trace context of one job ends with it. The job continues the trace of the request
+    // that queued it (ThumbnailJob.TraceParent), so the upload and its thumbnail are one trace.
+    private async Task HandleJobAsync(ThumbnailJob job)
+    {
+        using var activity = AppTelemetry.StartConsumer("thumbnail job", job.TraceParent);
+        activity?.SetTag("thumbnail.file_id", job.FileId);
+
+        try   { await ProcessJobAsync(job); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            try   { await ProcessJobAsync(job); }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogError(ex, "[ThumbnailPipeline] Unhandled error for fileId={FileId}.", job.FileId);
-            }
+            activity?.SetStatus(ActivityStatusCode.Error);
+            logger.LogError(ex, "[ThumbnailPipeline] Unhandled error for fileId={FileId}.", job.FileId);
         }
     }
 
@@ -31,6 +41,8 @@ internal sealed class ThumbnailProcessorService(
     // ThumbnailReady = false. Queue them once at startup; idempotent, so re-running is harmless.
     private async Task EnqueueMissingVideoThumbnailsAsync(CancellationToken ct)
     {
+        // The backfilled jobs carry this trace, so each thumbnail job is a child of the backfill run.
+        using var activity = AppTelemetry.StartJob("thumbnail backfill");
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();
@@ -52,6 +64,7 @@ internal sealed class ThumbnailProcessorService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            activity?.SetStatus(ActivityStatusCode.Error);
             logger.LogWarning(ex, "[ThumbnailPipeline] Video thumbnail backfill skipped.");
         }
     }

@@ -7,6 +7,7 @@ using Npgsql;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using StreamCircle.App.ServiceDefaults;
 
 namespace Microsoft.Extensions.Hosting;
 
@@ -17,7 +18,12 @@ public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
-    private const string PrometheusScrapePath = "/metrics";
+
+    // Sources and meters of our own code are named StreamCircle.<something> (for example StreamCircle.App.WebApi).
+    private const string OwnTelemetryPrefix = "StreamCircle.*";
+
+    // Named HttpClients that the OTLP exporter requests from IHttpClientFactory (used by the http/protobuf protocol).
+    private static readonly string[] OtlpExporterHttpClients = ["OtlpTraceExporter", "OtlpMetricExporter", "OtlpLogExporter"];
 
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
@@ -45,103 +51,113 @@ public static class Extensions
         return builder;
     }
 
+    // Logs, traces and metrics leave the service only as OpenTelemetry (OTLP) to a collector. The collector is deployed
+    // by the Infra stack and decides where each signal goes; this project never knows the final receivers.
+    // The three signals share one id: the W3C trace id. Logs carry TraceId/SpanId of the current Activity, spans are
+    // that trace, and metric points carry it as an exemplar.
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.IncludeFormattedMessage = true;
             logging.IncludeScopes = true;
+
+            // Before the exporter: query strings, secrets and e-mail addresses are removed from what leaves the
+            // service (the console and file logs stay as they are).
+            logging.AddProcessor(new LogPrivacyProcessor());
         });
 
+        var development = builder.Environment.IsDevelopment();
+
         builder.Services.AddOpenTelemetry()
+            .ConfigureResource(resource => TelemetryResource.Configure(resource, builder.Environment))
             .WithMetrics(metrics =>
             {
                 metrics.AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
                     .AddRuntimeInstrumentation()
-                    .AddNpgsqlInstrumentation();
+                    // Npgsql labels its metrics (db.client.connection.pool.name) with the connection string without the password:
+                    // host, port, database and user name. A View cannot remove that label without leaving it in the exemplars,
+                    // so it stays here and is best deleted by the collector (see Observability.md).
+                    .AddNpgsqlInstrumentation()
+                    // EF Core's own meter (queries, contexts, migrations); Npgsql pool metrics come from AddNpgsqlInstrumentation.
+                    .AddMeter("Microsoft.EntityFrameworkCore")
+                    // The meters of the StreamCircle services themselves.
+                    .AddMeter(OwnTelemetryPrefix)
+                    // A metric point measured inside a sampled trace keeps that trace id (exemplar), so a graph links to a trace.
+                    .SetExemplarFilter(ExemplarFilterType.TraceBased);
             })
             .WithTracing(tracing =>
             {
-                tracing.AddSource(builder.Environment.ApplicationName)
-                    .AddAspNetCoreInstrumentation(tracing =>
+                tracing.AddSource(builder.Environment.ApplicationName, OwnTelemetryPrefix)
+                    .AddAspNetCoreInstrumentation(options =>
                         // Exclude health check requests from tracing
-                        tracing.Filter = context =>
+                        options.Filter = context =>
                             !context.Request.Path.StartsWithSegments(HealthEndpointPath, StringComparison.InvariantCultureIgnoreCase)
                             && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath, StringComparison.InvariantCultureIgnoreCase)
                     )
                     // Uncomment the following line to enable gRPC instrumentation (requires the OpenTelemetry.Instrumentation.GrpcNetClient package)
                     //.AddGrpcClientInstrumentation()
                     .AddHttpClientInstrumentation()
-                    .AddNpgsql();
-
+                    // One span per SQL command, tagged with its database.
+                    .AddNpgsql()
+                    // One span per EF Core command. Statement text is sanitized by the instrumentation and parameter values
+                    // are never recorded; the privacy processor drops the text outside Development.
+                    .AddEntityFrameworkCoreInstrumentation()
+                    .AddProcessor(new TelemetryPrivacyProcessor(development));
             });
-
-        AddPrometheusScrapeEndpoint(builder);
 
         builder.AddOpenTelemetryExporters();
 
         return builder;
     }
 
-    // Prometheus scrape endpoint on its own listener (not Kestrel), so it is never routed through
-    // the public gateway. Enabled only when Metrics:PrometheusPort is set (docker-compose sets 9464).
-    // Infra's Prometheus scrapes http://streamcircle-<service>:9464/metrics over infra-net
-    // (Infra/prometheus/targets/streamcircle.yml). A port value that is not usable disables the
-    // endpoint with a warning; it must never stop the app from starting.
-    private static void AddPrometheusScrapeEndpoint(IHostApplicationBuilder builder)
-    {
-        var setting = builder.Configuration["Metrics:PrometheusPort"];
-        if (string.IsNullOrWhiteSpace(setting))
-        {
-            return;
-        }
-
-        if (!int.TryParse(setting, out var port) || port is < 1 or > 65535)
-        {
-            builder.Services.AddHostedService(sp => new PrometheusDisabledNotice(
-                sp.GetRequiredService<ILoggerFactory>().CreateLogger("StreamCircle.Prometheus"), setting));
-            return;
-        }
-
-        builder.Services.AddOpenTelemetry()
-            .WithMetrics(metrics => metrics.AddPrometheusHttpListener(o =>
-            {
-                o.Port = port;
-                o.ScrapeEndpointPath = PrometheusScrapePath;
-
-                // The exporter parses Host as a URI host, so the wildcard "+" cannot be set through it
-                // (it threw UriFormatException at startup). Swap it into the prefix afterwards: all
-                // interfaces and any Host header, which is what a scrape for streamcircle-<service>:9464 sends.
-                o.ConfigureHttpListener = (_, listener) =>
-                {
-                    listener.Prefixes.Clear();
-                    listener.Prefixes.Add($"http://+:{port}{PrometheusScrapePath}/");
-                };
-            }));
-    }
-
-    private sealed class PrometheusDisabledNotice(ILogger logger, string setting) : IHostedService
-    {
-        public Task StartAsync(CancellationToken cancellationToken)
-        {
-            logger.LogWarning(
-                "Prometheus scrape endpoint disabled: Metrics:PrometheusPort '{Value}' is not a valid TCP port (1-65535).",
-                setting);
-            return Task.CompletedTask;
-        }
-
-        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-    }
-
+    // Every signal is exported with OTLP when OTEL_EXPORTER_OTLP_ENDPOINT is set (OTEL_EXPORTER_OTLP_PROTOCOL: grpc or
+    // http/protobuf). An empty endpoint exports nothing. A value that is not usable must never stop the app from
+    // starting: the exporter stays off and a warning is logged at startup. If the collector itself is down the
+    // exporters drop what they cannot send (bounded queues), so requests and memory are not affected.
     private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        var useOtlpExporter = !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
-
-        if (useOtlpExporter)
+        var endpoint = builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]?.Trim();
+        if (string.IsNullOrEmpty(endpoint))
         {
-            builder.Services.AddOpenTelemetry().UseOtlpExporter();
+            return builder;
         }
+
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            || string.IsNullOrEmpty(uri.Host))
+        {
+            builder.Services.AddHostedService(sp => new TelemetryNotice(
+                sp.GetRequiredService<ILoggerFactory>().CreateLogger("StreamCircle.Telemetry"),
+                "OTEL_EXPORTER_OTLP_ENDPOINT is not an absolute http(s) URL such as http://otel-collector:4317; telemetry is not exported."));
+            return builder;
+        }
+
+        var protocol = builder.Configuration["OTEL_EXPORTER_OTLP_PROTOCOL"]?.Trim();
+        if (!string.IsNullOrEmpty(protocol)
+            && !string.Equals(protocol, "grpc", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(protocol, "http/protobuf", StringComparison.OrdinalIgnoreCase))
+        {
+            builder.Services.AddHostedService(sp => new TelemetryNotice(
+                sp.GetRequiredService<ILoggerFactory>().CreateLogger("StreamCircle.Telemetry"),
+                "OTEL_EXPORTER_OTLP_PROTOCOL must be grpc or http/protobuf; the exporter falls back to its default protocol."));
+        }
+
+        builder.Services.AddOpenTelemetry().UseOtlpExporter();
+
+        // The exporter has its own timeouts and retries. With http/protobuf it takes its HttpClient from
+        // IHttpClientFactory (these client names), so the standard resilience handler of ConfigureHttpClientDefaults
+        // would retry every failed export and log each retry with a stack trace - through the logger that the
+        // exporter feeds itself, so a collector outage would flood the console and file logs.
+        // RemoveAllResilienceHandlers is still marked experimental; if a package update changes it, this line fails
+        // to compile instead of silently bringing the retries back.
+#pragma warning disable EXTEXP0001
+        foreach (var exporterClient in OtlpExporterHttpClients)
+        {
+            builder.Services.AddHttpClient(exporterClient).RemoveAllResilienceHandlers();
+        }
+#pragma warning restore EXTEXP0001
 
         // Uncomment the following lines to enable the Azure Monitor exporter (requires the Azure.Monitor.OpenTelemetry.AspNetCore package)
         //if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
@@ -151,6 +167,17 @@ public static class Extensions
         //}
 
         return builder;
+    }
+
+    private sealed class TelemetryNotice(ILogger logger, string message) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            logger.LogWarning("{Message}", message);
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     public static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
