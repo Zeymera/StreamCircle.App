@@ -19,25 +19,26 @@ services:
   # Ensures log directories exist with proper permissions before services start.
   # Runs as root to create dirs and set ownership to appuser (1001:1001).
   # Services depend on this completing successfully.
-  init-logs:
-    image: busybox:latest
-    container_name: sc_init_logs
-    restart: no
-    volumes:
-      - ${LOGGING_FILEPATH:-./logs}:/logs
-    command: >
-      sh -c "
-      echo '[FileLogging] Creating log directories...' &&
-      mkdir -p /logs/webapi /logs/webapp &&
-      echo '[FileLogging] Setting ownership to 1001:1001...' &&
-      chown -R 1001:1001 /logs &&
-      echo '[FileLogging] Setting permissions...' &&
-      chmod -R 755 /logs &&
-      chmod 777 /logs/webapi /logs/webapp &&
-      echo '[FileLogging] Verifying directory structure:' &&
-      ls -laR /logs &&
-      echo '[✓] Log directories initialized successfully'
-      "
+  # this is no longer required we use Loki and Otel collector, so it should not be required.
+  # init-logs:
+  #   image: busybox:latest
+  #   container_name: sc_init_logs
+  #   restart: no
+  #   volumes:
+  #     - ${LOGGING_FILEPATH:-./logs}:/logs
+  #   command: >
+  #     sh -c "
+  #     echo '[FileLogging] Creating log directories...' &&
+  #     mkdir -p /logs/webapi /logs/webapp &&
+  #     echo '[FileLogging] Setting ownership to 1001:1001...' &&
+  #     chown -R 1001:1001 /logs &&
+  #     echo '[FileLogging] Setting permissions...' &&
+  #     chmod -R 755 /logs &&
+  #     chmod 777 /logs/webapi /logs/webapp &&
+  #     echo '[FileLogging] Verifying directory structure:' &&
+  #     ls -laR /logs &&
+  #     echo '[✓] Log directories initialized successfully'
+  #     "
 
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
@@ -55,10 +56,10 @@ services:
       # infra-net, which every service here joins). Empty endpoint = nothing is exported. Protocol: grpc or http/protobuf.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
-      OTEL_SERVICE_NAME:           webapi
+      OTEL_SERVICE_NAME:           streamcircle_webapi
       OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       AllowedHosts:            "*"
-      LOGGING_FILEPATH:        /logs
+      # LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
         Host=${POSTGRES_HOST:-infra-postgres};Port=${POSTGRES_PORT:-5432};Database=${APP_DATABASE_NAME};
         Username=${APP_DATABASE_USER};Password=${APP_DATABASE_USER_PASSWORD}
@@ -84,7 +85,7 @@ services:
       Stripe__EventPassPriceIdEur: ${STRIPE_EVENT_PASS_PRICE_ID_EUR}
       Stripe__EventPassPriceIdTry: ${STRIPE_EVENT_PASS_PRICE_ID_TRY}
       Stripe__WebBaseUrl:        https://${DOMAIN}
-      WebApp__HealthUrl:         http://webapp:8080/health/live
+      WebApp__HealthUrl:         http://webapp:${STREAMCIRCLE_API_PORT}/health/live
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
       Acs__ConnectionString: ${ACS_CONNECTION_STRING}
@@ -93,13 +94,13 @@ services:
       Crypto__EmailEncryptionKey: ${CRYPTO_EMAIL_ENCYRPTION_KEY}
       Crypto__EmailHmacKey: ${CRYPTO_EMAIL_HMAC_KEY}
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:${STREAMCIRCLE_API_PORT}/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 60s
-    volumes:
-      - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
+    # volumes:
+    #   - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
       backend:
       infra:
@@ -123,14 +124,14 @@ services:
       Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
-      OTEL_SERVICE_NAME:           webapp
+      OTEL_SERVICE_NAME:           streamcircle_webapp
       OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       LOGGING_FILEPATH:     /logs
       # Container name, not the service name: "webapi" also exists in other projects on infra-net, and every call to this
       # address carries the gateway secret, which must only ever reach our own API.
-      ApiGateway__BaseUrl:  http://sc_streamcircle_webapi:8080
+      ApiGateway__BaseUrl:  http://sc_streamcircle_webapi:${STREAMCIRCLE_API_PORT}
       DataProtection__Key:  ${DATAPROTECTION_KEY}
       Auth__Google__ClientId:     ${GOOGLE_CLIENT_ID}
       Auth__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
@@ -146,23 +147,23 @@ services:
     depends_on:
       webapi:
         condition: service_healthy
-      init-logs:
-        condition: service_completed_successfully
+      # init-logs:
+      #   condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/alive"]
+      test: ["CMD", "curl", "-f", "http://localhost:${STREAMCIRCLE_WEBAPP_PORT}/alive"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 60s
-    volumes:
-      - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
+    # volumes:
+    #   - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
       backend:
       infra:
         aliases:
           # The shared gateway still calls the web app (its routes and health probes) as sc_webapp:8080. Remove this alias
           # when its configuration says sc_streamcircle_webapp.
-          - sc_webapp
+          - sc_streamcircle_webapp
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }

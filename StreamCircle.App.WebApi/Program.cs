@@ -28,7 +28,7 @@ builder.WebHost.ConfigureKestrel(k =>
 
 
 builder.AddServiceDefaults();
-builder.AddFileLogging("webapi");
+//builder.AddFileLogging("webapi");
 builder.AddGatewayTrust();   // refuses to start without Gateway__SharedSecret (see README, "Gateway trust header")
 
 builder.Services.AddOpenApi();

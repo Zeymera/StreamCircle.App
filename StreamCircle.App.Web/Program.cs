@@ -8,7 +8,6 @@ using StreamCircle.App.Web.EndPoints;
 using StreamCircle.App.Web.Extensions;
 using StreamCircle.App.Web.Models;
 using StreamCircle.App.Web.Services;
-using StreamCircle.App.Web.Shared;
 using StreamCircle.App.Web.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.AddServiceDefaults();
-builder.AddFileLogging("webapp");
+//builder.AddFileLogging("webapp");
 builder.AddGatewayTrust();   // refuses to start without Gateway__SharedSecret (see README, "Gateway trust header")
 
 // /health shows the stack in one JSON: webapp ("self") + API + PostgreSQL (relayed from the API).
@@ -122,9 +121,9 @@ builder.Services.AddAntiforgery(o =>
 builder.Services.AddScoped<IValidator<RegisterFormModel>, RegisterFormValidator>();
 
 // Build CSP once at startup so config values are resolved without per-request allocation.
-var cdnPublicUrl   = builder.Configuration["AppSettings:CdnPublicUrl"] ?? "https://cdn.streamcircle.app";
-var r2AccountId    = builder.Configuration["R2:AccountId"];
-var r2Origin       = !string.IsNullOrEmpty(r2AccountId)
+var cdnPublicUrl = builder.Configuration["AppSettings:CdnPublicUrl"] ?? "https://cdn.streamcircle.app";
+var r2AccountId = builder.Configuration["R2:AccountId"];
+var r2Origin = !string.IsNullOrEmpty(r2AccountId)
     ? $"https://{r2AccountId}.r2.cloudflarestorage.com"
     : "https://*.r2.cloudflarestorage.com";
 // In dev, Visual Studio Browser Link, Aspire hot-reload, and the Blazor
