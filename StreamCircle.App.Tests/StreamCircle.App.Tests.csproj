@@ -5,7 +5,7 @@
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
 		<!-- Test code, not shipped: CA1707 test names use underscores, CA1515 public test classes are what xUnit needs,
-		     CA2000 the helpers hand a server or client to a wrapper (Api, GatewayRun) that disposes it. -->
+		     CA2000 the helpers hand a server or client to a wrapper (Api) that disposes it. -->
 		<NoWarn>$(NoWarn);CA1707;CA1515;CA2000</NoWarn>
 	</PropertyGroup>
 
@@ -16,7 +16,6 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
 	</ItemGroup>
 
 	<ItemGroup>
