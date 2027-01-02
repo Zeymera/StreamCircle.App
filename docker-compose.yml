@@ -98,6 +98,8 @@ services:
     networks:
       - backend
       - infra
+    expose:
+      - "${STREAMCIRCLE_API_PORT:?STREAMCIRCLE_API_PORT is required (org variable)}"
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -146,6 +148,8 @@ services:
     networks:
       - backend
       - infra
+    expose:
+      - "${STREAMCIRCLE_WEBAPP_PORT:?STREAMCIRCLE_WEBAPP_PORT is required (org variable)}"
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
