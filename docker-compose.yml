@@ -56,7 +56,6 @@ services:
       OTEL_SERVICE_NAME:           streamcircle_webapi
       OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       AllowedHosts:            "*"
-      # LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
         Host=${POSTGRES_HOST:-infra-postgres};Port=${POSTGRES_PORT:-5432};Database=${APP_DATABASE_NAME};
         Username=${APP_DATABASE_USER};Password=${APP_DATABASE_USER_PASSWORD}
@@ -96,8 +95,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    # volumes:
-    #   - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
       - backend
       - infra
@@ -140,16 +137,12 @@ services:
     depends_on:
       webapi:
         condition: service_healthy
-      # init-logs:
-      #   condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:${STREAMCIRCLE_WEBAPP_PORT}/alive"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 60s
-    # volumes:
-    #   - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
       - backend
       - infra

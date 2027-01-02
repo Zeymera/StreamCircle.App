@@ -338,12 +338,12 @@ jobs:
               docker network inspect "${INFRA_NETWORK_NAME:-infra-net}" >/dev/null
 
               # Initialize log directories with proper permissions
-              echo "Initializing log directories..."
-              docker compose up -d init-logs
-              until [ "$(docker inspect --format='{{.State.Status}}' sc_init_logs)" = "exited" ]; do
-                sleep 2
-              done
-              echo "Log directories initialized."
+              # echo "Initializing log directories..."
+              # docker compose up -d init-logs
+              # until [ "$(docker inspect --format='{{.State.Status}}' sc_init_logs)" = "exited" ]; do
+              #   sleep 2
+              # done
+              # echo "Log directories initialized."
 
 
               # Start webapi with migrations
