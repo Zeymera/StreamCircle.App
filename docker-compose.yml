@@ -40,7 +40,12 @@ services:
         condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
+      # OpenTelemetry: logs, traces and metrics leave only as OTLP to the collector of the Infra stack (it is on
+      # infra-net, which every service here joins). Empty endpoint = nothing is exported. Protocol: grpc or http/protobuf.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
+      OTEL_SERVICE_NAME:           webapi
+      OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       AllowedHosts:            "*"
       LOGGING_FILEPATH:        /logs
       ConnectionStrings__StreamCircle: >-
@@ -101,7 +106,10 @@ services:
     # No port mapping — only reachable through the YARP gateway
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
+      OTEL_SERVICE_NAME:           webapp
+      OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       LOGGING_FILEPATH:     /logs
@@ -160,7 +168,10 @@ services:
       - ${LOGGING_FILEPATH:-./logs}/gateway:/logs
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Metrics__PrometheusPort: ${METRICS_PROMETHEUS_PORT:-9464}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
+      OTEL_SERVICE_NAME:           gateway
+      OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
       AllowedHosts:           "*"
       LOGGING_FILEPATH:       /logs
       Health__WebApiUrl:      http://webapi:8080

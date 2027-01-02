@@ -34,8 +34,11 @@ COPY StreamCircle.App.Contracts/ StreamCircle.App.Contracts/
 COPY StreamCircle.App.ServiceDefaults/ StreamCircle.App.ServiceDefaults/
 COPY --from=css-build /src/StreamCircle.App.Web/wwwroot/css/tailwind.css StreamCircle.App.Web/wwwroot/css/tailwind.css
 
+# The commit this image is built from (the deploy workflow passes github.sha). It ends up in the assembly version
+# (1.0.0+<commit>) and is reported as service.version by OpenTelemetry. Empty when built by hand.
+ARG SOURCE_REVISION_ID=
 RUN dotnet publish StreamCircle.App.Web/StreamCircle.App.Web.csproj \
-    -c Release -o /app/publish --no-restore
+    -c Release -o /app/publish --no-restore -p:SourceRevisionId=${SOURCE_REVISION_ID}
 
 FROM base AS final
 WORKDIR /app

@@ -15,8 +15,11 @@ RUN dotnet restore StreamCircle.App.Gateway/StreamCircle.App.Gateway.csproj
 COPY StreamCircle.App.Gateway/       StreamCircle.App.Gateway/
 COPY StreamCircle.App.ServiceDefaults/ StreamCircle.App.ServiceDefaults/
 
+# The commit this image is built from (the deploy workflow passes github.sha). It ends up in the assembly version
+# (1.0.0+<commit>) and is reported as service.version by OpenTelemetry. Empty when built by hand.
+ARG SOURCE_REVISION_ID=
 RUN dotnet publish StreamCircle.App.Gateway/StreamCircle.App.Gateway.csproj \
-    -c Release -o /app/publish --no-restore
+    -c Release -o /app/publish --no-restore -p:SourceRevisionId=${SOURCE_REVISION_ID}
 
 FROM base AS final
 WORKDIR /app

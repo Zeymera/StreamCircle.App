@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Domain.Emails;
 using StreamCircle.App.Infrastructure;
@@ -25,12 +26,16 @@ internal sealed class EmailOutboxProcessorService(
 
     private async Task SafeProcessAsync(CancellationToken ct)
     {
+        // One batch run = one trace (claiming the rows, saving the result). Each e-mail is sent in the trace of the
+        // request that queued it, linked back to this run.
+        using var activity = AppTelemetry.StartJob("email outbox batch");
         try
         {
             await ProcessBatchAsync(ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            activity?.SetStatus(ActivityStatusCode.Error);
             logger.LogError(ex, "Unexpected error in email outbox processor.");
         }
     }
@@ -83,38 +88,10 @@ internal sealed class EmailOutboxProcessorService(
 
         foreach (var email in emails)
         {
-            var now = timeProvider.GetUtcNow().UtcDateTime;
-            logger.LogInformation(
-                "Email outbox: sending email {Id} | Subject={Subject} | To={To}.",
-                email.Id, email.Subject, email.To.MaskEmail());
-            try
-            {
-                var result = await emailSender.SendAsync(email.From, email.To, email.Subject, email.HtmlBody, ct);
-                if (result.Success)
-                {
-                    email.MarkSent(now);
-                    sent++;
-                    logger.LogInformation(
-                        "Email outbox: email {Id} delivered successfully to {To}.",
-                        email.Id, email.To.MaskEmail());
-                }
-                else
-                {
-                    email.MarkFailed(result.Error ?? "Unknown error", now);
-                    failed++;
-                    logger.LogError(
-                        "Email outbox: failed to deliver email {Id} to {To}. Error={Error}",
-                        email.Id, email.To.MaskEmail(), result.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                email.MarkFailed(ex.Message, now);
+            if (await SendEmailAsync(email, emailSender, timeProvider, ct))
+                sent++;
+            else
                 failed++;
-                logger.LogError(ex,
-                    "Email outbox: failed to deliver email {Id} to {To}. Error={Error}",
-                    email.Id, email.To.MaskEmail(), ex.Message);
-            }
         }
 
         await dbContext.SaveChangesAsync(ct);
@@ -124,5 +101,50 @@ internal sealed class EmailOutboxProcessorService(
         logger.Log(level,
             "Email outbox: batch complete — {Sent} sent, {Failed} failed.",
             sent, failed);
+    }
+
+    // A method of its own, so the trace context of one send ends with it: the next e-mail and the batch summary
+    // above run in the batch's trace again.
+    private async Task<bool> SendEmailAsync(
+        OutboxEmail email, IOutboundEmailSender emailSender, TimeProvider timeProvider, CancellationToken ct)
+    {
+        // Continues the trace of the request (or job run) that queued the e-mail; linked to the batch that picked it up.
+        using var activity = AppTelemetry.StartConsumer(
+            "email outbox send", email.TraceParent, Activity.Current?.Context ?? default);
+        activity?.SetTag("outbox.email.id", email.Id);
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        // The subject is not logged: it carries text typed by users (event names, the contact topic).
+        logger.LogInformation(
+            "Email outbox: sending email {Id} | To={To}.",
+            email.Id, email.To.MaskEmail());
+        try
+        {
+            var result = await emailSender.SendAsync(email.From, email.To, email.Subject, email.HtmlBody, ct);
+            if (result.Success)
+            {
+                email.MarkSent(now);
+                logger.LogInformation(
+                    "Email outbox: email {Id} delivered successfully to {To}.",
+                    email.Id, email.To.MaskEmail());
+                return true;
+            }
+
+            email.MarkFailed(result.Error ?? "Unknown error", now);
+            activity?.SetStatus(ActivityStatusCode.Error);
+            logger.LogError(
+                "Email outbox: failed to deliver email {Id} to {To}. Error={Error}",
+                email.Id, email.To.MaskEmail(), result.Error);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            email.MarkFailed(ex.Message, now);
+            activity?.SetStatus(ActivityStatusCode.Error);
+            logger.LogError(ex,
+                "Email outbox: failed to deliver email {Id} to {To}. Error={Error}",
+                email.Id, email.To.MaskEmail(), ex.Message);
+            return false;
+        }
     }
 }

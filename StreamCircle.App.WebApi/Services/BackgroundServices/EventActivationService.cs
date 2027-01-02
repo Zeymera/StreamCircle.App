@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Infrastructure;
@@ -19,6 +20,8 @@ internal sealed class EventActivationService(
 
     private async Task ActivatePendingEventsAsync(CancellationToken ct)
     {
+        // One run = one trace, so the log lines and database spans of the run share a trace id.
+        using var activity = AppTelemetry.StartJob("event activation");
         try
         {
             using var scope = scopeFactory.CreateScope();
@@ -39,6 +42,7 @@ internal sealed class EventActivationService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            activity?.SetStatus(ActivityStatusCode.Error);
             logger.LogError(ex, "EventActivationService encountered an error.");
         }
     }

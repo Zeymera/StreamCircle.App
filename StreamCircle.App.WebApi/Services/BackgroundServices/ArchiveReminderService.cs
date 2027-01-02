@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using StreamCircle.App.Domain.Enums;
 using StreamCircle.App.Infrastructure;
@@ -29,6 +30,8 @@ internal sealed class ArchiveReminderService(
 
     private async Task SendDueRemindersAsync(CancellationToken ct)
     {
+        // One run = one trace; the e-mails it queues carry this trace to the outbox processor.
+        using var activity = AppTelemetry.StartJob("archive reminder");
         try
         {
             // Defaults match the policy described in marketing copy:
@@ -96,6 +99,7 @@ internal sealed class ArchiveReminderService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            activity?.SetStatus(ActivityStatusCode.Error);
             logger.LogError(ex, "ArchiveReminderService encountered an error.");
         }
     }

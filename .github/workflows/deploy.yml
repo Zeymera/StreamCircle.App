@@ -81,6 +81,7 @@ jobs:
           context: .
           file: StreamCircle.App.WebApi/Dockerfile
           push: true
+          build-args: SOURCE_REVISION_ID=${{ github.sha }}
           tags: |
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapi:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapi:latest
@@ -92,6 +93,7 @@ jobs:
           context: .
           file: StreamCircle.App.Web/Dockerfile
           push: true
+          build-args: SOURCE_REVISION_ID=${{ github.sha }}
           tags: |
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapp:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapp:latest
@@ -103,6 +105,7 @@ jobs:
           context: .
           file: StreamCircle.App.Gateway/Dockerfile
           push: true
+          build-args: SOURCE_REVISION_ID=${{ github.sha }}
           tags: |
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:latest
@@ -211,6 +214,11 @@ jobs:
           DOMAIN:                         ${{ vars.DOMAIN }}                      # checked
           GRAFANA_APP_URL:                ${{ vars.GRAFANA_APP_URL }}
 
+          # OpenTelemetry (all optional; empty = nothing is exported). Variables are created by the owner, not by this workflow.
+          OTEL_EXPORTER_OTLP_ENDPOINT:    ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_PROTOCOL:    ${{ vars.OTEL_EXPORTER_OTLP_PROTOCOL }}
+          OTEL_RESOURCE_ATTRIBUTES:       ${{ vars.OTEL_RESOURCE_ATTRIBUTES }}
+
           CRYPTO_EMAIL_ENCYRPTION_KEY:    ${{ secrets.CRYPTO_EMAIL_ENCYRPTION_KEY }}  # checked
           CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
 
@@ -235,6 +243,9 @@ jobs:
             printf 'R2_CDN_URL=%s\n'         "${R2_CDN_URL}"
             printf 'DOMAIN=%s\n'             "${DOMAIN}"
             printf 'GRAFANA_APP_URL=%s\n'    "${GRAFANA_APP_URL}"
+            printf 'OTEL_EXPORTER_OTLP_ENDPOINT=%s\n' "${OTEL_EXPORTER_OTLP_ENDPOINT}"
+            printf 'OTEL_EXPORTER_OTLP_PROTOCOL=%s\n' "${OTEL_EXPORTER_OTLP_PROTOCOL}"
+            printf 'OTEL_RESOURCE_ATTRIBUTES=%s\n'    "${OTEL_RESOURCE_ATTRIBUTES}"
             printf 'GOOGLE_CLIENT_ID=%s\n'   "${GOOGLE_CLIENT_ID}"
             printf 'GOOGLE_CLIENT_SECRET=%s\n' "${GOOGLE_CLIENT_SECRET}"
             printf 'FACEBOOK_APP_ID=%s\n'    "${FACEBOOK_APP_ID}"
