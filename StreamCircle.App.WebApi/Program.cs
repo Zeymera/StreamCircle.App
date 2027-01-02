@@ -85,9 +85,6 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.SetupValidators();
 builder.Services.InstallInfrastructure();
 builder.Services.AddHostedService<EventActivationService>();
-builder.Services.AddHealthChecks()
-    .AddCheck<DatabaseHealthCheck>("postgres", tags: ["ready"]);
-
 var acsConnectionString = builder.Configuration["Acs:ConnectionString"];
 if (!string.IsNullOrWhiteSpace(acsConnectionString))
     builder.Services.AddSingleton(new EmailClient(acsConnectionString));
