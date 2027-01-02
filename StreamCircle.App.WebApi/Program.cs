@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using StreamCircle.App.Domain.AppSettings;
 using StreamCircle.App.Infrastructure;
 using StreamCircle.App.Infrastructure.Abstractions;
+using StreamCircle.App.ServiceDefaults;
 using StreamCircle.App.WebApi.EndPoints.Auths;
 using StreamCircle.App.WebApi.EndPoints.Contacts;
 using StreamCircle.App.WebApi.EndPoints.Dashboard;
@@ -28,6 +29,7 @@ builder.WebHost.ConfigureKestrel(k =>
 
 builder.AddServiceDefaults();
 builder.AddFileLogging("webapi");
+builder.AddGatewayTrust();   // refuses to start without Gateway__SharedSecret (see README, "Gateway trust header")
 
 builder.Services.AddOpenApi();
 
@@ -155,6 +157,9 @@ builder.Services.AddAuthentication(options =>
 builder.Services.ConfigureOptions<ConfigureJwtBearerOptions>();
 
 var app = builder.Build();
+
+// First in the pipeline: a caller that did not come through the public gateway gets 403 and nothing else runs.
+app.UseGatewayTrust();
 
 try
 {

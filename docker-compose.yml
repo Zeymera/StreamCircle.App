@@ -3,6 +3,14 @@ services:
   # PostgreSQL and RabbitMQ are provided by the shared Infra stack
   # (infra-postgres:5432, infra-rabbitmq:5672) on the external infra-net network.
   # The database and its restricted roles are created by the deploy workflow (postgres/provision-app-database.sh).
+  #
+  # Gateway header: webapi and webapp answer 403 to a request without the header X-StreamCircle-Gateway; /health and /alive stay
+  # open for the health checks. Whatever sits in front of them adds the header: the old gateway below (the public entry until
+  # the cut-over) and then the shared public gateway (its own repository and compose project; it ends TLS on 443 and reaches
+  # the API as sc_streamcircle_webapi:8080 and the web app as sc_streamcircle_webapp:8080 over infra-net).
+  # GATEWAY_SHARED_SECRET is the header value. The deploy workflow writes it to .env from the GitHub secret of the same name;
+  # the shared gateway needs the same value (GATEWAY_SECRET_STREAMCIRCLE in its compose project). Required: without it the
+  # services do not start and `docker compose` refuses to run.
 
 
   # ── Log Directory Initializer ──────────────────────────────────────────────
@@ -32,7 +40,7 @@ services:
   # ── Web API ────────────────────────────────────────────────────────────────
   webapi:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapi:latest
-    container_name: sc_webapi
+    container_name: sc_streamcircle_webapi
     restart: unless-stopped
     user: "1001:1001"
     depends_on:
@@ -40,6 +48,7 @@ services:
         condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
       # OpenTelemetry: logs, traces and metrics leave only as OTLP to the collector of the Infra stack (it is on
       # infra-net, which every service here joins). Empty endpoint = nothing is exported. Protocol: grpc or http/protobuf.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -99,12 +108,13 @@ services:
   # ── Blazor Web App ─────────────────────────────────────────────────────────
   webapp:
     image: ghcr.io/${GITHUB_REPOSITORY}/webapp:latest
-    container_name: sc_webapp
+    container_name: sc_streamcircle_webapp
     restart: unless-stopped
     user: "1001:1001"
-    # No port mapping — only reachable through the YARP gateway
+    # No port mapping — only reachable through the shared public gateway (sc_streamcircle_webapp:8080 on infra-net)
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
       OTEL_SERVICE_NAME:           webapp
@@ -112,7 +122,9 @@ services:
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       AllowedHosts:         "*"
       LOGGING_FILEPATH:     /logs
-      ApiGateway__BaseUrl:  http://webapi:8080
+      # Container name, not the service name: "webapi" also exists in other projects on infra-net, and every call to this
+      # address carries the gateway secret, which must only ever reach our own API.
+      ApiGateway__BaseUrl:  http://sc_streamcircle_webapi:8080
       DataProtection__Key:  ${DATAPROTECTION_KEY}
       Auth__Google__ClientId:     ${GOOGLE_CLIENT_ID}
       Auth__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
@@ -145,11 +157,15 @@ services:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
 
-  # ── YARP Gateway ───────────────────────────────────────────────────────────
-  # Internet-facing entry point. Handles TLS termination using Cloudflare
-  # Origin Certificates. Routes /api/* to webapi, everything else to webapp.
+  # ── YARP Gateway (old) ─────────────────────────────────────────────────────
+  # Still the public entry until the shared public gateway takes over: TLS termination using Cloudflare Origin Certificates,
+  # /api/* to webapi, everything else to webapp. It does not check the secret header (its callers are browsers, so
+  # Gateway__RequireHeader is false); it adds the header to every request it forwards to webapi and webapp, and never to Grafana.
   #
-  # Required cert files on the host (readable by GID 1001):
+  # Cut-over to the shared gateway: delete the two `ports` lines below (the shared gateway needs 80 and 443) and deploy, then
+  # start the shared gateway. Remove this service and StreamCircle.App.Gateway once the shared gateway serves the site.
+  #
+  # Required cert files on the host (readable by GID 1001; the shared gateway reads the same directory):
   #   /etc/ssl/cloudflare/streamcircle.app.pem  + .key
   #   /etc/ssl/cloudflare/anindapaylas.tr.pem   + .key
   #   /etc/ssl/cloudflare/streamcircle.nl.pem   + .key
@@ -166,6 +182,8 @@ services:
       - ${LOGGING_FILEPATH:-./logs}/gateway:/logs
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Gateway__RequireHeader: "false"
+      Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
       OTEL_SERVICE_NAME:           gateway

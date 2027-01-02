@@ -1,12 +1,29 @@
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Rewrite;
 using StreamCircle.App.Gateway;
+using StreamCircle.App.ServiceDefaults;
 using Yarp.ReverseProxy.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddFileLogging("gateway");
+builder.AddGatewayTrust();   // the secret is added to requests for the API and the web app; with the check on it must be set (see README, "Gateway trust header")
+
+// A public gateway in front of this one ends TLS and sends X-Forwarded-For/-Proto/-Host. Without this, Request.Scheme stays
+// "http" (HTTP->HTTPS redirect loop, redirects to http://), the Grafana host route never matches, and the web app is told the
+// wrong public URL. Clearing the known networks trusts any sender; that is safe because UseGatewayTrust runs first below, so only
+// a caller with the gateway secret gets this far (and the headers are not read at all while that check is off).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto |
+        ForwardedHeaders.XForwardedHost;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Aggregate downstream health so https://<domain>/health shows the whole stack.
 // "postgres" is the API's DB check, relayed via the API's /health/pg-health.
@@ -17,7 +34,8 @@ builder.Services.AddHealthChecks()
 
 var proxy = builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
-    .AddServiceDiscoveryDestinationResolver();
+    .AddServiceDiscoveryDestinationResolver()
+    .AddGatewaySecretHeader();   // the API and the web app get the gateway header; other routes (Grafana) never see it
 
 // Optional Grafana route: only registered when Gateway:GrafanaAppUrl (GRAFANA_APP_URL) is set.
 // Matches that host only (Order 0, ahead of /api and the catch-all) and forwards the original Host
@@ -115,6 +133,13 @@ if (builder.Environment.IsProduction())
 }
 
 var app = builder.Build();
+
+// With the check on (this gateway behind the shared public gateway): first in the pipeline, so only a caller that sends the secret
+// gets past this point. Then the forwarded headers, which are believed only while that check is on; with it off (this gateway is
+// the public entry, or Development) a client could otherwise choose its own scheme, host and address.
+app.UseGatewayTrust();
+if (app.Services.GetRequiredService<GatewayTrustSettings>().RequireHeader)
+    app.UseForwardedHeaders();
 
 if (grafanaWarning is not null)
     app.Logger.LogWarning("{Message}", grafanaWarning);

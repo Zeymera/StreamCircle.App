@@ -52,6 +52,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DockerCommands", "DockerCom
 		Commands\migration-add.ps1 = Commands\migration-add.ps1
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamCircle.App.Tests", "StreamCircle.App.Tests\StreamCircle.App.Tests.csproj", "{44663FDA-6C13-4670-B258-F219E40F558C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -158,6 +160,18 @@ Global
 		{54B96BE9-6A27-47F0-8AAF-DDC3F789DCE7}.Release|x64.Build.0 = Release|Any CPU
 		{54B96BE9-6A27-47F0-8AAF-DDC3F789DCE7}.Release|x86.ActiveCfg = Release|Any CPU
 		{54B96BE9-6A27-47F0-8AAF-DDC3F789DCE7}.Release|x86.Build.0 = Release|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Debug|x64.Build.0 = Debug|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Debug|x86.Build.0 = Debug|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Release|x64.ActiveCfg = Release|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Release|x64.Build.0 = Release|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Release|x86.ActiveCfg = Release|Any CPU
+		{44663FDA-6C13-4670-B258-F219E40F558C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

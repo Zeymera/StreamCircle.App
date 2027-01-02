@@ -17,7 +17,12 @@
 
 
 	<ItemGroup>
-		<ProjectReference Include="..\StreamCircle.App.ServiceDefaults\StreamCircle.App.ServiceDefaults.csproj" />		
+		<ProjectReference Include="..\StreamCircle.App.ServiceDefaults\StreamCircle.App.ServiceDefaults.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The gateway tests (StreamCircle.App.Gateway.Tests) start this app in-process (WebApplicationFactory needs Program). -->
+		<InternalsVisibleTo Include="StreamCircle.App.Gateway.Tests" />
 	</ItemGroup>
 
 </Project>

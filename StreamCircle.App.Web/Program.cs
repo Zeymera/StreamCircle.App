@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.HttpOverrides;
 using MudBlazor.Services;
+using StreamCircle.App.ServiceDefaults;
 using StreamCircle.App.Web.EndPoints;
 using StreamCircle.App.Web.Extensions;
 using StreamCircle.App.Web.Models;
@@ -17,6 +18,7 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.AddServiceDefaults();
 builder.AddFileLogging("webapp");
+builder.AddGatewayTrust();   // refuses to start without Gateway__SharedSecret (see README, "Gateway trust header")
 
 // /health shows the stack in one JSON: webapp ("self") + API + PostgreSQL (relayed from the API).
 var apiBase = builder.Configuration["ApiGateway:BaseUrl"];
@@ -83,18 +85,21 @@ builder.Services.AddMudServices();
 // In prod Docker: set ApiGateway__BaseUrl=http://webapi:8080 environment variable.
 var gatewayUri = new Uri(builder.Configuration["ApiGateway:BaseUrl"] ?? "https+http://webapi");
 
+// The three named clients below call our own API, which refuses calls without the gateway header:
+// AddGatewayTrustHeader() sends it (same secret as the API) and stops the client from following redirects,
+// so the header can never travel on to another host. Use these clients for the API only.
+
 // "api-transport" is the named client ApiTokenHandler uses to make actual HTTP requests.
 // AddHttpClient attaches Aspire's service-discovery handler automatically, which resolves
 // the https+http://webapi scheme to the real endpoint address.
-builder.Services.AddHttpClient("api-transport", c => c.BaseAddress = gatewayUri);
+builder.Services.AddHttpClient("api-transport", c => c.BaseAddress = gatewayUri).AddGatewayTrustHeader();
 
 // Bare client for token refresh / logout — no auth handler to avoid circular calls.
-builder.Services.AddHttpClient("refresh", c => c.BaseAddress = gatewayUri);
+builder.Services.AddHttpClient("refresh", c => c.BaseAddress = gatewayUri).AddGatewayTrustHeader();
 
-// Same, but never follows redirects: file downloads/playback are redirected to R2 and the
-// browser must follow that redirect itself, so the bytes never pass through this server.
-builder.Services.AddHttpClient("files-no-redirect", c => c.BaseAddress = gatewayUri)
-    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+// Same, for file downloads/playback: the API redirects those to R2 and the browser must follow that
+// redirect itself (this client hands the 302 back), so the bytes never pass through this server.
+builder.Services.AddHttpClient("files-no-redirect", c => c.BaseAddress = gatewayUri).AddGatewayTrustHeader();
 
 // Each typed API client is Scoped (one per Blazor circuit).
 // ApiTokenHandler is also Scoped, so it lives in the same circuit scope and can safely
@@ -143,6 +148,9 @@ var cspHeaderValue =
     "form-action 'self'";
 
 var app = builder.Build();
+
+// First in the pipeline: a caller that did not come through the public gateway gets 403 and nothing else runs.
+app.UseGatewayTrust();
 
 app.SetupExceptionHandler();
 

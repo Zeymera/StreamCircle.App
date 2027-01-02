@@ -120,6 +120,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The API and the web app answer 403 to every request without this secret in the X-StreamCircle-Gateway header and refuse to
+      # start without it, so a missing or malformed secret must stop the deploy before the server is touched. The owner creates the
+      # secret (environment Prd); this workflow only reads it. The shared gateway needs the same value.
+      # At least 16 characters (the shared gateway has the same minimum), no blanks or line breaks (a pasted value would break the
+      # .env file). The value is never printed.
+      - name: Check the gateway secret
+        env:
+          GATEWAY_SHARED_SECRET: ${{ secrets.GATEWAY_SHARED_SECRET }}
+        run: |
+          if [ -z "${GATEWAY_SHARED_SECRET}" ]; then
+            echo "::error::The secret GATEWAY_SHARED_SECRET is missing in the Prd environment. Create it (for example with: openssl rand -hex 32); the shared gateway needs the same value."
+            exit 1
+          fi
+          if [[ "${GATEWAY_SHARED_SECRET}" =~ [[:space:]] ]] || [ "${#GATEWAY_SHARED_SECRET}" -lt 16 ]; then
+            echo "::error::GATEWAY_SHARED_SECRET must be at least 16 characters long and contain no blanks or line breaks (for example: openssl rand -hex 32)."
+            exit 1
+          fi
+
       - name: Set up SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
@@ -214,6 +232,9 @@ jobs:
           DOMAIN:                         ${{ vars.DOMAIN }}                      # checked
           GRAFANA_APP_URL:                ${{ vars.GRAFANA_APP_URL }}
 
+          # Gateway trust secret (checked by the step "Check the gateway secret" at the start of this job).
+          GATEWAY_SHARED_SECRET:          ${{ secrets.GATEWAY_SHARED_SECRET }}
+
           # OpenTelemetry (all optional; empty = nothing is exported). Variables are created by the owner, not by this workflow.
           # The endpoint (for example http://otel-collector) and its port (for example 4317) are joined below into the one full URL
           # that the apps and docker-compose.yml read as OTEL_EXPORTER_OTLP_ENDPOINT.
@@ -261,6 +282,7 @@ jobs:
             printf 'R2_CDN_URL=%s\n'         "${R2_CDN_URL}"
             printf 'DOMAIN=%s\n'             "${DOMAIN}"
             printf 'GRAFANA_APP_URL=%s\n'    "${GRAFANA_APP_URL}"
+            printf 'GATEWAY_SHARED_SECRET=%s\n' "${GATEWAY_SHARED_SECRET}"
             [ -z "$OTLP_ENDPOINT" ] || printf 'OTEL_EXPORTER_OTLP_ENDPOINT=%s\n' "${OTLP_ENDPOINT}"
             printf 'OTEL_EXPORTER_OTLP_PROTOCOL=%s\n' "${OTEL_EXPORTER_OTLP_PROTOCOL}"
             printf 'OTEL_RESOURCE_ATTRIBUTES=%s\n'    "${OTEL_RESOURCE_ATTRIBUTES}"
