@@ -4,10 +4,12 @@ services:
   # (infra-postgres:5432, infra-rabbitmq:5672) on the external infra-net network.
   # The database and its restricted roles are created by the deploy workflow (postgres/provision-app-database.sh).
   #
-  # Gateway header: webapi and webapp answer 403 to a request without the header X-StreamCircle-Gateway; /health and /alive stay
-  # open for the health checks. Whatever sits in front of them adds the header: the old gateway below (the public entry until
-  # the cut-over) and then the shared public gateway (its own repository and compose project; it ends TLS on 443 and reaches
-  # the API as sc_streamcircle_webapi:8080 and the web app as sc_streamcircle_webapp:8080 over infra-net).
+  # The way in from the internet is the shared public gateway (its own repository and compose project). It is the only
+  # application on ports 80 and 443 (it holds the certificates and ends TLS) and reaches webapi and webapp over infra-net on
+  # port 8080. No service here publishes a host port.
+  #
+  # Gateway header: webapi and webapp answer 403 to a request without the header X-StreamCircle-Gateway, which the shared
+  # gateway adds to every request it forwards; /health and /alive stay open for the health checks.
   # GATEWAY_SHARED_SECRET is the header value. The deploy workflow writes it to .env from the GitHub secret of the same name;
   # the shared gateway needs the same value (GATEWAY_SECRET_STREAMCIRCLE in its compose project). Required: without it the
   # services do not start and `docker compose` refuses to run.
@@ -26,12 +28,12 @@ services:
     command: >
       sh -c "
       echo '[FileLogging] Creating log directories...' &&
-      mkdir -p /logs/webapi /logs/webapp /logs/gateway &&
+      mkdir -p /logs/webapi /logs/webapp &&
       echo '[FileLogging] Setting ownership to 1001:1001...' &&
       chown -R 1001:1001 /logs &&
       echo '[FileLogging] Setting permissions...' &&
       chmod -R 755 /logs &&
-      chmod 777 /logs/webapi /logs/webapp /logs/gateway &&
+      chmod 777 /logs/webapi /logs/webapp &&
       echo '[FileLogging] Verifying directory structure:' &&
       ls -laR /logs &&
       echo '[✓] Log directories initialized successfully'
@@ -99,8 +101,12 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapi:/logs
     networks:
-      - backend
-      - infra
+      backend:
+      infra:
+        aliases:
+          # The shared gateway still calls the API (its routes and health probes) as sc_webapi:8080. Remove this alias when
+          # its configuration says sc_streamcircle_webapi.
+          - sc_webapi
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -111,7 +117,7 @@ services:
     container_name: sc_streamcircle_webapp
     restart: unless-stopped
     user: "1001:1001"
-    # No port mapping — only reachable through the shared public gateway (sc_streamcircle_webapp:8080 on infra-net)
+    # No port mapping: only reachable through the shared public gateway, over infra-net on port 8080 (see the alias below)
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
@@ -151,67 +157,12 @@ services:
     volumes:
       - ${LOGGING_FILEPATH:-./logs}/webapp:/logs
     networks:
-      - backend
-      - infra
-    logging:
-      driver: "json-file"
-      options: { max-size: "100m", max-file: "10" }
-
-  # ── YARP Gateway (old) ─────────────────────────────────────────────────────
-  # Still the public entry until the shared public gateway takes over: TLS termination using Cloudflare Origin Certificates,
-  # /api/* to webapi, everything else to webapp. It does not check the secret header (its callers are browsers, so
-  # Gateway__RequireHeader is false); it adds the header to every request it forwards to webapi and webapp, and never to Grafana.
-  #
-  # Cut-over to the shared gateway: delete the two `ports` lines below (the shared gateway needs 80 and 443) and deploy, then
-  # start the shared gateway. Remove this service and StreamCircle.App.Gateway once the shared gateway serves the site.
-  #
-  # Required cert files on the host (readable by GID 1001; the shared gateway reads the same directory):
-  #   /etc/ssl/cloudflare/streamcircle.app.pem  + .key
-  #   /etc/ssl/cloudflare/anindapaylas.tr.pem   + .key
-  #   /etc/ssl/cloudflare/streamcircle.nl.pem   + .key
-  gateway:
-    image: ghcr.io/${GITHUB_REPOSITORY}/gateway:latest
-    container_name: sc_gateway
-    restart: unless-stopped
-    user: "1001:1001"
-    ports:
-      - "80:8080"
-      - "443:8443"
-    volumes:
-      - /etc/ssl/cloudflare:/etc/ssl/cloudflare:ro
-      - ${LOGGING_FILEPATH:-./logs}/gateway:/logs
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      Gateway__RequireHeader: "false"
-      Gateway__SharedSecret: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET is required}
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
-      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
-      OTEL_SERVICE_NAME:           gateway
-      OTEL_RESOURCE_ATTRIBUTES:    ${OTEL_RESOURCE_ATTRIBUTES:-}
-      AllowedHosts:           "*"
-      LOGGING_FILEPATH:       /logs
-      Health__WebApiUrl:      http://webapi:8080
-      Health__WebAppUrl:      http://webapp:8080
-      # Optional Grafana route (empty = no route). GRAFANA_APP_URL is the public URL, e.g. https://monitoring.<domain>
-      Gateway__GrafanaAppUrl: ${GRAFANA_APP_URL:-}
-      Gateway__GrafanaUrl:    ${GRAFANA_URL:-http://infra-grafana:3000}
-    depends_on:
-      webapp:
-        condition: service_healthy
-      webapi:
-        condition: service_healthy
-      init-logs:
-        condition: service_completed_successfully
-    healthcheck:
-      # Gateway uses HTTPS; -k skips cert verification for internal Docker checks
-      test: ["CMD", "curl", "-fk", "https://localhost:8443/alive"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    networks:
-      - backend
-      - infra
+      backend:
+      infra:
+        aliases:
+          # The shared gateway still calls the web app (its routes and health probes) as sc_webapp:8080. Remove this alias
+          # when its configuration says sc_streamcircle_webapp.
+          - sc_webapp
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
