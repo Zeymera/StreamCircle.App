@@ -1,10 +1,15 @@
 # StreamCircle.App
 
+## Public entry point
+
+StreamCircle has no gateway of its own. The shared gateway (repo Gateway, container `zeymera-gateway`, deployed from the Infra repo; see `docs/gateway.md` there) is the only application on host ports 80 and 443. It reaches StreamCircle over the shared Docker network `infra-net`: `/api/*` goes to `http://sc_webapi:8080` and everything else to `http://sc_webapp:8080`. `sc_webapi` and `sc_webapp` publish no host ports.
+
+First switch-over order: stop `sc_gateway`, deploy Infra (starts `zeymera-gateway`), then deploy StreamCircle.
+
+The `StreamCircle.App.Gateway` project is no longer built or deployed (kept only for local Aspire runs) and can be deleted later.
 ## How the site is reached
 
-StreamCircle has no gateway of its own. The shared public gateway (Zeymera Gateway: its own repository and compose project, deployed by the Infra project) is the only application on ports 80 and 443. It holds the certificates, ends TLS and routes by host name over `infra-net`, on port 8080: `/api/*` to the API, everything else to the web app. Grafana is not published by this project either; the shared gateway serves it. `webapi` and `webapp` publish no host port, so nothing outside the Docker networks reaches them directly.
-
-The shared gateway calls them `sc_webapi` and `sc_webapp`. The containers are called `sc_streamcircle_webapi` and `sc_streamcircle_webapp`; `docker-compose.yml` gives each one the short name as a network alias. Remove an alias when the gateway's routes and health probes use the container name.
+StreamCircle has no gateway of its own. The shared public gateway (Zeymera Gateway: its own repository and compose project, deployed by the Infra project) is the only application on ports 80 and 443. It holds the certificates, ends TLS and routes by host name over `infra-net`, on port 8080: `/api/*` to the API (container `sc_streamcircle_webapi`), everything else to the web app (container `sc_streamcircle_webapp`). Grafana is not published by this project either; the shared gateway serves it. `webapi` and `webapp` publish no host port, so nothing outside the Docker networks reaches them directly.
 
 ## Gateway trust header
 
