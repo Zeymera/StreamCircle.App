@@ -6,7 +6,7 @@ namespace StreamCircle.App.ServiceDefaults;
 
 /// <summary>
 /// Removes what must not leave the service from exported log records, the counterpart of <see cref="TelemetryPrivacyProcessor"/>
-/// for logs. YARP ("Proxying to https://host/path?access_token=..."), ASP.NET Core ("Request starting ... ?query"), HttpClient and
+/// for logs. ASP.NET Core ("Request starting ... ?query"), HttpClient and
 /// exception messages write full URLs, and SignalR and other callers carry access tokens in the query string. It
 /// <list type="bullet">
 /// <item>cuts the query string off every URL or path in the message, the body, the string attributes and the exception text,</item>
@@ -91,7 +91,7 @@ public sealed partial class LogPrivacyProcessor : BaseProcessor<LogRecord>
         }
 
         // The OTLP exporter writes exception.type, exception.message and exception.stacktrace from the exception, and the
-        // message of an HttpRequestException or a YARP failure can hold the URL with its query. The exception object is replaced
+        // message of an HttpRequestException can hold the URL with its query. The exception object is replaced
         // by the same three attributes, scrubbed.
         if (data.Exception is { } exception)
         {

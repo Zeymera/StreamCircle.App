@@ -11,7 +11,7 @@ namespace StreamCircle.App.ServiceDefaults;
 /// </summary>
 internal static class TelemetryResource
 {
-    // service.namespace of every service of this project; service.name is the service itself (webapi, webapp, gateway).
+    // service.namespace of every service of this project; service.name is the service itself (webapi, webapp).
     internal const string ServiceNamespace = "streamcircle";
 
     internal static void Configure(ResourceBuilder resource, IHostEnvironment environment)

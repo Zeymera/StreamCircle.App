@@ -1,6 +1,6 @@
 # Observability (OpenTelemetry)
 
-The three services (`webapi`, `webapp`, `gateway`) send logs, traces and metrics with OpenTelemetry (OTLP) and **only** that.
+The two services (`webapi` and `webapp`) send logs, traces and metrics with OpenTelemetry (OTLP) and **only** that.
 It is set up once, in `StreamCircle.App.ServiceDefaults/Extensions.cs` (`AddServiceDefaults` -> `ConfigureOpenTelemetry`), so a
 service that calls `builder.AddServiceDefaults()` gets all of it. This is the same design as the Aero project.
 
@@ -25,7 +25,7 @@ The code reads only the standard OpenTelemetry variables. Nothing is in `appsett
 |---|---|
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector, for example `http://otel-collector:4317`. **Empty or not set: nothing is exported.** A value that is not an absolute http(s) URL is not used either: the service starts, logs one warning and exports nothing. |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `grpc` (default, port 4317) or `http/protobuf` (port 4318). Another value: one warning, gRPC is used. |
-| `OTEL_SERVICE_NAME` | the `service.name`; `docker-compose.yml` sets `webapi`, `webapp` and `gateway` |
+| `OTEL_SERVICE_NAME` | the `service.name`; `docker-compose.yml` sets `webapi` and `webapp` |
 | `OTEL_RESOURCE_ATTRIBUTES` | `key=value,key=value`; wins over every default below |
 
 `docker-compose.yml` passes `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL` and `OTEL_RESOURCE_ATTRIBUTES` to every
@@ -48,7 +48,7 @@ otherwise every failed export would be retried and logged with a stack trace, th
 | Source | Signal |
 |---|---|
 | ASP.NET Core requests (`/health` and `/alive` left out of traces) | traces, metrics |
-| `HttpClient` (including the YARP calls of the gateway) | traces, metrics |
+| `HttpClient` (the web app's calls to the API, the health probes) | traces, metrics |
 | .NET runtime | metrics |
 | EF Core commands (`OpenTelemetry.Instrumentation.EntityFrameworkCore`, only a beta exists) and its meter | traces, metrics |
 | PostgreSQL (`Npgsql.OpenTelemetry`: one span per command and connection, pool metrics) | traces, metrics |
@@ -73,7 +73,7 @@ The trace id is the W3C trace id (32 hexadecimal characters).
 
 | Work | Trace |
 |---|---|
-| HTTP request (gateway, webapp, webapi) | ASP.NET Core starts it, or continues the `traceparent` of the caller |
+| HTTP request (webapp, webapi) | ASP.NET Core starts it, or continues the `traceparent` of the caller (the shared public gateway in front, or the web app calling the API) |
 | Background job run: `event activation` (hourly), `archive reminder` (every 12 h), `email outbox batch` (every 30 s), `thumbnail backfill` (at start) | one new trace per run (`AppTelemetry.StartJob`), so the logs of one run share one trace id |
 | E-mail send from the outbox | `email outbox send` (consumer span) continues the trace of the request that queued the e-mail and links to the batch run |
 | Thumbnail job from the upload | `thumbnail job` (consumer span) continues the trace of the upload request |
@@ -109,13 +109,14 @@ Every signal of every service carries:
   e-mail (it holds event names and the contact topic). Do not add names, phone numbers or tokens to tags or log messages. Use ids.
 - **Known gaps**: (1) Npgsql labels its metrics with `db.client.connection.pool.name`, the connection string without the password
   (host, port, database, user). A View cannot remove it without leaving it in the exemplars, so the collector should delete that
-  attribute. (2) The upload log lines still contain the original file name. (3) The public gateway continues a `traceparent` sent by
-  any caller, so a caller can choose the trace id of its own request.
+  attribute. (2) The upload log lines still contain the original file name. (3) The two services continue the `traceparent` of whoever
+  calls them, so whether a client can choose the trace id of its own request depends on the shared public gateway in front (its
+  setting `Telemetry:IgnoreIncomingTrace`), which is not part of this project.
 
 ## For the Infra project
 
 - Receive OTLP on 4317 (gRPC) and, if wanted, 4318 (HTTP). The apps send to the address in `OTEL_EXPORTER_OTLP_ENDPOINT`.
-- Resource attributes to use as labels: `service.name` (`webapi`, `webapp`, `gateway`), `service.namespace`, `service.version`,
+- Resource attributes to use as labels: `service.name` (`webapi`, `webapp`), `service.namespace`, `service.version`,
   `service.instance.id` (per process start; not a metric label), `deployment.environment.name`.
 - Prometheus does not scrape these services and they open no metrics port; their metrics reach it only through the collector. A scrape
   target for them in the Infra project (`prometheus/targets/streamcircle.yml`) is not needed and can be deleted.

@@ -16,7 +16,7 @@ namespace StreamCircle.App.ServiceDefaults;
 //   Gateway:RequireHeader  true or false. Default: true, except in the Development environment (false).
 //   Gateway:SharedSecret   the secret. Environment variable Gateway__SharedSecret. Never put it in a file in the repository.
 // A service with RequireHeader on and no secret refuses to start.
-// Calls between our own services (web app to API, our gateway to both) send the same header with the same secret.
+// Calls between our own services (web app to API) send the same header with the same secret.
 public sealed class GatewayTrustSettings
 {
     public const string HeaderName = "X-StreamCircle-Gateway";
