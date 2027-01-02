@@ -22,7 +22,6 @@ jobs:
       repo_lower:       ${{ steps.repo.outputs.name }}
       webapi_built:     ${{ steps.changes.outputs.webapi }}
       webapp_built:     ${{ steps.changes.outputs.webapp }}
-      gateway_built:    ${{ steps.changes.outputs.gateway }}
       commit_sha_short: ${{ steps.commit_info.outputs.sha_short }}
       commit_date:      ${{ steps.commit_info.outputs.date }}
       deploy_run_number: ${{ github.run_number }}
@@ -48,9 +47,6 @@ jobs:
               - 'StreamCircle.App.Infrastructure/**'
               - 'StreamCircle.App.Domain/**'
               - 'StreamCircle.App.Contracts/**'
-              - 'StreamCircle.App.ServiceDefaults/**'
-            gateway:
-              - 'StreamCircle.App.Gateway/**'
               - 'StreamCircle.App.ServiceDefaults/**'
 
       - name: Lowercase repo name
@@ -95,17 +91,6 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapp:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/webapp:latest
-
-      - name: Build & push gateway
-        if: steps.changes.outputs.gateway == 'true'
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: StreamCircle.App.Gateway/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:${{ github.sha }}
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}/gateway:latest
 
   deploy:
     name: Deploy to Production
@@ -209,7 +194,6 @@ jobs:
           ACS_CONNECTION_STRING:          ${{ secrets.ACS_CONNECTION_STRING }} # checked
 
           DOMAIN:                         ${{ vars.DOMAIN }}                      # checked
-          GRAFANA_APP_URL:                ${{ vars.GRAFANA_APP_URL }}
 
           CRYPTO_EMAIL_ENCYRPTION_KEY:    ${{ secrets.CRYPTO_EMAIL_ENCYRPTION_KEY }}  # checked
           CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
@@ -234,7 +218,6 @@ jobs:
             printf 'R2_BUCKET_NAME=%s\n'     "${R2_BUCKET_NAME}"
             printf 'R2_CDN_URL=%s\n'         "${R2_CDN_URL}"
             printf 'DOMAIN=%s\n'             "${DOMAIN}"
-            printf 'GRAFANA_APP_URL=%s\n'    "${GRAFANA_APP_URL}"
             printf 'GOOGLE_CLIENT_ID=%s\n'   "${GOOGLE_CLIENT_ID}"
             printf 'GOOGLE_CLIENT_SECRET=%s\n' "${GOOGLE_CLIENT_SECRET}"
             printf 'FACEBOOK_APP_ID=%s\n'    "${FACEBOOK_APP_ID}"
@@ -266,13 +249,6 @@ jobs:
           scp -o StrictHostKeyChecking=no docker-compose.yml .env \
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/streamcircle/
 
-      # ── Set cert file permissions so UID/GID 1001 (gateway container) can read them
-      - name: Set certificate permissions
-        run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            "chown root:1001 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key && \
-             chmod 640 /etc/ssl/cloudflare/*.pem /etc/ssl/cloudflare/*.key"
-
       # ── Pull images and restart containers ────────────────────────────────      
       - name: Deploy containers
         run: |
@@ -291,10 +267,10 @@ jobs:
               REPO="ghcr.io/${{ needs.build.outputs.repo_lower }}"
               SHA="${{ github.sha }}"
 
-              # Always pull all three (:latest). Pulling only what CI rebuilt in THIS run leaves the server on the old
+              # Always pull both (:latest). Pulling only what CI rebuilt in THIS run leaves the server on the old
               # images when an earlier run built them but failed before this step (e.g. during provisioning).
               # Unchanged images are a cheap no-op.
-              PULL_SERVICES="webapi webapp gateway"
+              PULL_SERVICES="webapi webapp"
 
               # Pull the images CI pushed (SHA + latest tags)
               if [ -n "$PULL_SERVICES" ]; then
@@ -320,7 +296,7 @@ jobs:
               sleep 20
 
               # Start remaining services
-              docker compose up -d --no-deps webapp gateway
+              docker compose up -d --no-deps webapp
 
               docker logout ghcr.io
               rm -rf "$DOCKER_CONFIG"
