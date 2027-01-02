@@ -85,7 +85,6 @@ services:
       Stripe__EventPassPriceIdEur: ${STRIPE_EVENT_PASS_PRICE_ID_EUR}
       Stripe__EventPassPriceIdTry: ${STRIPE_EVENT_PASS_PRICE_ID_TRY}
       Stripe__WebBaseUrl:        https://${DOMAIN}
-      WebApp__HealthUrl:         http://webapp:${STREAMCIRCLE_API_PORT}/health/live
       AdminPass:            ${ADMIN_PASS}
       TestUserPass:         ${TEST_USER_PASS}
       Acs__ConnectionString: ${ACS_CONNECTION_STRING}

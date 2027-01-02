@@ -86,8 +86,7 @@ builder.Services.SetupValidators();
 builder.Services.InstallInfrastructure();
 builder.Services.AddHostedService<EventActivationService>();
 builder.Services.AddHealthChecks()
-    .AddCheck<DatabaseHealthCheck>("postgres", tags: ["ready"])
-    .AddCheck<WebAppHealthCheck>("webapp", tags: ["ready"]);
+    .AddCheck<DatabaseHealthCheck>("postgres", tags: ["ready"]);
 
 var acsConnectionString = builder.Configuration["Acs:ConnectionString"];
 if (!string.IsNullOrWhiteSpace(acsConnectionString))

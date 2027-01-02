@@ -228,6 +228,8 @@ jobs:
 
           CRYPTO_EMAIL_ENCYRPTION_KEY:    ${{ secrets.CRYPTO_EMAIL_ENCYRPTION_KEY }}  # checked
           CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
+          STREAMCIRCLE_API_PORT:          ${{ vars.STREAMCIRCLE_API_PORT }}
+          STREAMCIRCLE_WEBAPP_PORT:       ${{ vars.STREAMCIRCLE_WEBAPP_PORT }}
 
         run: |
           # OTLP endpoint = OTEL_EXPORTER_OTLP_ENDPOINT + ":" + OTEL_EXPORTER_OTLP_ENDPOINT_PORT, written as one URL.
@@ -287,6 +289,8 @@ jobs:
             printf 'DEPLOY_RUN_ID=%s\n'              "${{ needs.build.outputs.deploy_run_id }}"
             printf 'CRYPTO_EMAIL_ENCYRPTION_KEY=%s\n' "${CRYPTO_EMAIL_ENCYRPTION_KEY}"
             printf 'CRYPTO_EMAIL_HMAC_KEY=%s\n'       "${CRYPTO_EMAIL_HMAC_KEY}"
+            printf 'STREAMCIRCLE_API_PORT=%s\n'       "${STREAMCIRCLE_API_PORT}"
+            printf 'STREAMCIRCLE_WEBAPP_PORT=%s\n'    "${STREAMCIRCLE_WEBAPP_PORT}"
           } > .env
 
           # Docker Compose interpolates $NAME inside .env values, so a password like "ab$xy" silently becomes "ab"
