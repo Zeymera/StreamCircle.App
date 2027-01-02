@@ -228,7 +228,7 @@ jobs:
 
           CRYPTO_EMAIL_ENCYRPTION_KEY:    ${{ secrets.CRYPTO_EMAIL_ENCYRPTION_KEY }}  # checked
           CRYPTO_EMAIL_HMAC_KEY:          ${{ secrets.CRYPTO_EMAIL_HMAC_KEY }}  # checked
-          STREAMCIRCLE_API_PORT:          ${{ vars.STREAMCIRCLE_API_PORT }}
+          STREAMCIRCLE_WEBAPI_PORT:       ${{ vars.STREAMCIRCLE_WEBAPI_PORT }}
           STREAMCIRCLE_WEBAPP_PORT:       ${{ vars.STREAMCIRCLE_WEBAPP_PORT }}
 
         run: |
@@ -289,7 +289,7 @@ jobs:
             printf 'DEPLOY_RUN_ID=%s\n'              "${{ needs.build.outputs.deploy_run_id }}"
             printf 'CRYPTO_EMAIL_ENCYRPTION_KEY=%s\n' "${CRYPTO_EMAIL_ENCYRPTION_KEY}"
             printf 'CRYPTO_EMAIL_HMAC_KEY=%s\n'       "${CRYPTO_EMAIL_HMAC_KEY}"
-            printf 'STREAMCIRCLE_API_PORT=%s\n'       "${STREAMCIRCLE_API_PORT}"
+            printf 'STREAMCIRCLE_WEBAPI_PORT=%s\n'    "${STREAMCIRCLE_WEBAPI_PORT}"
             printf 'STREAMCIRCLE_WEBAPP_PORT=%s\n'    "${STREAMCIRCLE_WEBAPP_PORT}"
           } > .env
 
