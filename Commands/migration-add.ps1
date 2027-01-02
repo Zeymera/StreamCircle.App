@@ -1,1 +1,0 @@
-dotnet ef migrations add InitialCreate --project StreamCircle.App.Infrastructure\StreamCircle.App.Infrastructure.csproj --startup-project StreamCircle.App.WebApi\StreamCircle.App.WebApi.csproj

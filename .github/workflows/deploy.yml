@@ -175,7 +175,7 @@ jobs:
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
             "cd /opt/streamcircle && chmod 600 provision.env && \
              docker exec -i --env-file provision.env '${PG_HOST}' bash -s; \
-             rc=\$?; rm -f /opt/streamcircle/provision.env; exit \$rc" < Postgres/provision-app-database.sh
+             rc=\$?; rm -f /opt/streamcircle/provision.env; exit \$rc" < Scripts/Postgres/provision-app-database.sh
 
       # ── Write .env locally so secrets are available, then sync both files ──
       - name: Write .env  

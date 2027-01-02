@@ -32,25 +32,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamCircle.App.ServiceDef
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamCircle.App.Web", "StreamCircle.App.Web\StreamCircle.App.Web.csproj", "{32CFCB2D-8BD3-FB30-C313-F630F4E37E8B}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Postgres", "Postgres", "{1B97886C-9A0B-4AC3-811E-08F84ACB22CA}"
-	ProjectSection(SolutionItems) = preProject
-		Postgres\postgres_backup.md = Postgres\postgres_backup.md
-		Postgres\postgres_backup.sh = Postgres\postgres_backup.sh
-		Postgres\postgres_restore.md = Postgres\postgres_restore.md
-		Postgres\postgres_restore.sh = Postgres\postgres_restore.sh
-		Postgres\provision-app-database.sh = Postgres\provision-app-database.sh
-		Postgres\README.md = Postgres\README.md
-	EndProjectSection
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DockerCommands", "DockerCommands", "{04EE2565-455E-4C4C-8604-A4D68E5F1901}"
-	ProjectSection(SolutionItems) = preProject
-		docker-compose.yml = docker-compose.yml
-		Commands\Dockerhelpfullcommands.md = Commands\Dockerhelpfullcommands.md
-		Commands\github-actions-cleanup.ps1 = Commands\github-actions-cleanup.ps1
-		Commands\migration-add.ps1 = Commands\migration-add.ps1
-	EndProjectSection
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamCircle.App.Tests", "StreamCircle.App.Tests\StreamCircle.App.Tests.csproj", "{AE932409-0263-400E-93AD-D297B9B22221}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{E22D9EA0-C6D8-4B19-8067-EC3B07982DED}"
+	ProjectSection(SolutionItems) = preProject
+		Scripts\azure-acs-email-provision.ps1 = Scripts\azure-acs-email-provision.ps1
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Postgres", "Postgres", "{CB72EBE7-6B3D-4FEC-B40D-645B78289952}"
+	ProjectSection(SolutionItems) = preProject
+		Scripts\Postgres\provision-app-database.sh = Scripts\Postgres\provision-app-database.sh
+		Scripts\Postgres\README.md = Scripts\Postgres\README.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -163,8 +156,8 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{1B97886C-9A0B-4AC3-811E-08F84ACB22CA} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
-		{04EE2565-455E-4C4C-8604-A4D68E5F1901} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+		{E22D9EA0-C6D8-4B19-8067-EC3B07982DED} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+		{CB72EBE7-6B3D-4FEC-B40D-645B78289952} = {E22D9EA0-C6D8-4B19-8067-EC3B07982DED}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {4738634E-4D40-49F1-A1C1-F6E48D329120}
