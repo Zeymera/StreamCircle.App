@@ -90,7 +90,7 @@ services:
       Crypto__EmailHmacKey: ${CRYPTO_EMAIL_HMAC_KEY}
     # No port mapping — reached by the shared gateway (zeymera-gateway) as sc_webapi:8080 on infra-net
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${STREAMCIRCLE_API_PORT}/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:${STREAMCIRCLE_WEBAPI_PORT}/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -99,7 +99,7 @@ services:
       - backend
       - infra
     expose:
-      - "${STREAMCIRCLE_API_PORT:?STREAMCIRCLE_API_PORT is required (org variable)}"
+      - "${STREAMCIRCLE_WEBAPI_PORT:?STREAMCIRCLE_WEBAPI_PORT is required (org variable)}"
     logging:
       driver: "json-file"
       options: { max-size: "100m", max-file: "10" }
@@ -123,7 +123,7 @@ services:
       LOGGING_FILEPATH:     /logs
       # Container name, not the service name: "webapi" also exists in other projects on infra-net, and every call to this
       # address carries the gateway secret, which must only ever reach our own API.
-      ApiGateway__BaseUrl:  http://sc_streamcircle_webapi:${STREAMCIRCLE_API_PORT}
+      ApiGateway__BaseUrl:  http://sc_streamcircle_webapi:${STREAMCIRCLE_WEBAPI_PORT}
       DataProtection__Key:  ${DATAPROTECTION_KEY}
       Auth__Google__ClientId:     ${GOOGLE_CLIENT_ID}
       Auth__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
