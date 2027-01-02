@@ -50,38 +50,26 @@ var webapi = builder.AddDotnetProject("webapi", "../StreamCircle.App.WebApi/Stre
     .WithEnvironment("Crypto__EmailHmacKey", emailHmacKey)
     .WithHttpHealthCheck("/health");
 
-// Declare webapp early so the gateway can reference it for service discovery.
-// Without this, Aspire never injects services__webapp__* env vars into the gateway,
-// so YARP's https+http://webapp destination can't resolve and falls back to
-// DNS lookup of "webapp:443" — which fails in dev.
+// There is no gateway in development: open the web app's endpoint (the API has its own endpoint too). In production the
+// shared public gateway routes /api/* to the API and everything else to the web app. Browser calls to /api/* that the web
+// app does not proxy itself (see FileProxyEndpoints) therefore only work behind a gateway.
+//
+// Declared before the settings that point at it.
 var webapp = builder.AddDotnetProject("webapp", "../StreamCircle.App.Web/StreamCircle.App.Web.csproj")
     .WithHttpHealthCheck("/health");
 
-// Gateway must be declared before setting gateway-relative env vars on webapi.
-// References both webapi and webapp so YARP's service-discovery destination
-// resolver can resolve https+http://webapi and https+http://webapp in dev.
-// Does NOT WaitFor(webapp) — that would create a circular wait (webapp waits
-// for webapi; gateway waits for webapi too, and webapp doesn't need the
-// gateway to be up before it can start serving requests).
-var apiGateway = builder.AddDotnetProject("api-gateway", "../StreamCircle.App.Gateway/StreamCircle.App.Gateway.csproj")
-    .WithReference(webapi)
-    .WithReference(webapp)
-    .WithEnvironment("Health__WebApiUrl", webapi.GetEndpoint("http"))
-    .WithEnvironment("Health__WebAppUrl", webapp.GetEndpoint("http"))
-    .WaitFor(webapi);
-
-webapi.WithEnvironment("AppSettings__ShortUrlBase", apiGateway.GetEndpoint("https"));
+// Links built by the API (short URLs, Stripe return URLs) point at the web app, which serves /{code} and the pages.
+webapi.WithEnvironment("AppSettings__ShortUrlBase", webapp.GetEndpoint("https"));
 webapi.WithEnvironment("Stripe__WebBaseUrl", webapp.GetEndpoint("https"));
 webapi.WithEnvironment("WebApp__HealthUrl", ReferenceExpression.Create($"{webapp.GetEndpoint("http")}/health/live"));
 
 webapp
     .WithReference(webapi)
-    .WithReference(apiGateway)
     .WaitFor(webapi)
     .WithEnvironment("DataProtection__Key", dpKey)
     // Use the webapi's plain HTTP endpoint for server-to-server calls in dev.
     // https+http:// triggers SSL (CRL checks on Windows hang ~10s) → use http:// directly.
-    // In production, ApiGateway__BaseUrl is set to http://webapi:8080 via docker-compose.
+    // In production, docker-compose sets ApiGateway__BaseUrl to the API's container name.
     .WithEnvironment("ApiGateway__BaseUrl", webapi.GetEndpoint("http"))
     .WithExternalHttpEndpoints();
 
